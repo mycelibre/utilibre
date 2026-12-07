@@ -1,6 +1,7 @@
 // Fixed public destinations, native TLS verification, no browser/user activity.
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
+import {checkService,publicRequestFor,services} from '../community/release-probes.mjs';
 export const targets=[
  ['portal-en','https://utilibre.org/en/',/Utilibre/],
  ['portal-es','https://utilibre.org/es/',/Utilibre/],
@@ -10,6 +11,7 @@ export const targets=[
  ['transfer','https://drop.utilibre.org/',/PairDrop/],
  ['search-health','https://search.utilibre.org/healthz',/OK/i],
  ['identity','https://auth.utilibre.org/',/authentik/i],
+ ['livecodes','https://html.utilibre.org/healthz',/^ok\s*$/i],
 ];
 export function validResponse(response,text,pattern){return response.status===200&&pattern.test(text);}
 export async function probe([id,url,pattern],request=fetch){
@@ -29,8 +31,18 @@ export async function probe([id,url,pattern],request=fetch){
  }
  return {id,status:'failed',check:'TLS/HTTP/content check; inspect independently'};
 }
+export async function probeEditor(service,request=publicRequestFor(service),retryDelay=delay){
+ for(let attempt=0;;attempt++){
+  const checks=await checkService(service,request);
+  const failed=Object.keys(checks).filter(key=>checks[key]!=='ok');
+  if(!failed.length)return {id:service.id,status:'passed',checks};
+  if(attempt===1)return {id:service.id,status:'failed',checks};
+  await retryDelay(1500);
+ }
+}
 export async function run(){
  const results=[];for(const target of targets)results.push(await probe(target));
+ results.push(...await Promise.all(services.map(service=>probeEditor(service))));
  if(process.env.UTILIBRE_ALERT_DRILL==='true')results.push({id:'synthetic-alert-drill',status:'failed',check:'Deliberately failed notification drill; not a production outage'});
  const report={date:new Date().toISOString(),environment:process.env.GITHUB_ACTIONS?'GitHub-hosted external runner':'local execution; not independent outage evidence',results,limitations:'Public entry-point checks, not authenticated tasks or uptime history. No visitor requests or content collected.'};
  console.log(JSON.stringify(report,null,2));
