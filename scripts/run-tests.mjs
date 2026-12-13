@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Run the repository test suite. Host-bound tests read live state under
-// /var/lib/utilibre-maintenance or /opt/utilibre and are excluded by default so
-// CI stays hermetic; `npm run test:host` runs everything on the host.
+// Run the repository test suite. Environment-bound tests need live host state,
+// root, host tools, or portal dependencies and are excluded by default so CI
+// stays hermetic; `npm run test:host` runs everything on the host. Portal tests
+// are covered by the Portal checks workflow.
 import {readdir, readFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {availableParallelism} from 'node:os';
@@ -11,8 +12,8 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const hostMode=process.argv.includes('--host');
 const listOnly=process.argv.includes('--list');
-const manifest=JSON.parse(await readFile(new URL('./host-tests.json',import.meta.url),'utf8'));
-const skipDirectories=new Set(['node_modules','.git','dist','server-built','__pycache__','.agents','.impeccable']);
+const manifest=JSON.parse(await readFile(new URL('./environment-tests.json',import.meta.url),'utf8'));
+const skipDirectories=new Set(['node_modules','.git','dist','server-built','__pycache__','.agents','.impeccable','portal']);
 
 async function walk(directory,found=[]){
  for(const entry of await readdir(directory,{withFileTypes:true})){
@@ -26,23 +27,24 @@ async function walk(directory,found=[]){
 
 const all=(await walk(root)).sort();
 const known=new Set(all);
-const hostPaths=manifest.tests.map(test=>test.path);
-const missing=hostPaths.filter(file=>!known.has(file));
+const environmentPaths=manifest.tests.map(test=>test.path);
+const missing=environmentPaths.filter(file=>!known.has(file));
 if(missing.length){
- console.error('host-tests.json references files that no longer exist:');
+ console.error('environment-tests.json references files that no longer exist:');
  for(const file of missing)console.error(`  ${file}`);
- console.error('Update scripts/host-tests.json so host coverage cannot silently disappear.');
+ console.error('Update scripts/environment-tests.json so coverage cannot silently disappear.');
  process.exit(1);
 }
 
-const hostSet=new Set(hostPaths);
-const hostBound=all.filter(file=>hostSet.has(file));
-const hermetic=all.filter(file=>!hostSet.has(file));
+const environmentSet=new Set(environmentPaths);
+const environmentBound=all.filter(file=>environmentSet.has(file));
+const hermetic=all.filter(file=>!environmentSet.has(file));
 const selected=hostMode?all:hermetic;
 
-console.log(`Discovered ${all.length} test files: ${hermetic.length} hermetic, ${hostBound.length} host-bound.`);
-if(!hostMode&&hostBound.length){
- console.log('Host-bound tests are skipped here; run `npm run test:host` on the host:');
+console.log(`Discovered ${all.length} test files: ${hermetic.length} hermetic, ${environmentBound.length} environment-bound.`);
+console.log('Portal tests are excluded here; the Portal checks workflow runs them with portal dependencies.');
+if(!hostMode&&environmentBound.length){
+ console.log('Environment-bound tests are skipped here; run `npm run test:host` on the host:');
  for(const test of manifest.tests)console.log(`  ${test.path} - ${test.reason}`);
 }
 if(listOnly){for(const file of selected)console.log(file);process.exit(0);}

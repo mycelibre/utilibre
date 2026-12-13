@@ -1,5 +1,5 @@
 {
-  "note": "Tests that read live host state under /var/lib/utilibre-maintenance, /opt/utilibre or /var/cache/utilibre-security. They are excluded from the hermetic CI run and executed with `npm run test:host`.",
+  "note": "Tests that need live host state, root privileges, host tools, or portal dependencies. They are excluded from the hermetic CI run and executed with `npm run test:host`.",
   "tests": [
     {
       "path": "deployment/maintenance/releases-20261111/libraries-policy.test.mjs",
@@ -24,6 +24,18 @@
     {
       "path": "deployment/utilibre/tests/temporary-storage.test.mjs",
       "reason": "exercises temporary volume behavior under /opt/utilibre"
+    },
+    {
+      "path": "deployment/utilibre/tests/edge-firewall.test.mjs",
+      "reason": "requires root file ownership to exercise the edge firewall helper"
+    },
+    {
+      "path": "deployment/utilibre/tests/temporary-quota.test.mjs",
+      "reason": "requires root, loop devices, e2fsprogs, util-linux and quota"
+    },
+    {
+      "path": "deployment/maintenance/check-release-editors.test.mjs",
+      "reason": "imports playwright from portal/node_modules and needs a downloaded Chromium"
     }
   ]
 }

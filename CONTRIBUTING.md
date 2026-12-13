@@ -82,7 +82,7 @@ This parses every tracked JavaScript module, validates all Compose files,
 verifies the security decision ledger when it is present, rejects byte-identical
 duplicate scripts, and runs the hermetic test suite. Tests that read live host
 state under `/var/lib/utilibre-maintenance` or `/opt/utilibre` are listed in
-`scripts/host-tests.json` and run separately with `npm run test:host`.
+`scripts/environment-tests.json` and run separately with `npm run test:host`.
 
 Keep each commit scoped to one change. Multi-topic commits are hard to review
 and impossible to bisect; the `Repository checks` workflow runs the same gate on
