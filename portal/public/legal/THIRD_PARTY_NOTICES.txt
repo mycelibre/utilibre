@@ -25,10 +25,9 @@ Valkey. Those applications are not bundled into the portal browser assets.
 LiveCodes v49 at `69260cf27c9b34fdfafb29499c7324a5b404d145` and the
 separate LiveCodes v9 sandbox at `32c34b559bf33b342c83292978a49f9841542c10`
 are MIT-licensed. Utilibre's integration adds bilingual file controls and
-configures the local sandbox and assets. The HTTP origin is staged privately
-pending public Caddy routes. Pin and license evidence, and the local preparation
-procedure, are recorded in [the deployment review](deployment/livecodes/README.md).
-The staged editor serves the original notices for its separately pinned browser
+configures the local sandbox and assets. The public routes were verified on
+2 December 2026. Pins, license evidence, and the preparation procedure are recorded in [the deployment review](deployment/livecodes/README.md).
+The editor serves the original notices for its separately pinned browser
 dependencies at `/licenses/`.
 
 ## TeXlyre (October 11)
