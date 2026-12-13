@@ -1,0 +1,13 @@
+# Apply verified Alpine 3.24 packages to an existing stateless Toolbox release.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+USER root
+RUN --mount=type=bind,target=/apks \
+    set -eu; \
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24; \
+    apk verify /apks/libcrypto3-3.5.10-r0.apk /apks/libssl3-3.5.10-r0.apk; \
+    apk add --upgrade --no-cache --no-network --repositories-file /dev/null \
+        /apks/libcrypto3-3.5.10-r0.apk /apks/libssl3-3.5.10-r0.apk; \
+    apk info -e libcrypto3=3.5.10-r0 libssl3=3.5.10-r0
+USER 101

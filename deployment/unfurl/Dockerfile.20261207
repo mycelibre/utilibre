@@ -1,0 +1,3 @@
+FROM utilibre-unfurl-base:dec07-local
+LABEL org.opencontainers.image.revision=55093f643765c9b8ab773933a920f36b4249416d org.opencontainers.image.version=2026.11.24-p1
+COPY source/unfurl /app/unfurl

@@ -728,6 +728,70 @@
     "removeWhen": "Use a maintained upstream compatible dependency set once equivalent native signed-token, PGP, auth/CORS, CSV, SMTP and isolated restore checks pass; this patch does not approve public deployment."
   },
   {
+    "patch": "deployment/community/fmd-map-policy-source.patch",
+    "source": "/opt/utilibre/community-src/fmd-server-utilibre-p1",
+    "revision": "224b60c0756ff363bc19063082a8a1543559cf96",
+    "prerequisites": [
+      "deployment/community/fmd-privacy-source.patch",
+      "deployment/community/fmd-export-zero-source.patch"
+    ],
+    "purpose": "Capture the existing prepare-fmd-web.mjs sequence: native tile attribution and origin-only referrer policy. No device command or location test is performed by replay.",
+    "removeWhen": "A tested native map configuration supplies the same attribution, provider compatibility and bounded referrer behavior."
+  },
+  {
+    "patch": "deployment/expanded/whisper-microphone.patch",
+    "source": "/opt/utilibre/expanded-src/whisper",
+    "revision": "81869ed62970ff4373509b6004a6c9a3f0c5b64d",
+    "prerequisites": [
+      "deployment/expanded/whisper-source.patch",
+      "deployment/expanded/whisper-repair.patch"
+    ],
+    "purpose": "Capture the documented p5 pilot's cancellation-safe mono conversion, native microphone selector and local input meter. Does not change pilot visibility or claim real-device quality.",
+    "removeWhen": "Upstream native capture passes the existing microphone and channel-cancellation checks, including the affected real device."
+  },
+  {
+    "patch": "deployment/expanded/whisper-gain.patch",
+    "source": "/opt/utilibre/expanded-src/whisper",
+    "revision": "81869ed62970ff4373509b6004a6c9a3f0c5b64d",
+    "prerequisites": [
+      "deployment/expanded/whisper-source.patch",
+      "deployment/expanded/whisper-repair.patch",
+      "deployment/expanded/whisper-microphone.patch"
+    ],
+    "purpose": "Preserve the documented p6 native automatic gain constraint; not a custom amplifier or new transcription implementation.",
+    "removeWhen": "The upstream capture settings retain tested native gain behavior without this adaptation."
+  },
+  {
+    "patch": "deployment/expanded/whisper-noise.patch",
+    "source": "/opt/utilibre/expanded-src/whisper",
+    "revision": "81869ed62970ff4373509b6004a6c9a3f0c5b64d",
+    "prerequisites": [
+      "deployment/expanded/whisper-source.patch",
+      "deployment/expanded/whisper-repair.patch",
+      "deployment/expanded/whisper-microphone.patch",
+      "deployment/expanded/whisper-gain.patch"
+    ],
+    "purpose": "Preserve the documented p7 optional native noise-suppression control, off by default. Known transcription limitations and hidden pilot state remain unchanged.",
+    "removeWhen": "Upstream native controls replace this behavior and the documented capture/privacy regression gates pass."
+  },
+  {
+    "patch": "deployment/pack/wallabag/app-hardening.patch",
+    "source": "/opt/utilibre/src/wallabag-repair-20261009",
+    "revision": "496db5b457755bbf7d46f314716c8aad1b80fcfb",
+    "prerequisites": [],
+    "purpose": "Capture the already documented Wallabag build.mjs privacy/application hardening source step. Vendor OTPHP backport, egress isolation, account tests and native release remain separate requirements.",
+    "removeWhen": "Native configuration/upstream code retains all documented privacy and functional behavior; repeat the two-account and fetch-isolation gates before removing."
+  },
+  {
+    "patch": "deployment/toolbox/omnitools-semantics.patch",
+    "source": "/opt/utilibre/src/omnitools",
+    "revision": "922b28ce154e8f22da4a721472889717a95f7562",
+    "prerequisites": [],
+    "unidiffZero": true,
+    "purpose": "Capture the readable source counterpart of the existing digest-gated OmniTools task heading/logo accessibility adaptation. Does not claim reproducible bundle bytes.",
+    "removeWhen": "Upstream supplies the same semantic heading and meaningful image alternative; verify rendered accessibility before removing the artifact adaptation."
+  },
+  {
     "patch": "deployment/structables/upstream.patch",
     "source": "/var/lib/utilibre-maintenance/structables-20261027/upstream",
     "revision": "4f10ce078543685db88d8ed57606aaa14fae84d9",

@@ -1,0 +1,13 @@
+{
+  "name": "worker",
+  "version": "1.0.0",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "deno": "2.6.3",
+    "pyodide": "0.28.1"
+  },
+  "resolutions": {
+    "ws": "8.23.1"
+  }
+}

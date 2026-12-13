@@ -1,0 +1,146 @@
+[
+  {
+    "path": "/grist/node_modules/basic-ftp",
+    "previous": "6.2.3",
+    "package": "basic-ftp",
+    "new": "6.2.4"
+  },
+  {
+    "path": "/grist/node_modules/colord",
+    "previous": "2.9.3",
+    "package": "colord",
+    "new": "2.9.4"
+  },
+  {
+    "path": "/grist/node_modules/dompurify",
+    "previous": "3.4.17",
+    "package": "dompurify",
+    "new": "3.5.0"
+  },
+  {
+    "path": "/grist/node_modules/isomorphic-dompurify/node_modules/dompurify",
+    "previous": "3.4.17",
+    "package": "dompurify",
+    "new": "3.5.0"
+  },
+  {
+    "path": "/grist/node_modules/engine.io",
+    "previous": "6.6.10",
+    "package": "engine.io",
+    "new": "6.6.13"
+  },
+  {
+    "path": "/opt/utilibre-grist-reviewed-leaves/node_modules/engine.io",
+    "previous": "6.6.10",
+    "package": "engine.io",
+    "new": "6.6.13"
+  },
+  {
+    "path": "/grist/node_modules/fast-uri",
+    "previous": "3.1.7",
+    "package": "fast-uri",
+    "new": "3.1.9"
+  },
+  {
+    "path": "/opt/utilibre-grist-reviewed-leaves/node_modules/fast-uri",
+    "previous": "3.1.7",
+    "package": "fast-uri",
+    "new": "3.1.9"
+  },
+  {
+    "path": "/grist/node_modules/ip-address",
+    "previous": "10.7.4",
+    "package": "ip-address",
+    "new": "10.7.7"
+  },
+  {
+    "path": "/opt/utilibre-grist-reviewed-leaves/node_modules/ip-address",
+    "previous": "10.7.4",
+    "package": "ip-address",
+    "new": "10.7.7"
+  },
+  {
+    "path": "/grist/node_modules/moment",
+    "previous": "2.29.4",
+    "package": "moment",
+    "new": "2.31.0"
+  },
+  {
+    "path": "/grist/node_modules/morgan",
+    "previous": "1.11.0",
+    "package": "morgan",
+    "new": "1.12.1"
+  },
+  {
+    "path": "/grist/node_modules/qs",
+    "previous": "6.13.0",
+    "package": "qs",
+    "new": "6.16.2"
+  },
+  {
+    "path": "/grist/node_modules/engine.io-client/node_modules/ws",
+    "previous": "8.21.3",
+    "package": "ws",
+    "new": "8.23.1"
+  },
+  {
+    "path": "/grist/node_modules/engine.io/node_modules/ws",
+    "previous": "8.21.3",
+    "package": "ws",
+    "new": "8.23.1"
+  },
+  {
+    "path": "/grist/node_modules/isomorphic-dompurify/node_modules/ws",
+    "previous": "8.21.3",
+    "package": "ws",
+    "new": "8.23.1"
+  },
+  {
+    "path": "/grist/node_modules/ws",
+    "previous": "8.21.0",
+    "package": "ws",
+    "new": "8.23.1"
+  },
+  {
+    "path": "/grist/sandbox/pyodide/worker/node_modules/ws",
+    "previous": "8.21.0",
+    "package": "ws",
+    "new": "8.23.1"
+  },
+  {
+    "path": "/opt/utilibre-grist-reviewed-leaves/node_modules/ws",
+    "previous": "8.21.3",
+    "package": "ws",
+    "new": "8.23.1"
+  },
+  {
+    "path": "/grist/node_modules/bn.js",
+    "previous": "4.11.8",
+    "package": "bn.js",
+    "new": "4.12.3"
+  },
+  {
+    "path": "/grist/node_modules/browserify-sign/node_modules/bn.js",
+    "previous": "5.2.1",
+    "package": "bn.js",
+    "new": "5.2.3"
+  },
+  {
+    "path": "/grist/node_modules/elliptic/node_modules/bn.js",
+    "previous": "4.12.0",
+    "package": "bn.js",
+    "new": "4.12.3"
+  },
+  {
+    "path": "/grist/node_modules/gopd",
+    "previous": "1.0.1",
+    "package": "gopd",
+    "new": "1.2.0"
+  },
+  {
+    "path": "/grist/node_modules/es-define-property",
+    "previous": "1.0.0",
+    "package": "es-define-property",
+    "new": "1.0.1"
+  }
+]

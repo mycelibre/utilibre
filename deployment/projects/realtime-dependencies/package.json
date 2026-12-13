@@ -1,0 +1,12 @@
+{
+  "name": "utilibre-projects-reviewed-socket-runtime",
+  "private": true,
+  "version": "2026.12.7",
+  "dependencies": {
+    "engine.io": "6.6.13",
+    "ws": "8.23.1"
+  },
+  "overrides": {
+    "ws": "8.23.1"
+  }
+}

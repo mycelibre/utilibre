@@ -1,0 +1,13 @@
+FROM utilibre-maintenance-gathio-postgres:pam-20261128
+
+RUN set -eu; \
+    set -- binutils binutils-common binutils-x86-64-linux-gnu clang-19 clang-tools-19 \
+      libbinutils libc6-dev libctf-nobfd0 libctf0 libgprofng0 libicu-dev libncurses-dev \
+      libpq-dev libstdc++-12-dev libxml2-dev linux-libc-dev llvm-19-dev postgresql-server-dev-17; \
+    printf '%s\n' "$@" | sort > /tmp/expected-purge; \
+    apt-get -s --allow-change-held-packages purge "$@" > /tmp/apt-plan; \
+    awk '/^(Purg|Remv) / {print $2}' /tmp/apt-plan | sort > /tmp/actual-purge; \
+    cmp /tmp/expected-purge /tmp/actual-purge; \
+    if grep -q '^Inst ' /tmp/apt-plan; then exit 1; fi; \
+    apt-get -y --allow-change-held-packages purge "$@"; \
+    rm /tmp/apt-plan /tmp/expected-purge /tmp/actual-purge

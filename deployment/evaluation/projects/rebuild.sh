@@ -12,6 +12,14 @@ if ! git -C "$source_dir" apply --reverse --check --unidiff-zero "$recipe_dir/se
  git -C "$source_dir" apply --check --unidiff-zero "$recipe_dir/security-dependencies.patch"
  git -C "$source_dir" apply --unidiff-zero "$recipe_dir/security-dependencies.patch"
 fi
+vendor_archive="$recipe_dir/../../projects/glob-cli-14.0.9.tgz"
+test "$(sha256sum "$vendor_archive" | cut -d' ' -f1)" = "b68ba7ea7371197024cd18f1255308729793bd09cb66829c53666a280f5f6dab"
+mkdir -p "$source_dir/server/vendor"
+if [ -e "$source_dir/server/vendor/glob-cli-14.0.9.tgz" ]; then
+ cmp "$vendor_archive" "$source_dir/server/vendor/glob-cli-14.0.9.tgz"
+else
+ cp "$vendor_archive" "$source_dir/server/vendor/glob-cli-14.0.9.tgz"
+fi
 # This evaluation uses the legacy builder because this VM's BuildKit snapshot
 # metadata failed independently of the application. No global cache is pruned.
 DOCKER_BUILDKIT=0 docker build --memory=3g --cpuset-cpus=0,1 \

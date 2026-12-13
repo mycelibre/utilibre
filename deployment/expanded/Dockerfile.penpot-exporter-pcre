@@ -1,0 +1,11 @@
+FROM utilibre-penpot-exporter:2.19.5-native-20261207
+
+USER root
+RUN set -eu; \
+    private=/opt/imagick/lib/deps/libpcre2-8.so.0; \
+    system=/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0; \
+    echo "c42f5732eb800fb67ef9c080946339b0e2704293f07711b11cec279712e84ebe  $private" | sha256sum -c -; \
+    echo "a4b5a4faac647f60b6041243ddcacf60b499c8510421133e472659349997fc6a  $system" | sha256sum -c -; \
+    ln -sfn "$system" "$private"; \
+    test "$(readlink -f "$private")" = "$(readlink -f "$system")"
+USER penpot:penpot

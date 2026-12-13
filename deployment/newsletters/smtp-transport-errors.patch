@@ -1,0 +1,40 @@
+--- a/source/application.mts
++++ b/source/application.mts
+@@ -1670,6 +1670,37 @@
+       },
+     ),
+   });
++  let nextSmtpTransportWarning = 0;
++  application.emailServer.on(
++    "error",
++    (error: Error & { code?: string; remoteAddress?: string }) => {
++      const code = error.code;
++      if (
++        typeof error.remoteAddress === "string" &&
++        typeof code === "string" &&
++        (code.startsWith("ERR_SSL_") ||
++          code.startsWith("ERR_TLS_") ||
++          code === "TLSError" ||
++          code === "SocketError" ||
++          code === "ECONNRESET" ||
++          code === "EPIPE" ||
++          code === "ETIMEDOUT")
++      ) {
++        const now = Date.now();
++        if (now >= nextSmtpTransportWarning) {
++          nextSmtpTransportWarning = now + 60_000;
++          console.warn("SMTP peer transport closed.");
++        }
++        return;
++      }
++
++      const diagnostic =
++        typeof code === "string" && /^[A-Z0-9_]{1,48}$/.test(code)
++          ? ` (${code})`
++          : "";
++      throw new Error(`SMTP service error${diagnostic}`);
++    },
++  );
+   application.emailServer.listen(25);
+   process.once("gracefulTermination", () => {
+     application.emailServer!.close();

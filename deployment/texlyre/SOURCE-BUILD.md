@@ -26,3 +26,12 @@ export/import and privacy checks before deploying. This procedure reproduces
 the reviewed inputs and behavior; byte-for-byte identical Vite output is not
 claimed. The prebuilt WASM components are pinned, not independently rebuilt.
 Their licenses and source/build references are in the native asset manifests.
+
+
+## December 2026 browser package update
+
+The archive pins DOMPurify 3.5.0, protobufjs 8.8.0 and the Node build dependency ws 8.23.1.
+Use the archive's lock and manifest for dependency installation. The local
+package version `0.14.1+utilibre.20261212.1` advances the browser service-worker
+cache. Keep the existing BusyTeX 1.4.0 assets and verify their manifest before
+running the offline build above.

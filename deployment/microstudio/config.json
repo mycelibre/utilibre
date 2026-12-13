@@ -1,0 +1,14 @@
+{
+  "realm": "production",
+  "proxy": true,
+  "port": 8081,
+  "app_data": "/state",
+  "dev_domain": "https://microstudio.utilibre.org",
+  "run_domain": "https://microstudio-run.utilibre.org",
+  "smtp": {
+    "address": "10.10.1.20",
+    "hostname": "mx.mailgt.dev",
+    "port": 26,
+    "from": "no-reply@utilibre.org"
+  }
+}

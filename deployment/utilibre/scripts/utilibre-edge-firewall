@@ -8,6 +8,7 @@ chain_b=UTILIBRE-EDGE-B
 jump_comment=utilibre-edge-ingress
 rule_comment=utilibre-edge-port
 env_file=${UTILIBRE_EDGE_FIREWALL_ENV_FILE:-/home/ubuntu/freetools/.env}
+ports_file=${UTILIBRE_EDGE_FIREWALL_PORTS_FILE:-/etc/utilibre/extra-http-origin-ports}
 action=${1:-status}
 
 fail() {
@@ -72,11 +73,30 @@ load_and_validate_settings() {
 	[ "$app_ip" != "$edge_ip" ] || fail "PRIVATE_BIND_IP and EDGE_PROXY_IP must differ"
 
 	ports="$portal_port $searxng_port $redlib_port $freshrss_port $privatebin_port"
+	# Only explicitly reviewed HTTP listeners belong here. Mail and voice have
+	# independent source policies and must never be inferred from Docker ports.
+	if [ -e "$ports_file" ]; then
+		[ -f "$ports_file" ] && [ -r "$ports_file" ] && [ ! -L "$ports_file" ] || fail "invalid HTTP port file"
+		[ "$(/usr/bin/stat -c %u "$ports_file")" -eq 0 ] || fail "HTTP port file must be owned by root"
+		case "$(/usr/bin/stat -c %a "$ports_file")" in
+			600|400|644|444) ;;
+			*) fail "HTTP port file must not be writable by other users" ;;
+		esac
+		extra_ports=$(/usr/bin/awk '
+			/^[[:space:]]*(#|$)/ { next }
+			/^[0-9]+$/ { print; next }
+			{ bad = 1 }
+			END { if (bad) exit 1 }
+		' "$ports_file") || fail "HTTP port file must contain one decimal port per line"
+		ports="$ports $extra_ports"
+	fi
 	for port in $ports; do
 		valid_port "$port" || fail "every retained service port must be an integer from 1 through 65535 without leading zeroes"
 	done
 	unique_port_count=$(printf '%s\n' $ports | /usr/bin/sort -u | /usr/bin/wc -l)
-	[ "$unique_port_count" -eq 5 ] || fail "the five retained service ports must be distinct"
+	port_count=$(printf '%s\n' $ports | /usr/bin/wc -l)
+	[ "$port_count" -ge 5 ] && [ "$port_count" -le 128 ] || fail "unexpected HTTP listener count"
+	[ "$unique_port_count" -eq "$port_count" ] || fail "HTTP service ports must be distinct"
 
 	private_interface=$(
 		"$ip_cmd" -o -4 addr show | /usr/bin/awk -v expected="$app_ip" '
@@ -190,7 +210,7 @@ jump_exists() {
 
 chain_matches() {
 	target=$1
-	[ "$(chain_rule_count "$target")" -eq 11 ] || return 1
+	[ "$(chain_rule_count "$target")" -eq "$((port_count * 2 + 1))" ] || return 1
 	for port in $ports; do
 		"$iptables" -w 10 -C "$target" \
 			-i "$private_interface" -p tcp -s "$edge_ip" \

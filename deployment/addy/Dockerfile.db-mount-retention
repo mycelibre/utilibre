@@ -1,0 +1,10 @@
+FROM utilibre-maintenance-addy-db:noble-security-20261207
+
+# Restore the exact archived Ubuntu Noble mount target-pinning packages.
+RUN --mount=type=bind,source=packages,target=/packages,readonly \
+    set -eu; \
+    cd /packages; \
+    printf '%s  %s\n' c16c4bcf2421429239a44ebce79f297628ae8b577f87db9e294715c80baca334 SHA256SUMS | sha256sum --strict --check; \
+    sha256sum --strict --check SHA256SUMS; \
+    DEBIAN_FRONTEND=noninteractive dpkg --force-confold -i /packages/libmount1_*.deb /packages/mount_*.deb; \
+    test -z "$(dpkg --audit)"

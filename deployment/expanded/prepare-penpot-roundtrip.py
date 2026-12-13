@@ -15,7 +15,7 @@ report=pathlib.Path(tempfile.mkdtemp(prefix='penpot-native-roundtrip-',dir='/opt
 ram=pathlib.Path(tempfile.mkdtemp(prefix='utilibre-penpot-roundtrip-',dir='/dev/shm'))
 assets=ram/'assets';assets.mkdir();os.chown(assets,1001,1001);os.chmod(ram,0o755)
 with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
-name='utilibre-penpot-roundtrip-'+report.name.rsplit('-',1)[1]
+name='fixture-penpot-roundtrip-'+report.name.rsplit('-',1)[1]
 flags='enable-demo-users enable-login-with-password disable-registration disable-email-verification disable-onboarding disable-telemetry disable-smtp disable-log-emails disable-log-invitation-tokens disable-prepl-server disable-mcp disable-admin-console disable-secure-session-cookies disable-google-fonts-provider disable-dashboard-templates-section enable-air-gapped-conf'
 password=secrets.token_urlsafe(32);secret=secrets.token_urlsafe(48)
 base={'restart':'no','networks':['isolated'],'security_opt':['no-new-privileges:true'],'logging':{'driver':'local','options':{'max-size':'2m','max-file':'2'}},'pids_limit':256,'cpus':1}

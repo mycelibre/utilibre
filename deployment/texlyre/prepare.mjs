@@ -51,5 +51,12 @@ if (revision === '0b5ebfd3dbcd2d3647dc777e8de9cbe0692b7950') Object.assign(pkg.o
   dompurify: '3.4.17', vue: '3.5.43', 'prosemirror-view': '1.42.6',
   'source-map-js': '1.2.2', 'micromark-extension-math': {katex:'0.18.4'},
 });
+if (revision === '697759981a2a7291fdd3855ea6e09cc6ca5c7723') {
+  pkg.overrides.protobufjs = '8.8.0';
+  pkg.version = '0.14.1+utilibre.20261212.1';
+  pkg.dependencies.dompurify = '3.5.0';
+  pkg.overrides.dompurify = '3.5.0';
+  pkg.overrides.ws = '8.23.1';
+}
 writeFileSync(join(source,'package.json'),JSON.stringify(pkg,null,2)+'\n');
 console.log('Prepared pinned source; regenerate lock on a reviewed update, otherwise use the committed lock.');

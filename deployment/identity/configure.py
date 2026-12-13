@@ -15,6 +15,8 @@ tenant.impersonation = False
 return_links = [
     {"name": "Volver a Utilibre", "href": "https://utilibre.org/es/"},
     {"name": "Back to Utilibre", "href": "https://utilibre.org/en/"},
+    {"name": "Privacidad", "href": "https://utilibre.org/es/privacidad"},
+    {"name": "Privacy", "href": "https://utilibre.org/en/privacy"},
 ]
 return_urls = {link["href"] for link in return_links}
 tenant.footer_links = [

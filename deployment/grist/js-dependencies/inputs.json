@@ -1,0 +1,180 @@
+{
+  "upstreamRevision": "6dfae2fa33af6ef057b5de676afc85e6f3026fc6",
+  "base": "sha256:823d74ea092a92ea8db7bdeb0a4ef4a4896616084610dfacbc179030ee04ef7f",
+  "tag": "6dfae2f-js20261207",
+  "npm": [
+    {
+      "name": "dompurify",
+      "version": "3.5.0",
+      "integrity": "sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==",
+      "tarball": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "faa5f2bfe2814384b83d6edb4ed66812fbfdb2a654b4d59edd4b12304058ec20",
+      "registrySignatureVerified": true,
+      "dependencies": {
+        "@types/trusted-types": "^2.0.7"
+      }
+    },
+    {
+      "name": "engine.io",
+      "version": "6.6.13",
+      "integrity": "sha512-KoGsH77uceU1N1dyTEYgHTsEk9aEpwraBlzGtgph/OiCX5v3S27h/uwqKi8K2QLxWNoHDKWE/jW0bWbQrwwSmQ==",
+      "tarball": "https://registry.npmjs.org/engine.io/-/engine.io-6.6.13.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "50a920b701ec25e2e829a3dab064d3b9e15b88566681e4f1da1139854d527629",
+      "registrySignatureVerified": true,
+      "dependencies": {
+        "ws": "^8.23.0",
+        "cors": "~2.8.5",
+        "debug": "~4.4.1",
+        "cookie": "~0.7.2",
+        "accepts": "~1.3.4",
+        "@types/ws": "^8.5.12",
+        "@types/cors": "^2.8.12",
+        "@types/node": ">=10.0.0",
+        "engine.io-parser": "~5.2.1"
+      }
+    },
+    {
+      "name": "ws",
+      "version": "8.23.1",
+      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
+      "tarball": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "86236e8c3cc4fd2d136d413670efb5b105ebddfbda975f1143b8b0429d584ade",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "fast-uri",
+      "version": "3.1.9",
+      "integrity": "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==",
+      "tarball": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "4f5a67f7b61110aae7b3ad38e806627f5712f4c150bd38eb804a562e69a9ee5e",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "ip-address",
+      "version": "10.7.7",
+      "integrity": "sha512-He15rAs4jip5AEAz7XM9L+S6Y8LBMIDj6YewbYuJfmDnOCKWb+3TLOGnHFBTAIW7wpm5ohtZ+Xyo5PEaG+O2vQ==",
+      "tarball": "https://registry.npmjs.org/ip-address/-/ip-address-10.7.7.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "d27db183ade3e8200fe4e49f9a22b43cb17863deff9db8d732b34fcefdcc316a",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "basic-ftp",
+      "version": "6.2.4",
+      "integrity": "sha512-6ACKOQxSlv5xka4i03ujfncNr9qp5yZNK3u0+yUFTAU4HfG5AeztCC9+R1I9dm8oq+1vt4RZ7cIRTBrdHqL2mw==",
+      "tarball": "https://registry.npmjs.org/basic-ftp/-/basic-ftp-6.2.4.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "e0f0ffffbb7e9884c6c70dc193c4635d3cccadc93d0e69c7a4a5410d0a209975",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "colord",
+      "version": "2.9.4",
+      "integrity": "sha512-z0nTt5300AIviCn9FTEL4G2DzPkfEDfghx6Do0ZfM3u0rOINBtfw2H8lD4VXyZF/o8HTzzyiCztaG2X/+IMeZA==",
+      "tarball": "https://registry.npmjs.org/colord/-/colord-2.9.4.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "3316a7f397a88ba8e97dcfeb9e26cd1a2de8c37584ee0acd3839705ce8de1c00",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "moment",
+      "version": "2.31.0",
+      "integrity": "sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==",
+      "tarball": "https://registry.npmjs.org/moment/-/moment-2.31.0.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "efddf549c13aa7cf270f573d9c464978ab0810c0652673ae6af1189bb56ab3f8",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "morgan",
+      "version": "1.12.1",
+      "integrity": "sha512-tljKC0ex20AjO58Ob/eZ53JloycbVswbVNCHx6V6VLGzqt/w8dIynVGL0G8qVjNKwiA7sYSogCrN6QtJ82IV+g==",
+      "tarball": "https://registry.npmjs.org/morgan/-/morgan-1.12.1.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "ad86e5589b5a3e720e8462492788f7bbfd90bc712b5ecec6bd96f543e0e85232",
+      "registrySignatureVerified": true,
+      "dependencies": {
+        "depd": "~2.0.0",
+        "debug": "2.6.9",
+        "basic-auth": "~2.0.1",
+        "on-headers": "~1.1.0",
+        "on-finished": "~2.4.1"
+      }
+    },
+    {
+      "name": "qs",
+      "version": "6.16.2",
+      "integrity": "sha512-VYdnB5S7/0IeXzBacUtwNAaM6d7Y/PgYnNC7bJCI6meqA/OgnsQbZMtVW8Dt2D1PHgbHGtYmhSoEIgvt7xZ2ZA==",
+      "tarball": "https://registry.npmjs.org/qs/-/qs-6.16.2.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "e4df4beb99eb51d606a03ba3e07879ca320dffcad029edd9ae63876e0df773f2",
+      "registrySignatureVerified": true,
+      "dependencies": {
+        "side-channel": "^1.1.1",
+        "es-define-property": "^1.0.1"
+      }
+    },
+    {
+      "name": "bn.js",
+      "version": "4.12.3",
+      "integrity": "sha512-fGTi3gxV/23FTYdAoUtLYp6qySe2KE3teyZitipKNRuVYcBkoP/bB3guXN/XVKUe9mxCHXnc9C4ocyz8OmgN0g==",
+      "tarball": "https://registry.npmjs.org/bn.js/-/bn.js-4.12.3.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "1889515a3b038e6bf36d7e180fba980e2c8924f93972a4ff18e7fdee7744dec6",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "bn.js",
+      "version": "5.2.3",
+      "integrity": "sha512-EAcmnPkxpntVL+DS7bO1zhcZNvCkxqtkd0ZY53h06GNQ3DEkkGZ/gKgmDv6DdZQGj9BgfSPKtJJ7Dp1GPP8f7w==",
+      "tarball": "https://registry.npmjs.org/bn.js/-/bn.js-5.2.3.tgz",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "sha256": "5f2a124bdfb5aa2dcfd4afef299ce6422a85637f6b1aa522d715856ab202c84a",
+      "registrySignatureVerified": true,
+      "dependencies": {}
+    },
+    {
+      "name": "gopd",
+      "version": "1.2.0",
+      "integrity": "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==",
+      "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+      "tarball": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+      "registrySignatureVerified": true,
+      "sha256": "d536d0de4dd285dc1468fbb7f39334a47ee0eec9c27f9b626a6e71466c9fda82",
+      "dependencies": {}
+    },
+    {
+      "name": "es-define-property",
+      "version": "1.0.1",
+      "integrity": "sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==",
+      "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+      "tarball": "https://registry.npmjs.org/es-define-property/-/es-define-property-1.0.1.tgz",
+      "registrySignatureVerified": true,
+      "sha256": "5986b8b13121340a8b0d5c7d8f0f961aa80ef3a74515ca9cb7a78d86ed0385f7",
+      "dependencies": {}
+    }
+  ],
+  "inheritedTar": {
+    "version": "8.1.4",
+    "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.4.tgz",
+    "integrity": "sha512-ECla8hXoVFtWxeDk4vZe7841EcAwLBP+W6YqKHZ95O+GEiyw5xI94UF6fKe4jTg+fa+njyf2iaBLtpn3zzPx/g==",
+    "applicationSource": "app/server/lib/bootstrapFullEdition.ts",
+    "preservedRuntimeAdaptations": [
+      "/grist/_build/app/server/lib/bootstrapFullEdition.js",
+      "/grist/node_modules/@gristlabs/sqlite3/deps/extract.js",
+      "/grist/node_modules/node-gyp/lib/install.js"
+    ]
+  },
+  "compatibility": "Pin gopd 1.2.0 and es-define-property 1.0.1 to avoid older hoisted packages calling back into get-intrinsic during browser initialization."
+}

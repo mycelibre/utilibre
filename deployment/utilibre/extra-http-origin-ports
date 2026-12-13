@@ -1,0 +1,17 @@
+# Additional HTTP origins without an existing per-service ingress DROP.
+# Core portal/search/Redlib/FreshRSS/PrivateBin ports come from the root .env.
+# Every listener below is routed by Caddy at the exact EDGE_PROXY_IP.
+# SMTP, Mumble, TURN and media ports deliberately use separate policies.
+3191
+3194
+3195
+3197
+3198
+3199
+3200
+3204
+3205
+3207
+3208
+3209
+3250

@@ -1,0 +1,8 @@
+ARG BASE
+FROM ${BASE}
+USER root
+RUN node -e 'if(require("./node_modules/dompurify/package.json").version!=="3.4.17") process.exit(1)' && rm -rf /app/frontend/dist /app/frontend/node_modules/dompurify
+COPY --chown=1000:1000 dist/ /app/frontend/dist/
+COPY --chown=1000:1000 packages/ /app/frontend/node_modules/
+COPY --chown=1000:1000 package.json package-lock.json /app/frontend/
+USER 1000:1000

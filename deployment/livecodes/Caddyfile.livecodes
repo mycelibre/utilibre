@@ -1,0 +1,10 @@
+# Merge these two site blocks into the existing edge configuration.
+# Keep the edge's established TLS policy and disable third-party script injection.
+html.utilibre.org, html-preview.utilibre.org {
+	encode zstd gzip
+	@read method GET HEAD
+	handle @read {
+		reverse_proxy 10.10.1.43:3250
+	}
+	respond 405
+}

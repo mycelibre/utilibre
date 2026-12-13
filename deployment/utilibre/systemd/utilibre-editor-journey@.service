@@ -1,0 +1,24 @@
+[Unit]
+Description=Check the anonymous %i browser journey
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ubuntu/freetools
+Environment=PATH=/root/.nvm/versions/node/v24.22.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/env node deployment/maintenance/check-release-editors.mjs %i
+ExecStopPost=/usr/bin/env node deployment/community/editor-journey-result.mjs %i
+StateDirectory=utilibre-release-journeys
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=90s
+TimeoutStopSec=10s
+MemoryMax=1G
+CPUQuota=100%
+Nice=10
+IOSchedulingClass=idle
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK

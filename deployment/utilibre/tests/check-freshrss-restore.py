@@ -13,6 +13,9 @@ stage=Path(tempfile.mkdtemp(prefix='freshrss-restore-',dir='/opt/utilibre'))
 token=secrets.token_hex(6)
 name='utilibre-freshrss-restore-'+token
 network=name+'-net'
+# Reserve a rehearsal subnet outside Docker's exhausted automatic pools.
+# Docker rejects overlap before the rehearsal creates a live fixture.
+subnet='172.29.243.0/28'
 username='utilibrerestore'+token
 fixture={'username':username,'password':secrets.token_urlsafe(24),'feedName':'Fictional recovery feed','title':'Fictional recovery article '+token}
 fixture_file=report/'fixture.json'
@@ -35,6 +38,8 @@ def cli(container,*args):return docker('exec','-u','www-data',container,'php',*a
 
 try:
  assert shutil.disk_usage(stage).free>5*1024**3,'Retained backups must keep their disk floor'
+ docker('network','create','--internal','--subnet',subnet,network)
+ resources.append(('network',network))
  image=docker('inspect',LIVE,'--format','{{.Image}}').decode().strip()
  candidate=os.environ.get('FRESHRSS_TEST_IMAGE')
  if candidate:
@@ -67,8 +72,6 @@ echo $feed;
  cli(LIVE,'/var/www/FreshRSS/cli/delete-user.php','--user',username)
  created=False
  run('tar','-C',str(stage),'-xzf',str(snapshot/'freshrss-data.tar.gz'))
- docker('network','create','--internal',network)
- resources.append(('network',network))
  pg=name+'-db'
  docker('run','-d','--name',pg,'--network',network,'--network-alias','postgres','--memory','384m','--cpus','0.5','--pids-limit','96','--log-driver','none','--tmpfs','/var/lib/postgresql/data:rw,size=256m','-e','POSTGRES_HOST_AUTH_METHOD=trust',pgimage)
  resources.append(('container',pg))

@@ -1,0 +1,35 @@
+name: utilibre-livecodes
+services:
+  static:
+    image: utilibre-nginx-1309:f57bceee8db100e0
+    pull_policy: never
+    entrypoint: [nginx, -g, 'daemon off;']
+    restart: unless-stopped
+    user: '101:101'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.25
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 32
+    logging: {driver: none}
+    tmpfs: ['/tmp:rw,nosuid,nodev,noexec,size=8m,mode=1777']
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - /opt/utilibre/livecodes/v49-p2:/srv/livecodes:ro
+    ports:
+      - target: 8080
+        published: '3250'
+        host_ip: ${LIVECODES_BIND_IP:-127.0.0.1}
+    networks: [ingress]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, --header=Host:html.utilibre.org, http://127.0.0.1:8080/healthz]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  ingress:
+    enable_ipv6: false
+    ipam:
+      config: [{subnet: 172.29.166.0/28}]

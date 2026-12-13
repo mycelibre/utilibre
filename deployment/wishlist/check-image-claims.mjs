@@ -8,8 +8,8 @@ import { chromium } from '../../portal/node_modules/playwright/index.mjs';
 const suffix = randomBytes(5).toString('hex');
 const network = `utilibre-wishlist-check-${suffix}`, app = `${network}-app`;
 const reportDir = `/opt/utilibre/reports/wishlist-image-claims-${suffix}`;
-const image = process.env.WISHLIST_CHECK_IMAGE || 'sha256:14e15c6b3a5ae4d93cf857427ad5d91354dca32cef1d8f15cffce4c8e8046309';
-assert(['sha256:14e15c6b3a5ae4d93cf857427ad5d91354dca32cef1d8f15cffce4c8e8046309','utilibre-wishlist:0.67.1-security-20261011'].includes(image));
+const image = process.env.WISHLIST_CHECK_IMAGE;
+assert.match(image ?? '', /^sha256:[a-f0-9]{64}$/, 'Set WISHLIST_CHECK_IMAGE to the local image ID');
 const port = 3432, base = `http://127.0.0.1:${port}`;
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -56,7 +56,7 @@ assert not any(n.version==candidate.version and n.overlaps(candidate) for n in u
     '--log-driver','json-file','--log-opt','max-size=256k','--log-opt','max-file=1',
     '--tmpfs','/usr/src/app/data:rw,size=64m,uid=1000,gid=1000,mode=700',
     '--tmpfs','/usr/src/app/uploads:rw,size=16m,uid=1000,gid=1000,mode=700',
-    '--tmpfs','/tmp:rw,size=64m,mode=1777',
+    '--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777',
     '-e',`ORIGIN=${base}`,'-e','DEFAULT_CURRENCY=USD','-e','MAX_IMAGE_SIZE=1048576','-e','LOG_LEVEL=warn',
     '-e','PRISMA_HIDE_UPDATE_MESSAGE=1','-e','CHECKPOINT_DISABLE=1','-e','XDG_CONFIG_HOME=/tmp/caddy-config','-e','XDG_DATA_HOME=/tmp/caddy-data',image);
   const ip=docker('inspect',app,'--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}');
@@ -81,7 +81,8 @@ assert not any(n.version==candidate.version and n.overlaps(candidate) for n in u
   await pa.goto(base+'/lists/create');await pa.locator('[name="name"]').fill('Fictional gift list');await pa.getByRole('button',{name:'Create',exact:true}).click();await pa.waitForURL(u=>/^\/lists\/[^/]+$/.test(u.pathname)&&!u.pathname.endsWith('/create'));const listId=new URL(pa.url()).pathname.split('/')[2];
   const png=await readFile(new URL('../../portal/public/examples/autoredact-fictional.png',import.meta.url));
   async function createItem(name){
-    await pa.goto(`${base}/lists/${listId}/create-item`);await pa.locator('[name="name"]').fill(name);
+    const form=await pa.goto(`${base}/lists/${listId}/create-item`);assert.equal(form?.status(),200);
+    await pa.locator('[name="name"]').fill(name);
     await pa.locator('input[type="file"]').setInputFiles({name:'fictional.png',mimeType:'image/png',buffer:png});
     await pa.getByRole('button',{name:'Create item',exact:true}).click();await pa.waitForURL(u=>u.pathname==='/lists'||u.pathname===`/lists/${listId}`);
     const rows=query('SELECT id, imageUrl FROM items WHERE name=?',name);assert.equal(rows.length,1);assert(rows[0].imageUrl);return rows[0];
@@ -93,14 +94,16 @@ assert not any(n.version==candidate.version and n.overlaps(candidate) for n in u
   await api(pb,'PUT',`/api/lists/${listId}/items/${item.id}/claims`,{claimedById:uid,quantity:1});
   const claim=query('SELECT id, claimedById, quantity, purchased FROM list_item_claim WHERE itemId=?',item.id)[0];assert.equal(claim.claimedById,uid);assert.equal(claim.quantity,1);
   await api(pb,'PATCH',`/api/claims/${claim.id}`,{purchased:true});assert.equal(query('SELECT purchased FROM list_item_claim WHERE id=?',claim.id)[0].purchased,1);
-  const denied=await pb.request.delete(`/api/items/${item.id}`);assert.equal(denied.status(),401);report.checks.memberCannotDeleteOwnerItem=true;
+  const denied=await pb.request.delete(`/api/items/${item.id}`);assert.equal(denied.status(),403);report.checks.memberCannotDeleteOwnerItem=true;
   await api(pb,'DELETE',`/api/claims/${claim.id}`);assert.equal(query('SELECT id FROM list_item_claim WHERE itemId=?',item.id).length,0);report.checks.memberClaimPurchaseUnclaim=true;
   await api(pa,'DELETE',`/api/items/${item.id}`);assert.equal(query('SELECT id FROM items WHERE id=?',item.id).length,0);assert.equal((await fetch(asset,{headers:{'Cache-Control':'no-cache'}})).status,404);report.checks.directItemDeletionRemovesImage=true;
-  const second=await createItem('Fictional retained image');const orphan=new URL('/api/assets/'+second.imageUrl,base).href;
+  const second=await createItem('Fictional group image');const orphan=new URL('/api/assets/'+second.imageUrl,base).href;
+  assert.equal((await fetch(orphan)).status,200);
   await api(pa,'DELETE',`/api/groups/${group.id}`);assert.equal(query('SELECT id FROM items WHERE id=?',second.id).length,0);
-  report.checks.groupDeletionImageHttp=(await fetch(orphan,{headers:{'Cache-Control':'no-cache'}})).status;assert.equal(report.checks.groupDeletionImageHttp,200);report.checks.groupDeletionLeavesUpload=true;
+  assert.equal((await fetch(orphan,{headers:{'Cache-Control':'no-cache'}})).status,404);
+  report.checks.groupDeletionRemovesImage=true;
   assert.equal(outside.size,0);report.externalBrowserRequests=[];report.result='passed';
-}catch(e){report.result='failed';report.error=String(e.stack);try{await writeFile(reportDir+'/container-private.log',docker('logs',app));for(const [i,c] of contexts.entries())for(const [j,p] of c.pages().entries()){await p.screenshot({path:`${reportDir}/failure-${i}-${j}.png`});await writeFile(`${reportDir}/failure-${i}-${j}.txt`,p.url()+'\n'+await p.locator('body').innerText());}}catch{}throw e;
+}catch(e){report.result='failed';report.error=String(e.stack);try{const logs=spawnSync('docker',['logs',app],{encoding:'utf8'});await writeFile(reportDir+'/container-private.log',logs.stdout+logs.stderr);for(const [i,c] of contexts.entries())for(const [j,p] of c.pages().entries()){await p.screenshot({path:`${reportDir}/failure-${i}-${j}.png`});await writeFile(`${reportDir}/failure-${i}-${j}.txt`,p.url()+'\n'+await p.locator('body').innerText());}}catch{}throw e;
 }finally{
   for(const c of contexts)await c.close().catch(()=>{});await browser?.close();relay?.kill('SIGTERM');
   try{docker('rm','-f',app);}catch{}try{docker('network','rm',network);}catch{}

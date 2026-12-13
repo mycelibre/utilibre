@@ -1,0 +1,66 @@
+{
+  "resolvedSelectors": [
+    "bluebird@~3.7.2",
+    "fs-extra@11.3.1",
+    "node-int64@^0.4.0",
+    "unzipper@0.12.5",
+    "unzipper@^0.10.11"
+  ],
+  "remainingSelectorsUnchanged": true,
+  "packages": {
+    "fs-extra": {
+      "version": "11.3.1",
+      "path": "fs-extra-11.3.1.tgz",
+      "sha256": "097e56cc24c5f2714e6b35a39dee068051a4a81629332abc9454e5627625fcf5",
+      "integrity": "sha512-eXvGGwZ5CL17ZSwHWd3bbgk7UUpF6IFHtP57NYYakPvHOs8GDgDe5KJI36jIJzDkJ6eJjuzRA8eBQb6SkKue0g==",
+      "npmSignatureKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "registryURL": "https://registry.npmjs.org/fs-extra/-/fs-extra-11.3.1.tgz",
+      "gitHead": "5e62bb79e6a0305033e69422101ecc8494b53a54"
+    },
+    "jsonfile": {
+      "version": "6.2.0",
+      "path": "jsonfile-6.2.0.tgz",
+      "sha256": "9002cee776ffa4b6c6c0c970f59194a70a93ea081fb55c523a499b042094932e",
+      "integrity": "sha512-FGuPw30AdOIUTRMC2OMRtQV+jkVj2cfPqSeWXv1NEAJ1qZ5zb1X6z1mFhbfOB/iy3ssJCD+3KuZ8r8C3uVFlAg==",
+      "npmSignatureKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "registryURL": "https://registry.npmjs.org/jsonfile/-/jsonfile-6.2.0.tgz",
+      "gitHead": "674dbeba851b24ad412c0d1fffbc172a6707f8da"
+    },
+    "node-int64": {
+      "version": "0.4.0",
+      "path": "node-int64-0.4.0.tgz",
+      "sha256": "2502628937c895945e2ceea48ff453c4812b35c2a270a4efb93ff77a8c0f2257",
+      "integrity": "sha512-O5lz91xSOeoXP6DulyHfllpq+Eg00MWitZIbtPfoSEvqIHdl5gfcY6hYzDWnj0qD5tz52PI08u9qUvSVeUBeHw==",
+      "npmSignatureKeyId": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+      "registryURL": "https://registry.npmjs.org/node-int64/-/node-int64-0.4.0.tgz",
+      "gitHead": "c1567475712cb1cfe100c96813c2a2a92e2b42ce"
+    },
+    "universalify": {
+      "version": "2.0.1",
+      "path": "universalify-2.0.1.tgz",
+      "sha256": "7d07313bb61836a12f0ba5485e67673334a3ee955e7aefb3c4b3fc5a1b7b7865",
+      "integrity": "sha512-gptHNQghINnc/vTGIk0SOFGFNXw7JVrlRUtConJRlvaw6DuX0wO5Jeko9sWrMBhh+PsYAZ7oXAiOnf/UKogyiw==",
+      "npmSignatureKeyId": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+      "registryURL": "https://registry.npmjs.org/universalify/-/universalify-2.0.1.tgz",
+      "gitHead": "dc17e0e00fb39c8d52e97ce77e494cdadfa8d19c"
+    },
+    "unzipper": {
+      "version": "0.12.5",
+      "path": "unzipper-0.12.5.tgz",
+      "sha256": "aa90035d479c5ac39b10eda8da7791f2ccb227315308a71dc19643fcbfec4a85",
+      "integrity": "sha512-tXYOi9R57Uj/2Z25SOs5RRSzq886MBQj2gY8dPL+xl/kv6s6SvByoKfAtvfVeEuhntWDgjd2o9p2lb4TVPAz0A==",
+      "npmSignatureKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "registryURL": "https://registry.npmjs.org/unzipper/-/unzipper-0.12.5.tgz",
+      "gitHead": "aaf77f0c7b4d29af500b0aa9c0e2aa2ade0a2618"
+    }
+  },
+  "manifestSHA256": "0f43578ae9553a6dd5fd118988f929412573ba29e047527930850212983bf0f5",
+  "lockSHA256": "480872db8ce84447cccb6749494a6e5f3e7e6ef4a2af19fe9e5192a805f17848",
+  "baseImage": "sha256:1e9a9e81b6b4abe27f1ab77fd32feba9053ef42772230ab3eaf11b53848a3d82",
+  "advisory": "https://github.com/advisories/GHSA-2756-j7rr-9464",
+  "upstreamPatchCommit": "dd164d828787396d3b657ec08291dac885c11c87",
+  "updatedRuntimeFiles": {
+    "lib/extract.js": "45894edaa4fb188ed5696501f4618f7187fa3cd4d35ffc79a0987c5132954a02",
+    "lib/Open/directory.js": "47c63bcd159d1facc02375aec9916bfee1a3ebfd3ae5338e10f6db2846a16645"
+  }
+}

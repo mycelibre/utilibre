@@ -11,6 +11,8 @@ WorkingDirectory=/home/ubuntu/freetools
 Environment=PATH=/root/.nvm/versions/node/v24.22.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=TRIVY_DISABLE_TELEMETRY=true
 Environment=TRIVY_SKIP_VERSION_CHECK=true
+# Trivy unpacks database updates in temporary files larger than the unit's RAM limit.
+Environment=TMPDIR=/var/tmp
 ExecStart=/usr/bin/flock -n /run/utilibre-security-review.lock /usr/bin/env node deployment/maintenance/security-review.mjs
 # Keep the conservative ledger current even when coverage is incomplete and
 # the scanner deliberately exits nonzero. The scanner failure remains visible.
@@ -21,6 +23,8 @@ CacheDirectory=utilibre-security
 CacheDirectoryMode=0700
 UMask=0077
 TimeoutStartSec=3h
+# ExecStopPost verifies conditional reviews before publishing the fleet queue.
+TimeoutStopSec=10min
 MemoryMax=2G
 CPUQuota=75%
 Nice=15

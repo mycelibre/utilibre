@@ -8,6 +8,7 @@ RUN npm install --global npm@11.19.1 --no-audit --no-fund
 WORKDIR /app
 
 COPY server/package.json server/package-lock.json ./
+COPY server/vendor/glob-cli-14.0.9.tgz ./vendor/glob-cli-14.0.9.tgz
 
 RUN npm ci --omit=dev --no-audit --no-fund
 

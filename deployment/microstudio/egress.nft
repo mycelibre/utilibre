@@ -1,0 +1,26 @@
+table inet utilibre_microstudio
+flush table inet utilibre_microstudio
+
+table inet utilibre_microstudio {
+    chain origin {
+        type filter hook prerouting priority -110; policy accept;
+        iifname "eth0" ip saddr 10.10.1.3 ip daddr 10.10.1.43 tcp dport 3251 counter accept
+        ip daddr 10.10.1.43 tcp dport 3251 counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority -5; policy accept;
+        iifname "br-microstudio" ct state established,related accept
+        iifname "br-microstudio" ip daddr 10.10.1.20 tcp dport 26 counter accept
+        iifname "br-microstudio" counter drop
+        oifname "br-microstudio" ct state established,related accept
+        iifname "eth0" oifname "br-microstudio" ip saddr 10.10.1.3 tcp dport 8080 ct original ip daddr 10.10.1.43 ct original proto-dst 3251 counter accept
+        oifname "br-microstudio" counter drop
+    }
+
+    chain host_input {
+        type filter hook input priority -5; policy accept;
+        iifname "br-microstudio" ct state established,related accept
+        iifname "br-microstudio" counter drop
+    }
+}

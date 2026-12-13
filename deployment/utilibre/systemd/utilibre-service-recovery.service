@@ -1,0 +1,21 @@
+[Unit]
+Description=Check public release health and recover confirmed MicroStudio crashes
+After=network-online.target docker.service
+Wants=utilibre-editor-journey@microstudio.service utilibre-editor-journey@graphite.service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/home/ubuntu/freetools
+Environment=PATH=/root/.nvm/versions/node/v24.22.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/env node deployment/community/service-recovery.mjs --recover
+StateDirectory=utilibre-service-recovery
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=90s
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/utilibre-service-recovery
+NoNewPrivileges=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK

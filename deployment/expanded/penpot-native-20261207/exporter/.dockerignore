@@ -1,0 +1,4 @@
+*
+!packages
+!packages/*.deb
+!packages/SHA256SUMS

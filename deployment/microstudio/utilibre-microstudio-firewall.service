@@ -1,0 +1,11 @@
+[Unit]
+Description=Utilibre microStudio private network egress
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/utilibre/microstudio-egress.nft
+
+[Install]
+WantedBy=docker.service

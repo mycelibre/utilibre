@@ -1,0 +1,57 @@
+name: utilibre-microstudio
+
+services:
+  gateway:
+    image: utilibre-nginx-1309:f57bceee8db100e0
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: [nginx, -g, 'daemon off;']
+    user: '101:101'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777']
+    logging: {driver: none}
+    mem_limit: 96m
+    pids_limit: 32
+    ports:
+      - '127.0.0.1:3251:8080'
+      - '10.10.1.43:3251:8080'
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    dns: [127.0.0.1]
+    networks: [private]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, '--header=Host: microstudio.utilibre.org', 'http://127.0.0.1:8080/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  app:
+    image: utilibre-microstudio:c78dd0c-20261206
+    pull_policy: never
+    restart: unless-stopped
+    user: '1000:1000'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777']
+    logging: {driver: none}
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 128
+    stop_grace_period: 20s
+    network_mode: service:gateway
+    volumes:
+      - /var/lib/utilibre-microstudio:/state
+
+networks:
+  private:
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.name: br-microstudio
+    ipam:
+      config:
+        - subnet: 172.29.167.0/28

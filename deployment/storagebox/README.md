@@ -50,8 +50,8 @@ home is already that directory, so its repository URI is
 `sftp:utilibre-storagebox:.`. Do not append the directory again, initialize the
 share root, reinitialize the existing repository, or synchronize with `--delete`.
 
-Components: Restic **0.19.1**, rebuilt with reviewed dependency updates and
-Go 1.27.3, native OpenSSH SFTP, and small setup/command wrappers. The backup
+Components: Restic **0.20.0**, rebuilt with reviewed dependency updates and
+Go 1.27.5, native OpenSSH SFTP, and small setup/command wrappers. The backup
 wrapper selects `/opt/utilibre/maintenance/bin/restic` explicitly. Debian's
 0.18.0 package remains installed for rollback; an unqualified `restic` command
 can still select that older binary. Upstream Restic is BSD-2-Clause.

@@ -1,0 +1,7 @@
+{
+  "source": "https://github.com/ellite/candlr",
+  "revision": "e6f7b2c80bb638ae868df218a249cf645bb29031",
+  "base": "sha256:088f23bc8d680d722a24d66affd9e70e1fab091273cb59e8dbebc6a07a44f425",
+  "image": "sha256:ded8c2275c736921242751e20af457e471197466ccb526fb3213aeba4a5b9880",
+  "browserDependency": "dompurify@3.5.0"
+}

@@ -1,0 +1,17 @@
+FROM utilibre-crypto-gathio-gathio:20261122
+
+USER root
+RUN --mount=type=bind,source=apks,target=/apks \
+    set -eu; \
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24; \
+    cd /apks; \
+    printf '%s  %s\n' \
+      '4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817' libcrypto3-3.5.10-r0.apk \
+      'f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4' libssl3-3.5.10-r0.apk \
+      | sha256sum -c -; \
+    apk verify libcrypto3-3.5.10-r0.apk libssl3-3.5.10-r0.apk; \
+    apk add --upgrade --no-cache --no-network --repositories-file /dev/null \
+      ./libcrypto3-3.5.10-r0.apk ./libssl3-3.5.10-r0.apk; \
+    test -L /usr/local/bin/npm; test -L /usr/local/bin/npx; \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+USER 1000:1000

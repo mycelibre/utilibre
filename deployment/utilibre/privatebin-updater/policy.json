@@ -1,22 +1,7 @@
 {
-  "schemaVersion": 1,
+  "applicationAdvisorySnapshotSha256": "497b11bc556f99e68f15fd4be393ba4852a6ddbd904eae6a9ff573797937e529",
   "approved": true,
-  "family": "2.1",
-  "minimum": "2.1.1",
-  "runtimeImage": "sha256:d360df3837aea0fdbc1d75f30ccc52628f8b9655809e70c4a5e88f10affaed8a",
   "bootstrapVersion": "2.1.0",
-  "maxDatabaseAgeHours": 48,
-  "minimumFreeGiB": 8,
-  "scannerVersion": "0.76.2",
-  "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
-  "templatePatchSha256": "bc377f92d0b4aba939a2192726bb85b59b1787720ec148318bb2ebfd88219b7e",
-  "sourceContracts": {
-    "composer.json": "3b4f7026604ab0af724f603a6a7b73552134a002d9ada718f58599a736002652",
-    "composer.lock": "23386871430c62879f39cb1ab63cfbb726e0835a5983c200f77afeea486a8eec",
-    "cfg/conf.sample.php": "a7bc94662f89b498b05782909d9313ef59c4b0bcde9dbb8a514d17e0751f92c8",
-    "index.php": "cec741d36c684e06ce297fce222eeca301fa5733252f6036f3bcf43f67a7d9c3",
-    "LICENSE.md": "79de94595d0db318be011b595c59c7903ff95c983d8d82c4b03ba3ebc5c3c819"
-  },
   "configHashes": {
     "brand/apple-touch-icon-180.png": "764bd21caf56ef4ef58894727a47b44e4f4d4facde924f63471ea5b0d75988b9",
     "brand/favicon-48.png": "3dd6762c28d57dfc33103548874b17aaa115a078ea285dccfc31bceac21365d8",
@@ -32,47 +17,62 @@
     "uploads-pool.conf": "502a05f3558f3c0efbe455ebee97db99372305a596ef837c4fe0f213a38b0dd6",
     "uploads.ini": "946ebc1b94b1d03dc969de98baa8102f2411960a9c7abc179c0e0271e01819b8"
   },
-  "scope": "PrivateBin application-only stable 2.1.x; unchanged runtime, dependencies, config contract; exact template patch and isolated regressions required. No migrations, data copy, notification or other service activation.",
-  "applicationAdvisorySnapshotSha256": "497b11bc556f99e68f15fd4be393ba4852a6ddbd904eae6a9ff573797937e529",
+  "family": "2.1",
+  "maxDatabaseAgeHours": 48,
+  "minimum": "2.1.1",
+  "minimumFreeGiB": 8,
   "reviewedRuntimeTransition": {
     "approved": true,
-    "previousImage": "sha256:f9c49c1da111096408a0d9e6ef7d82bd56f43fe9191e4218b2bc7cfe3cf9cb87",
-    "image": "sha256:d360df3837aea0fdbc1d75f30ccc52628f8b9655809e70c4a5e88f10affaed8a",
-    "version": "2.1.1",
-    "revision": "802b834509628a94a376112ea6561914741d649e",
     "archiveSha256": "5b8e6600b03b2a0cd945de1508a636eeb43390afb6ccbba9712b1c4cd44aa5f0",
-    "deployedAt": "2026-11-22T06:54:28.060Z",
-    "purpose": "Tested libxml2 vendor update; identical PrivateBin 2.1.1 source, privacy configuration, upload guard and template. Reconciliation only.",
-    "payloadHashes": {
-      "/usr/share/doc/privatebin/utilibre-release.json": "7de3b0e0b7906312c6e463d19ec407e92f749d1439bde4452f19757962e59aa7",
-      "/srv/tpl/bootstrap5-utilibre.php": "0f89c81214cc605ece521188200b020aa55343c2d2b9901c79a8df2b0cd22b16",
-      "/srv/lib/Controller.php": "854be44d1cc07d837fcc397f1c21a24ffe80c012cbab8f7e403446988f51da5c"
-    },
+    "deployedAt": "2026-12-12T02:59:13.808390+00:00",
     "evidence": {
-      "native": {
-        "path": "security-20261122/xml-successor/images/privatebin/application.json",
-        "sha256": "805a746c85e4fcdaa88a6bc9edd273e7acfccefe2ee7abbf7fb877f16a62a3c2"
-      },
       "deployment": {
-        "path": "security-20261122/xml-successor/images/release.json",
-        "sha256": "e081f16e47707d464b36a1d7fec0f07f14b62b4234a8660353be2b4a9304ab44"
+        "path": "privatebin-runtime-20261212-TEBb1zQH/deployment.json",
+        "sha256": "865d831caae5ee039f2db9d5acfd2bc58d3538202eb7cfa9a589b8f8e124df84"
+      },
+      "native": {
+        "path": "privatebin-runtime-20261212-TEBb1zQH/native.json",
+        "sha256": "91778dbe7f3819256e49373292f8dc353879f30afe1a86f2fe71bdccf8f4ee60"
       },
       "runtimeBuild": {
-        "path": "security-20261122/xml-successor/images/privatebin/build.json",
-        "sha256": "bee8cbacdcbc25c42c546103d33c0e048faeffac86473be6ebf1d9b0d6aa83a4"
+        "path": "privatebin-runtime-20261212-TEBb1zQH/signed.json",
+        "sha256": "2f2fc895ffa84030a1cde0b86978efd2c2a592c202c28f4b53b267b4f50e55a1"
       },
       "runtimeConsumer": {
-        "path": "security-20261122/xml-successor/images/privatebin/consumer.json",
-        "sha256": "b2f8e00613afeb9f5b94585efccb4d94e6a5a3cfefb06f93bdd8df29b937ab44"
+        "path": "privatebin-runtime-20261212-TEBb1zQH/runtime-consumer.json",
+        "sha256": "c940a469d37ef0ceaf8616cb3e1e84aefa32a91d23e4f0e0b8e046cac29761b2"
       },
       "runtimeScan": {
-        "path": "security-20261122/xml-successor/images/privatebin/scan-gate.json",
-        "sha256": "53dafdbf0dc7b4c10f72cfff7fb3814cd24f9bcce40e4eafdb057f90b3bcb8aa"
+        "path": "privatebin-runtime-20261212-TEBb1zQH/scan-diff.json",
+        "sha256": "de9a26e4b446572b3cf614b0aec3c9bcb4516f7fd5a0a42953dabf819a1d345c"
       },
       "sourceReplay": {
-        "path": "security-20261122/xml-successor/images/privatebin/scope.json",
-        "sha256": "e96857a2f79e5c0577748f6b222cf2cf69c56cbf77fa6bf0d7af95c4cf529403"
+        "path": "privatebin-runtime-20261212-TEBb1zQH/source-replay.json",
+        "sha256": "0189b741681b74a88f8cdae1169a0e06c8f2529e9b608a87c975d30171754b15"
       }
-    }
-  }
+    },
+    "image": "sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9",
+    "payloadHashes": {
+      "/srv/lib/Controller.php": "854be44d1cc07d837fcc397f1c21a24ffe80c012cbab8f7e403446988f51da5c",
+      "/srv/tpl/bootstrap5-utilibre.php": "0f89c81214cc605ece521188200b020aa55343c2d2b9901c79a8df2b0cd22b16",
+      "/usr/share/doc/privatebin/utilibre-release.json": "7de3b0e0b7906312c6e463d19ec407e92f749d1439bde4452f19757962e59aa7"
+    },
+    "previousImage": "sha256:501307362705d33441a68c9edd1fabb86830427f534d1f63d3040055f17cdaf9",
+    "purpose": "Signed Alpine BusyBox packages and authenticated Symfony filesystem update on PrivateBin 2.1.1.",
+    "revision": "802b834509628a94a376112ea6561914741d649e",
+    "version": "2.1.1"
+  },
+  "runtimeImage": "sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9",
+  "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+  "scannerVersion": "0.76.2",
+  "schemaVersion": 1,
+  "scope": "PrivateBin application-only stable 2.1.x; unchanged runtime, dependencies, config contract; exact template patch and isolated regressions required. No migrations, data copy, notification or other service activation.",
+  "sourceContracts": {
+    "LICENSE.md": "79de94595d0db318be011b595c59c7903ff95c983d8d82c4b03ba3ebc5c3c819",
+    "cfg/conf.sample.php": "a7bc94662f89b498b05782909d9313ef59c4b0bcde9dbb8a514d17e0751f92c8",
+    "composer.json": "3b4f7026604ab0af724f603a6a7b73552134a002d9ada718f58599a736002652",
+    "composer.lock": "23386871430c62879f39cb1ab63cfbb726e0835a5983c200f77afeea486a8eec",
+    "index.php": "cec741d36c684e06ce297fce222eeca301fa5733252f6036f3bcf43f67a7d9c3"
+  },
+  "templatePatchSha256": "bc377f92d0b4aba939a2192726bb85b59b1787720ec148318bb2ebfd88219b7e"
 }

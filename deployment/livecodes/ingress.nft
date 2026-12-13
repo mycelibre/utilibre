@@ -1,0 +1,12 @@
+# Match the published address before Docker rewrites the destination.
+table inet utilibre_livecodes
+flush table inet utilibre_livecodes
+
+table inet utilibre_livecodes {
+    chain origin {
+        type filter hook prerouting priority -110; policy accept;
+        iifname "eth0" ip saddr 10.10.1.3 ip daddr 10.10.1.43 tcp dport 3250 counter accept
+        ip daddr 10.10.1.43 tcp dport 3250 counter drop
+        ip daddr 172.29.166.0/28 tcp dport 8080 counter drop
+    }
+}

@@ -21,5 +21,6 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/home/ubuntu/freetools/.env /home/ubuntu/freetools /var/lib/utilibre-maintenance/redlib-update
+ReadWritePaths=/opt/utilibre/update-public/redlib
 MemoryMax=5G
 CPUQuota=200%

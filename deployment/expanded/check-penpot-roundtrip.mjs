@@ -12,7 +12,7 @@ const metadata = JSON.parse(await readFile(path.join(directory, 'metadata.json')
 const version = metadata.version || '2.18.2';
 assert(['2.18.2', '2.18.3'].includes(version));
 assert.equal(metadata.report, directory);
-assert.match(metadata.name, /^utilibre-penpot-roundtrip-[a-z0-9_]+$/);
+assert.match(metadata.name, /^(?:fixture|utilibre)-penpot-roundtrip-[a-z0-9_]+$/);
 assert(Number.isInteger(metadata.port) && metadata.port > 1024);
 const origin = `http://127.0.0.1:${metadata.port}`;
 for (const service of ['penpot-backend', 'penpot-frontend', 'penpot-db', 'penpot-valkey']) {

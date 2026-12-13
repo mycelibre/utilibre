@@ -1,0 +1,11 @@
+--- a/app/server/lib/bootstrapFullEdition.ts
++++ b/app/server/lib/bootstrapFullEdition.ts
+@@ -376,7 +376,7 @@
+     // Extract into a staging dir first...
+     await fse.remove(stagingDir);
+     await fse.mkdirp(stagingDir);
+-    await tar.x({ file: tarball, cwd: stagingDir });
++    await tar.extract({ file: tarball, cwd: stagingDir });
+     await fse.writeFile(path.join(stagingDir, STAMP_FILE), identity);
+ 
+     // Then swap into place, discarding any previous extensions.

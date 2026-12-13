@@ -1,0 +1,36 @@
+{
+  "release": {
+    "url": "https://github.com/live-codes/livecodes/releases/download/v49/livecodes-v49.tar.gz",
+    "sha256": "e8ede45a372217283222f68ec0f0234d6d73524add88bb0b7a547f70d9fe9864"
+  },
+  "source": {
+    "url": "https://codeload.github.com/live-codes/livecodes/tar.gz/69260cf27c9b34fdfafb29499c7324a5b404d145",
+    "sha256": "f946a0513fd10c33f0f2ec00b57c47d480aeb287963dc735d90e540ccb2c9012"
+  },
+  "sandbox": {
+    "url": "https://codeload.github.com/live-codes/livecodes-sandbox/tar.gz/32c34b559bf33b342c83292978a49f9841542c10",
+    "sha256": "a6d4bc2528e5b4f3acee0a77ab022e10e8baff5d6fea4509456167824f462fcf"
+  },
+  "packages": {
+    "es-module-shims@1.10.0": {
+      "url": "https://registry.npmjs.org/es-module-shims/-/es-module-shims-1.10.0.tgz",
+      "sha256": "e8853d9c26b04d1ef59c79d4f777aec512c7cf77b63e9abf671b0b28a498f60d",
+      "files": ["dist/es-module-shims.js"]
+    },
+    "prism-themes@1.9.0": {
+      "url": "https://registry.npmjs.org/prism-themes/-/prism-themes-1.9.0.tgz",
+      "sha256": "120079d1d0edab0028319fa5ce24e8e61ac526ae07e4b4a67d3f3c66e53564e7",
+      "files": ["themes/prism-vsc-dark-plus.css", "themes/prism-vs.css", "themes/prism-solarized-dark-atom.css", "themes/prism-nord.css"]
+    },
+    "fscreen@1.2.0": {
+      "url": "https://registry.npmjs.org/fscreen/-/fscreen-1.2.0.tgz",
+      "sha256": "3c79f6a46d7370f1ce16563f8a6685ac1642c05d863a62362144fac1f4d6c7ad",
+      "files": ["dist/fscreen.esm.js"]
+    },
+    "@snackbar/core@1.7.0": {
+      "url": "https://registry.npmjs.org/@snackbar/core/-/core-1.7.0.tgz",
+      "sha256": "0f8c6f8fd2670575cd45cf4ca56d7df68867893945915bca44aee96b339859ca",
+      "files": ["dist/snackbar.css"]
+    }
+  }
+}

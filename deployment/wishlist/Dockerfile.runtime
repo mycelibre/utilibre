@@ -1,0 +1,19 @@
+ARG APP_IMAGE=utilibre-wishlist:0.70.0-app-p3
+ARG CADDY_IMAGE=utilibre-maintenance-wishlist-app:pam-20261128
+FROM ${CADDY_IMAGE} AS caddy
+FROM ${APP_IMAGE}
+
+# Keep the patched production Caddy binary when changing the Wishlist app.
+COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
+RUN echo '9f66b55a7c88ca99fed65c6dc03b7aa12dac8bccd77a7e688ecf93f23695e4c2  /usr/bin/caddy' | sha256sum -c -
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends upgrade \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+# The runtime and migration scripts use the pinned pnpm from Corepack.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+COPY entrypoint.sh /usr/local/bin/wishlist-entrypoint
+LABEL org.opencontainers.image.version="0.70.0" \
+      org.opencontainers.image.revision="571cd3f7c2a806a21ea25ab92040d5ff4eca4cb5"
+USER 1000:1000
+ENTRYPOINT ["sh", "/usr/local/bin/wishlist-entrypoint"]

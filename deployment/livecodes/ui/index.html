@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML editor with live preview · Utilibre</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script type="module" src="/editor-v49-p2.js"></script>
+</head>
+<body>
+  <header>
+    <div class="heading">
+      <h1>HTML editor</h1>
+      <a href="https://utilibre.org/en/guides/html-editor">Utilibre guide</a>
+      <a href="/es/" hreflang="es" lang="es">Español</a>
+    </div>
+    <div class="actions">
+      <button id="open" disabled>Open HTML file</button>
+      <input id="file" type="file" accept=".html,.htm,text/html" hidden>
+      <button id="download" disabled>Download HTML</button>
+    </div>
+  </header>
+  <p id="status" role="status">Loading LiveCodes…</p>
+  <main id="playground" aria-label="LiveCodes editor and preview"></main>
+  <footer><a href="https://github.com/live-codes/livecodes/tree/69260cf27c9b34fdfafb29499c7324a5b404d145">LiveCodes v49</a> · <a href="/licenses/">License notices</a></footer>
+</body>
+</html>

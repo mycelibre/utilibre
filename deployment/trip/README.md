@@ -89,8 +89,23 @@ in a disconnected disposable container using a marked fictional snapshot.
 
 ## Verification and cleanup
 
-Evidence is in `docs/trip-review-2026-10-09.md` and private operational reports.
-The later `docs/trip-rendering-2026-10-09.md` records the public desktop/mobile
+### Map display follow-up — 10 October 2026
+
+The owner confirmed that the map displays in a fresh Chromium Incognito session;
+the Russian text is in map labels, not TRIP's menus. The installed layer remains
+the standard `tile.openstreetmap.org/{z}/{x}/{y}.png` raster map. Its place names
+are already rendered into the images, generally in the location's local language;
+TRIP's interface language cannot translate them. This matches
+[OpenStreetMap's naming explanation](https://blog.openstreetmap.org/2026/09/13/whats-in-a-name-naming-things-in-openstreetmap/).
+Russian labels in a Russian-speaking region are not by themselves a localization
+failure. If labels are unexpected for the actual region, request a sanitized
+screenshot rather than inspecting the member's saved trips or guessing a cause.
+No alternate provider, tracking resource, tile cache or new map renderer was
+introduced. A consistently English/Spanish basemap would need a separately
+reviewed layer; app-language changes alone do not provide it.
+
+Evidence is in `docs/records/trip-review-2026-10-09.md` and private operational reports.
+The later `docs/records/trip-rendering-2026-10-09.md` records the public desktop/mobile
 regression, narrow fix, real tile view and native service-worker update check.
 The native scripts cover MFA/OIDC, two-user isolation, sharing/revocation, PDF
 limits, ZIP scope/import, ownership/rendering regressions, egress, rate limits,

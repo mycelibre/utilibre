@@ -1,0 +1,59 @@
+ARG BACKEND_BASE=utilibre-penpot-backend:2.19.5-runtime-20261207
+ARG EXPORTER_BASE=utilibre-penpot-exporter:2.19.5-runtime-20261207
+ARG FRONTEND_BASE=utilibre-penpot-frontend:2.19.5-security-20261205
+
+FROM ${BACKEND_BASE} AS backend
+USER root
+RUN set -eu; \
+    test "$(sha256sum /usr/lib/x86_64-linux-gnu/libc.so.6 | cut -d ' ' -f1)" = cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662; \
+    for soname in libc.so.6 libm.so.6; do \
+        test -f "/opt/imagick/lib/deps/$soname"; \
+        ln -sfn "/usr/lib/x86_64-linux-gnu/$soname" "/opt/imagick/lib/deps/$soname"; \
+    done
+USER 1001:1001
+
+FROM ${EXPORTER_BASE} AS exporter
+USER root
+RUN --mount=type=bind,source=packages,target=/packages,readonly \
+    set -eu; \
+    test "$(sha256sum /usr/lib/x86_64-linux-gnu/libc.so.6 | cut -d ' ' -f1)" = 0852e67fbfcadf47c18a2f12c5ca6849a707ed2c02066e8b5e88aacd224c57d1; \
+    test "$(sha256sum /usr/lib/x86_64-linux-gnu/libcrypto.so.3 | cut -d ' ' -f1)" = 95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab; \
+    cd /packages; \
+    printf '%s  %s\n' \
+        a39497f1985034a419420888f3547a0c25c4d6484b7269ed9a9a0ebe9991b165 libc6_2.41-12+deb13u5+dhi1_amd64.deb \
+        de14536109a4ce50343e20d77e84ca6ea782f19f9d2c8e1a9796c486c40ea707 libc-bin_2.41-12+deb13u5+dhi1_amd64.deb \
+        00716dc320bd80ec04c4487098e1ba483a03aac5f1511b87d02990760a10febb libc-l10n_2.41-12+deb13u5+dhi1_all.deb \
+        389230a600c1aa0a73bbb748177e8dddd68930c3f6cea02b55b3ed48541f84b7 locales_2.41-12+deb13u5+dhi1_all.deb \
+        | sha256sum --check --strict; \
+    DEBIAN_FRONTEND=noninteractive dpkg --force-confold -i \
+        /packages/libc6_2.41-12+deb13u5+dhi1_amd64.deb \
+        /packages/libc-bin_2.41-12+deb13u5+dhi1_amd64.deb \
+        /packages/libc-l10n_2.41-12+deb13u5+dhi1_all.deb \
+        /packages/locales_2.41-12+deb13u5+dhi1_all.deb; \
+    test -z "$(dpkg --audit)"; \
+    for soname in libc.so.6 libm.so.6 libcrypto.so.3; do \
+        test -f "/opt/imagick/lib/deps/$soname"; \
+        ln -sfn "/usr/lib/x86_64-linux-gnu/$soname" "/opt/imagick/lib/deps/$soname"; \
+    done
+USER penpot:penpot
+
+FROM ${FRONTEND_BASE} AS frontend
+USER root
+RUN --mount=type=bind,source=packages,target=/packages,readonly \
+    set -eu; \
+    cd /packages; \
+    printf '%s  %s\n' \
+        a39497f1985034a419420888f3547a0c25c4d6484b7269ed9a9a0ebe9991b165 libc6_2.41-12+deb13u5+dhi1_amd64.deb \
+        de14536109a4ce50343e20d77e84ca6ea782f19f9d2c8e1a9796c486c40ea707 libc-bin_2.41-12+deb13u5+dhi1_amd64.deb \
+        0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031 libssl3t64_3.5.10-1~deb13u1_amd64.deb \
+        15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb \
+        e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890 openssl_3.5.10-1~deb13u1_amd64.deb \
+        | sha256sum --check --strict; \
+    DEBIAN_FRONTEND=noninteractive dpkg --force-confold -i \
+        /packages/libc6_2.41-12+deb13u5+dhi1_amd64.deb \
+        /packages/libc-bin_2.41-12+deb13u5+dhi1_amd64.deb \
+        ./libssl3t64_3.5.10-1~deb13u1_amd64.deb \
+        ./openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb \
+        ./openssl_3.5.10-1~deb13u1_amd64.deb; \
+    test -z "$(dpkg --audit)"
+USER penpot:penpot

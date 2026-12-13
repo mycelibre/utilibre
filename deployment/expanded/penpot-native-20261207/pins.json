@@ -1,0 +1,190 @@
+{
+  "format": 1,
+  "createdAt": "2026-12-07T15:06:48.679083+00:00",
+  "roles": {
+    "backend": {
+      "previousImage": "sha256:a541c518a4ffc60110a0bc3c0ad47701262785c9b906b0f3e006d3b8c59056c6",
+      "previousRef": "utilibre-penpot-backend:2.19.5-libc-crypto-20261207",
+      "candidateImage": "sha256:797a68eb17f9d7c2d0e93943e51d4b7ab85411843765faa7c541e633cbbbfc15",
+      "candidateRef": "utilibre-penpot-backend:2.19.5-native-20261207",
+      "dockerfile": "backend/Dockerfile",
+      "dockerfileSha256": "a04b57b208b4ab12cd0adc9c7dcaaec05d548154a1bb05fe1df4b2301454e6a9",
+      "manifestSHA256": "22c6ad0b326265497e1aca4a80344f225428e019a9291c54b7aa29b6de47c771",
+      "packages": [
+        "libexpat1",
+        "liblzma5",
+        "libp11-kit0",
+        "libseccomp2",
+        "libsqlite3-0"
+      ],
+      "previousScanSha256": "f71cd72891415f0cbb2f5380601947eb42c9cd48f35bd509a0dacff90161c8dd",
+      "candidateScanSha256": "b33c65bf75e93177e37dd540bed7efa5a694341253bbf460d9ae218efb81546f"
+    },
+    "exporter": {
+      "previousImage": "sha256:1144d72d5be1e601ef8638651b6e255c6a9758d2ac60750b575cde1b7709e659",
+      "previousRef": "utilibre-penpot-exporter:2.19.5-libc-crypto-20261207",
+      "candidateImage": "sha256:2d7420539f69384fb0cf88ca8338be5738d653063c28b7e608a866a3fa7dda5f",
+      "candidateRef": "utilibre-penpot-exporter:2.19.5-native-20261207",
+      "dockerfile": "exporter/Dockerfile",
+      "dockerfileSha256": "c4fe4cabdc52c0ef5c733de33a607f0363b29e0a4101891ace3e92d95fa4f3f9",
+      "manifestSHA256": "22c6ad0b326265497e1aca4a80344f225428e019a9291c54b7aa29b6de47c771",
+      "packages": [
+        "libexpat1",
+        "liblzma5",
+        "libp11-kit0",
+        "libseccomp2",
+        "libsqlite3-0"
+      ],
+      "previousScanSha256": "413819f6cbf3497dae6445400baab9c438b791c331829ada648e729dc7e2dafe",
+      "candidateScanSha256": "4c9a4e12268d10de97049d1053095ebd42977fce0a5ef914663a41459d3f9834"
+    },
+    "frontend": {
+      "previousImage": "sha256:e898043c0f99e55244de4f3f3de67716a37d3bcdf704c466ad92f291c7fbb68c",
+      "previousRef": "utilibre-penpot-frontend:2.19.5-libc-crypto-20261207",
+      "candidateImage": "sha256:ca9481351196d9d8948f847bc8672606ca6da997f6539547e4f55a2378ada8ec",
+      "candidateRef": "utilibre-penpot-frontend:2.19.5-native-20261207",
+      "dockerfile": "frontend/Dockerfile",
+      "dockerfileSha256": "36cc38caeff87fb5e545a291b14586ac0f1cef1c17206150dac99b6fa0fefcca",
+      "manifestSHA256": "570c5cd140dc605af7799518254a54156a184435a97adc975b7b204e2ae5b4b2",
+      "packages": [
+        "liblzma5",
+        "libseccomp2",
+        "libsqlite3-0"
+      ],
+      "previousScanSha256": "1d5e6613c88fa14ffb4078a5d89a35e4c1e971865ddcced2b472ad401bd960d8",
+      "candidateScanSha256": "db0f9c96bc394c319053f1115fbe2779f87f35ee05801f54e373e4a7ad9d2eb2"
+    }
+  },
+  "candidatePackageIndexes": {
+    "libexpat1": {
+      "Architecture": "amd64",
+      "Filename": "pool/main/e/expat/libexpat1_2.11.0-2_amd64.deb",
+      "Package": "libexpat1",
+      "SHA256": "38a953472710e64f578ae2ed11ad62dba82544ac702e758113f858ec4028fe74",
+      "Size": "142928",
+      "Source": "expat",
+      "Version": "2.11.0-2",
+      "file": "libexpat1_2.11.0-2_amd64.deb",
+      "indexSha256": "2bae194a4b0f4bfde5de7fceb4eb8d3b10b9760b203b9498b5f2084b11202326",
+      "origin": "Debian sid"
+    },
+    "liblzma5": {
+      "Architecture": "amd64",
+      "Depends": "libc6 (>= 2.38)",
+      "Filename": "pool/main/x/xz-utils/liblzma5_5.8.5-1_amd64.deb",
+      "Package": "liblzma5",
+      "SHA256": "90a74c66778460125de9ad0858edb122567177f60c0a6d7ec37bbb563a392dc4",
+      "Size": "372492",
+      "Source": "xz-utils",
+      "Version": "5.8.5-1",
+      "file": "liblzma5_5.8.5-1_amd64.deb",
+      "indexSha256": "2bae194a4b0f4bfde5de7fceb4eb8d3b10b9760b203b9498b5f2084b11202326",
+      "origin": "Debian sid"
+    },
+    "libp11-kit0": {
+      "Architecture": "amd64",
+      "Depends": "libc6 (>= 2.38), libffi8 (>= 3.4)",
+      "Filename": "pool/main/p/p11-kit/libp11-kit0_0.26.6-2_amd64.deb",
+      "Package": "libp11-kit0",
+      "SHA256": "be602084cfbfe8a807ff442b77a8d8aebfb4e6cc10de27d5494953343788f414",
+      "Size": "499472",
+      "Source": "p11-kit",
+      "Version": "0.26.6-2",
+      "file": "libp11-kit0_0.26.6-2_amd64.deb",
+      "indexSha256": "9a70947f5ad8bf785a0b698b1e12ba2d822dc7c64f862710dc8ea527c0f62eae",
+      "origin": "Debian forky"
+    },
+    "libseccomp2": {
+      "Architecture": "amd64",
+      "Depends": "libc6 (>= 2.14)",
+      "Filename": "pool/main/libs/libseccomp/libseccomp2_2.6.2-2_amd64.deb",
+      "Package": "libseccomp2",
+      "SHA256": "1cc62d1a95fb8acc883f05f5141afc2be1ad6222acf7076ce7b0325716ae7170",
+      "Size": "52320",
+      "Source": "libseccomp",
+      "Version": "2.6.2-2",
+      "file": "libseccomp2_2.6.2-2_amd64.deb",
+      "indexSha256": "2bae194a4b0f4bfde5de7fceb4eb8d3b10b9760b203b9498b5f2084b11202326",
+      "origin": "Debian sid"
+    },
+    "libsqlite3-0": {
+      "Architecture": "amd64",
+      "Depends": "libc6 (>= 2.38)",
+      "Filename": "pool/main/s/sqlite3/libsqlite3-0_3.54.1-2_amd64.deb",
+      "Package": "libsqlite3-0",
+      "SHA256": "7789bf0b2338b781de388d83d7c473f9386c9ef638af110b5c1b3d1debb36f00",
+      "Size": "1020080",
+      "Source": "sqlite3",
+      "Version": "3.54.1-2",
+      "file": "libsqlite3-0_3.54.1-2_amd64.deb",
+      "indexSha256": "2bae194a4b0f4bfde5de7fceb4eb8d3b10b9760b203b9498b5f2084b11202326",
+      "origin": "Debian sid"
+    }
+  },
+  "signedSourceArchivePins": {
+    "expat": {
+      "version": "2.11.0-2",
+      "indexSha256": "10464b7a45758e8f316a51a97ebadd93c35602e98d9aa1bf3756b3501e9f91cc",
+      "suite": "sid",
+      "files": {
+        "expat_2.11.0-2.dsc": "cbbbdbec639a88d42326901157cfb8e63f0ddf4ecb53a29fd9b294c34fa6a8a6",
+        "expat_2.11.0.orig.tar.gz": "4b85df712560046e50a272887c0d558ad0c58528dd49fd40cae3630993d4e813",
+        "expat_2.11.0-2.debian.tar.xz": "977704c1bc582ad0aba847aa2c78afa50bb30e3f62172de3065798996ace6f67"
+      },
+      "sourceTree": "/var/lib/utilibre-maintenance/penpot-native-libraries-20261207-17xZDb/sources/expat/tree"
+    },
+    "libseccomp": {
+      "version": "2.6.2-2",
+      "indexSha256": "10464b7a45758e8f316a51a97ebadd93c35602e98d9aa1bf3756b3501e9f91cc",
+      "suite": "sid",
+      "files": {
+        "libseccomp_2.6.2-2.dsc": "d8e34a88ec99a662cc68a51dd7449f9261a54a5c3c1dbc81500f5ff5319c21d6",
+        "libseccomp_2.6.2.orig.tar.gz": "6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42",
+        "libseccomp_2.6.2.orig.tar.gz.asc": "178e8177ce5ac4131473d8f329098e4eb212fa4bbee0bacd50e21fedf2df3c22",
+        "libseccomp_2.6.2-2.debian.tar.xz": "0b9f11c5abdb19bf96fb98f3537238ad5088e44e749a8424ceeb2792615478e6"
+      },
+      "sourceTree": "/var/lib/utilibre-maintenance/penpot-native-libraries-20261207-17xZDb/sources/libseccomp/tree"
+    },
+    "sqlite3": {
+      "version": "3.54.1-2",
+      "indexSha256": "10464b7a45758e8f316a51a97ebadd93c35602e98d9aa1bf3756b3501e9f91cc",
+      "suite": "sid",
+      "files": {
+        "sqlite3_3.54.1-2.dsc": "4112cab5cabf3892c5ad01bf0768e7784ea204afe2249e564d30d994979443ef",
+        "sqlite3_3.54.1.orig-www.tar.xz": "67906ee141109bebe43cdcf197892806397dabc79f5cd7f05f1278f47b0c5e25",
+        "sqlite3_3.54.1.orig.tar.xz": "faeff7682200b3dd58c8f0f229892a7271c73c1fdabc86e7315eb31eb7cb6e83",
+        "sqlite3_3.54.1-2.debian.tar.xz": "ec8e9bb58db16bd661c6f44426855536831f3a004ac1aa8292d24db2ac504999"
+      },
+      "sourceTree": "/var/lib/utilibre-maintenance/penpot-native-libraries-20261207-17xZDb/sources/sqlite3/tree"
+    },
+    "xz-utils": {
+      "version": "5.8.5-1",
+      "indexSha256": "10464b7a45758e8f316a51a97ebadd93c35602e98d9aa1bf3756b3501e9f91cc",
+      "suite": "sid",
+      "files": {
+        "xz-utils_5.8.5-1.dsc": "906c5a23dedc8affc7ffa3a6fad827d3a7820ab18ccbfae6ed116cc5684fa8e0",
+        "xz-utils_5.8.5.orig.tar.xz": "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2",
+        "xz-utils_5.8.5.orig.tar.xz.asc": "f4090094e0c53111f13559044b724ea2d326aa60331518139bf1e6821caa09e4",
+        "xz-utils_5.8.5-1.debian.tar.xz": "076daaf604a60b14bd7e1cd424ab326249d00eac46dae1798e0548ed50defccc"
+      },
+      "sourceTree": "/var/lib/utilibre-maintenance/penpot-native-libraries-20261207-17xZDb/sources/xz-utils/tree"
+    },
+    "p11-kit": {
+      "version": "0.26.6-2",
+      "indexSha256": "07d494e391d6912a6270070dd63e6e7cc1c7793775c3c03539e7816e207ac22f",
+      "suite": "forky",
+      "files": {
+        "p11-kit_0.26.6-2.dsc": "ed1a6a84a3648d1fab6683505ecc644897ea5d002d1321ef4156c8c665e879e0",
+        "p11-kit_0.26.6.orig.tar.xz": "5fda95dc89964af32dbd8e01b139c166717cf96c4fee3d601bcd60bdb23d23c6",
+        "p11-kit_0.26.6.orig.tar.xz.asc": "fabf07dda83eb05b1bb576be05e3b6c4603a58003f1e6ff621ae6330a231f1da",
+        "p11-kit_0.26.6-2.debian.tar.xz": "a5b07892fb0c939ebfcb499ea3e8377550b0fd10237f63108113ea7cd977a85e"
+      },
+      "sourceTree": "/var/lib/utilibre-maintenance/penpot-native-libraries-20261207-17xZDb/sources/p11-kit/tree"
+    }
+  },
+  "scanInputsSha256": "9d164ac9a7c7b73e049a58021da7694572aad7f75eca3671f13f23ce51be2a46",
+  "binaryArchiveBase": "https://deb.debian.org/debian/",
+  "retainedVerifiedDebs": "/var/lib/utilibre-maintenance/penpot-native-libraries-20261207-17xZDb/packages",
+  "deployedAt": "2026-12-07T15:07:05.574172+00:00",
+  "releaseReceiptSha256": "4b83721883862dd0754906eba8bdf78a3932886f8f620a962867858823f19e20"
+}

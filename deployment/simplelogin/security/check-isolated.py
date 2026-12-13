@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Bounded native regression in two disposable, networkless, tmpfs databases.
 
-Usage: python3 check-isolated.py IMAGE PRIVATE_REPORT_DIRECTORY
+Usage: python3 check-isolated.py IMAGE PRIVATE_REPORT_DIRECTORY [ROLLBACK_IMAGE]
 No live volumes, listeners, credentials or external SMTP are used. Do not remove
 network isolation to make a failed check pass.
 """
 import json, os, pathlib, re, secrets, shutil, subprocess, sys, time
 os.umask(0o077)
-image, report_arg = sys.argv[1:]
-assert image.startswith('utilibre-simplelogin:') or re.fullmatch(r'sha256:[a-f0-9]{64}',image)
+image, report_arg, *rollback = sys.argv[1:]
+previous, = rollback or ['utilibre-simplelogin:4.82.4-p4']
+for selected in (image, previous):
+    assert selected.startswith('utilibre-simplelogin:') or re.fullmatch(r'sha256:[a-f0-9]{64}',selected)
 report = pathlib.Path(report_arg).resolve()
 assert str(report).startswith('/opt/utilibre/reports/')
 report.mkdir(parents=True, exist_ok=False)
@@ -42,12 +44,15 @@ def create_db(name):
 def app(name, command, log, selected_image=image):
     with (report/log).open('w') as out:
         run(['docker','run','--rm','--network','container:'+name,'--memory','512m','--cpus','0.75','--pids-limit','128',
+             '--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+             '--tmpfs','/tmp:rw,nosuid,nodev,size=64m,mode=1777',
              '--tmpfs','/code/static/upload:rw,size=8m,uid=1000,gid=1000','--env-file',str(env),'-e','PYTHONPATH=/code','-v',str(source)+':/verification:ro',
              '--entrypoint','/bin/sh',selected_image,'-c',command],stdout=out,stderr=subprocess.STDOUT)
 try:
     create_db(db)
     app(db, 'alembic upgrade head && python init_app.py', 'migration.txt')
     app(db, 'python /verification/native-regression.py', 'native.txt')
+    app(db, 'python /verification/check-api-job.py', 'candidate-api-job.txt')
     dump = report / 'fictional.dump'
     with dump.open('wb') as out:
         run(['docker','exec',db,'pg_dump','-U','postgres','-d','simplelogin','-Fc'],stdout=out)
@@ -56,10 +61,10 @@ try:
         run(['docker','exec','-i',restored,'pg_restore','-U','postgres','-d','simplelogin','--no-owner'],stdin=inp)
     # Same native schema: both candidate and previous image can run Alembic at head.
     app(restored, 'alembic upgrade head', 'candidate-migration-on-restore.txt')
-    app(restored, 'alembic upgrade head', 'previous-image-migration-on-restore.txt', 'utilibre-simplelogin:4.82.4-p4')
+    app(restored, 'alembic upgrade head && python /verification/check-api-job.py', 'previous-image-on-restore.txt', previous)
     app(restored, 'python /verification/fixture-cleanup.py', 'restored-native-deletion.txt')
     app(db, 'python /verification/fixture-cleanup.py', 'original-native-deletion.txt')
-    (report/'result.json').write_text(json.dumps({'image':image,'network':'none/shared fixture loopback only','native_auth_csrf_sudo_csv_import_function_export':True,'native_oauth_cors_and_invalid_bearer_denial':True,'native_signed_token_and_pgp_roundtrips_tamper_denials':True,'requests_aiohttp_loopback':True,'native_http_login':True,'smtp_ehlo_noop_only':True,'fixture_dump_restore':True,'p4_schema_rollback_compatible':True,'native_alias_delete_and_model_account_cleanup':True,'external_mail_sent':False,'live_database_touched':False},indent=2)+'\n')
+    (report/'result.json').write_text(json.dumps({'image':image,'rollback_image':previous,'network':'none/shared fixture loopback only','native_auth_csrf_sudo_csv_import_function_export':True,'native_oauth_cors_and_invalid_bearer_denial':True,'native_signed_token_and_pgp_roundtrips_tamper_denials':True,'requests_aiohttp_loopback':True,'native_http_login':True,'smtp_ehlo_noop_only':True,'native_api_key_and_job_runner':True,'fixture_dump_restore':True,'rollback_image_read_restored_schema':True,'native_alias_delete_and_model_account_cleanup':True,'external_mail_sent':False,'live_database_touched':False},indent=2)+'\n')
     print(report/'result.json')
 finally:
     for name in reversed(created):

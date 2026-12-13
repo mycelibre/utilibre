@@ -144,6 +144,7 @@ function createHarness(t) {
   const fakeIpPath = join(directory, 'ip');
   const testHelperPath = join(directory, 'utilibre-edge-firewall');
   const envPath = join(directory, '.env');
+  const portsPath = join(directory, 'extra-http-origin-ports');
   const statePath = join(directory, 'state.json');
   const unrelatedRule = ['-p', 'udp', '-m', 'comment', '--comment', 'unrelated-rule', '-j', 'ACCEPT'];
 
@@ -153,6 +154,7 @@ function createHarness(t) {
   chmodSync(fakeIptablesPath, 0o755);
   chmodSync(fakeIpPath, 0o755);
   writeSettings(envPath);
+  writeFileSync(portsPath, '');
   writeFileSync(statePath, JSON.stringify({
     chains: { 'DOCKER-USER': [unrelatedRule], 'THIRD-PARTY': [] },
     mutations: 0,
@@ -175,6 +177,7 @@ function createHarness(t) {
       ...process.env,
       FAKE_IPTABLES_STATE: statePath,
       UTILIBRE_EDGE_FIREWALL_ENV_FILE: envPath,
+      UTILIBRE_EDGE_FIREWALL_PORTS_FILE: portsPath,
       ...extraEnvironment,
     },
   });
@@ -288,7 +291,7 @@ test('duplicate retained ports fail before any iptables mutation', (t) => {
 
   const result = harness.run('apply');
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /five retained service ports must be distinct/);
+  assert.match(result.stderr, /HTTP service ports must be distinct/);
   assert.deepEqual(harness.state(), before);
 });
 

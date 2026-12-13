@@ -1,0 +1,12 @@
+[Unit]
+Description=Restrict the LiveCodes origin to the Utilibre Caddy VM
+Before=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/utilibre/livecodes-ingress.nft
+ExecReload=/usr/sbin/nft -f /etc/utilibre/livecodes-ingress.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=docker.service

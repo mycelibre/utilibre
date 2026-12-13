@@ -1,0 +1,2 @@
+FROM utilibre-node-tar-newsletters-mail:20261207
+COPY application.mjs /app/build/application.mjs

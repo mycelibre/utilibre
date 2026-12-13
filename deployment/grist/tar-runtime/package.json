@@ -1,0 +1,8 @@
+{
+  "name": "utilibre-grist-tar-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "tar": "8.1.4"
+  }
+}

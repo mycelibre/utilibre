@@ -1,0 +1,20 @@
+FROM utilibre-maintenance-addy-db:openssl-20261207-55025062e95d
+
+# The build context contains the authenticated Noble security archives.
+RUN --mount=type=bind,source=packages,target=/packages,readonly \
+    set -eu; \
+    cd /packages; \
+    printf '%s  %s\n' c1675de1d0c213190b5036acee10c378649f009e2dc32e64739e2861782595ca SHA256SUMS | sha256sum --strict --check; \
+    sha256sum --strict --check SHA256SUMS; \
+    test "$(find . -maxdepth 1 -name '*.deb' | wc -l)" -eq "$(wc -l < SHA256SUMS)"; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    dpkg --force-confold -i /packages/libpam-modules-bin_*.deb; \
+    set --; \
+    for archive in /packages/*.deb; do \
+        case "$archive" in */libpam-modules-bin_*) ;; *) set -- "$@" "$archive" ;; esac; \
+    done; \
+    dpkg --force-confold -i "$@"; \
+    test -z "$(dpkg --audit)"; \
+    mariadbd --version | grep -F "Ver 12.2.2-MariaDB-ubu2404 "; \
+    dependencies="$(ldd "$(command -v mariadbd)")"; \
+    if printf '%s\n' "$dependencies" | grep -q 'not found'; then exit 1; fi
