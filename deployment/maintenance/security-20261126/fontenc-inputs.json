@@ -1,0 +1,29 @@
+{
+  "minimumFreeBytes": 8589934592,
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "packages": {
+    "libfontenc": {
+      "name": "libfontenc",
+      "version": "1.1.10-r0",
+      "file": "libfontenc-1.1.10-r0.apk",
+      "sha256": "8804583c2d4e6726796e67beac9db0bf886376a5e39b61c05ca97e91bf07affb",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/libfontenc-1.1.10-r0.apk"
+    }
+  },
+  "fixtures": {},
+  "rows": [
+    {
+      "key": "fourget",
+      "base": "sha256:d19d43dc3e7832723b80a2b1cba4504471b6b23597e40dabda675bafc8684335",
+      "containers": [
+        "utilibre-reader-evaluation-fourget-1"
+      ],
+      "release": "3.23.6",
+      "packages": {
+        "libfontenc": "1.1.8-r0"
+      },
+      "approval": "preparation-only",
+      "candidate": "utilibre-fourget:fontenc-20261126"
+    }
+  ]
+}

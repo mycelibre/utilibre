@@ -1,10 +1,22 @@
-# Host maintenance tools — 12 November 2026
+# Host maintenance tools
 
 This extends the existing maintenance review, scanner, native Debian packaging
 and Storage Box wrapper. It adds no scheduler or LLM dependency. Application
 updates retain their separate compatibility and privacy gates.
 
-## Active versions
+## 11 December 2026 updates
+
+The host runs GitHub CLI `2.107.0+utilibre1` from release commit `402901daf95f1035868ff9b3ca73ed4e5a9c9e5c`, compiled with Go 1.27.5 and x/net v0.64.0. All 1,726 source files were compared to the archive of the attested commit. The two dependency lockfiles changed. The previous binary had nine findings and the installed build had zero in the paired December 11 scanner run. The matching package, source comparison, scan reports and rollback reference are in `/var/lib/utilibre-maintenance/continuous-backlog-20261207-nBjAZD/resume-dec11-21cecN/gh/`.
+
+The five Python packages now use `3.13.18-1~deb13u1+utilibre1cli1`. Archive workflows and all 696 installed file or link payloads passed verification. The TURN certificate helper and idle unattended-upgrades helper were restarted on the new interpreter. The release and resident-process receipts are in `/var/lib/utilibre-maintenance/host-python-archive-cli-20261211-XiMsx6/` and `/var/lib/utilibre-maintenance/host-python-resident-20261211-xQl029/`.
+
+The Storage Box wrapper runs Restic 0.20.0 built with Go 1.27.5. Both versions restored snapshots written by the other in the format-2 fixture. The installed binary listed the same 26 snapshot IDs as its predecessor on the offsite repository. Its binary scan dropped from 12 findings to zero. The exact rollback binary, source commit, dependency locks and release receipt are retained under `/var/lib/utilibre-maintenance/continuous-backlog-20261207-nBjAZD/resume-dec11-21cecN/restic/`.
+
+The [current Restic build recipe](restic-current/README.md) reproduced the installed executable byte for byte with the December locks.
+
+Trivy 0.77.0 is installed from the attested upstream Debian release asset. Compared on the same advisory database, it reported identical findings and package counts on 119 immutable image inputs, 121 source or tool inputs, and the same host package manifest. The scanner executable itself went from one high, three medium and nine unknown findings to eight unknown. The full comparison, release digest and previous executable are retained in `/var/lib/utilibre-maintenance/continuous-backlog-20261207-nBjAZD/resume-dec11-21cecN/trivy/`.
+
+## November 2026 versions
 
 | Component | Version and scope | Verification |
 | --- | --- | --- |
@@ -69,9 +81,9 @@ Scripts use one private evidence layout and reject existing outputs. Restore
 inputs to that layout on the isolated stage; do not overwrite completed proofs.
 Git does not contain compiler images, source archives or DEBs.
 
-- `build-restic.sh download`: pinned source and locked Go modules; no production
-  data, credentials or Docker socket in the compiler. Its `build` phase compiles
-  and runs native package tests with networking disabled and no resolution.
+- `build-restic.sh` preserves the November 12 Restic 0.19.1 reproduction recipe.
+  Its `download` phase acquires pinned source and locked modules. Its `build`
+  phase compiles and runs native package tests with networking disabled.
 - `build-python.sh prepare`: verifies three Debian source hashes and extracts
   them in the frozen compiler image without network access. `build` creates
   native packages and runs five compatibility modules, using two CPUs, 5 GiB

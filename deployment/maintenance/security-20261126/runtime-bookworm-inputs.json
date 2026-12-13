@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "minimumFreeBytes": 8589934592,
+  "database": {
+    "databaseSha256": "a1995b4e535c20b6179df8d8077dd965072eae5efcbcb8240487184f3d346312",
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-26T07:11:44.18325381Z",
+      "UpdatedAt": "2026-11-25T07:11:44.18325427Z",
+      "DownloadedAt": "2026-11-25T10:25:24.081182903Z"
+    },
+    "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+    "javaDatabase": {
+      "trivy-java.db": "dd29e320ad13e3d1a2e72bc1ba1ea1cb1d125829ffd15806c6e4929615529656",
+      "metadata.json": "5b91e6435b050cdc9ee826af9feeaa93937a179f87b05e064801eeed64e6444a"
+    }
+  },
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "sourceBuildSha256": "244f9ada065c362a4139c392e995091e4427b3c9ddbd8dbebe16ee3fdb7fd443",
+  "sourceBuildDirectory": "/var/lib/utilibre-maintenance/security-20261126/zstd-bookworm-build/results",
+  "packages": {
+    "libzstd1": {
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1+deb13u1~utilibre12u1",
+      "file": "libzstd1_1.5.7+dfsg-1+deb13u1~utilibre12u1_amd64.deb",
+      "sha256": "ead9e0ebfe90343fd2ea28e2c1e0f17f29a269a96f725d7503d7a4f0a693f5d8",
+      "depends": "",
+      "preDepends": "",
+      "distribution": "bookworm",
+      "origin": "Authenticated Debian fixed source; Bookworm rebuild with packaging-only adjustments"
+    },
+    "libzstd-dev": {
+      "name": "libzstd-dev",
+      "version": "1.5.7+dfsg-1+deb13u1~utilibre12u1",
+      "file": "libzstd-dev_1.5.7+dfsg-1+deb13u1~utilibre12u1_amd64.deb",
+      "sha256": "ae062338c4457c6b448109ce6739a996b3db1e22dd871e5c4397c3bd19ae594d",
+      "depends": "libzstd1 (= 1.5.7+dfsg-1+deb13u1~utilibre12u1)",
+      "preDepends": "",
+      "distribution": "bookworm",
+      "origin": "Authenticated Debian fixed source; Bookworm rebuild with packaging-only adjustments"
+    },
+    "zstd": {
+      "name": "zstd",
+      "version": "1.5.7+dfsg-1+deb13u1~utilibre12u1",
+      "file": "zstd_1.5.7+dfsg-1+deb13u1~utilibre12u1_amd64.deb",
+      "sha256": "711e655af9a1eeeb323d829c36fced7a4fdb03aa316062e17174086290ab08c9",
+      "depends": "",
+      "preDepends": "",
+      "distribution": "bookworm",
+      "origin": "Authenticated Debian fixed source; Bookworm rebuild with packaging-only adjustments"
+    }
+  },
+  "rows": [
+    {
+      "key": "community-rallly",
+      "base": "sha256:1ad47ac02c804c9c10c33cb3e85d343d851c26e9ab6e733a148fb63d62baad76",
+      "containers": [
+        "utilibre-community-rallly-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-community-rallly:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "73d34c9ff557d6fc9159c621c455469bd97005267cfa146cb3ba31cd7573534f",
+        "scope.json": "4d3a924dcf83b5b9a5f89a29578b05236d19f81403d740362bf74dc6cdfac009",
+        "application.json": "a1d0bfc7950c161dd0c14327b5996797c162c00a3e98923359ef8d04c91a311d",
+        "scan-gate.json": "68777a30522bb7779c3de4d56850f0658f30f015cc6cecb46c57850276390be1",
+        "after-scan.json": "2a9438903e243c2c5176c3c8e26a5429233cb084b34081dfd8e9ebf67c739f1b"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "27c72fb7c7a3bdd2b37856693ddf297e19ae4440f157a952a76e14ba3dce1bf1"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "ebfb4e2b1d9b66c1734be6904ca3fc4082b6039b8af6cfd0a0027bd945b72a3e",
+      "retainedTargetedFindingsSha256": "d9cf0936f7267c7d9927d2ac03e8a85c1699fe5d6ce17174ee89ef0029c196c0",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "expanded-actual",
+      "base": "sha256:44f704ae9920d5791c4b11fb713aaa86ce9886e4c2077f50513ea308291e919e",
+      "containers": [
+        "utilibre-expanded-actual-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-expanded-actual:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "d676224ba94020d6c69b52daedebf29c310aa7ca75ed842f4a72c4fc5aa421e8",
+        "scope.json": "c8d1839064f40edf7f2e499a5e7ed5667fb6adc3408b6ce2fa6131644a5d93f4",
+        "application.json": "500bcb2b95ce60e517f757b744d7552a29a7a573182aaede4abb8e89123748b0",
+        "scan-gate.json": "36aa3dacfbaad4a4a43aede32d3c22d1165b41ddff1c0c257016424c6bafc25a",
+        "after-scan.json": "478ab24ad6d3581e32f098d501c5790b410299350dff66f7e3f152fd9cf5c992"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "2277e6fbfcb874b73395de91e8860dd37e644d45ab0035378a43d263fb7b9e48"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "8a2e32a4b3647e413ae09f5cb424b5850cb4c2221261e492ff37804d97db5e7e",
+      "retainedTargetedFindingsSha256": "2da8386ce4ed7ea8e37963922c0fc51051a6575ed654a8f1941fd9ea485af6c7",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "expanded-resume",
+      "base": "sha256:5776c66bedaa1faf91806748ba84d2c47e3515fdb0818352fc1054872563f1cb",
+      "containers": [
+        "utilibre-expanded-resume-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-expanded-resume:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "cb3f60ec3f7e0320efdfbb395991f0ebec0b4b3628e89a24df2d89b278bf69e7",
+        "scope.json": "3fee5a730bd39ec8576650c02c3069f1ec87ff86221895c7aff91fd103b9571f",
+        "application.json": "78205b055ac42884554fccded52d2b4561e344b8705828335882bc6fa4c12ab8",
+        "scan-gate.json": "5b8898cb560f5cd63e53d563d40a89202cb35037092c05e9e17b89e2acfe48fc",
+        "after-scan.json": "31e9c7e0bc93f324cdfd8877f5f1e4a4b3ac586c2953233e420b93fb2af20ee7"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "bf28fc372c333a527f38dbe0ceb7b9ddc0bb70351f18746ffeea59e46c09ee25"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "91b271217a0832ffe49a18814a389a3dec07072211a37e85d4e6052fffd79803",
+      "retainedTargetedFindingsSha256": "2009176eb40da82ac5dcb1ffce6ec0af9d447df8be0cc10772a7e138830684a7",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "wishlist-app",
+      "base": "sha256:6436f5a874140cf38a4d03e69a9287809f27dafd3babaeec28bba9cd055cb50b",
+      "containers": [
+        "utilibre-wishlist-app-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-wishlist-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "222a35852e85154cc39863c61769cc2e0b2aeb1dc30ef170b8b6d2038f1ad8cc",
+        "scope.json": "1881c0a84eafda5c12acff109cbc161e2e7cc1539777733a54d651a73f2e120d",
+        "application.json": "9fe9c8e93fc34c4fe56f136325191996e474dda3bb8b3ffca260337c4bb0ef6d",
+        "scan-gate.json": "96fa24eb72c7e306042f87fa31fbbdfbb5944daa336e41147a39f9ce0cb4c104",
+        "after-scan.json": "227c8c0652dcbc48b91cef11a351524abe8ea45eb1804a99e0750c339c192c06"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "21a9a5c6f1e889640ac4ee8aa234b5a351bc4d30be515b386d6285698f2546f3"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "0c4ca50b2216300bb56dede76329a1f4e9d1c704c659f36918f71ff4dc4e9c7a",
+      "retainedTargetedFindingsSha256": "0b4075ca183db61861dc9336e97610d4455da1a5045c081e3a7003671f76845a",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "gathio-postgres",
+      "base": "sha256:a99a73d40352dbe1ab9c5acd37ca4e4338802d3e0913e798db894496f9566695",
+      "containers": [
+        "utilibre-gathio-postgres-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        },
+        "zstd": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "zstd"
+        }
+      },
+      "candidate": "utilibre-security-gathio-postgres:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "25fda0c2f02fbf2dd12e68efcb339e01ed6f7f68ea7c9df9491596d9af592fba",
+        "scope.json": "2e0ccf150a3b9bed5d4da1c905a5b8cf01f8654a06a40b484736be222e975800",
+        "application.json": "26db0d0e870342cdbb15f9d59d7f8614813e88dfb5325b802c73cd7f4f086248",
+        "scan-gate.json": "d395a9880f565d4a49c8105e643698f3fc6f15cec922b7d5b890b66dcf3435a4",
+        "after-scan.json": "e49da9c2c7a090d9419e1448fe7f637f7ce9146787e3df2c8cd02af3e305bd3d"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "fd68c33158105b3e64afa31511fa088c71b6cbd11d0754eabfb1bb245225de1b"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "62d549cabf98131e0ec133e5533d25cce181a7f661b64301c9b1940bd398e276",
+      "retainedTargetedFindingsSha256": "d97dff081b906dfe881af7264cb73e6ef659de0aff1553be7d72fd0961bd659c",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "community-uptime-kuma",
+      "base": "sha256:b691717738f337fc4515d44d04f5856791a9e7bf0163cbf04719abe4ff44a626",
+      "containers": [
+        "utilibre-community-uptime-kuma-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-community-uptime-kuma:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "6c2a380cc24fa5da6db058519522605a2eb268ea20f2d103779a6dcf5289fe4c",
+        "scope.json": "0352c91a2defbb2c2934cfd7033f5a1d82c3a0bb35b0b6517cdd13a222b24ede",
+        "application.json": "94215d5e017d97ff93d85746c1b02662ea95aa8a9b08127c696d859efaf6629a",
+        "scan-gate.json": "9f84bf7bcd9f25bc2d2e940a162665d533b816cfeaf470520f33578f039190d8",
+        "after-scan.json": "311a08ab1619c6c697729161b76864cb85c8602eb8186e1ac691870cac8bbad1"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "ba9f170304c0f297e71a8c1c9972a250a3d1892f388dde422bdc05f376ac29d2"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "9cbecc1ab049dd21be3fab2f76c0a49106911c9bf0674e9c17fa7dfaf0938233",
+      "retainedTargetedFindingsSha256": "eaf280ec852e2e5cc9caa5691bb151a2dee9976b9930a5daa0afbc13a56af6c2",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "pack-cryptpad-cryptpad",
+      "base": "sha256:ce2467088bf841400262efc8e995cdd28812e59c6a917e7ddcc05092dd33c1bc",
+      "containers": [
+        "utilibre-pack-cryptpad-cryptpad-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-pack-cryptpad-cryptpad:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "0165e82b284304d4bfcf0564b2bee761cab0ba86233b2ceaac00574a9e270c6c",
+        "scope.json": "04417525407896865ed89696041d3cf0eb084efb9e7566e9adb7c2328950774f",
+        "application.json": "a144a1d7884989ea1c720bf90684a4c8e0fc987ea7b55630878a1682b33314af",
+        "scan-gate.json": "4138b18628a42672776dcd4d0edde3329d0ef1aade095565af90494c30408760",
+        "after-scan.json": "1bfc153bf09757dfdf85e70ec1781240e32d6dcedcb6d2c0f8d4b8c14a824cf4"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "e2599595bb4a0478fd7ac5be83471b287a4569702a9480320035bcb706cf46d9"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "6b1f162be223ac598627b8ebc60094ecf05f2024a41aa3491811e2263da4aa5c",
+      "retainedTargetedFindingsSha256": "f4d0cece82e6c5dcf4138f0b770de55e9297294d8d90759e8e801c1727cb2dcf",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    },
+    {
+      "key": "community-rssbridge",
+      "base": "sha256:d719e94f7de64204ad6af437a5fd3320e6d0271b2a6eb16a61bcd57e2062d121",
+      "containers": [
+        "utilibre-community-rssbridge-1"
+      ],
+      "kind": "debian",
+      "suite": "bookworm",
+      "packages": {
+        "libzstd1": {
+          "installed": "1.5.4+dfsg2-5",
+          "package": "libzstd1"
+        }
+      },
+      "candidate": "utilibre-security-community-rssbridge:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "776817d76ccf37b1fa0d90d56c083445716dd82987b4335b8f8f41cf16781918",
+        "scope.json": "48a848f42285004ebc06880abc542464722de674b5f29158ada91eebdb1ba946",
+        "application.json": "61276cf6e0fa8d746802005d182d463cdcd8c602d7d861abd0d0341f8ebbec10",
+        "scan-gate.json": "7b9cf59257297bf09bbada8c2d35310ab1825e0cf1eeacbeae375cdf650fa4b7",
+        "after-scan.json": "b6d131da42f390a06af05dc9c87c1525b0d74170e0a4bc0aef980d8bd6583a9a"
+      },
+      "additionalEvidence": {
+        "zstd-abi.json": "8832eef52451c4a6d8304e5bc9d627f4e6fdd0d0e06e2a8aa1a7c0fac4514c1a"
+      },
+      "sourceArchiveSha256": "80e24643fc5c5b4e35f33e8c1224deccc59b8b314ddd71876e62158df6e1e8a7",
+      "completeInventorySha256": "6cc14f4c3bd7e40254518c0cc62003c86927357d821f9fec55c016226228bb01",
+      "retainedTargetedFindingsSha256": "e2d0410c85ccd32f1756605903154797a07a0b328a853096741d9a01e7b2cbf8",
+      "supplementalNativeSha256": "1e47c11b97dd66e43b8ac47f3c343263e9f11cf9a0be54ffb219a0504b3d9f98"
+    }
+  ]
+}

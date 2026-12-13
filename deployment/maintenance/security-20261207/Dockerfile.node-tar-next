@@ -1,0 +1,39 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE} AS runtime
+ARG RUNTIME_USER
+ARG NPM_TAR_VERSION=7.5.22
+USER root
+RUN set -eu; \
+    npm_dir=/usr/local/lib/node_modules/npm; \
+    test "$(readlink -f /usr/local/bin/npm)" = "$npm_dir/bin/npm-cli.js"; \
+    test "$(readlink -f /usr/local/bin/npx)" = "$npm_dir/bin/npx-cli.js"; \
+    test "$(node -p "require('$npm_dir/node_modules/tar/package.json').version")" = "$NPM_TAR_VERSION"; \
+    rm -rf "$npm_dir" /usr/local/bin/npm /usr/local/bin/npx; \
+    ! command -v npm; ! command -v npx
+USER ${RUNTIME_USER}
+
+FROM runtime AS actual
+USER root
+# The app copy belongs to the native-addon build toolchain. The repair copy
+# was an input to the former npm patch. Other repaired app libraries still
+# resolve through /opt/utilibre-reviewed-leaves.
+RUN set -eu; \
+    for package in /app/node_modules/tar /opt/utilibre-reviewed-leaves/node_modules/tar; do \
+        test ! -L "$package"; \
+        test "$(node -p "require('$package/package.json').version")" = 7.5.22; \
+        rm -rf "$package"; \
+    done
+USER ${RUNTIME_USER}
+
+FROM runtime AS kuma
+USER root
+# The installed app tar is self-contained. Leave the shared reviewed tree
+# available to the other app libraries that still resolve through it.
+RUN set -eu; \
+    legacy=/opt/utilibre-reviewed-libraries/node_modules/tar; \
+    test ! -L "$legacy"; \
+    test "$(node -p "require('$legacy/package.json').version")" = 7.5.21; \
+    node -e 'const p=require("/app/node_modules/tar/package.json");if(p.version!=="8.0.2"||Object.keys(p.dependencies||{}).length)process.exit(1)'; \
+    rm -rf "$legacy"; \
+    node -e 'if(typeof require("/app/node_modules/tar").extract!=="function")process.exit(1)'
+USER ${RUNTIME_USER}

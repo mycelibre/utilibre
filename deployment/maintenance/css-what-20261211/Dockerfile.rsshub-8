@@ -1,0 +1,23 @@
+ARG BASE
+FROM ${BASE}
+RUN --network=none --mount=type=bind,target=/tmp/inputs <<'SH'
+set -eu
+cd /tmp/inputs
+sha256sum -c SHA256SUMS
+printf '%s\n' 'be58cd01a990fa92f958bc3743519c98c740f3870bc0180d8e3f4585461e4245  /app/pnpm-lock.yaml' | sha256sum -c
+root=/app/node_modules/.pnpm
+relative=../../css-what@8.0.0/node_modules/css-what
+link="$root/css-select@7.0.0/node_modules/css-what"
+test "$(find /app/node_modules -type l -lname '*css-what@8.0.0*' -print)" = "$link"
+test "$(readlink "$link")" = "$relative"
+test "$(node -p "require('$root/css-select@7.0.0/node_modules/css-select/package.json').dependencies['css-what']")" = '^8.0.0'
+test "$(node -p "require('$link/package.json').version")" = 8.0.0
+target="$root/css-what@8.1.0/node_modules/css-what"
+test ! -e "$target"
+mkdir -p "$target"
+tar -xzf css-what-8.1.0.tgz --strip-components=1 -C "$target"
+test "$(node -p "require('$target/package.json').version")" = 8.1.0
+ln -sfn ../../css-what@8.1.0/node_modules/css-what "$link"
+rm -r "$root/css-what@8.0.0"
+install -m 0644 pnpm-lock.yaml /app/pnpm-lock.yaml
+SH

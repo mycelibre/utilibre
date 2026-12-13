@@ -1,0 +1,48 @@
+--- a/src/H5Fint.c
++++ b/src/H5Fint.c
+@@ -1231,8 +1231,8 @@
+  * Return:      SUCCEED/FAIL
+  *-------------------------------------------------------------------------
+  */
+-herr_t
+-H5F__dest(H5F_t *f, hbool_t flush, hbool_t free_on_failure)
++static herr_t
++H5F__dest_internal(H5F_t *f, hbool_t flush, hbool_t free_on_failure)
+ {
+     herr_t ret_value = SUCCEED; /* Return value */
+ 
+@@ -1472,7 +1472,15 @@
+         f = H5FL_FREE(H5F_t, f);
+ 
+     FUNC_LEAVE_NOAPI(ret_value)
+-} /* end H5F__dest() */
++} /* end H5F__dest_internal() */
++
++/* Retain the Bookworm versioned two-argument entry point. Callers outside
++ * this translation unit used the original unconditional cleanup. */
++herr_t
++H5F__dest(H5F_t *f, hbool_t flush)
++{
++    return H5F__dest_internal(f, flush, TRUE);
++}
+ 
+ /*-------------------------------------------------------------------------
+  * Function:    H5F__check_if_using_file_locks
+@@ -1945,7 +1953,7 @@
+ 
+ done:
+     if ((NULL == ret_value) && file)
+-        if (H5F__dest(file, FALSE, TRUE) < 0)
++        if (H5F__dest_internal(file, FALSE, TRUE) < 0)
+             HDONE_ERROR(H5E_FILE, H5E_CANTCLOSEFILE, NULL, "problems closing file")
+ 
+     FUNC_LEAVE_NOAPI(ret_value)
+@@ -2381,7 +2389,7 @@
+      * shared H5F_shared_t struct. If the reference count for the H5F_shared_t
+      * struct reaches zero then destroy it also.
+      */
+-    if (H5F__dest(f, TRUE, FALSE) < 0)
++    if (H5F__dest_internal(f, TRUE, FALSE) < 0)
+         HGOTO_ERROR(H5E_FILE, H5E_CANTCLOSEFILE, FAIL, "problems closing file")
+ 
+     /* Since we closed the file, this should be set to TRUE */

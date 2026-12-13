@@ -17,43 +17,43 @@
     {
       "directory": "go-leaf-final/locks/anubis",
       "files": {
-        "go.mod": "dc0c38923f0028a13a57ef58271e2ac4e193a7bb3fe2b27ebe69671cdecc5a52",
-        "go.sum": "b879c2dc081c1b8d68abe0487725c4d545f678935f05961e70c4eee89cc9fc12"
+        "go.mod": "923e2ccf5531aa249691a231db52897596cdfce580fa0e6407f0ae4a67a0486d",
+        "go.sum": "3e7377f13339a60040ad73db68aee976673939e9a0c5e0a126dd21cf9a74fa1e"
       }
     },
     {
       "directory": "go-leaf-final/locks/opengist",
       "files": {
-        "go.mod": "6487998feb14f2c14e1789766765c29ba26809d705ff4cafc6535b3504596931",
-        "go.sum": "a4a406fe353299e01ee9e00588cca0120c453ff2659a56a48bcd22e57e0ecc74"
+        "go.mod": "97cbecdbde00e6a986bf42692366ba68532432378f992061cf1ec54a0ee29867",
+        "go.sum": "89fab6ca474af19a82193d2ed33044beb09bf1b089f72c830aefee1ba74f4e99"
       }
     },
     {
       "directory": "go-leaf-final/locks/oauth2-proxy",
       "files": {
-        "go.mod": "398e8e07d7a13f4b0dc326e4f2a161ee7013736da44e5890c6b16bac4820ac51",
-        "go.sum": "4131b2dbf5884d13379b575264d2e0d64ae8d9e7c91d55d0132f425ee2c400f6"
+        "go.mod": "fba6e3f4bd25d1ea7c18ae157e79c59205cd29364cddfe050febb52c1f373155",
+        "go.sum": "003716e325e0e28db80f6726d80395304b3366442762a8e32063cb444a239f67"
       }
     },
     {
       "directory": "go-leaf-final/locks/wakapi",
       "files": {
-        "go.mod": "5f7fdd2eb29e5e1ea51b27a78feafce19eea62f81ecd673d0fc6dc26fd32d59e",
-        "go.sum": "ed92122e92627a8df5d1a4b9299605ba1489a394e114001d50076af6caf3f76a"
+        "go.mod": "470c4d0798ab5f24503f56f14367098433189923a228bc1a884569748c602773",
+        "go.sum": "4a96f690ad3509b5f95b86e946b85da881b6c92ea46eca923d629e0ccfd56983"
       }
     },
     {
       "directory": "security-20261028/locks/jose-leaf/oauth2-proxy",
       "files": {
-        "go.mod": "398e8e07d7a13f4b0dc326e4f2a161ee7013736da44e5890c6b16bac4820ac51",
-        "go.sum": "4131b2dbf5884d13379b575264d2e0d64ae8d9e7c91d55d0132f425ee2c400f6"
+        "go.mod": "fba6e3f4bd25d1ea7c18ae157e79c59205cd29364cddfe050febb52c1f373155",
+        "go.sum": "003716e325e0e28db80f6726d80395304b3366442762a8e32063cb444a239f67"
       }
     },
     {
       "directory": "security-20261028/locks/jose-leaf/wakapi",
       "files": {
-        "go.mod": "5f7fdd2eb29e5e1ea51b27a78feafce19eea62f81ecd673d0fc6dc26fd32d59e",
-        "go.sum": "ed92122e92627a8df5d1a4b9299605ba1489a394e114001d50076af6caf3f76a"
+        "go.mod": "470c4d0798ab5f24503f56f14367098433189923a228bc1a884569748c602773",
+        "go.sum": "4a96f690ad3509b5f95b86e946b85da881b6c92ea46eca923d629e0ccfd56983"
       }
     }
   ],

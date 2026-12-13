@@ -1,0 +1,65 @@
+[
+  {
+    "name": "@azure/identity",
+    "previous": "4.13.1",
+    "version": "4.14.1",
+    "location": "@azure/identity",
+    "integrity": "sha512-HHuuFrmN1uuF9D5A6aAo5eHzNFNX4Q+P4SksZqDKse5YaJFFy/zDLG3wXHEV2FVGgetZ3QM8jGURNBtnQYf1NQ=="
+  },
+  {
+    "name": "@azure/msal-node",
+    "previous": "5.6.0",
+    "version": "7.2.4",
+    "location": "@azure/msal-node",
+    "integrity": "sha512-zJxXVdSuWgog5ZVKGfS/OqZqKGkNu/N55xHlyGYvwJzjgWJWqCg0zy9meOCa7CFG1npTGdX4bvtNS/zZ7tQdzg=="
+  },
+  {
+    "name": "@azure/msal-common",
+    "previous": "16.13.0",
+    "version": "16.18.0",
+    "location": "@azure/msal-node/node_modules/@azure/msal-common",
+    "integrity": "sha512-s8KSGftv9kpQDD4RpOPTdsyK3SjSIKdCNDfAjeWOQAKi/EkNZ0Bk9ePZS+rUdYXXSSuQH5n992+zOZFP60W+uw=="
+  },
+  {
+    "name": "@azure/core-process",
+    "previous": null,
+    "version": "1.0.0",
+    "location": "@azure/identity/node_modules/@azure/core-process",
+    "integrity": "sha512-/shnJ+ooO8WPxDhPEeI/2oRQuubn16gZ6CvlbpWbEswZfzwI9tI/sMAHmF3x1LuQ9yZYXfLW3TjzGMLEC5blKg=="
+  },
+  {
+    "name": "open",
+    "previous": "10.2.0",
+    "version": "11.0.4",
+    "location": "@azure/identity/node_modules/open",
+    "integrity": "sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg=="
+  },
+  {
+    "name": "is-in-ssh",
+    "previous": null,
+    "version": "1.0.0",
+    "location": "@azure/identity/node_modules/is-in-ssh",
+    "integrity": "sha512-jYa6Q9rH90kR1vKB6NM7qqd1mge3Fx4Dhw5TVlK1MUBqhEOuCagrEHMevNuCcbECmXZ0ThXkRm+Ymr51HwEPAw=="
+  },
+  {
+    "name": "powershell-utils",
+    "previous": null,
+    "version": "0.2.1",
+    "location": "@azure/identity/node_modules/powershell-utils",
+    "integrity": "sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A=="
+  },
+  {
+    "name": "wsl-utils",
+    "previous": null,
+    "version": "1.0.1",
+    "location": "@azure/identity/node_modules/wsl-utils",
+    "integrity": "sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ=="
+  },
+  {
+    "name": "is-wsl",
+    "previous": null,
+    "version": "3.1.1",
+    "location": "@azure/identity/node_modules/is-wsl",
+    "integrity": "sha512-e6rvdUCiQCAuumZslxRJWR/Doq4VpPR82kqclvcS0efgt430SlGIk05vdCN58+VrzgtIcfNODjozVielycD4Sw=="
+  }
+]

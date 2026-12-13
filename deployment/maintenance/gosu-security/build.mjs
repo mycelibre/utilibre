@@ -7,8 +7,8 @@ import {createHash} from 'node:crypto';
 
 process.umask(0o077);
 const recipe = fileURLToPath(new URL('.', import.meta.url));
-const dependencyReview = process.argv[2] === '--dependencies';
-assert(!process.argv[2] || dependencyReview, 'Use no argument or --dependencies');
+assert(process.argv.length <= 3 && [undefined, '--dependencies', '--historical-compiler-only'].includes(process.argv[2]), 'Unknown candidate option');
+const dependencyReview = process.argv[2] !== '--historical-compiler-only';
 const directory = '/var/lib/utilibre-maintenance/gosu-security-20261011' + (dependencyReview ? '/dependencies' : '');
 const artifact = directory + '/artifact';
 const compiler = 'golang:1.26.9-alpine@sha256:3082400e369fa24d5fc60bca20edab3f6d604e0c5a690ec66b295eff4dd87ade';

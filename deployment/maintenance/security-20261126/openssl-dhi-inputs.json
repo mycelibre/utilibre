@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "approval": "preparation-only",
+  "sourceVersion": "3.5.9-1~deb13u1+dhi0",
+  "candidateVersion": "3.5.9-1~deb13u1+dhi0+utilibre1",
+  "compiler": "sha256:0aa7f81d9268988debf996645427f83e9e72dbc5f1030fa5ec080510edab9994",
+  "sourceFiles": [
+    {
+      "file": "openssl_3.5.9-1~deb13u1+dhi0.dsc",
+      "sha256": "e3f3ad6ee7cedaf10e33323351116faf4f937ed9ddc3c624dd5badce0459d0eb",
+      "bytes": 1926,
+      "url": "https://dhi.io/deb/debian/main/pool/trixie/main/o/op/openssl_3.5.9-1~deb13u1+dhi0/openssl_3.5.9-1~deb13u1+dhi0.dsc"
+    },
+    {
+      "file": "openssl_3.5.9-1~deb13u1+dhi0.debian.tar.xz",
+      "sha256": "df72787b2ea3a6cc663911b37e506253ca09c2580f66ef572df23979a6d2b677",
+      "bytes": 62744,
+      "url": "https://dhi.io/deb/debian/main/pool/trixie/main/o/op/openssl_3.5.9-1~deb13u1+dhi0/openssl_3.5.9-1~deb13u1+dhi0.debian.tar.xz"
+    },
+    {
+      "file": "openssl_3.5.9.orig.tar.gz",
+      "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+      "size": 53279637,
+      "url": "https://deb.debian.org/debian/pool/main/o/openssl/openssl_3.5.9.orig.tar.gz"
+    }
+  ],
+  "patches": [
+    {
+      "advisory": "CVE-2026-107494",
+      "commit": "734c6cd7444bdbf589bfec917e47598c1b21ddd3",
+      "sha256": "c1726a50d589b2dc289727865c184382c2bd846733ddb139427062713ebeb5bd",
+      "file": "CVE-2026-107494.patch",
+      "url": "https://github.com/openssl/openssl/commit/734c6cd7444bdbf589bfec917e47598c1b21ddd3.patch"
+    }
+  ],
+  "minimumFreeBytes": 8589934592,
+  "network": "none during build and verification",
+  "productionAllowed": false,
+  "reference": "https://openssl-library.org/news/vulnerabilities-3.5/",
+  "retainedVendorFixesSha256": "9c4b529b2d19f6dd367b5837e5e407070a167ca8ab8d76421bbdb18e8f15b4f9"
+}

@@ -1,0 +1,14 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+USER root
+RUN set -eu; \
+    printf '%s\n' 'ee41b513c323678f2b4eee142d1ab4016a9e2e957eac033e35e96679303df85d  docker-start.sh' | sha256sum -c -; \
+    test "$(readlink -f node_modules/.bin/prisma)" = /app/node_modules/prisma/build/index.js; \
+    test "$(node -p 'require("prisma/package.json").version')" = 7.10.0; \
+    test "$(readlink -f /usr/local/bin/npm)" = /usr/local/lib/node_modules/npm/bin/npm-cli.js; \
+    test "$(readlink -f /usr/local/bin/npx)" = /usr/local/lib/node_modules/npm/bin/npx-cli.js; \
+    sed -i 's|^  npx prisma migrate deploy |  node /app/node_modules/prisma/build/index.js migrate deploy |' docker-start.sh; \
+    grep -Fx '  node /app/node_modules/prisma/build/index.js migrate deploy --config=./prisma.config.ts' docker-start.sh; \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx; \
+    ! command -v npm; ! command -v npx
+USER nextjs

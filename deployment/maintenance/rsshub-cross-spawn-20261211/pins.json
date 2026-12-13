@@ -1,0 +1,22 @@
+{
+  "base": "sha256:d539a2048ccfdd6ebfde202adb5b66e3d67fb8f6343c56d1ffe41b966eaadf66",
+  "vendorVersion": "7.1.1",
+  "vendorGitHead": "f408280b07671b1c24d22c7282259016da80403a",
+  "vendorRegistryTarSHA256": "362828f7bf26b4140738209c146c9ba65aa9e1ffa9005a289ac9e24b26fc7c05",
+  "npmIntegrity": "sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==",
+  "npmSignatureKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+  "baselineLockSHA256": "77395099fdf950e339d75b6eb9a8772e99360053750577a0e77fad0cceb93155",
+  "candidateLockSHA256": "998c6bedfd60b9ad713124c2043ef916db5625f4557d52fa01fa9e176481ef57",
+  "cna": {
+    "CVE-2026-137199": {
+      "source": "https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-ghv9-86vm-4v8m",
+      "cnaSHA256": "a9af647d70aeda5f418d0432e5caae81e1ddf4039c86fa531a484f6277c5927a",
+      "fixed": "7.1.0"
+    },
+    "CVE-2026-137197": {
+      "source": "https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-w3gc-668g-rf8f",
+      "cnaSHA256": "017e14eef1810e15b7e62e7b99042c63bd64e9edadc6703452ca0199d1dce9c0",
+      "fixed": "7.1.1"
+    }
+  }
+}

@@ -10,10 +10,13 @@ import time
 
 PINS={
  'kuma':('sha256:3f54318380deeb275b2127133ec0fdd59de12ebe295c58bf3f99174b3f86f475','utilibre-kuma:2.5.6-leaves-security-20261011'),
- 'actual':('sha256:b664a7abda3fb06c807995b93013a6acedb59fbfe103e87ccf88da6919f737ca','utilibre-actual:leaves-security-20261011'),
+ 'actual':('sha256:b664a7abda3fb06c807995b93013a6acedb59fbfe103e87ccf88da6919f737ca','utilibre-actual:rebuild-without-npm-20261207'),
  'actual-rollback':('sha256:b664a7abda3fb06c807995b93013a6acedb59fbfe103e87ccf88da6919f737ca','utilibre-actual:privacy-rollback-20261011'),
 }
-parser=argparse.ArgumentParser();parser.add_argument('app',choices=PINS);args=parser.parse_args()
+parser=argparse.ArgumentParser()
+parser.add_argument('app',choices=PINS)
+parser.add_argument('--cache-dir',default='/var/cache/utilibre-security')
+args=parser.parse_args()
 base,candidate=PINS[args.app]
 report=Path(tempfile.mkdtemp(prefix=args.app+'-leaves-inventory-',dir='/opt/utilibre/reports'))
 script=r'''
@@ -47,8 +50,12 @@ else: assert before==after, 'Application code or browser assets changed'
 configs=json.loads(subprocess.check_output(['docker','image','inspect',base,candidate],text=True))
 for key in ['Env','Entrypoint','Cmd','User','WorkingDir','ExposedPorts','Volumes','Healthcheck']:
  assert configs[0]['Config'].get(key)==configs[1]['Config'].get(key),key
-subprocess.run(['/opt/utilibre/maintenance/bin/trivy','image','--disable-telemetry','--cache-dir','/var/cache/utilibre-security','--cache-backend','memory','--scanners','vuln','--offline-scan','--skip-db-update','--skip-java-db-update','--parallel','1','--timeout','3m','--no-progress','--list-all-pkgs','--format','json','--image-src','docker','--output',str(report/'trivy.json'),configs[1]['Id']],check=True)
+subprocess.run(['/opt/utilibre/maintenance/bin/trivy','image','--disable-telemetry','--skip-version-check','--cache-dir',args.cache_dir,'--cache-backend','memory','--scanners','vuln','--offline-scan','--skip-db-update','--skip-java-db-update','--parallel','1','--timeout','3m','--no-progress','--list-all-pkgs','--format','json','--image-src','docker','--output',str(report/'trivy.json'),configs[1]['Id']],check=True)
 scan=json.loads((report/'trivy.json').read_text())
+if args.app=='actual':
+ assert scan['Metadata']['ImageID']==configs[1]['Id']
+ runtime=[r for r in scan['Results'] if r['Type']=='node-pkg']
+ assert runtime and not any(p['Name'] in ('npm','tar') for r in runtime for p in r.get('Packages',[]))
 findings=[v for r in scan.get('Results',[]) for v in r.get('Vulnerabilities',[])]
 record={'application':args.app,'image':candidate,'imageId':configs[1]['Id'],'testedAt':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'unchangedApplicationAndAssetFiles':len(after)-len(changed),'reviewedPrivacyPatchedFiles':changed,'assetManifestSha256':hashlib.sha256(json.dumps(after,sort_keys=True).encode()).hexdigest(),'runtimeConfigurationUnchanged':True,'counts':{s:sum(v['Severity']==s for v in findings) for s in ['UNKNOWN','LOW','MEDIUM','HIGH','CRITICAL']},'productionChanged':False,'report':str(report)}
 (report/'result.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record))

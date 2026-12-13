@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "minimumFreeBytes": 8589934592,
+  "database": {
+    "databaseSha256": "a1995b4e535c20b6179df8d8077dd965072eae5efcbcb8240487184f3d346312",
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-26T07:11:44.18325381Z",
+      "UpdatedAt": "2026-11-25T07:11:44.18325427Z",
+      "DownloadedAt": "2026-11-25T10:25:24.081182903Z"
+    },
+    "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+    "javaDatabase": {
+      "trivy-java.db": "dd29e320ad13e3d1a2e72bc1ba1ea1cb1d125829ffd15806c6e4929615529656",
+      "metadata.json": "5b91e6435b050cdc9ee826af9feeaa93937a179f87b05e064801eeed64e6444a"
+    }
+  },
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "sourceBuildSha256": "1d1e8c1f76e8418ea3ecc6be9e3924733e5fccb0935753b97543dbd27298b8d3",
+  "sourceBuildDirectory": "/var/lib/utilibre-maintenance/security-20261126/openssl-dhi/openssl-build",
+  "nativeFixture": {
+    "cliSha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549",
+    "cliOrigin": {
+      "imageId": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4",
+      "path": "/usr/bin/openssl",
+      "sha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549"
+    },
+    "cryptoSha256": "c53842644f9cbd9568ee4f1f25d6a960862ad1499ad8bd9c89c006eec45589b7",
+    "tlsServerSha256": "9614aa6fa6d4db4f96eeec390d8b7f2cbd26a3dea43935dd8cae7ebf4ede71a0",
+    "tlsImage": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4"
+  },
+  "packages": {
+    "libssl3t64": {
+      "name": "libssl3t64",
+      "version": "3.5.9-1~deb13u1+dhi0+utilibre1",
+      "file": "libssl3t64_3.5.9-1~deb13u1+dhi0+utilibre1_amd64.deb",
+      "sha256": "dbd464553bc5a05650356dc348dc5b373b208fc78ab76130d907518dcf8024d6",
+      "depends": "libc6 (>= 2.38), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4), openssl-provider-legacy",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "openssl-provider-legacy": {
+      "name": "openssl-provider-legacy",
+      "version": "3.5.9-1~deb13u1+dhi0+utilibre1",
+      "file": "openssl-provider-legacy_3.5.9-1~deb13u1+dhi0+utilibre1_amd64.deb",
+      "sha256": "ee7fc7fa11b1ef008a69c7463ddefc2c47ae725a30921e746526ec0eae6c9c7d",
+      "depends": "libc6 (>= 2.14), libssl3t64 (>= 3.0.3)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    }
+  },
+  "rows": [
+    {
+      "key": "expanded-penpot-admin-console",
+      "base": "sha256:cc71727403f3b186e57b7d167b16e2d2ed6be95141f298a2d99f2419bdf636b6",
+      "containers": [
+        "utilibre-expanded-penpot-admin-console-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "candidate": "utilibre-security-expanded-penpot-admin-console:20261126",
+      "releaseApproval": "approved",
+      "approval": "preparation-only",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.7-1~deb13u2+dhi0",
+          "package": "libssl3t64"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.7-1~deb13u2+dhi0",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "reviewedEvidence": {
+        "build.json": "a7d2d6c5e6560bd8f208e2cf4c86a3b49beb79dba99da6f78a6c737d62e3a6c4",
+        "scope.json": "81510bb3b798ac0064646fa5903d73c3ec14bdc44fe8032a4c7d977ce566658c",
+        "application.json": "0e34e75f4b419e3ecce1db874f653ea5803f7cf3eab2e36bbf90b5dea7ed67f1",
+        "scan-gate.json": "633854688444c5e3ac62d8b47e4cd6dd61484b58b5b49bc254297f1c714ffb63",
+        "after-scan.json": "cf6a5180906e8f114f3fe6c7d90f61e04eee0c4bd4b528b99f628c0a8a04932f"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "11aa87bd78e89249c1fcc1b87e31d1a9485b339ce086b3ee3236b9147c360a19",
+        "upstream-regression.json": "044778a3f9d844e17eee3fdeb5a372432577f8af237b4e0beac5add9f72fecb4",
+        "full-scope.json": "81510bb3b798ac0064646fa5903d73c3ec14bdc44fe8032a4c7d977ce566658c",
+        "consumer.json": "379279d47203bc6695c5bbf310809d9762ac37cf2cf7a1e0fc6382f302ab3c9f"
+      },
+      "sourceArchiveSha256": "99f30590afc01b43f20716c55b56d1a41811486b761d677d8399c9ead0a5a3e4",
+      "completeInventorySha256": "84b36b17f546fcbfe71a569a2211e47ffce107972c78e236de7d9e19cd1f8367",
+      "retainedTargetedFindingsSha256": "7d2de36e795a2267b0f14408c0414c8e20ba399877cdb8e88940dd9b99524b51"
+    }
+  ]
+}

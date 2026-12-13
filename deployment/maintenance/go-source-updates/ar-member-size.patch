@@ -1,0 +1,23 @@
+--- a/reader.go
++++ b/reader.go
+@@ -26,6 +26,7 @@
+ 	"io/ioutil"
+ 	"os"
+ 	"strconv"
++	"strings"
+ 	"time"
+ )
+ 
+@@ -116,7 +117,11 @@
+ 	header.Uid = int(rd.numeric(s.next(6)))
+ 	header.Gid = int(rd.numeric(s.next(6)))
+ 	header.Mode = rd.octal(s.next(8))
+-	header.Size = rd.numeric(s.next(10))
++	size, err := strconv.ParseUint(strings.TrimSpace(string(s.next(10))), 10, 63)
++	if err != nil {
++		return nil, err
++	}
++	header.Size = int64(size)
+ 
+ 	rd.nb = int64(header.Size)
+ 	if header.Size%2 == 1 {

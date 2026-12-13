@@ -1,0 +1,32 @@
+{
+  "package": "tar",
+  "version": "7.5.21+utilibre.20261212.2",
+  "upstreamBaseTag": "v7.5.21",
+  "upstreamBaseCommit": "0cd9cc3c5814446d3c0cbea6a31d6c00c2c8a9d9",
+  "upstreamTar7SourceCommit": "73b352e0010d6c99794ea7374800816a46d3bdb2",
+  "sourcePatchSha256": "be97343c9697bd12606489e0cffdc6d720adb0fc8a7bcdbecfaa56b5a9f3eefd",
+  "compiledCommonJsSha256": "bfe512a76179f16c01cf2c4031889a310550499a85916f81191ea2569d9a2ce3",
+  "compiledEsmSha256": "67489d09bf76a627fae088d9d7d62086179732d053901b555ec7a717c63b344c",
+  "writerCompatibility": {
+    "upstreamIssue": "https://github.com/isaacs/node-tar/issues/474",
+    "proposal": "https://github.com/isaacs/node-tar/pull/475",
+    "head": "f491f82c5d44357fe28309ac82aa57fad511e574",
+    "merged": false,
+    "productionPatchSHA256": "02b3ca36bc836ae62f3c81a2d2e8e00344c869777c4b2c3ca33ba3bc9fc18630",
+    "beforeSHA256": "15b8ed0cb62e43c29c8ebb0578f82d62d02fc37dcff1e4d460897a6ffb6a1acb",
+    "afterSHA256": "8901a0e705fc2b963f7a3242e6784183d1c50eb785aeb782624e37b78bd9a167"
+  },
+  "incrementalSourcePatch": "tar7-maintenance-20261212.patch",
+  "incrementalSourcePatchSha256": "481f4b08306debcc8c6cae767e07111a0b9f60c0e7f57f42b216f0f98d36811c",
+  "vendorSource": "7.5.24+~4.0.1-2",
+  "vendorArchiveSHA256": {
+    "node-tar_7.5.24+~4.0.1-2.dsc": "2201bba7ca3274cf53f14c4248a8cd39723f3ba137e0fe6ade30addf2a1b53f6",
+    "node-tar_7.5.24+~4.0.1.orig-isaacs-fs-minipass.tar.gz": "c312189122ddb0c2f9aaeffbbcddb4015171539214ac589e56d7c72da261e4c7",
+    "node-tar_7.5.24+~4.0.1.orig.tar.gz": "7e8358ee1f8fdaeaec5d7d37e77d1bd0dc4dd3a4fa3dd7c42b0c0413f6c57197",
+    "node-tar_7.5.24+~4.0.1-2.debian.tar.xz": "5ea4bd9ad8288970d0a7a668511c3d9e9891ff2844f1380fe86d6d6e1936812f"
+  },
+  "vendorPatch": "security-path-reservation-memory.patch",
+  "vendorPatchSHA256": "25d24f50de4f542e170d58f3ca44d4307607bb6f4bdd9b1b74ec6bad6d11bf09",
+  "upstreamPathFix": "de87900752566867b422de0ebfe6592b30fa9786",
+  "thirdPartyNoticesSHA256": "7d24ab6658f719f14afcd681747f0502caaec36e68b5d50fabb26d0729464834"
+}

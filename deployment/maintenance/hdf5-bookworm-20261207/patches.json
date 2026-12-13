@@ -1,0 +1,110 @@
+[
+  {
+    "cve": "CVE-2018-15671",
+    "primaryReference": "https://github.com/HDFGroup/hdf5/commit/e7bb05a8869f460afe9f198e9b7eee4a11972d48",
+    "patches": [
+      {
+        "branchCommit": "6129233f4e5c892623e0533b13de3b987af436ea",
+        "p": "patches/CVE-2018-15671.patch",
+        "sha256": "508121452ce1baf49cfbbedb94c660283fe60416fb1d333ef95fd6702b6a2dcc"
+      }
+    ],
+    "files": [
+      "src/H5Gint.c"
+    ],
+    "sourceCodeEditsMatchBranchIgnoringWhitespace": true,
+    "releaseFileMatchesTag": {
+      "H5Gint.c": true
+    }
+  },
+  {
+    "cve": "CVE-2019-8396",
+    "primaryReference": "https://github.com/HDFGroup/hdf5/commit/18c438bdf0be8ad98f968bb77b327d7a3f17a3f5",
+    "patches": [
+      {
+        "branchCommit": "6ac41d8415a87e7d248b99cadb6b0dbe63567557",
+        "p": "patches/CVE-2019-8396.patch",
+        "sha256": "91aaa524df2a6494d7fc98f6e28f81fd4f5c512f91e4cdcba774403016ac1c55"
+      }
+    ],
+    "files": [
+      "src/H5Opline.c",
+      "src/H5private.h"
+    ],
+    "sourceCodeEditsMatchBranchIgnoringWhitespace": true,
+    "releaseFileMatchesTag": {
+      "H5Opline.c": true,
+      "H5private.h": true
+    }
+  },
+  {
+    "cve": "CVE-2020-10812",
+    "primaryReference": "https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.10/hdf5-1.10.11/src/hdf5-1.10.11-RELEASE.txt",
+    "patches": [
+      {
+        "branchCommit": "2a3d2ef785541135e4f10e4c4a89feb001baf832",
+        "p": "patches/CVE-2020-10812.patch",
+        "sha256": "8b2f0da2512d6f79275299fb5782698e974235e4f278d7650d185765f2876c7f"
+      },
+      {
+        "branchCommit": "c33164e2b30ecb98aeef3f7b2e92f11c27faa203",
+        "p": "patches/CVE-2020-10812-cleanup.patch",
+        "sha256": "fc005bdbc1957defe7c25d9d337fdd58b460c9497f079212e3d1a2f5f92b90e6"
+      }
+    ],
+    "files": [
+      "src/H5Fint.c"
+    ],
+    "sourceCodeEditsMatchBranchIgnoringWhitespace": true,
+    "releaseFileMatchesTag": {
+      "H5Fint.c": false
+    },
+    "bookwormAbiAdapter": {
+      "p": "patches/bookworm-h5f-dest-abi.patch",
+      "sha256": "6eabf54cc6424a17a7b0d4b426af63fad9346289c607a956e110503608b88b63",
+      "reason": "Preserve exported H5F__dest@@HDF5_SERIAL_1.10.1 two-argument ABI; use the upstream cleanup argument only for internal calls."
+    }
+  },
+  {
+    "cve": "CVE-2024-29166",
+    "primaryReference": "https://github.com/HDFGroup/hdf5/commit/136739b37a9e1ecefe83883f0f422d283ae497e5",
+    "patches": [
+      {
+        "branchCommit": "cb548882bb5f2620d34e1f449cbff0bac2725680",
+        "p": "patches/CVE-2024-29166.patch",
+        "sha256": "2fb73c0b05453113420268ac583095d72147bfb9456d587ee873195a31319879"
+      }
+    ],
+    "files": [
+      "src/H5Olinfo.c"
+    ],
+    "sourceCodeEditsMatchBranchIgnoringWhitespace": true,
+    "releaseFileMatchesTag": {
+      "H5Olinfo.c": true
+    },
+    "bookwormMacroDependency": {
+      "p": "patches/bookworm-h5o-bounds-helper.patch",
+      "sha256": "516cac4d2cf5bda9f1d143eb4dd893a3d48c8b806f9cc969457bc358db05448f",
+      "upstreamReference": "https://github.com/HDFGroup/hdf5/blob/hdf5-1_10_11/src/H5private.h",
+      "reason": "Copy the upstream H5_IS_BUFFER_OVERFLOW dependency verbatim into its only consumer in this backport."
+    }
+  },
+  {
+    "cve": "CVE-2024-32605",
+    "primaryReference": "https://github.com/HDFGroup/hdf5/commit/ce53bc020d37e10a06a59501c45f1ab82539f0c5",
+    "patches": [
+      {
+        "branchCommit": "4dfa4443a15423f6c483b9c1b46c34fa34efc5e1",
+        "p": "patches/CVE-2024-32605.patch",
+        "sha256": "e72832ee27388e3867018d19fa5b56eb391e27f277278b09c9863e85a8e965a8"
+      }
+    ],
+    "files": [
+      "src/H5Dint.c"
+    ],
+    "sourceCodeEditsMatchBranchIgnoringWhitespace": true,
+    "releaseFileMatchesTag": {
+      "H5Dint.c": true
+    }
+  }
+]

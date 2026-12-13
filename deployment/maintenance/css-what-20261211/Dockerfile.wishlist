@@ -1,0 +1,6 @@
+ARG BASE=utilibre-glibc-u6:2d8e8d9fe1956e94
+FROM ${BASE}
+USER 0:0
+RUN --network=none --mount=type=bind,target=/tmp/inputs \
+    node /tmp/inputs/apply-legacy.mjs /usr/src/app/node_modules/.pnpm/css-what@6.2.2/node_modules/css-what
+USER 1000:1000

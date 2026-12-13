@@ -1,0 +1,950 @@
+--- /dev/null
++++ b/src/buffered-gzip-list.ts
+@@ -0,0 +1,53 @@
++import {
++  ZStream, Z_NO_FLUSH, Z_OK, Z_STREAM_END,
++  zlibInflate, zlibInflateEnd, zlibInflateInit2,
++} from 'pako'
++
++// npm's list().end(tgz) consumers inspect entries on the same stack.
++// Use the public incremental gzip decoder so that even a buffered input
++// only produces one page at a time and can yield to a paused ReadEntry.
++export class BufferedGzipList {
++  #stream?: ZStream
++  #offset = 0
++
++  constructor(private input: Buffer) {}
++
++  next(): Buffer | undefined {
++    if (!this.#stream) {
++      if (this.#offset === this.input.length) return undefined
++      const stream = new ZStream()
++      if (zlibInflateInit2(stream, 31) !== Z_OK) throw new Error('Cannot initialize gzip reader')
++      stream.input = this.input
++      stream.next_in = this.#offset
++      stream.avail_in = this.input.length - this.#offset
++      this.#stream = stream
++    }
++    const stream = this.#stream
++    const page = Buffer.allocUnsafe(64 * 1024)
++    stream.output = page
++    stream.next_out = 0
++    stream.avail_out = page.length
++    const previous = stream.next_in
++    const code = zlibInflate(stream, Z_NO_FLUSH)
++    this.#offset = stream.next_in
++    if (code !== Z_OK && code !== Z_STREAM_END) {
++      const reason = stream.msg || 'Incomplete gzip input'
++      this.close()
++      throw new Error(reason)
++    }
++    if (code === Z_STREAM_END) {
++      // A following gzip member has its own dictionary and checksum.
++      this.close()
++      while (this.#offset < this.input.length && this.input[this.#offset] === 0) this.#offset++
++    } else if (previous === stream.next_in && stream.next_out === 0) {
++      this.close()
++      throw new Error('Incomplete gzip input')
++    }
++    return page.subarray(0, stream.next_out)
++  }
++
++  close() {
++    if (this.#stream) zlibInflateEnd(this.#stream)
++    this.#stream = undefined
++  }
++}
+--- /dev/null
++++ b/src/codec/codec.ts
+@@ -0,0 +1,82 @@
++/** The two ends of a stream that changes data, as a `TransformStream`. */
++export type CodecStream = {
++  readable: ReadableStream<Uint8Array>
++  writable: WritableStream<Uint8Array>
++}
++
++/**
++ * One compression format. Pass codecs in the `codecs` option to add
++ * a format, or to replace the gzip support of the runtime.
++ *
++ * The readers use the first codec for which `detect` returns true.
++ * If there is none, and the archive has a file name, and the input
++ * does not start with a tar header, they use the first codec that
++ * has an ending of the file name in `extensions`.
++ *
++ * The readers enforce `maxDecompressionRatio` for each codec.
++ */
++export type Codec = {
++  name: string
++  /** The number of bytes that `detect` needs. */
++  headLength: number
++  /**
++   * True if the input is in this format. `head` is the start of the
++   * input: `headLength` bytes or more, or all of a shorter input.
++   */
++  detect(head: Uint8Array): boolean
++  /**
++   * File name endings, such as `.tar.br`, for a format that `detect`
++   * cannot identify.
++   */
++  extensions?: string[]
++  /** Make a stream that decompresses. */
++  decompress(): CodecStream
++  /** Make a stream that compresses. */
++  compress?(options?: Record<string, unknown>): CodecStream
++  /**
++   * Decompress all of `data`. The sync readers need it. It must throw
++   * before it makes more than `limit.maxOutputLength` bytes. That
++   * number is `Infinity` when the caller sets no ratio limit.
++   */
++  decompressSync?(
++    data: Uint8Array,
++    limit: { maxOutputLength: number },
++  ): Uint8Array
++  /** Compress all of `data`. */
++  compressSync?(
++    data: Uint8Array,
++    options?: Record<string, unknown>,
++  ): Uint8Array
++}
++
++/**
++ * Gzip with the `DecompressionStream` and `CompressionStream` of the
++ * runtime. The async readers always have it, after `opt.codecs`.
++ * The option `portable` of `compress` makes output that does not
++ * name the system.
++ */
++export const gzip: Codec = {
++  name: 'gzip',
++  headLength: 2,
++  detect: head => head[0] === 0x1f && head[1] === 0x8b,
++  decompress: () => new DecompressionStream('gzip') as CodecStream,
++  compress: options => {
++    const stream = new CompressionStream('gzip') as CodecStream
++    if (!options?.portable) return stream
++    // Byte 9 of a gzip stream names the system that made it. Set it
++    // to 255, "unknown", so that each system makes the same bytes.
++    let pos = 0
++    return {
++      writable: stream.writable,
++      readable: stream.readable.pipeThrough(
++        new TransformStream<Uint8Array, Uint8Array>({
++          transform: (chunk, controller) => {
++            if (pos <= 9 && pos + chunk.length > 9) chunk[9 - pos] = 255
++            pos += chunk.length
++            controller.enqueue(chunk)
++          },
++        }),
++      ),
++    }
++  },
++}
+--- /dev/null
++++ b/src/codec/node/codecs.ts
+@@ -0,0 +1,286 @@
++import { constants } from 'node:buffer'
++import type { Transform } from 'node:stream'
++import * as nodeZlib from 'node:zlib'
++import type { Codec, CodecStream } from '../codec.js'
++
++type Z = typeof nodeZlib
++
++/**
++ * The functions of `node:zlib` that the codecs use. A runtime can
++ * have no brotli functions or no zstd functions.
++ */
++export type ZlibModule = Pick<
++  Z,
++  'createGzip' | 'createGunzip' | 'gzipSync' | 'gunzipSync'
++> &
++  Partial<
++    Pick<
++      Z,
++      | 'createBrotliCompress'
++      | 'createBrotliDecompress'
++      | 'brotliCompressSync'
++      | 'brotliDecompressSync'
++      | 'createZstdCompress'
++      | 'createZstdDecompress'
++      | 'zstdCompressSync'
++      | 'zstdDecompressSync'
++    >
++  >
++
++type Options = Record<string, unknown>
++
++// The size of each chunk of decompressed output, and the size below
++// which chunks of input to compress are put together.
++const CHUNK = 64 * 1024
++
++/**
++ * Make the two web streams of a `node:zlib` stream.
++ *
++ * As with a `TransformStream`, a write is complete only when the
++ * reader asks for more output than the stream has. The zlib stream
++ * makes output only until its buffer is full. So the reader of an
++ * archive can stop before more is decompressed.
++ *
++ * @param batch put small chunks of input together for one write.
++ * Each write is a task for a thread.
++ * @param first called with the first chunk of output
++ */
++export const zlibStream = (
++  stream: Transform,
++  batch: boolean = false,
++  first?: (chunk: Uint8Array) => void,
++): CodecStream => {
++  let output!: ReadableStreamDefaultController<Uint8Array>
++  let input!: WritableStreamDefaultController
++  // True while the reader waits for output.
++  let wanted = false
++  // True when the zlib stream is closed.
++  let done = false
++  // settles the write or the close that waits for the zlib stream
++  let settle: (() => void) | undefined
++  // settles the write that waits for the reader
++  let wake: (() => void) | undefined
++  const held = batch ? new Uint8Array(CHUNK) : undefined
++  let used = 0
++  const write = (chunk: Uint8Array) =>
++    new Promise<void>(res => {
++      settle = res
++      stream.write(chunk, () => res())
++    })
++  const flush = async (held: Uint8Array) => {
++    if (used) await write(held.subarray(0, used))
++    used = 0
++  }
++  // A write has no callback when the zlib stream fails or is
++  // destroyed.
++  const release = () => {
++    done = true
++    settle?.()
++    wake?.()
++  }
++  const stop = () => {
++    release()
++    stream.destroy()
++  }
++  stream.pause()
++  stream.on('data', (chunk: Uint8Array) => {
++    first?.(chunk)
++    first = undefined
++    wanted = false
++    stream.pause()
++    output.enqueue(chunk)
++  })
++  stream.on('end', () => output.close())
++  stream.on('error', er => {
++    output.error(er)
++    input.error(er)
++    release()
++  })
++  stream.on('close', release)
++  return {
++    readable: new ReadableStream<Uint8Array>(
++      {
++        start: controller => {
++          output = controller
++        },
++        pull: () => {
++          wanted = true
++          wake?.()
++          stream.resume()
++        },
++        cancel: reason => {
++          // Stop the source of the input also.
++          input.error(reason)
++          stop()
++        },
++      },
++      { highWaterMark: 0 },
++    ),
++    writable: new WritableStream<Uint8Array>({
++      start: controller => {
++        input = controller
++        // An abort does not wait for a write that waits.
++        const { signal } = controller
++        signal.addEventListener('abort', () => {
++          output.error(signal.reason)
++          stop()
++        })
++      },
++      write: async chunk => {
++        if (!held) await write(chunk)
++        else {
++          if (used + chunk.length > CHUNK) await flush(held)
++          if (chunk.length > CHUNK) await write(chunk)
++          else {
++            held.set(chunk, used)
++            used += chunk.length
++          }
++        }
++        // As with a `TransformStream`, the write waits until the
++        // reader wants output. Then a pipe from the source does not
++        // start a write to a stream that the reader cancelled.
++        if (!wanted && !done) await new Promise<void>(res => (wake = res))
++      },
++      close: async () => {
++        if (held) await flush(held)
++        await new Promise<void>(res => {
++          settle = res
++          stream.end()
++        })
++      },
++    }),
++  }
++}
++
++// The option of the sync functions that limits the output. They
++// refuse a number that is not in the range of a buffer length.
++const limit = (max: number) =>
++  max >= constants.MAX_LENGTH ?
++    {}
++  : { maxOutputLength: Math.max(1, Math.floor(max)) }
++
++const make = (
++  base: Pick<Codec, 'name' | 'headLength' | 'detect' | 'extensions'>,
++  compress: (options?: Options) => Transform,
++  decompress: (options: Options) => Transform,
++  compressSync: (data: Uint8Array, options?: Options) => Uint8Array,
++  decompressSync: (data: Uint8Array, options: Options) => Uint8Array,
++): Codec => ({
++  ...base,
++  decompress: () => zlibStream(decompress({ chunkSize: CHUNK })),
++  compress: options => zlibStream(compress(options), true),
++  decompressSync: (data, { maxOutputLength }) => {
++    try {
++      return decompressSync(data, limit(maxOutputLength))
++    } catch (er) {
++      if ((er as { code?: string })?.code !== 'ERR_BUFFER_TOO_LARGE') {
++        throw er
++      }
++      throw new Error(
++        `max decompression ratio exceeded: the output is larger than ${maxOutputLength} bytes`,
++      )
++    }
++  },
++  compressSync,
++})
++
++// Byte 9 of a gzip stream names the system that made it. Set it to
++// 255, "unknown", so that each system makes the same bytes.
++const portable = (chunk: Uint8Array) => {
++  chunk[9] = 255
++}
++
++/**
++ * The codecs of a `node:zlib` module: gzip, then brotli and zstd if
++ * the module has their functions.
++ *
++ * The value of a `gzip`, `brotli`, or `zstd` option of `create` goes
++ * to the zlib function as its options. A gzip codec reads the tar
++ * option `portable` in its options: it makes output that does not
++ * name the system.
++ *
++ * A brotli archive has no magic number. The readers use the brotli
++ * codec for a file with a name that ends in `.tar.br` or `.tbr`, if
++ * the file does not start with a tar header.
++ */
++export const zlibCodecs = (z: ZlibModule = nodeZlib): Codec[] => {
++  const {
++    createBrotliCompress,
++    createBrotliDecompress,
++    brotliCompressSync,
++    brotliDecompressSync,
++    createZstdCompress,
++    createZstdDecompress,
++    zstdCompressSync,
++    zstdDecompressSync,
++  } = z
++  const gzip = make(
++    {
++      name: 'gzip',
++      headLength: 2,
++      detect: head => head[0] === 0x1f && head[1] === 0x8b,
++    },
++    z.createGzip,
++    z.createGunzip,
++    z.gzipSync,
++    z.gunzipSync,
++  )
++  const codecs: Codec[] = [
++    {
++      ...gzip,
++      compress: ({ portable: p, ...options }: Options = {}) =>
++        zlibStream(z.createGzip(options), true, p ? portable : undefined),
++      compressSync: (data, { portable: p, ...options }: Options = {}) => {
++        const out = z.gzipSync(data, options)
++        if (p) portable(out)
++        return out
++      },
++    },
++  ]
++  if (
++    createBrotliCompress &&
++    createBrotliDecompress &&
++    brotliCompressSync &&
++    brotliDecompressSync
++  ) {
++    codecs.push(
++      make(
++        {
++          name: 'brotli',
++          headLength: 0,
++          detect: () => false,
++          extensions: ['.tar.br', '.tbr'],
++        },
++        createBrotliCompress,
++        createBrotliDecompress,
++        brotliCompressSync,
++        brotliDecompressSync,
++      ),
++    )
++  }
++  if (
++    createZstdCompress &&
++    createZstdDecompress &&
++    zstdCompressSync &&
++    zstdDecompressSync
++  ) {
++    codecs.push(
++      make(
++        {
++          name: 'zstd',
++          headLength: 4,
++          detect: head =>
++            head[0] === 0x28 &&
++            head[1] === 0xb5 &&
++            head[2] === 0x2f &&
++            head[3] === 0xfd,
++        },
++        createZstdCompress,
++        createZstdDecompress,
++        zstdCompressSync,
++        zstdDecompressSync,
++      ),
++    )
++  }
++  return codecs
++}
+--- /dev/null
++++ b/src/input-decoder.ts
+@@ -0,0 +1,91 @@
++import type { Codec } from './codec/codec.js'
++import { zlibCodecs } from './codec/node/codecs.js'
++
++const codecs = zlibCodecs()
++
++export class InputDecoder {
++  #codec: Codec
++  #chunks?: Buffer[]
++  #writer?: WritableStreamDefaultWriter<Uint8Array>
++  #reader?: ReadableStreamDefaultReader<Uint8Array>
++  #pending = 0
++  #ended = false
++  #stopped = false
++
++  constructor(
++    name: string, sync: boolean,
++    private output: (buf: Buffer) => void,
++    private complete: () => void,
++    private failed: (er: Error) => void,
++    private progress: () => void,
++    private waitForEntry: () => Promise<void> | undefined,
++  ) {
++    const codec = codecs.find(c => c.name === name)
++    if (!codec) throw new Error('Unsupported compression format: ' + name)
++    this.#codec = codec
++    if (sync) this.#chunks = []
++    else {
++      const stream = codec.decompress()
++      this.#writer = stream.writable.getWriter()
++      this.#reader = stream.readable.getReader()
++      void this.#read()
++    }
++  }
++
++  get busy() { return this.#pending !== 0 && !this.#stopped }
++
++  async #read() {
++    try {
++      while (!this.#stopped) {
++        const demand = this.waitForEntry()
++        if (demand) await demand
++        if (this.#stopped) return
++        const part = await this.#reader!.read()
++        if (this.#stopped) return
++        if (part.done) { this.complete(); return }
++        const b = part.value
++        this.output(Buffer.from(b.buffer, b.byteOffset, b.byteLength))
++      }
++    } catch (er) { if (!this.#stopped) this.failed(er as Error) }
++  }
++
++  write(chunk: Buffer) {
++    if (this.#stopped) return
++    if (this.#chunks) {
++      // Synchronous file readers reuse their input buffer between writes.
++      this.#chunks.push(Buffer.from(chunk))
++    } else {
++      this.#pending++
++      void this.#writer!.write(chunk).then(
++        () => { this.#pending--; this.progress() },
++        er => { if (!this.#stopped) this.failed(er) },
++      )
++    }
++  }
++
++  end(limit: number) {
++    if (this.#ended) return
++    this.#ended = true
++    if (this.#stopped) { this.complete(); return }
++    if (this.#chunks) {
++      const input = Buffer.concat(this.#chunks)
++      this.#chunks = []
++      let out: Uint8Array
++      try { out = this.#codec.decompressSync!(input, { maxOutputLength: limit }) }
++      catch (er) { this.failed(er as Error); return }
++      this.output(Buffer.from(out.buffer, out.byteOffset, out.byteLength))
++      this.complete()
++    } else {
++      void this.#writer!.close().catch(er => { if (!this.#stopped) this.failed(er) })
++    }
++  }
++
++  stop() {
++    if (this.#stopped) return
++    this.#stopped = true
++    if (this.#reader) void this.#reader.cancel().catch(() => {})
++    if (this.#chunks) this.#chunks.length = 0
++    this.progress()
++    if (this.#ended) this.complete()
++  }
++}
+--- a/src/list.ts
++++ b/src/list.ts
+@@ -11,6 +11,10 @@
+ import { Parser } from './parse.js'
+ import { stripTrailingSlashes } from './strip-trailing-slashes.js'
+ 
++class BufferedListParser extends Parser {
++  protected override bufferedList = true
++}
++
+ const onReadEntryFunction = (opt: TarOptions) => {
+   const onReadEntry = opt.onReadEntry
+   opt.onReadEntry =
+@@ -117,8 +121,8 @@
+ export const list = makeCommand(
+   listFileSync,
+   listFile,
+-  opt => new Parser(opt) as Parser & { sync: true },
+-  opt => new Parser(opt),
++  opt => Object.assign(new BufferedListParser(opt), { sync: true as const }),
++  opt => new BufferedListParser(opt),
+   (opt, files) => {
+     if (files?.length) filesFilter(opt, files)
+     if (!opt.noResume) onReadEntryFunction(opt)
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -2,14 +2,9 @@
+ // the full 512 bytes of a header to come in.  We will Buffer.concat()
+ // it to the next write(), which is a mem copy, but a small one.
+ //
+-// this[QUEUE] is a list of entries that haven't been emitted
+-// yet this can only get filled up if the user keeps write()ing after
+-// a write() returns false, or does a write() with more than one entry
+-//
+-// We don't buffer chunks, we always parse them and either create an
+-// entry, or push it into the active entry.  The ReadEntry class knows
+-// to throw data away if .ignore=true
+-//
++// The current entry owns the body until it drains. At a header boundary
++// keep the unread input cursor rather than constructing the next entry.
++
+ // Shift entry off the buffer when it emits 'end', and emit 'entry' for
+ // the next one in the list.
+ //
+@@ -19,7 +14,8 @@
+ // ignored entries get .resume() called on them straight away
+ 
+ import { EventEmitter as EE } from 'events'
+-import { BrotliDecompress, Unzip, ZstdDecompress } from 'minizlib'
++import { BufferedGzipList } from './buffered-gzip-list.js'
++import { InputDecoder } from './input-decoder.js'
+ import { Header } from './header.js'
+ import type { TarOptions } from './options.js'
+ import { Pax } from './pax.js'
+@@ -54,7 +50,6 @@
+ const CONSUMING = Symbol('consuming')
+ const BUFFERCONCAT = Symbol('bufferConcat')
+ const MAYBEEND = Symbol('maybeEnd')
+-const WRITING = Symbol('writing')
+ const ABORTED = Symbol('aborted')
+ const DONE = Symbol('onDone')
+ const SAW_VALID_ENTRY = Symbol('sawValidEntry')
+@@ -91,12 +86,19 @@
+   [EX]?: Pax;
+   [GEX]?: Pax;
+   [ENDED]: boolean = false;
+-  [UNZIP]?: false | Unzip | BrotliDecompress | ZstdDecompress;
++  [UNZIP]?: false | InputDecoder;
++  protected bufferedList = false
++  #inputStarted = false
++  #listGzip?: BufferedGzipList
++  #syncInput: boolean
++  #scheduled = false
++  #needsDrain = false
++  #wakeReader?: () => void
++  #waitingEntry?: ReadEntry;
+   [ABORTED]: boolean = false;
+   [SAW_VALID_ENTRY]?: boolean;
+   [SAW_NULL_BLOCK]: boolean = false;
+   [SAW_EOF]: boolean = false;
+-  [WRITING]: boolean = false;
+   [CONSUMING]: boolean = false;
+   [EMITTEDEND]: boolean = false;
+   [COMPRESSEDBYTESREAD]: number = 0;
+@@ -104,6 +106,7 @@
+ 
+   constructor(opt: TarOptions = {}) {
+     super()
++    this.#syncInput = !!opt.sync
+ 
+     this.file = opt.file || ''
+ 
+@@ -190,6 +193,7 @@
+           this[STATE] = 'header'
+         }
+         this[EMIT]('eof')
++        if (this[UNZIP]) this[UNZIP].stop()
+       } else {
+         this[SAW_NULL_BLOCK] = true
+         this[EMIT]('nullBlock')
+@@ -312,22 +316,56 @@
+   [NEXTENTRY]() {
+     do {} while (this[PROCESSENTRY](this[QUEUE].shift()))
+ 
+-    if (this[QUEUE].length === 0) {
+-      // At this point, there's nothing in the queue, but we may have an
+-      // entry which is being consumed (readEntry).
+-      // If we don't, then we definitely can handle more data.
+-      // If we do, and either it's flowing, or it has never had any data
+-      // written to it, then it needs more.
+-      // The only other possibility is that it has returned false from a
+-      // write() call, so we wait for the next drain to continue.
+-      const re = this[READENTRY]
+-      const drainNow = !re || re.flowing || re.size === re.remain
+-      if (drainNow) {
+-        if (!this[WRITING]) {
+-          this.emit('drain')
+-        }
+-      } else {
+-        re.once('drain', () => this.emit('drain'))
++    this.#scheduleProgress()
++  }
++
++  // At a header boundary wait for the preceding entry, including an empty
++  // one. Within a body allow one bounded chunk to reach a paused reader.
++  #blocked() {
++    const entry = this[READENTRY]
++    return !!entry && !entry.emittedEnd &&
++      (this[STATE] === 'header' || (!entry.flowing && entry.bufferLength > 0))
++  }
++
++  #scheduleProgress() {
++    if (this.#scheduled) return
++    this.#scheduled = true
++    queueMicrotask(() => {
++      this.#scheduled = false
++      if (this[ABORTED] || this.#blocked()) return
++      const rest = this[BUFFER]
++      if (rest && rest.length >= 512) {
++        this[BUFFER] = undefined
++        this[CONSUMECHUNK](rest)
++      }
++      if (this.#blocked()) return
++      if (this.#listGzip) this.#pullBufferedList()
++      if (this.#blocked()) return
++      this.#wakeReader?.()
++      this.#wakeReader = undefined
++      if (this.#needsDrain && !(this[UNZIP] && this[UNZIP].busy)) {
++        this.#needsDrain = false
++        this.emit('drain')
++      }
++      this[MAYBEEND]()
++    })
++  }
++
++  #closeBufferedList() {
++    this.#listGzip?.close()
++    this.#listGzip = undefined
++  }
++
++  #pullBufferedList() {
++    while (this.#listGzip && !this.#blocked() && !this[ABORTED]) {
++      let out: Buffer | undefined
++      try { out = this.#listGzip.next() }
++      catch (er) { this.abort(er as Error); return }
++      if (out && this[CHECKDECOMPRESSIONRATIO](out)) this[CONSUMECHUNK](out)
++      if (!out || this[SAW_EOF]) {
++        this.#closeBufferedList()
++        this[ENDED] = true
++        this[MAYBEEND]()
+       }
+     }
+   }
+@@ -341,12 +379,20 @@
+     }
+     // ubq: not measured: blockRemain is always a number
+     const br = entry.blockRemain ?? 0
+-    const c =
+-      br >= chunk.length && position === 0 ?
+-        chunk
+-      : chunk.subarray(position, position + br)
++    const c = chunk.subarray(position, position + Math.min(br, 64 * 1024))
+ 
+     entry.write(c)
++    if (!entry.flowing && entry.bufferLength && this.#waitingEntry !== entry) {
++      this.#waitingEntry = entry
++      const wake = () => {
++        entry.off('end', wake)
++        entry.off('drain', wake)
++        this.#waitingEntry = undefined
++        this.#scheduleProgress()
++      }
++      entry.once('end', wake)
++      entry.once('drain', wake)
++    }
+ 
+     if (!entry.blockRemain) {
+       this[STATE] = 'header'
+@@ -414,16 +460,10 @@
+     if (this[ABORTED]) {
+       return
+     }
+-    if (this[UNZIP]) {
+-      // fully nerf the decompressor and close its underlying binding
+-      const u = this[UNZIP]
+-      u.write = () => true
+-      // ubq: not measured: nothing ends the unzip stream after abort
+-      u.end = () => u
+-      u.emit = () => false
+-      u.destroy?.()
+-    }
+     this[ABORTED] = true
++    this.#closeBufferedList()
++    this.#wakeReader?.()
++    if (this[UNZIP]) this[UNZIP].stop()
+     this.emit('abort', error)
+     // always throws, even in non-strict mode
+     this.warn('TAR_ABORT', error, { recoverable: false })
+@@ -469,6 +509,9 @@
+         typeof encoding === 'string' ? encoding : 'utf8',
+       )
+     }
++    this.#inputStarted = true
++    // A caller may reuse its buffer as soon as its write callback runs.
++    if (cb && Buffer.isBuffer(chunk)) chunk = Buffer.from(chunk)
+     if (this[ABORTED]) {
+       cb?.()
+       return false
+@@ -545,61 +588,40 @@
+         const ended = this[ENDED]
+         this[ENDED] = false
+         try {
+-          this[UNZIP] =
+-            this[UNZIP] === undefined ? new Unzip({})
+-            : isZstd ? new ZstdDecompress({})
+-            : new BrotliDecompress({})
++          this[UNZIP] = new InputDecoder(
++            this[UNZIP] === undefined ? 'gzip' : isZstd ? 'zstd' : 'brotli',
++            this.#syncInput,
++            out => { if (this[CHECKDECOMPRESSIONRATIO](out)) this[CONSUMECHUNK](out) },
++            () => { this[ENDED] = true; this[MAYBEEND]() },
++            er => this.abort(er),
++            () => this.#scheduleProgress(),
++            () => this.#blocked() ? new Promise<void>(res => { this.#wakeReader = res }) : undefined,
++          )
+         } catch (er) {
+-          // For example, zstd on a Node.js version that does not have it.
+           this.abort(er as Error)
+           cb?.()
+           return false
+         }
+-        this[UNZIP].on('data', chunk => {
+-          if (this[CHECKDECOMPRESSIONRATIO](chunk)) {
+-            this[CONSUMECHUNK](chunk)
+-          }
+-        })
+-        this[UNZIP].on('error', er => {
+-          if (!this[ABORTED]) {
+-            this.abort(er as Error)
+-          }
+-        })
+-        this[UNZIP].on('end', () => {
+-          this[ENDED] = true
+-          this[CONSUMECHUNK]()
+-        })
+-        this[WRITING] = true
+-        this[COMPRESSEDBYTESREAD] += chunk.length
+-        const ret = !!this[UNZIP][ended ? 'end' : 'write'](chunk)
+-        this[WRITING] = false
+-        cb?.()
+-        return ret
++        if (ended) {
++          this[COMPRESSEDBYTESREAD] += chunk.length
++          this[UNZIP].write(chunk)
++          this[UNZIP].end(this[COMPRESSEDBYTESREAD] * this.maxDecompressionRatio)
++          cb?.()
++          return false
++        }
+       }
+     }
+ 
+-    this[WRITING] = true
+     if (this[UNZIP]) {
+       this[COMPRESSEDBYTESREAD] += chunk.length
+       this[UNZIP].write(chunk)
+     } else {
+       this[CONSUMECHUNK](chunk)
+     }
+-    this[WRITING] = false
+-
+-    // return false if there's a queue, or if the current entry isn't flowing
+-    const ret =
+-      this[QUEUE].length > 0 ? false
+-      : this[READENTRY] ? this[READENTRY].flowing
+-      : true
+-
+-    // if we have no queue, then that means a clogged READENTRY
+-    if (!ret && this[QUEUE].length === 0) {
+-      this[READENTRY]?.once('drain', () => this.emit('drain'))
+-    }
+-
++    const ready = !this.#blocked() && !(this[UNZIP] && this[UNZIP].busy)
++    if (!ready) this.#needsDrain = true
+     cb?.()
+-    return ret
++    return ready
+   }
+ 
+   [BUFFERCONCAT](c: Buffer) {
+@@ -613,7 +635,7 @@
+       this[ENDED] &&
+       !this[EMITTEDEND] &&
+       !this[ABORTED] &&
+-      !this[CONSUMING]
++      !this[CONSUMING] && !this.#blocked()
+     ) {
+       this[EMITTEDEND] = true
+       const entry = this[WRITEENTRY]
+@@ -659,7 +681,7 @@
+         this[BUFFER] &&
+         (this[BUFFER] as Buffer)?.length >= 512 &&
+         !this[ABORTED] &&
+-        !this[SAW_EOF]
++        !this[SAW_EOF] && !this.#blocked()
+       ) {
+         const c = this[BUFFER]
+         this[BUFFER] = undefined
+@@ -678,7 +700,7 @@
+     // the buffer.  Advance the position and put any remainder in the buffer.
+     let position = 0
+     const length = chunk.length
+-    while (position + 512 <= length && !this[ABORTED] && !this[SAW_EOF]) {
++    while (position + 512 <= length && !this[ABORTED] && !this[SAW_EOF] && !this.#blocked()) {
+       switch (this[STATE]) {
+         case 'begin':
+         case 'header':
+@@ -701,7 +723,7 @@
+       }
+     }
+ 
+-    if (position < length) {
++    if (position < length && !this[SAW_EOF]) {
+       this[BUFFER] =
+         this[BUFFER] ?
+           Buffer.concat([chunk.subarray(position), this[BUFFER]])
+@@ -730,13 +752,21 @@
+       chunk = Buffer.from(chunk, encoding)
+     }
+     if (cb) this.once('finish', cb)
++    if (!this[ABORTED] && !this.#inputStarted && this.bufferedList &&
++        chunk && chunk[0] === 0x1f && chunk[1] === 0x8b) {
++      this.#inputStarted = true
++      this[COMPRESSEDBYTESREAD] = chunk.length
++      this.#listGzip = new BufferedGzipList(chunk)
++      this.#pullBufferedList()
++      return this
++    }
+     if (!this[ABORTED]) {
+       if (this[UNZIP]) {
+         if (chunk) {
+           this[COMPRESSEDBYTESREAD] += chunk.length
+           this[UNZIP].write(chunk)
+         }
+-        this[UNZIP].end()
++        this[UNZIP].end(this[COMPRESSEDBYTESREAD] * this.maxDecompressionRatio)
+       } else {
+         this[ENDED] = true
+         if (this.brotli === undefined || this.zstd === undefined)
+--- a/src/unpack.ts
++++ b/src/unpack.ts
+@@ -932,6 +932,8 @@
+ }
+ 
+ export class UnpackSync extends Unpack {
++  constructor(opt: TarOptions = {}) { super({ ...opt, sync: true }) }
++
+   sync: true = true;
+ 
+   // All work is done when the parser ends, so nothing is pending.
+--- a/package.json
++++ b/package.json
+@@ -28,7 +28,8 @@
+     "chownr": "^3.0.0",
+     "minipass": "^7.1.2",
+     "minizlib": "^3.1.0",
+-    "yallist": "^5.0.0"
++    "yallist": "^5.0.0",
++    "pako": "3.0.3"
+   },
+   "devDependencies": {
+     "@types/node": "^25.9.1",
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -13,7 +13,8 @@
+         "chownr": "^3.0.0",
+         "minipass": "^7.1.2",
+         "minizlib": "^3.1.0",
+-        "yallist": "^5.0.0"
++        "yallist": "^5.0.0",
++        "pako": "3.0.3"
+       },
+       "devDependencies": {
+         "@types/node": "^25.9.1",
+@@ -5542,6 +5543,22 @@
+       "integrity": "sha512-0LPOt3AxKqMdFBZA3HBAt/t/8vIKq7VaQYbuA8WxCgung+p9TVyKRYdpvCb80HcdTN2NkbIKbhNwKUfm3tQywQ==",
+       "dev": true,
+       "license": "MIT"
++    },
++    "node_modules/pako": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/pako/-/pako-3.0.3.tgz",
++      "integrity": "sha512-tmrebBBYI5FOw8QICGwJNqE8fotC8R+gwcxOvoFNv+GKehOI6Lc6YBolNcQNnC4v96l1wt7rh102ifD4kVeZAQ==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/puzrin"
++        },
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/nodeca"
++        }
++      ],
++      "license": "(MIT AND Zlib)"
+     }
+   }
+ }

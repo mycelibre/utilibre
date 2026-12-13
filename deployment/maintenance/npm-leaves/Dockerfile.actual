@@ -8,6 +8,13 @@ USER root
 COPY --from=libraries /reviewed /opt/utilibre-reviewed-leaves
 COPY replace.cjs /tmp/utilibre-replace.cjs
 COPY actual-privacy.cjs /tmp/utilibre-actual-privacy.cjs
-RUN node /tmp/utilibre-replace.cjs actual && node /tmp/utilibre-actual-privacy.cjs \
- && rm /tmp/utilibre-replace.cjs /tmp/utilibre-actual-privacy.cjs
+RUN set -eu; \
+    node /tmp/utilibre-replace.cjs actual --without-npm; \
+    node /tmp/utilibre-actual-privacy.cjs; \
+    test "$(readlink -f /usr/local/bin/npm)" = /usr/local/lib/node_modules/npm/bin/npm-cli.js; \
+    test "$(readlink -f /usr/local/bin/npx)" = /usr/local/lib/node_modules/npm/bin/npx-cli.js; \
+    test "$(node -p 'require("/app/node_modules/tar/package.json").version')" = 7.5.22; \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /app/node_modules/tar; \
+    rm /tmp/utilibre-replace.cjs /tmp/utilibre-actual-privacy.cjs; \
+    ! command -v npm; ! command -v npx
 USER 1000:1000

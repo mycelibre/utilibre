@@ -8,9 +8,11 @@ const s=spec.rows.find(r=>r.key===key);assert(s&&s.deploymentAllowed===false);
 const dir=root+'/'+key,sha=b=>createHash('sha256').update(b).digest('hex'),read=p=>JSON.parse(fs.readFileSync(p));
 fs.mkdirSync(dir,{recursive:true});assert(fs.statfsSync(dir).bavail*fs.statfsSync(dir).bsize>8*1024**3);
 const run=(p,a,o={})=>{try{return cp.execFileSync(p,a,{encoding:'utf8',timeout:180000,maxBuffer:4*1024**2,stdio:['ignore','pipe','pipe'],...o}).trim();}catch(e){fs.writeFileSync(dir+'/'+phase+'-error.log',String(e.stdout||'')+String(e.stderr||e));throw Error(key+' '+phase+' failed; private evidence retained');}};
-for(const [file,hash]of Object.entries(spec.adapters))assert.equal(sha(fs.readFileSync(repo+'/deployment/maintenance/'+file)),hash,'Reviewed adapter drift: '+file);
+const readSource=(file,commit)=>commit?cp.execFileSync('git',['show',commit+':'+file],{cwd:repo}):fs.readFileSync(repo+'/'+file);
+const readAdapter=file=>readSource('deployment/maintenance/'+file,spec.historicalAdapters?.[file]);
+for(const [file,hash]of Object.entries(spec.adapters))assert.equal(sha(readAdapter(file)),hash,'Reviewed adapter drift: '+file);
 for(const [f,hash]of Object.entries(s.files)){
- const before=cp.execFileSync('git',['show',spec.baselineCommit+':'+s.directory+'/'+f],{cwd:repo}),after=fs.readFileSync(repo+'/'+s.directory+'/'+f);
+ const file=s.directory+'/'+f,before=readSource(file,spec.baselineCommit),after=readSource(file,s.historicalLockCommit);
  assert.equal(sha(before),hash.before);assert.equal(sha(after),hash.after);
  for(const [state,bytes]of [['baseline',before],['candidate',after]]){fs.mkdirSync(dir+'/'+state,{recursive:true});fs.writeFileSync(dir+'/'+state+'/'+f,bytes);}
 }
@@ -43,7 +45,7 @@ if(phase==='download'||phase==='prepare'){
    for(const f of ['package.json','package-lock.json'])fs.copyFileSync(dir+'/candidate/'+f,context+'/'+f);
    const old=JSON.parse(docker('image','inspect','--format','{{json .Config}}',s.base));assert(old.User);
    const baseDir=key==='grist'?'language-final/grist':'npm-leaves',dest=key==='grist'?'/opt/utilibre-grist-reviewed-leaves':'/opt/utilibre-reviewed-leaves';
-   fs.copyFileSync(repo+'/deployment/maintenance/'+baseDir+'/replace.cjs',context+'/replace.cjs');
+   fs.writeFileSync(context+'/replace.cjs',readAdapter(baseDir+'/replace.cjs'));
    if(key==='actual')fs.copyFileSync(repo+'/deployment/maintenance/npm-leaves/actual-privacy.cjs',context+'/privacy.cjs');
    fs.writeFileSync(context+'/Dockerfile',`FROM ${s.base}\nUSER 0\nADD modules.tar.gz ${dest}/\nCOPY package*.json ${dest}/\nCOPY replace.cjs /tmp/replace.cjs\n${key==='actual'?'COPY privacy.cjs /tmp/privacy.cjs\n':''}RUN node /tmp/replace.cjs ${key} && rm /tmp/replace.cjs${key==='actual'?' && node /tmp/privacy.cjs && rm /tmp/privacy.cjs':''}\nUSER ${old.User}\n`);
    fs.writeFileSync(dir+'/image.log',run('docker',['build','--network','none','--pull=false','-t',s.candidate,context],{env:{...process.env,DOCKER_BUILDKIT:'0'}}));

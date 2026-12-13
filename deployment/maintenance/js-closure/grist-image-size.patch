@@ -1,8 +1,20 @@
 --- a/app/server/lib/ActiveDoc.ts
 +++ b/app/server/lib/ActiveDoc.ts
-@@ -189,1 +189,1 @@
+@@ -186,7 +186,7 @@
+ import * as bluebird from "bluebird";
+ import { readFile } from "fs-extra";
+ import { IMessage, MsgType } from "grain-rpc";
 -import imageSize from "image-size";
 +import { imageSizeFromFile } from "image-size/fromFile";
-@@ -2946,1 +2946,1 @@
--          dimensions = await bluebird.fromCallback((cb: any) => imageSize(fileData.absPath, cb));
-+          dimensions = await imageSizeFromFile(fileData.absPath);
+ import { Cancelable } from "lodash";
+ import cloneDeep from "lodash/cloneDeep";
+ import flatten from "lodash/flatten";
+@@ -2943,7 +2943,7 @@
+     // imageSize returns an object with a width, height and type property if the file is an image.
+     // The width and height properties are integers representing width and height in pixels.
+     try {
+-      dimensions = await bluebird.fromCallback((cb: any) => imageSize(fileData.absPath, cb));
++      dimensions = await imageSizeFromFile(fileData.absPath);
+     } catch (err) {
+       // Non-images will fail in some way, and that's OK.
+       dimensions.height = 0;

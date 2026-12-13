@@ -1,5 +1,17 @@
 # Bounded Kuma and Actual dependency overlays — 11 October 2026
 
+The tracked Kuma leaf input received a further update on 7 December 2026.
+It pins ws 8.23.0 and cross-spawn 7.1.1. The November replay reads its former
+manifest and lock from commit `5735783d3c69c2ff1c125fba40020584fdc79976`
+and keeps its historical image and deployment guard. The separate
+[Kuma 2.5.13 application recipe](../security-20261207/kuma-app-deps/Dockerfile)
+uses the local signed runtime as its parent. From that recipe directory,
+`node prepare.mjs /path/to/new-context` authenticates the pinned npm archives
+and prepares an offline Docker build context. Verify the local parent tag
+`utilibre-signed-kuma:20261207-593979f19062` resolves to
+`sha256:3c930c6f203ce4d99032e2b1e687b66941667a709b1e723ee844856f0e2bf08f`
+before building. A new build requires fresh release checks.
+
 The canonical dependency inputs were repaired again on 4 November. Use the
 [bounded lock replay](../security-20261103/README.md#actual-grist-and-kuma-dependency-lock-replay--4-november).
 Historical image tags must not be rebuilt with the newer graph or replace later

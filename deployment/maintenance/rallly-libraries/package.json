@@ -2,5 +2,5 @@
   "name": "utilibre-rallly-reviewed-libraries",
   "private": true,
   "version": "2026.10.11",
-  "dependencies": { "fast-xml-parser": "5.11.2" }
+  "dependencies": { "fast-xml-parser": "5.12.1" }
 }

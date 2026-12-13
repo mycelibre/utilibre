@@ -29,12 +29,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    checks.push('native IPv4/IPv6 normalization and invalid input rejection');
   }else if(name==='image-size'){
    const {createRequire}=require('node:module'),r=createRequire('/grist/_build/app/server/lib/ActiveDoc.js');
+   const compiled=fs.readFileSync('/grist/_build/app/server/lib/ActiveDoc.js','utf8');
+   assert(compiled.includes('const image_size_1 = require("image-size/fromFile");'));
+   assert(compiled.includes('dimensions = await (0, image_size_1.imageSizeFromFile)(fileData.absPath);'));
    const {imageSizeFromFile}=r('image-size/fromFile');
    const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j9i8AAAAASUVORK5CYII=','base64');
    const file='/tmp/fictional-image.png';fs.writeFileSync(file,bytes);
+   // The old callback/default-import API fails for the intended reason with
+   // this exact native package; it is not an unrelated build/import failure.
+   const oldDefault=r('image-size');
+   assert.throws(()=>oldDefault(file,()=>{}),TypeError);
    const dimensions=await imageSizeFromFile(file);assert.equal(dimensions.width,1);assert.equal(dimensions.height,1);assert.equal(dimensions.type,'png');
    fs.writeFileSync('/tmp/invalid-image','not an image');await assert.rejects(imageSizeFromFile('/tmp/invalid-image'));
-   checks.push('Grist caller-resolution Promise API, real PNG dimensions and malformed input rejection');
+   checks.push('Grist compiled adapter matches source companion; old callback API fails; Promise API returns real PNG dimensions and rejects malformed input');
   }else throw Error('Unreviewed library');
  }
  console.log(JSON.stringify({passed:true,checks}));

@@ -1,0 +1,28 @@
+{
+  "package": "7.5.21+utilibre.20261212.2",
+  "publishedAt": "2026-12-12T04:12:20.297958+00:00",
+  "originalReceiptSHA256": "267118c4b745a26b52dde101565d905510b1146aa0e52823397d0e98d4c1cb43",
+  "archive": "producer-7.5.21+utilibre.20261212.2.tar.gz",
+  "archiveSHA256": "909a60c8e846fbe8465f374d973fd8d80790e949169ea00d2b89f449322616b0",
+  "root": "deployment/maintenance",
+  "files": {
+    "check-npm-tar.cjs": "e6cb06d416b09bbba5951b732a4ee06e186ca4a19836ac0ca506e5542e1697b9",
+    "Dockerfile.npm-tar": "9cc9d4cc6d0b4aeaf4729e593675cee10353f6b6c462f0958864fd565b1a360b",
+    "npm-tar/provenance.json": "78470d45aa000238e9295e2249a957219c12fa4655eea23f38bb1a5802307396",
+    "npm-tar/THIRD-PARTY-NOTICES.txt": "7d24ab6658f719f14afcd681747f0502caaec36e68b5d50fabb26d0729464834",
+    "npm-tar/tar7-maintenance-20261212.patch": "481f4b08306debcc8c6cae767e07111a0b9f60c0e7f57f42b216f0f98d36811c",
+    "npm-tar/package.json": "4e2034867272260e01af88b42cbca1d6145068f334d4d7ad9a6b0ea985f981d0",
+    "npm-tar/package-lock.json": "5de53708710ce5a5c1226430ebe9d3b0bf1bacfaa31940efdf4eba99e069ddf0",
+    "npm-tar/provenance-20261212.json": "35fb177e05e078b15747ee88119c8a4a254370a456635b357ab7e8a18dc8f44d",
+    "npm-tar/rebuild-artifact.sh": "9e6db709b49b9cd48b8721595f6f8482585e786469a743699833cc4551ec96d8",
+    "npm-tar/tar7-security.patch": "be97343c9697bd12606489e0cffdc6d720adb0fc8a7bcdbecfaa56b5a9f3eefd",
+    "npm-tar/vendor/tar-7.5.21+utilibre.20261207.1.tgz": "a26b24d888ca53628d2e8e79d0ccd4e29d73cd451ff2579959cc5afa61f3e629",
+    "npm-tar/vendor/tar-7.5.21+utilibre.20261212.2.tgz": "324a25896908299281e81b48209fab579c977d7f82e3db30069e892fdbec714e"
+  },
+  "executableFiles": [
+    "npm-tar/rebuild-artifact.sh"
+  ],
+  "releasedArchiveSHA256": "324a25896908299281e81b48209fab579c977d7f82e3db30069e892fdbec714e",
+  "releasedLockSHA256": "5de53708710ce5a5c1226430ebe9d3b0bf1bacfaa31940efdf4eba99e069ddf0",
+  "restore": "Extract into an empty recovery context. The archived Dockerfile, checker, package lock, rebuild script, patches, notices and vendored archives reproduce the previous producer independently of the current default."
+}

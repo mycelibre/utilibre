@@ -1,0 +1,10 @@
+{
+  "package": "tar",
+  "version": "7.5.21+utilibre.20261207.1",
+  "upstreamBaseTag": "v7.5.21",
+  "upstreamBaseCommit": "0cd9cc3c5814446d3c0cbea6a31d6c00c2c8a9d9",
+  "upstreamTar7SourceCommit": "73b352e0010d6c99794ea7374800816a46d3bdb2",
+  "sourcePatchSha256": "be97343c9697bd12606489e0cffdc6d720adb0fc8a7bcdbecfaa56b5a9f3eefd",
+  "compiledCommonJsSha256": "bbf892fee9e4d6a16e736c1ffe19268fc19bd6d049119128622047a2e2e039d5",
+  "compiledEsmSha256": "fac2849cee62f9e7a654aa4b4a0d0b3148ae7da8325554694fd6ea0e19109f20"
+}

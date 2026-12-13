@@ -1,0 +1,16 @@
+[Unit]
+Description=Utilibre IPv6 fragment ingress guard
+DefaultDependencies=no
+Wants=network-pre.target
+After=local-fs.target systemd-modules-load.service
+Before=network-pre.target docker.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/utilibre/ipv6-fragment-guard.nft
+ExecStop=/usr/sbin/nft destroy table ip6 utilibre_ipv6_fragment_guard
+
+[Install]
+WantedBy=multi-user.target

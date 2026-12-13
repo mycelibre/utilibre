@@ -23,8 +23,8 @@ SPECS = {
     'rustpad': {
         'source': '/opt/utilibre/community-src/rustpad',
         'revision': '54e4a9383c84d7317af42a7ddb177ce8bcba058d',
-        'image': 'sha256:fc150bbee49652cd2f71345652efd82ac70e5053350328ea4df36682154440f4',
-        'candidate': 'utilibre-rustpad:54e4a93-auditable-20261011',
+        'image': 'sha256:bd0d836ae5fdf7550dcf39f4b256afd922c9ab8a340c744ab7416fd2f026473d',
+        'candidate': 'utilibre-rustpad:54e4a93-sqlx091-20261212',
         'dockerfile': 'deployment/rustpad/Builder.Dockerfile',
         'native': '.', 'binary': 'rustpad-server', 'destination': '/rustpad-server',
     },
@@ -63,16 +63,20 @@ def finish_image(app, spec, report):
     section = subprocess.check_output(['readelf', '-SW', str(output/'app')], text=True)
     assert '.dep-v0' in section, 'Build must retain actual cargo-auditable metadata'
     assert 'test result: ok.' in (report/'native.log').read_text()
-    # BuildKit interprets a bare sha256 as a Docker Hub repository. Resolve a
-    # task-specific local tag from the immutable ID, then assert that identity.
-    base = f'maintenance-{app}-auditable-base:20261011'
-    run('docker','tag',spec['image'],base)
-    actual = json.loads(subprocess.check_output(['docker','image','inspect',base],text=True))[0]['Id']
-    assert actual == spec['image']
-    run('docker', 'build', '-f', str(Path(__file__).with_name('Dockerfile.overlay')),
-        '--build-arg', 'BASE='+base, '--build-arg', 'BINARY_DEST='+spec['destination'],
-        '-t', spec['candidate'], str(output))
-    image = json.loads(subprocess.check_output(['docker','image','inspect',spec['candidate']],text=True))[0]
+    if 'releasedImage' in spec:
+        image = json.loads(subprocess.check_output(['docker','image','inspect',spec['candidate']],text=True))[0]
+        assert image['Id'] == spec['releasedImage'] and digest(output/'app') == spec['releasedBinary']
+    else:
+        # BuildKit interprets a bare sha256 as a Docker Hub repository. Resolve a
+        # task-specific local tag from the immutable ID, then assert that identity.
+        base = f'maintenance-{app}-auditable-base:20261011'
+        run('docker','tag',spec['image'],base)
+        actual = json.loads(subprocess.check_output(['docker','image','inspect',base],text=True))[0]['Id']
+        assert actual == spec['image']
+        run('docker', 'build', '-f', str(Path(__file__).with_name('Dockerfile.overlay')),
+            '--build-arg', 'BASE='+base, '--build-arg', 'BINARY_DEST='+spec['destination'],
+            '-t', spec['candidate'], str(output))
+        image = json.loads(subprocess.check_output(['docker','image','inspect',spec['candidate']],text=True))[0]
     record = {'application': app, 'source': spec['revision'], 'baseImage': spec['image'],
         'candidate': spec['candidate'], 'imageId': image['Id'], 'binarySha256': digest(output/'app'),
         'binaryBytes': (output/'app').stat().st_size, 'cargoLockSha256': digest(native/'Cargo.lock'),
@@ -101,7 +105,16 @@ def main():
     if args.resume:
         assert subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip()==spec['revision']
         expected_lock = ROOT/'deployment/maintenance/chhoto-source/Cargo.lock' if app=='chhoto' else recipe/'Cargo.lock'
-        assert digest(source/spec['native']/'Cargo.lock') == digest(expected_lock)
+        locked = digest(source/spec['native']/'Cargo.lock')
+        if app == 'rustpad' and locked == '622dcb18143651f09f2f50628a416f056fbccba69365b8a6c026a30029299498':
+            spec = {**spec,
+                'image': 'sha256:d184dcaf6a85dcb2f75e7e0496588a9ff44ba0335505a132943b46ebce522ada',
+                'candidate': 'utilibre-rustpad:54e4a93-rustls-02346-20261211',
+                'releasedImage': 'sha256:bd0d836ae5fdf7550dcf39f4b256afd922c9ab8a340c744ab7416fd2f026473d',
+                'releasedBinary': '41dd4d16bce7ed2c3fe6a2ca1c530bfdd90cc3ec4633eb6dba7c968a51786e30',
+            }
+        else:
+            assert locked == digest(expected_lock)
         if args.package_only:
             finish_image(app,spec,report)
             return

@@ -1,0 +1,9 @@
+# Temporary ingress mitigation for CVE-2026-139281 on the Utilibre VM.
+# This hook runs before IPv6 fragment reassembly and connection tracking.
+destroy table ip6 utilibre_ipv6_fragment_guard
+table ip6 utilibre_ipv6_fragment_guard {
+    chain before_reassembly {
+        type filter hook prerouting priority -450; policy accept;
+        iifname "eth0" exthdr frag exists counter drop
+    }
+}

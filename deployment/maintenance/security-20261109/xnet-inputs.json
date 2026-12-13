@@ -117,8 +117,8 @@
       "candidate": "utilibre-anubis:xnet-security-20261109",
       "sourceProofSha256": "01a4e3a4a98f491f9dd9545dab59d970f3ae38435441d699f175ef67dd4abdc5",
       "locks": {
-        "go.mod": "5808c749d23dd556be5bd71bbd0aad418a26429ddca273080dafd453ae2d6c81",
-        "go.sum": "180c1328504ea36ae0cad029e424203c88d712e54447550ca7eec36ae8693cb2"
+        "go.mod": "4aa0e2bf2ae7b5741e0a734befd09f0b71d9e55e212f3fac491cdde041b69e15",
+        "go.sum": "ea7dcb01e01612ff6083821820104ebaffa0c6aafaae657838cb5a28be51f301"
       },
       "buildRecipe": "deployment/maintenance/go-leaf-final/build-one.sh",
       "buildRecipeSha256": "296d9acbbb46b6eb483813634311aa1ff318e516a346c082ac5ea158b3467085",
@@ -139,8 +139,8 @@
       "candidate": "utilibre-oauth2-proxy:xnet-security-20261109",
       "sourceProofSha256": "d0f5af377b4aca9eb209b620e0afb90bb5cb5afa5e972428582722e740a72a7f",
       "locks": {
-        "go.mod": "078f1c434ad74f630084aa7b945686f872e9cd0794a87b996a302fc4be363374",
-        "go.sum": "5407de5d8004b0400ea9d79c8146ad87e075b707e8e731a6da54af837734f14b"
+        "go.mod": "f351d35c21f9017ca5a52727e5d97c8994c0eceb62937b4673929c5a9325c5cd",
+        "go.sum": "6384fde0409c22844ae14175eb32ec5b32ac3a23003b24729e3aa74ac0778fe1"
       },
       "buildRecipe": "deployment/maintenance/go-leaf-final/build-one.sh",
       "buildRecipeSha256": "296d9acbbb46b6eb483813634311aa1ff318e516a346c082ac5ea158b3467085",
@@ -158,8 +158,8 @@
       "candidate": "utilibre-wakapi:xnet-security-20261109",
       "sourceProofSha256": "ef25bb519eeae0e2720eb0763990bc6d4f6bcc5d5f337b760465888c6c2e63a5",
       "locks": {
-        "go.mod": "2dfdcee7b887e7afa4a30415af3d3fb84bd4981549b739501599057b747a7b46",
-        "go.sum": "77c130de9aaa4c53235e2d59dfdcac6b933ff9f74ef1bcdd4a9c792e47a0ea01"
+        "go.mod": "df2c47a3a7bc9e08411e38ff781be938c6ea621b1caad30de451281d49bce749",
+        "go.sum": "c487f8dbc82e4ee3a2575005da22be819ee9451c7b24149f1ccd3d79eda9879b"
       },
       "compiler": "sha256:942720fe0171599572cc00a947269179ed3eb7f0cfa5591dbb621766df35022b",
       "compilerVersion": "1.27.3",
@@ -181,8 +181,8 @@
       "candidate": "utilibre-opengist:xnet-security-20261109",
       "sourceProofSha256": "c710ecb642d5729ad5c9a2c408a2b8d5c0408429ccf8b0b061b291f0e9b275b5",
       "locks": {
-        "go.mod": "8afc9d2d35c27bf0798ef83149d4568b5deab71a335be892b90dfd66493dcb55",
-        "go.sum": "2d08d72c8a61c919432ef72c6c3f1c4dea347aa888789f7034ec23a574b316e0"
+        "go.mod": "f1adb43be627b97af989cc05c06098c7f686938fd087b4f028a2339755daac48",
+        "go.sum": "4dd4abadee832ad6a40437ea6cb89678ca15bfe3e80988a4b7b3ace3854279ba"
       },
       "compiler": "sha256:942720fe0171599572cc00a947269179ed3eb7f0cfa5591dbb621766df35022b",
       "compilerVersion": "1.27.3",

@@ -1,0 +1,27 @@
+ARG BASE=utilibre-rsshub:css-what-8.1.0-20261211
+FROM ${BASE}
+ARG PACKAGE_DIR=/app/node_modules/css-what
+ARG MODULE_FORMATS=commonjs
+ARG JS_RUNTIME=node
+ARG RUNTIME_USER=root
+USER 0:0
+RUN --network=none --mount=type=bind,target=/tmp/inputs <<'SH'
+set -eu
+test "$("$JS_RUNTIME" -p "require('$PACKAGE_DIR/package.json').version")" = 6.2.2
+test "$("$JS_RUNTIME" -p "require('$PACKAGE_DIR/package.json').main")" = lib/commonjs/index.js
+test "$("$JS_RUNTIME" -p "require('$PACKAGE_DIR/package.json').module")" = lib/es/index.js
+cd "$PACKAGE_DIR/lib"
+case "$MODULE_FORMATS" in
+    commonjs) test ! -e es ;;
+    'commonjs es') test -d es ;;
+    *) exit 1 ;;
+esac
+for part in $MODULE_FORMATS; do
+    awk -v part="$part/" 'index($2,part)==1' /tmp/inputs/BASE-SHA256SUMS | sha256sum -c
+    for module in parse stringify; do
+        cat "/tmp/inputs/$part/$module.js" > "$part/$module.js"
+    done
+    awk -v part="$part/" 'index($2,part)==1' /tmp/inputs/CANDIDATE-SHA256SUMS | sha256sum -c
+done
+SH
+USER ${RUNTIME_USER}

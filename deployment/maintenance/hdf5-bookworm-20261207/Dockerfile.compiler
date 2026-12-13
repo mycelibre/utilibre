@@ -1,0 +1,10 @@
+FROM utilibre-hdf5-prior-compiler:20261207
+USER root
+RUN test "$(. /etc/os-release && printf '%s' "$VERSION_CODENAME")" = bookworm \
+ && apt-get update -qq \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential debhelper dpkg-dev quilt gfortran default-jdk-headless \
+      javahelper junit4 libslf4j-java sharutils chrpath libcurl4-openssl-dev \
+      libaec-dev libjpeg-dev zlib1g-dev libssl-dev \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*

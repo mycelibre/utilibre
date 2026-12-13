@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const mode = process.argv[2];
+const withoutNpm = process.argv[3] === '--without-npm';
 const selected = {
   kuma: [
     ['/app/node_modules/axios', '0.32.0', 'axios'],
@@ -30,6 +31,7 @@ assert(selected[mode], 'Finite reviewed application required');
 assert.equal(require('/app/package.json').version, mode === 'kuma' ? '2.5.6' : '26.10.0');
 const deps = '/opt/utilibre-reviewed-leaves/node_modules';
 for (const [target, oldVersion, name] of selected[mode]) {
+  if (withoutNpm && target.startsWith('/usr/local/lib/node_modules/npm/')) continue;
   assert.equal(fs.lstatSync(target).isSymbolicLink(), false, target);
   assert.equal(require(target + '/package.json').version, oldVersion, target);
   fs.rmSync(target, {recursive: true});

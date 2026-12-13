@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "minimumFreeBytes": 8589934592,
+  "database": {
+    "databaseSha256": "a1995b4e535c20b6179df8d8077dd965072eae5efcbcb8240487184f3d346312",
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-26T07:11:44.18325381Z",
+      "UpdatedAt": "2026-11-25T07:11:44.18325427Z",
+      "DownloadedAt": "2026-11-25T10:25:24.081182903Z"
+    },
+    "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+    "javaDatabase": {
+      "trivy-java.db": "dd29e320ad13e3d1a2e72bc1ba1ea1cb1d125829ffd15806c6e4929615529656",
+      "metadata.json": "5b91e6435b050cdc9ee826af9feeaa93937a179f87b05e064801eeed64e6444a"
+    }
+  },
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "sourceBuildSha256": "8c0dc9814dc245ace327a88e9bf73c4bce88e02401c09d82bec3e384136bc72c",
+  "sourceBuildDirectory": "/var/lib/utilibre-maintenance/security-20261126/openssl-normal/openssl-build",
+  "nativeFixture": {
+    "cliSha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549",
+    "cliOrigin": {
+      "imageId": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4",
+      "path": "/usr/bin/openssl",
+      "sha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549"
+    },
+    "cryptoSha256": "c53842644f9cbd9568ee4f1f25d6a960862ad1499ad8bd9c89c006eec45589b7",
+    "tlsServerSha256": "9614aa6fa6d4db4f96eeec390d8b7f2cbd26a3dea43935dd8cae7ebf4ede71a0",
+    "tlsImage": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4"
+  },
+  "packages": {
+    "libssl3t64": {
+      "name": "libssl3t64",
+      "version": "3.5.9-1~deb13u1+utilibre2",
+      "file": "libssl3t64_3.5.9-1~deb13u1+utilibre2_amd64.deb",
+      "sha256": "60cd60f134345a6c38ce754e933b86d5409684a260ff05ce27019ed12e0b76a1",
+      "depends": "libc6 (>= 2.38), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4), openssl-provider-legacy",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "libzstd1": {
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libc6 (>= 2.34)",
+      "preDepends": ""
+    }
+  },
+  "rows": [
+    {
+      "key": "community-yopass",
+      "base": "sha256:2d793dfa00f6df3e42e3766f306a24ef4eda3f84979016f18bbce5e1d0bf5f50",
+      "containers": [
+        "utilibre-community-yopass-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "candidate": "utilibre-security-community-yopass:20261126",
+      "releaseApproval": "approved",
+      "approval": "preparation-only",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        }
+      },
+      "reviewedEvidence": {
+        "build.json": "05b9b6ba3f79b6cbe69be947d97ee1ececb1e2ef517618c1c927a1a479f4d9fe",
+        "scope.json": "5f07c73bd1306dd933d17740bc162a251b60ea70ded48931557a82ceb454a9ad",
+        "application.json": "fe2e37256c24a2cb97b79f8e351825f9299d6bcddebb6f4c15669bf4f2e8021a",
+        "scan-gate.json": "1c599b586a3e0d537fc1583e6e88c0bc1be0d859df01dde313a1364351d3793d",
+        "after-scan.json": "f1452f513013f26b117f06665d54e59be2f868b4e1325ebd3ae452cdee65b7a3"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "dd651fd93bca4f675118d90a4ac6244bb27fc041525d8c45597c0258d5832645",
+        "upstream-regression.json": "bc6bbd172a8f7eb922d27305879fe2ea26c66dc0eb41404793d18e435020ed01",
+        "full-scope.json": "91e086ad94c231e3c91ffb7e35d3a980ae9ba1081282d156f67941f795e75ac6",
+        "consumer.json": "f63e5ba0b1dab32445c01d5840d50fb301e1db08dedab38def3547aefc6391bd"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "814f43dfaa4bdd35fd7aef38b13535733df2da894fdcaa422bdfb08b5f381aca",
+      "retainedTargetedFindingsSha256": "15553b14d5d58159ef470262befb793e9208309e833d37f70d709019b64d9a74"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG RUNTIME_USER
+USER root
+RUN test -L /usr/local/bin/npm && test -L /usr/local/bin/npx \
+ && test -f /usr/local/lib/node_modules/npm/node_modules/tar/package.json \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+USER ${RUNTIME_USER}

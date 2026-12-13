@@ -1,0 +1,1289 @@
+diff --git a/src/create.ts b/src/create.ts
+index 082fc26..262b4c3 100644
+--- a/src/create.ts
++++ b/src/create.ts
+@@ -17,7 +17,12 @@ const createFileSync = (opt: TarOptionsSyncFile, files: string[]) => {
+     mode: opt.mode || 0o666,
+   })
+   p.pipe(stream as unknown as Minipass.Writable)
+-  addFilesSync(p, files)
++  try {
++    addFilesSync(p, files)
++  } catch (er) {
++    stream.end()
++    throw er
++  }
+ }
+ 
+ const createFile = (opt: TarOptionsFile, files: string[]) => {
+@@ -30,7 +35,10 @@ const createFile = (opt: TarOptionsFile, files: string[]) => {
+   const promise = new Promise<void>((res, rej) => {
+     stream.on('error', rej)
+     stream.on('close', res)
+-    p.on('error', rej)
++    p.on('error', er => {
++      stream.end()
++      rej(er)
++    })
+   })
+ 
+   addFilesAsync(p, files).catch(er => p.emit('error', er))
+diff --git a/src/get-write-flag.ts b/src/get-write-flag.ts
+index ed49d35..a236125 100644
+--- a/src/get-write-flag.ts
++++ b/src/get-write-flag.ts
+@@ -11,13 +11,11 @@ import fs from 'fs'
+ const platform = process.env.__FAKE_PLATFORM__ || process.platform
+ const isWindows = platform === 'win32'
+ 
+-/* c8 ignore start */
+ const { O_CREAT, O_NOFOLLOW, O_TRUNC, O_WRONLY } = fs.constants
+ const UV_FS_O_FILEMAP =
+   Number(process.env.__FAKE_FS_O_FILENAME__) ||
+   fs.constants.UV_FS_O_FILEMAP ||
+   0
+-/* c8 ignore stop */
+ 
+ const fMapEnabled = isWindows && !!UV_FS_O_FILEMAP
+ const fMapLimit = 512 * 1024
+diff --git a/src/header.ts b/src/header.ts
+index 05e394f..6bdcdac 100644
+--- a/src/header.ts
++++ b/src/header.ts
+@@ -146,7 +146,6 @@ export class Header implements HeaderData {
+     if (
+       buf.subarray(off + 257, off + 265).toString() === 'ustar\u000000'
+     ) {
+-      /* c8 ignore start */
+       this.uname =
+         exForFields?.uname ??
+         gexForFields?.uname ??
+@@ -165,7 +164,6 @@ export class Header implements HeaderData {
+         gexForFields?.devmin ??
+         decNumber(buf, off + 337, 8) ??
+         0
+-      /* c8 ignore stop */
+       if (buf[off + 475] !== 0) {
+         // definitely a prefix, definitely >130 chars.
+         const prefix = decString(buf, off + 345, 155)
+@@ -175,10 +173,8 @@ export class Header implements HeaderData {
+         if (prefix) {
+           this.path = prefix + '/' + this.path
+         }
+-        /* c8 ignore start */
+         this.atime = ex?.atime ?? gex?.atime ?? decDate(buf, off + 476, 12)
+         this.ctime = ex?.ctime ?? gex?.ctime ?? decDate(buf, off + 488, 12)
+-        /* c8 ignore stop */
+       }
+     }
+ 
+@@ -355,7 +351,7 @@ const decString = (buf: Buffer, off: number, size: number) =>
+   buf
+     .subarray(off, off + size)
+     .toString('utf8')
+-    .replace(/\0.*/, '')
++    .replace(/\0.*/s, '')
+ 
+ const decDate = (buf: Buffer, off: number, size: number) =>
+   numToDate(decNumber(buf, off, size))
+diff --git a/src/list.ts b/src/list.ts
+index b52eafb..23800c8 100644
+--- a/src/list.ts
++++ b/src/list.ts
+@@ -33,12 +33,9 @@ export const filesFilter = (opt: TarOptions, files: string[]) => {
+   // limit recursion to 100 levels
+   const MAX = 100
+   const mapHas = (file: string, r: string = '', depth = 0): boolean => {
+-    /* c8 ignore start - excessive caution */
+     if (depth >= MAX) {
+-      map.set(file, false)
+       return false
+     }
+-    /* c8 ignore stop */
+     const root = r || parse(file).root || '.'
+     let ret: boolean
+     if (file === root) ret = false
+@@ -47,7 +44,6 @@ export const filesFilter = (opt: TarOptions, files: string[]) => {
+       ret = m !== undefined ? m : mapHas(dirname(file), root, depth + 1)
+     }
+ 
+-    map.set(file, ret)
+     return ret
+   }
+ 
+@@ -85,7 +81,6 @@ const listFileSync = (opt: TarOptionsSyncFile) => {
+     if (typeof fd === 'number') {
+       try {
+         fs.closeSync(fd)
+-        /* c8 ignore next */
+       } catch {}
+     }
+   }
+diff --git a/src/make-command.ts b/src/make-command.ts
+index 5eee45d..30eadad 100644
+--- a/src/make-command.ts
++++ b/src/make-command.ts
+@@ -205,11 +205,9 @@ export const makeCommand = <AsyncClass, SyncClass extends { sync: true }>(
+           throw new TypeError('callback only supported with file option')
+         }
+         return asyncNoFile(opt, entries)
+-        /* c8 ignore start */
+       }
++      // ubq: not measured: the checks cover each mix of sync and file
+       throw new Error('impossible options??')
+-
+-      /* c8 ignore stop */
+     },
+     {
+       syncFile,
+diff --git a/src/mkdir.ts b/src/mkdir.ts
+index 3ab66da..a91d335 100644
+--- a/src/mkdir.ts
++++ b/src/mkdir.ts
+@@ -52,7 +52,7 @@ export const mkdir = (
+ 
+   // if there's any overlap between mask and mode,
+   // then we'll need an explicit chmod
+-  /* c8 ignore next */
++  // ubq: not measured: Unpack always sets umask
+   const umask = opt.umask ?? 0o22
+   const mode = opt.mode | 0o0700
+   const needChmod = (mode & umask) !== 0
+@@ -178,7 +178,7 @@ export const mkdirSync = (dir: string, opt: MkdirOptions) => {
+   dir = normalizeWindowsPath(dir)
+   // if there's any overlap between mask and mode,
+   // then we'll need an explicit chmod
+-  /* c8 ignore next */
++  // ubq: not measured: Unpack always sets umask
+   const umask = opt.umask ?? 0o22
+   const mode = opt.mode | 0o700
+   const needChmod = (mode & umask) !== 0
+diff --git a/src/options.ts b/src/options.ts
+index 84098fc..accbb04 100644
+--- a/src/options.ts
++++ b/src/options.ts
+@@ -246,7 +246,9 @@ export interface TarOptions {
+    * [MiniPass](http://npm.im/minipass)-based streams are designed for this use
+    * case.
+    */
+-  transform?: (entry: ReadEntry) => ReadEntry
++  transform?: (
++    entry: ReadEntry,
++  ) => ReadEntry | null | undefined | false | 0 | ''
+ 
+   /**
+    * Call `chmod()` to ensure that extracted files match the entry's mode
+@@ -713,8 +715,10 @@ const dealiasKey = (k: keyof TarOptionsWithAliases): keyof TarOptions => {
+ }
+ 
+ export const dealias = (opt: TarOptionsWithAliases = {}): TarOptions => {
+-  if (!opt) return {}
+-  const result: Record<string, unknown> = {}
++  // The result has no prototype, so that an option that is not set
++  // does not get a value from Object.prototype.
++  const result: Record<string, unknown> = Object.create(null)
++  if (!opt) return result as TarOptions
+   for (const [key, v] of Object.entries(opt) as [
+     keyof TarOptionsWithAliases,
+     unknown,
+diff --git a/src/pack.ts b/src/pack.ts
+index ad73357..55d4573 100644
+--- a/src/pack.ts
++++ b/src/pack.ts
+@@ -155,7 +155,7 @@ export class Pack
+         }
+         this.zip = new zlib.ZstdCompress(opt.zstd)
+       }
+-      /* c8 ignore next */
++      // ubq: not measured: each of gzip, brotli, and zstd sets zip
+       if (!this.zip) throw new Error('impossible')
+       const zip = this.zip
+       zip.on('data', chunk => super.write(chunk as unknown as string))
+@@ -202,7 +202,6 @@ export class Pack
+     encoding?: Minipass.Encoding | (() => void),
+     cb?: () => void,
+   ) {
+-    /* c8 ignore start */
+     if (typeof path === 'function') {
+       cb = path
+       path = undefined
+@@ -211,13 +210,11 @@ export class Pack
+       cb = encoding
+       encoding = undefined
+     }
+-    /* c8 ignore stop */
+     if (path) {
+       this.add(path)
+     }
+     this[ENDED] = true
+     this[PROCESS]()
+-    /* c8 ignore next */
+     if (cb) cb()
+     return this
+   }
+@@ -488,9 +485,8 @@ export class Pack
+ 
+     const source = job.entry
+     const zip = this.zip
+-    /* c8 ignore start */
++    // ubq: not measured: PIPE gets only a job that has an entry
+     if (!source) throw new Error('cannot pipe without source')
+-    /* c8 ignore stop */
+ 
+     if (zip) {
+       source.on('data', chunk => {
+@@ -551,9 +547,8 @@ export class PackSync extends Pack {
+       })
+     }
+ 
+-    /* c8 ignore start */
++    // ubq: not measured: PIPE gets only a job that has an entry
+     if (!source) throw new Error('Cannot pipe without source')
+-    /* c8 ignore stop */
+ 
+     if (zip) {
+       source.on('data', chunk => {
+diff --git a/src/parse.ts b/src/parse.ts
+index cc8134c..59b13d9 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -195,6 +195,12 @@ export class Parser extends EE implements Warner {
+         this[EMIT]('nullBlock')
+       }
+     } else {
++      if (this[SAW_NULL_BLOCK] && header.cksumValid) {
++        // Other tar programs stop reading at a lone null block.
++        this.warn('TAR_BAD_ARCHIVE', 'entry after a lone null block', {
++          header,
++        })
++      }
+       this[SAW_NULL_BLOCK] = false
+       if (!header.cksumValid) {
+         this.warn('TAR_ENTRY_INVALID', 'checksum failure', { header })
+@@ -329,12 +335,12 @@ export class Parser extends EE implements Warner {
+   [CONSUMEBODY](chunk: Buffer, position: number) {
+     // write up to but no  more than writeEntry.blockRemain
+     const entry = this[WRITEENTRY]
+-    /* c8 ignore start */
+     if (!entry) {
++      // ubq: not measured: a body state always has an entry
+       throw new Error('attempt to consume body without entry??')
+     }
++    // ubq: not measured: blockRemain is always a number
+     const br = entry.blockRemain ?? 0
+-    /* c8 ignore stop */
+     const c =
+       br >= chunk.length && position === 0 ?
+         chunk
+@@ -387,21 +393,20 @@ export class Parser extends EE implements Warner {
+       case 'OldGnuLongPath': {
+         const ex: Pax = this[EX] ?? Object.create(null)
+         this[EX] = ex
+-        ex.path = this[META].replace(/\0.*/, '')
++        ex.path ??= this[META].replace(/\0.*/s, '')
+         break
+       }
+ 
+       case 'NextFileHasLongLinkpath': {
+         const ex: Pax = this[EX] || Object.create(null)
+         this[EX] = ex
+-        ex.linkpath = this[META].replace(/\0.*/, '')
++        ex.linkpath ??= this[META].replace(/\0.*/s, '')
+         break
+       }
+ 
+-      /* c8 ignore start */
++      // ubq: not measured: each meta entry type has a case above
+       default:
+         throw new Error('unknown meta: ' + entry.type)
+-      /* c8 ignore stop */
+     }
+   }
+ 
+@@ -412,11 +417,10 @@ export class Parser extends EE implements Warner {
+     if (this[UNZIP]) {
+       // fully nerf the decompressor and close its underlying binding
+       const u = this[UNZIP]
+-      /* c8 ignore start */
+       u.write = () => true
++      // ubq: not measured: nothing ends the unzip stream after abort
+       u.end = () => u
+       u.emit = () => false
+-      /* c8 ignore stop */
+       u.destroy?.()
+     }
+     this[ABORTED] = true
+@@ -462,12 +466,10 @@ export class Parser extends EE implements Warner {
+     if (typeof chunk === 'string') {
+       chunk = Buffer.from(
+         chunk,
+-        /* c8 ignore next */
+         typeof encoding === 'string' ? encoding : 'utf8',
+       )
+     }
+     if (this[ABORTED]) {
+-      /* c8 ignore next */
+       cb?.()
+       return false
+     }
+@@ -483,7 +485,6 @@ export class Parser extends EE implements Warner {
+       }
+       if (chunk.length < ZIP_HEADER_LEN) {
+         this[BUFFER] = chunk
+-        /* c8 ignore next */
+         cb?.()
+         return true
+       }
+@@ -522,7 +523,6 @@ export class Parser extends EE implements Warner {
+             this.brotli = true
+           } else {
+             this[BUFFER] = chunk
+-            /* c8 ignore next */
+             cb?.()
+             return true
+           }
+@@ -544,10 +544,17 @@ export class Parser extends EE implements Warner {
+       ) {
+         const ended = this[ENDED]
+         this[ENDED] = false
+-        this[UNZIP] =
+-          this[UNZIP] === undefined ? new Unzip({})
+-          : isZstd ? new ZstdDecompress({})
+-          : new BrotliDecompress({})
++        try {
++          this[UNZIP] =
++            this[UNZIP] === undefined ? new Unzip({})
++            : isZstd ? new ZstdDecompress({})
++            : new BrotliDecompress({})
++        } catch (er) {
++          // For example, zstd on a Node.js version that does not have it.
++          this.abort(er as Error)
++          cb?.()
++          return false
++        }
+         this[UNZIP].on('data', chunk => {
+           if (this[CHECKDECOMPRESSIONRATIO](chunk)) {
+             this[CONSUMECHUNK](chunk)
+@@ -591,7 +598,6 @@ export class Parser extends EE implements Warner {
+       this[READENTRY]?.once('drain', () => this.emit('drain'))
+     }
+ 
+-    /* c8 ignore next */
+     cb?.()
+     return ret
+   }
+@@ -629,6 +635,11 @@ export class Parser extends EE implements Warner {
+   }
+ 
+   [CONSUMECHUNK](chunk?: Buffer) {
++    // The parser does not read data after the end-of-archive marker.
++    if (this[SAW_EOF]) {
++      this[BUFFER] = undefined
++      chunk = undefined
++    }
+     if (this[CONSUMING] && chunk) {
+       this[BUFFERCONCAT](chunk)
+     } else if (!chunk && !this[BUFFER]) {
+@@ -684,10 +695,9 @@ export class Parser extends EE implements Warner {
+           position += this[CONSUMEMETA](chunk, position)
+           break
+ 
+-        /* c8 ignore start */
++        // ubq: not measured: each State value has a case above
+         default:
+           throw new Error('invalid state: ' + this[STATE])
+-        /* c8 ignore stop */
+       }
+     }
+ 
+@@ -722,12 +732,10 @@ export class Parser extends EE implements Warner {
+     if (cb) this.once('finish', cb)
+     if (!this[ABORTED]) {
+       if (this[UNZIP]) {
+-        /* c8 ignore start */
+         if (chunk) {
+           this[COMPRESSEDBYTESREAD] += chunk.length
+           this[UNZIP].write(chunk)
+         }
+-        /* c8 ignore stop */
+         this[UNZIP].end()
+       } else {
+         this[ENDED] = true
+diff --git a/src/path-reservations.ts b/src/path-reservations.ts
+index 5c5e325..91882a0 100644
+--- a/src/path-reservations.ts
++++ b/src/path-reservations.ts
+@@ -53,14 +53,23 @@ export class PathReservations {
+     paths =
+       isWindows ?
+         ['win32 parallelization disabled']
+-      : paths.map(p => {
+-          // don't need normPath, because we skip this entirely for windows
+-          return stripTrailingSlashes(join(normalizeUnicode(p)))
+-        })
++      : [
++          ...new Set(
++            paths.map(p => {
++              // don't need normPath, because we skip this entirely for windows
++              return stripTrailingSlashes(join(normalizeUnicode(p)))
++            }),
++          ),
++        ]
+ 
+     const dirs = new Set<string>(
+       paths.map(path => getDirs(path)).reduce((a, b) => a.concat(b)),
+     )
++    // A direct reservation on a path is exclusive, so it also covers
++    // the use of that path as a parent directory of another path.
++    for (const p of paths) {
++      dirs.delete(p)
++    }
+     this.#reservations.set(fn, { dirs, paths })
+     for (const p of paths) {
+       const q = this.#queues.get(p)
+@@ -93,11 +102,9 @@ export class PathReservations {
+     dirs: (Handler | Set<Handler>)[][]
+   } {
+     const res = this.#reservations.get(fn)
+-    /* c8 ignore start */
+     if (!res) {
+       throw new Error('function does not have any path reservations')
+     }
+-    /* c8 ignore stop */
+     return {
+       paths: res.paths.map((path: string) =>
+         this.#queues.get(path),
+@@ -134,21 +141,19 @@ export class PathReservations {
+       return false
+     }
+     const res = this.#reservations.get(fn)
+-    /* c8 ignore start */
+     if (!res) {
++      // ubq: not measured: a running fn always has a reservation
+       throw new Error('invalid reservation')
+     }
+-    /* c8 ignore stop */
+     const { paths, dirs } = res
+ 
+     const next = new Set<Handler>()
+     for (const path of paths) {
+       const q = this.#queues.get(path)
+-      /* c8 ignore start */
+       if (!q || q?.[0] !== fn) {
++        // ubq: not measured: a running fn is first in each path queue
+         continue
+       }
+-      /* c8 ignore stop */
+       const q0 = q[1]
+       if (!q0) {
+         this.#queues.delete(path)
+@@ -167,7 +172,7 @@ export class PathReservations {
+     for (const dir of dirs) {
+       const q = this.#queues.get(dir)
+       const q0 = q?.[0]
+-      /* c8 ignore next - type safety only */
++      // ubq: not measured: type safety only, a dir queue starts with a Set
+       if (!q || !(q0 instanceof Set)) continue
+       if (q0.size === 1 && q.length === 1) {
+         this.#queues.delete(dir)
+@@ -186,6 +191,7 @@ export class PathReservations {
+     }
+ 
+     this.#running.delete(fn)
++    this.#reservations.delete(fn)
+     next.forEach(fn => this.#run(fn))
+     return true
+   }
+diff --git a/src/pax.ts b/src/pax.ts
+index 8f2292a..e8dd092 100644
+--- a/src/pax.ts
++++ b/src/pax.ts
+@@ -2,6 +2,8 @@ import { basename } from 'node:path'
+ import type { HeaderData } from './header.js'
+ import { Header } from './header.js'
+ 
++const SIMPLE_NUMBER = /^\d+$/
++
+ export class Pax implements HeaderData {
+   atime?: Date
+   mtime?: Date
+@@ -65,9 +67,7 @@ export class Pax implements HeaderData {
+       // XXX split the path
+       // then the path should be PaxHeader + basename, but less than 99,
+       // prepend with the dirname
+-      /* c8 ignore start */
+       path: ('PaxHeader/' + basename(this.path ?? '')).slice(0, 99),
+-      /* c8 ignore stop */
+       mode: this.mode || 0o644,
+       uid: this.uid,
+       gid: this.gid,
+@@ -148,25 +148,36 @@ export class Pax implements HeaderData {
+ const merge = (a: HeaderData, b?: HeaderData) =>
+   b ? Object.assign({}, b, a) : a
+ 
+-const parseKV = (str: string) =>
+-  str
+-    .replace(/\n$/, '')
+-    .split('\n')
+-    .reduce(parseKVLine, Object.create(null))
++// Each record is "<len> <key>=<value>\n". <len> is the byte length of
++// the whole record. A value can contain a newline, so use the length
++// to find the end of the record. Stop at the first malformed record.
++const parseKV = (str: string) => {
++  const set: Record<string, string | number | Date> = Object.create(null)
++  const buf = Buffer.from(str)
++  let pos = 0
++  while (pos < buf.length) {
++    let sp = pos
++    while (
++      sp < buf.length &&
++      (buf[sp] as number) >= 0x30 &&
++      (buf[sp] as number) <= 0x39
++    ) {
++      sp++
++    }
++    if (sp === pos || buf[sp] !== 0x20) break
++    const n = Number(buf.toString('ascii', pos, sp))
++    const end = pos + n
++    if (end <= sp + 1 || end > buf.length || buf[end - 1] !== 0x0a) break
++    parseKVLine(set, buf.toString('utf8', sp + 1, end - 1))
++    pos = end
++  }
++  return set
++}
+ 
+ const parseKVLine = (
+   set: Record<string, string | number | Date>,
+   line: string,
+ ) => {
+-  const n = parseInt(line, 10)
+-
+-  // XXX Values with \n in them will fail this.
+-  // Refactor to not be a naive line-by-line parse.
+-  if (n !== Buffer.byteLength(line) + 1) {
+-    return set
+-  }
+-
+-  line = line.slice((n + ' ').length)
+   const kv = line.split('=')
+   const r = kv.shift()
+ 
+@@ -176,7 +187,7 @@ const parseKVLine = (
+ 
+   const k = r.replace(/^SCHILY\.(dev|ino|nlink)/, '$1')
+ 
+-  const v = kv.join('=').replace(/\0.*/, '')
++  const v = kv.join('=').replace(/\0.*/s, '')
+   switch (k) {
+     case 'path':
+     case 'linkpath':
+@@ -190,19 +201,21 @@ const parseKVLine = (
+     case 'ctime':
+     case 'atime':
+     case 'mtime':
+-      set[k] = new Date(Number(v) * 1000)
++      const d = new Date(Number(v) * 1000)
++      if (!isNaN(d.getTime())) set[k] = d
+       break
+     case 'size':
+-      const s = +v
+-      if (s >= 0) set[k] = s
+-      break
+     case 'gid':
+     case 'uid':
+     case 'dev':
+     case 'ino':
+     case 'nlink':
+     case 'mode':
+-      set[k] = +v
++      // value must be a string of decimal digits
++      if (!SIMPLE_NUMBER.test(v.trim())) break
++      const s = +v
++      if (!Number.isSafeInteger(s)) break
++      set[k] = s
+       break
+   }
+   return set
+diff --git a/src/read-entry.ts b/src/read-entry.ts
+index c6ba45b..2f19a0c 100644
+--- a/src/read-entry.ts
++++ b/src/read-entry.ts
+@@ -42,9 +42,7 @@ export class ReadEntry extends Minipass<Buffer, Buffer> {
+     this.extended = ex
+     this.globalExtended = gex
+     this.header = header
+-    /* c8 ignore start */
+     this.remain = header.size ?? 0
+-    /* c8 ignore stop */
+     this.startBlockSize = 512 * Math.ceil(this.remain / 512)
+     this.blockRemain = this.startBlockSize
+     this.type = header.type
+@@ -76,11 +74,9 @@ export class ReadEntry extends Minipass<Buffer, Buffer> {
+         this.ignore = true
+     }
+ 
+-    /* c8 ignore start */
+     if (!header.path) {
+       throw new Error('no path provided for tar.ReadEntry')
+     }
+-    /* c8 ignore stop */
+ 
+     this.path = normalizeWindowsPath(header.path) as string
+     this.mode = header.mode
+@@ -95,18 +91,20 @@ export class ReadEntry extends Minipass<Buffer, Buffer> {
+     this.mtime = header.mtime
+     this.atime = header.atime
+     this.ctime = header.ctime
+-    /* c8 ignore start */
+     this.linkpath =
+       header.linkpath ? normalizeWindowsPath(header.linkpath) : undefined
+-    /* c8 ignore stop */
+     this.uname = header.uname
+     this.gname = header.gname
+ 
+-    if (ex) {
+-      this.#slurp(ex)
+-    }
+-    if (gex) {
+-      this.#slurp(gex, true)
++    // Pending extended headers describe the next file entry, not a
++    // meta entry. Apply global first, so that local values win.
++    if (!this.meta) {
++      if (gex) {
++        this.#slurp(gex, true)
++      }
++      if (ex) {
++        this.#slurp(ex)
++      }
+     }
+   }
+ 
+@@ -142,7 +140,15 @@ export class ReadEntry extends Minipass<Buffer, Buffer> {
+           // we slurp in everything except for the path attribute in
+           // a global extended header, because that's weird. Also, any
+           // null/undefined values are ignored.
+-          return !(v === null || v === undefined || (k === 'path' && gex))
++          // The Header already resolved size. It sets the body length.
++          return !(
++            v === null ||
++            v === undefined ||
++            k === 'size' ||
++            k === 'global' ||
++            (k === 'path' && gex) ||
++            (k === 'linkpath' && gex)
++          )
+         }),
+       ),
+     )
+diff --git a/src/replace.ts b/src/replace.ts
+index ba6d3d8..41539fb 100644
+--- a/src/replace.ts
++++ b/src/replace.ts
+@@ -95,7 +95,12 @@ const streamSync = (
+     start: position,
+   })
+   p.pipe(stream as unknown as Minipass.Writable)
+-  addFilesSync(p, files)
++  try {
++    addFilesSync(p, files)
++  } catch (er) {
++    stream.end()
++    throw er
++  }
+ }
+ 
+ const replaceAsync = (
+@@ -150,12 +155,16 @@ const replaceAsync = (
+         return cb(null, position)
+       }
+ 
+-      const h = new Header(headBuf)
++      let h: Header
++      try {
++        h = new Header(headBuf)
++      } catch (er) {
++        return cb(er as Error)
++      }
+       if (!h.cksumValid) {
+         return cb(null, position)
+       }
+ 
+-      /* c8 ignore next */
+       const entryBlockSize = 512 * Math.ceil((h.size ?? 0) / 512)
+       if (position + entryBlockSize + 512 > size) {
+         return cb(null, position)
+@@ -195,7 +204,7 @@ const replaceAsync = (
+ 
+         getPos(fd, st.size, (er, position) => {
+           if (er) {
+-            return reject(er)
++            return fs.close(fd, () => reject(er))
+           }
+           const stream = new WriteStream(opt.file, {
+             fd: fd,
+@@ -204,7 +213,10 @@ const replaceAsync = (
+           p.pipe(stream as unknown as Minipass.Writable)
+           stream.on('error', reject)
+           stream.on('close', resolve)
+-          addFilesAsync(p, files)
++          addFilesAsync(p, files).catch(er => {
++            stream.end()
++            reject(er)
++          })
+         })
+       })
+     }
+@@ -248,14 +260,12 @@ const addFilesAsync = async (p: Pack, files: string[]): Promise<void> => {
+ export const replace = makeCommand(
+   replaceSync,
+   replaceAsync,
+-  /* c8 ignore start */
+   (): never => {
+     throw new TypeError('file is required')
+   },
+   (): never => {
+     throw new TypeError('file is required')
+   },
+-  /* c8 ignore stop */
+   (opt, entries) => {
+     if (!isFile(opt)) {
+       throw new TypeError('file is required')
+diff --git a/src/unpack.ts b/src/unpack.ts
+index 9486afc..8ef319d 100644
+--- a/src/unpack.ts
++++ b/src/unpack.ts
+@@ -53,6 +53,8 @@ const CHECKED_CWD = Symbol('checkedCwd')
+ const platform = process.env.TESTING_TAR_FAKE_PLATFORM || process.platform
+ const isWindows = platform === 'win32'
+ const DEFAULT_MAX_DEPTH = 1024
++// Longer than any path that a supported platform can create.
++const MAX_PATH_LENGTH = 32768
+ 
+ // Unlinks on Windows are not atomic.
+ //
+@@ -69,7 +71,6 @@ const DEFAULT_MAX_DEPTH = 1024
+ // semantics.
+ //
+ // See: https://github.com/npm/node-tar/issues/183
+-/* c8 ignore start */
+ const unlinkFile = (path: string, cb: (er?: Error | null) => void) => {
+   if (!isWindows) {
+     return fs.unlink(path, cb)
+@@ -83,9 +84,7 @@ const unlinkFile = (path: string, cb: (er?: Error | null) => void) => {
+     fs.unlink(name, cb)
+   })
+ }
+-/* c8 ignore stop */
+ 
+-/* c8 ignore start */
+ const unlinkFileSync = (path: string) => {
+   if (!isWindows) {
+     return fs.unlinkSync(path)
+@@ -95,7 +94,6 @@ const unlinkFileSync = (path: string) => {
+   fs.renameSync(path, name)
+   fs.unlinkSync(name)
+ }
+-/* c8 ignore stop */
+ 
+ // this.gid, entry.gid, this.processUid
+ const uint32 = (
+@@ -265,7 +263,7 @@ export class Unpack extends Parser {
+ 
+     if (
+       parts.includes('..') ||
+-      /* c8 ignore next */
++      // ubq: not measured: split returns one part or more
+       (isWindows && /^[a-z]:\.\.$/i.test(parts[0] ?? ''))
+     ) {
+       // For linkpath, check if the resolved path escapes cwd rather than
+@@ -283,7 +281,23 @@ export class Unpack extends Parser {
+       // Resolve linkpath relative to the entry's directory.
+       // `path.posix` is safe to use because we're operating on
+       // tar paths, not a filesystem.
+-      const entryDir = path.posix.dirname(entry.path)
++      // A '..' is only safe at the start of the target. Any named
++      // part before it can be a symlink, and then the '..' goes to
++      // the parent of that symlink's target.
++      const firstName = parts.findIndex(
++        part => part !== '..' && part !== '.' && part !== '',
++      )
++      if (firstName !== -1 && parts.includes('..', firstName)) {
++        this.warn(
++          'TAR_ENTRY_ERROR',
++          `${field} contains '..' after a path portion`,
++          { entry, [field]: p },
++        )
++        return false
++      }
++      // Normalize the path, so that the directory is the one where
++      // the link is created. The path 'x/.' creates the link 'x'.
++      const entryDir = path.posix.dirname(path.posix.normalize(entry.path))
+       const resolved = path.posix.normalize(
+         path.posix.join(entryDir, parts.join('/')),
+       )
+@@ -349,6 +363,35 @@ export class Unpack extends Parser {
+       return false
+     }
+ 
++    // The path reservation system does work for each parent
++    // directory of the path and of the linkpath.
++    const { linkpath } = entry
++    if (
++      linkpath &&
++      isFinite(this.maxDepth) &&
++      normalizeWindowsPath(linkpath).split('/').length > this.maxDepth
++    ) {
++      this.warn('TAR_ENTRY_ERROR', 'linkpath excessively deep', {
++        entry,
++        path: p,
++        linkpath,
++        maxDepth: this.maxDepth,
++      })
++      return false
++    }
++    for (const field of ['path', 'linkpath'] as const) {
++      const { length } = entry[field] ?? ''
++      if (length > MAX_PATH_LENGTH) {
++        this.warn('TAR_ENTRY_ERROR', `${field} excessively long`, {
++          entry,
++          path: p,
++          length,
++          maxLength: MAX_PATH_LENGTH,
++        })
++        return false
++      }
++    }
++
+     if (
+       !this[STRIPABSOLUTEPATH](entry, 'path') ||
+       !this[STRIPABSOLUTEPATH](entry, 'linkpath')
+@@ -362,15 +405,15 @@ export class Unpack extends Parser {
+       : normalizeWindowsPath(path.resolve(this.cwd, entry.path))
+ 
+     // if we somehow ended up with a path that escapes the cwd, and we are
+-    // not in preservePaths mode, then something is fishy!  This should have
+-    // been prevented above, so ignore this for coverage.
+-    /* c8 ignore start - defense in depth */
++    // not in preservePaths mode, then something is fishy!  The checks above
++    // prevent this. This check is defense in depth.
+     if (
+       !this.preservePaths &&
+       typeof entry.absolute === 'string' &&
+       entry.absolute.indexOf(this.cwd + '/') !== 0 &&
+       entry.absolute !== this.cwd
+     ) {
++      // ubq: not measured: the path checks above reject such an entry
+       this.warn('TAR_ENTRY_ERROR', 'path escaped extraction target', {
+         entry,
+         path: normalizeWindowsPath(entry.path),
+@@ -379,7 +422,6 @@ export class Unpack extends Parser {
+       })
+       return false
+     }
+-    /* c8 ignore stop */
+ 
+     // an archive can set properties on the extraction directory, but it
+     // may not replace the cwd with a different kind of thing entirely.
+@@ -516,11 +558,10 @@ export class Unpack extends Parser {
+     let actions = 1
+     const done = (er?: null | Error) => {
+       if (er) {
+-        /* c8 ignore start - we should always have a fd by now */
++        // we should always have a fd by now
+         if (stream.fd) {
+           fs.close(stream.fd, () => {})
+         }
+-        /* c8 ignore stop */
+ 
+         this[ONERROR](er, entry)
+         fullyDone()
+@@ -605,7 +646,7 @@ export class Unpack extends Parser {
+ 
+       if (entry.mtime && !this.noMtime) {
+         actions++
+-        fs.utimes(
++        fs.lutimes(
+           String(entry.absolute),
+           entry.atime || new Date(),
+           entry.mtime,
+@@ -615,7 +656,7 @@ export class Unpack extends Parser {
+ 
+       if (this[DOCHOWN](entry)) {
+         actions++
+-        fs.chown(
++        fs.lchown(
+           String(entry.absolute),
+           Number(this[UID](entry)),
+           Number(this[GID](entry)),
+@@ -775,7 +816,6 @@ export class Unpack extends Parser {
+         if (
+           st &&
+           (this.keep ||
+-            /* c8 ignore next */
+             (this.newer && st.mtime > (entry.mtime ?? st.mtime)))
+         ) {
+           this[SKIP](entry)
+@@ -894,6 +934,10 @@ const callSync = <T>(
+ export class UnpackSync extends Unpack {
+   sync: true = true;
+ 
++  // All work is done when the parser ends, so nothing is pending.
++  // This class never calls PEND, so UNPEND must not count.
++  [UNPEND]() {}
++
+   [MAKEFS](er: null | Error | undefined, entry: ReadEntry) {
+     return super[MAKEFS](er, entry, () => {})
+   }
+@@ -926,9 +970,7 @@ export class UnpackSync extends Unpack {
+     )
+     if (
+       st &&
+-      (this.keep ||
+-        /* c8 ignore next */
+-        (this.newer && st.mtime > (entry.mtime ?? st.mtime)))
++      (this.keep || (this.newer && st.mtime > (entry.mtime ?? st.mtime)))
+     ) {
+       return this[SKIP](entry)
+     }
+@@ -951,13 +993,14 @@ export class UnpackSync extends Unpack {
+       }
+       // not a dir entry, have to remove it
+       const [er] = callSync(() => fs.rmdirSync(String(entry.absolute)))
+-      this[MAKEFS](er, entry)
++      return this[MAKEFS](er, entry)
+     }
+ 
+     // not a dir, and not reusable.
+     // don't remove if it's the cwd, since we want that error.
+     const [er] =
+       entry.absolute === this.cwd ?
++        // ubq: not measured: CHECKPATH rejects a file entry at the cwd
+         []
+       : callSync(() => unlinkFileSync(String(entry.absolute)))
+     this[MAKEFS](er, entry)
+@@ -967,7 +1010,11 @@ export class UnpackSync extends Unpack {
+     const mode =
+       typeof entry.mode === 'number' ? entry.mode & 0o7777 : this.fmode
+ 
++    // After the file descriptor is closed, the system can give the
++    // same number to a different file.
++    let closed = false
+     const oner = (er?: null | Error | undefined) => {
++      closed = true
+       let closeError
+       try {
+         fs.closeSync(fd)
+@@ -987,14 +1034,9 @@ export class UnpackSync extends Unpack {
+         getWriteFlag(entry.size),
+         mode,
+       )
+-      /* c8 ignore start - This is only a problem if the file was successfully
+-       * statted, BUT failed to open. Testing this is annoying, and we
+-       * already have ample testint for other uses of oner() methods.
+-       */
+     } catch (er) {
+       return oner(er as Error)
+     }
+-    /* c8 ignore stop */
+     const tx = this.transform ? this.transform(entry) || entry : entry
+     if (tx !== entry) {
+       tx.on('error', er => this[ONERROR](er as Error, entry))
+@@ -1002,6 +1044,7 @@ export class UnpackSync extends Unpack {
+     }
+ 
+     tx.on('data', (chunk: Buffer) => {
++      if (closed) return
+       try {
+         fs.writeSync(fd, chunk, 0, chunk.length)
+       } catch (er) {
+@@ -1010,6 +1053,7 @@ export class UnpackSync extends Unpack {
+     })
+ 
+     tx.on('end', () => {
++      if (closed) return
+       let er = null
+       // try both, falling futimes back to utimes
+       // if either fails, handle the first error
+@@ -1057,17 +1101,16 @@ export class UnpackSync extends Unpack {
+     }
+     if (entry.mtime && !this.noMtime) {
+       try {
+-        fs.utimesSync(
++        fs.lutimesSync(
+           String(entry.absolute),
+           entry.atime || new Date(),
+           entry.mtime,
+         )
+-        /* c8 ignore next */
+       } catch {}
+     }
+     if (this[DOCHOWN](entry)) {
+       try {
+-        fs.chownSync(
++        fs.lchownSync(
+           String(entry.absolute),
+           Number(this[UID](entry)),
+           Number(this[GID](entry)),
+diff --git a/src/update.ts b/src/update.ts
+index 06dcc46..9ce48ea 100644
+--- a/src/update.ts
++++ b/src/update.ts
+@@ -29,20 +29,12 @@ const mtimeFilter = (opt: TarOptionsWithAliases) => {
+       (path, stat) =>
+         filter(path, stat) &&
+         !(
+-          /* c8 ignore start */
+-          (
+-            (opt.mtimeCache?.get(path) ?? stat.mtime ?? 0) >
+-            (stat.mtime ?? 0)
+-          )
+-          /* c8 ignore stop */
++          (opt.mtimeCache?.get(path) ?? stat.mtime ?? 0) >
++          (stat.mtime ?? 0)
+         )
+     : (path, stat) =>
+         !(
+-          /* c8 ignore start */
+-          (
+-            (opt.mtimeCache?.get(path) ?? stat.mtime ?? 0) >
+-            (stat.mtime ?? 0)
+-          )
+-          /* c8 ignore stop */
++          (opt.mtimeCache?.get(path) ?? stat.mtime ?? 0) >
++          (stat.mtime ?? 0)
+         )
+ }
+diff --git a/src/write-entry.ts b/src/write-entry.ts
+index 36fa276..2573f98 100644
+--- a/src/write-entry.ts
++++ b/src/write-entry.ts
+@@ -208,11 +208,10 @@ export class WriteEntry
+   }
+ 
+   [HEADER]() {
+-    /* c8 ignore start */
+     if (!this.stat) {
++      // ubq: not measured: ONLSTAT sets stat before this method runs
+       throw new Error('cannot write header before stat')
+     }
+-    /* c8 ignore stop */
+ 
+     if (this.type === 'Directory' && this.portable) {
+       this.noMtime = true
+@@ -233,7 +232,7 @@ export class WriteEntry
+       gid: this.portable ? undefined : this.stat.gid,
+       size: this.stat.size,
+       mtime: this.noMtime ? undefined : this.mtime || this.stat.mtime,
+-      /* c8 ignore next */
++      // ubq: not measured: PROCESS writes no header for this type
+       type: this.type === 'Unsupported' ? undefined : this.type,
+       uname:
+         this.portable ? undefined
+@@ -266,20 +265,18 @@ export class WriteEntry
+       )
+     }
+     const block = this.header?.block
+-    /* c8 ignore start */
+     if (!block) {
++      // ubq: not measured: encode() always sets header.block
+       throw new Error('failed to encode header')
+     }
+-    /* c8 ignore stop */
+     super.write(block)
+   }
+ 
+   [DIRECTORY]() {
+-    /* c8 ignore start */
+     if (!this.stat) {
++      // ubq: not measured: ONLSTAT sets stat before this method runs
+       throw new Error('cannot create directory entry without stat')
+     }
+-    /* c8 ignore stop */
+     if (this.path.slice(-1) !== '/') {
+       this.path += '/'
+     }
+@@ -304,11 +301,10 @@ export class WriteEntry
+   }
+ 
+   [HARDLINK](linkpath: string) {
+-    /* c8 ignore start */
+     if (!this.stat) {
++      // ubq: not measured: ONLSTAT sets stat before this method runs
+       throw new Error('cannot create link entry without stat')
+     }
+-    /* c8 ignore stop */
+     this.type = 'Link'
+     this.linkpath = normalizeWindowsPath(path.relative(this.cwd, linkpath))
+     this.stat.size = 0
+@@ -317,11 +313,10 @@ export class WriteEntry
+   }
+ 
+   [FILE]() {
+-    /* c8 ignore start */
+     if (!this.stat) {
++      // ubq: not measured: ONLSTAT sets stat before this method runs
+       throw new Error('cannot create file entry without stat')
+     }
+-    /* c8 ignore stop */
+     if (this.stat.nlink > 1) {
+       const linkKey = `${this.stat.dev}:${this.stat.ino}` as LinkCacheKey
+       const linkpath = this.linkCache.get(linkKey)
+@@ -353,11 +348,10 @@ export class WriteEntry
+     if (this.#hadError) {
+       return this[CLOSE]()
+     }
+-    /* c8 ignore start */
+     if (!this.stat) {
++      // ubq: not measured: ONLSTAT sets stat before this method runs
+       throw new Error('should stat before calling onopenfile')
+     }
+-    /* c8 ignore start */
+ 
+     this.blockLen = 512 * Math.ceil(this.stat.size / 512)
+     this.blockRemain = this.blockLen
+@@ -373,6 +367,7 @@ export class WriteEntry
+   [READ]() {
+     const { fd, buf, offset, length, pos } = this
+     if (fd === undefined || buf === undefined) {
++      // ubq: not measured: ONOPENFILE sets fd and buf before READ
+       throw new Error('cannot read file without first opening')
+     }
+     fs.read(fd, buf, offset, length, pos, (er, bytesRead) => {
+@@ -385,11 +380,9 @@ export class WriteEntry
+     })
+   }
+ 
+-  /* c8 ignore start */
+   [CLOSE](
+     cb: (er?: null | Error | NodeJS.ErrnoException) => unknown = () => {},
+   ) {
+-    /* c8 ignore stop */
+     if (this.fd !== undefined) fs.close(this.fd, cb)
+   }
+ 
+@@ -415,11 +408,10 @@ export class WriteEntry
+       return this[CLOSE](() => this.emit('error', er))
+     }
+ 
+-    /* c8 ignore start */
+     if (!this.buf) {
++      // ubq: not measured: ONOPENFILE sets buf before a read
+       throw new Error('should have created buffer prior to reading')
+     }
+-    /* c8 ignore stop */
+ 
+     // null out the rest of the buffer, if we could fit the block padding
+     // at the end of this loop, we've incremented bytesRead and this.remain
+@@ -467,7 +459,7 @@ export class WriteEntry
+     encoding?: BufferEncoding | (() => unknown) | null,
+     cb?: () => unknown,
+   ): boolean {
+-    /* c8 ignore start - just junk to comply with NodeJS.WritableStream */
++    // these argument forms comply with NodeJS.WritableStream
+     if (typeof encoding === 'function') {
+       cb = encoding
+       encoding = undefined
+@@ -478,7 +470,6 @@ export class WriteEntry
+         typeof encoding === 'string' ? encoding : 'utf8',
+       )
+     }
+-    /* c8 ignore stop */
+ 
+     if (this.blockRemain < chunk.length) {
+       const er = Object.assign(
+@@ -504,11 +495,10 @@ export class WriteEntry
+       return this[CLOSE](er => (er ? this.emit('error', er) : this.end()))
+     }
+ 
+-    /* c8 ignore start */
+     if (!this.buf) {
++      // ubq: not measured: ONOPENFILE sets buf before a read
+       throw new Error('buffer lost somehow in ONDRAIN')
+     }
+-    /* c8 ignore stop */
+ 
+     if (this.offset >= this.length) {
+       // if we only have a smaller bit left to read, alloc a smaller buffer
+@@ -542,11 +532,10 @@ export class WriteEntrySync extends WriteEntry implements Warner {
+     let threw = true
+     try {
+       const { fd, buf, offset, length, pos } = this
+-      /* c8 ignore start */
+       if (fd === undefined || buf === undefined) {
++        // ubq: not measured: ONOPENFILE sets fd and buf before READ
+         throw new Error('fd and buf must be set in READ method')
+       }
+-      /* c8 ignore stop */
+       const bytesRead = fs.readSync(fd, buf, offset, length, pos)
+       this[ONREAD](bytesRead)
+       threw = false
+@@ -565,11 +554,10 @@ export class WriteEntrySync extends WriteEntry implements Warner {
+     cb()
+   }
+ 
+-  /* c8 ignore start */
+   [CLOSE](
++    // ubq: not measured: each sync call of CLOSE passes cb
+     cb: (er?: null | Error | NodeJS.ErrnoException) => unknown = () => {},
+   ) {
+-    /* c8 ignore stop */
+     if (this.fd !== undefined) fs.closeSync(this.fd)
+     cb()
+   }
+@@ -623,11 +611,9 @@ export class WriteEntryTar
+ 
+     this.readEntry = readEntry
+     const { type } = readEntry
+-    /* c8 ignore start */
+     if (type === 'Unsupported') {
+       throw new Error('writing entry that should be ignored')
+     }
+-    /* c8 ignore stop */
+     this.type = type
+     if (this.type === 'Directory' && this.portable) {
+       this.noMtime = true
+@@ -721,9 +707,8 @@ export class WriteEntryTar
+     }
+ 
+     const b = this.header?.block
+-    /* c8 ignore start */
++    // ubq: not measured: encode() always sets header.block
+     if (!b) throw new Error('failed to encode header')
+-    /* c8 ignore stop */
+     super.write(b)
+     readEntry.pipe(this)
+   }
+@@ -747,7 +732,7 @@ export class WriteEntryTar
+     encoding?: BufferEncoding | (() => unknown) | null,
+     cb?: () => unknown,
+   ): boolean {
+-    /* c8 ignore start - just junk to comply with NodeJS.WritableStream */
++    // these argument forms comply with NodeJS.WritableStream
+     if (typeof encoding === 'function') {
+       cb = encoding
+       encoding = undefined
+@@ -758,7 +743,6 @@ export class WriteEntryTar
+         typeof encoding === 'string' ? encoding : 'utf8',
+       )
+     }
+-    /* c8 ignore stop */
+     const writeLen = chunk.length
+     if (writeLen > this.blockRemain) {
+       throw new Error('writing more to entry than is appropriate')
+@@ -782,7 +766,7 @@ export class WriteEntryTar
+     if (this.blockRemain) {
+       super.write(Buffer.alloc(this.blockRemain))
+     }
+-    /* c8 ignore start - just junk to comply with NodeJS.WritableStream */
++    // these argument forms comply with NodeJS.WritableStream
+     if (typeof chunk === 'function') {
+       cb = chunk
+       encoding = undefined
+@@ -798,7 +782,6 @@ export class WriteEntryTar
+     if (cb) this.once('finish', cb)
+     if (chunk) super.end(chunk, cb)
+     else super.end(cb)
+-    /* c8 ignore stop */
+     return this
+   }
+ }

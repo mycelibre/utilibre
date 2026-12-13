@@ -1,0 +1,52 @@
+{
+  "minimumFreeBytes": 8589934592,
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "packages": {
+    "libfontenc": {
+      "name": "libfontenc",
+      "version": "1.1.10-r0",
+      "file": "libfontenc-1.1.10-r0.apk",
+      "sha256": "8804583c2d4e6726796e67beac9db0bf886376a5e39b61c05ca97e91bf07affb",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/libfontenc-1.1.10-r0.apk"
+    }
+  },
+  "fixtures": {},
+  "rows": [
+    {
+      "key": "fourget",
+      "base": "sha256:d19d43dc3e7832723b80a2b1cba4504471b6b23597e40dabda675bafc8684335",
+      "containers": [
+        "utilibre-reader-evaluation-fourget-1"
+      ],
+      "release": "3.23.6",
+      "packages": {
+        "libfontenc": "1.1.8-r0"
+      },
+      "approval": "preparation-only",
+      "candidate": "utilibre-fourget:fontenc-20261126",
+      "kind": "alpine",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "95f619ba9bf2b005c6dab0985f4e3d330c994b716f1785660b14023efaef508a",
+        "scope.json": "e1c01151fadfdec8859cde3ce262c5dc8c6cb6e0f3ef61c0cff897af6dbd2c86",
+        "application.json": "51331e0369073f7ac62610d8ea69385bede76847f35307ebdfe39d6bf08447a7",
+        "scan-gate.json": "af4a221a25eebc5c84f54bf5756f1985a6f270e61f2b45660953794f07456be9",
+        "after-scan.json": "10c4c470d7115762d06c10ef9b70e0e2fca02dcf62dc5942586b71bb9bc39893"
+      }
+    }
+  ],
+  "database": {
+    "databaseSha256": "a1995b4e535c20b6179df8d8077dd965072eae5efcbcb8240487184f3d346312",
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-26T07:11:44.18325381Z",
+      "UpdatedAt": "2026-11-25T07:11:44.18325427Z",
+      "DownloadedAt": "2026-11-25T10:25:24.081182903Z"
+    },
+    "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+    "javaDatabase": {
+      "trivy-java.db": "dd29e320ad13e3d1a2e72bc1ba1ea1cb1d125829ffd15806c6e4929615529656",
+      "metadata.json": "5b91e6435b050cdc9ee826af9feeaa93937a179f87b05e064801eeed64e6444a"
+    }
+  }
+}

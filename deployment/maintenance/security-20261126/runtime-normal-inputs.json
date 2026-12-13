@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "minimumFreeBytes": 8589934592,
+  "database": {
+    "databaseSha256": "a1995b4e535c20b6179df8d8077dd965072eae5efcbcb8240487184f3d346312",
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-26T07:11:44.18325381Z",
+      "UpdatedAt": "2026-11-25T07:11:44.18325427Z",
+      "DownloadedAt": "2026-11-25T10:25:24.081182903Z"
+    },
+    "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+    "javaDatabase": {
+      "trivy-java.db": "dd29e320ad13e3d1a2e72bc1ba1ea1cb1d125829ffd15806c6e4929615529656",
+      "metadata.json": "5b91e6435b050cdc9ee826af9feeaa93937a179f87b05e064801eeed64e6444a"
+    }
+  },
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "sourceBuildSha256": "8c0dc9814dc245ace327a88e9bf73c4bce88e02401c09d82bec3e384136bc72c",
+  "sourceBuildDirectory": "/var/lib/utilibre-maintenance/security-20261126/openssl-normal/openssl-build",
+  "nativeFixture": {
+    "cliSha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549",
+    "cliOrigin": {
+      "imageId": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4",
+      "path": "/usr/bin/openssl",
+      "sha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549"
+    },
+    "cryptoSha256": "c53842644f9cbd9568ee4f1f25d6a960862ad1499ad8bd9c89c006eec45589b7",
+    "tlsServerSha256": "9614aa6fa6d4db4f96eeec390d8b7f2cbd26a3dea43935dd8cae7ebf4ede71a0",
+    "tlsImage": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4"
+  },
+  "packages": {
+    "libssl3t64": {
+      "name": "libssl3t64",
+      "version": "3.5.9-1~deb13u1+utilibre2",
+      "file": "libssl3t64_3.5.9-1~deb13u1+utilibre2_amd64.deb",
+      "sha256": "60cd60f134345a6c38ce754e933b86d5409684a260ff05ce27019ed12e0b76a1",
+      "depends": "libc6 (>= 2.38), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4), openssl-provider-legacy",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "openssl": {
+      "name": "openssl",
+      "version": "3.5.9-1~deb13u1+utilibre2",
+      "file": "openssl_3.5.9-1~deb13u1+utilibre2_amd64.deb",
+      "sha256": "1a855a43af3af535229fa1730a49c433189946006333ee7df036d0e8004f4d72",
+      "depends": "libc6 (>= 2.34), libssl3t64 (>= 3.5.0)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "openssl-provider-legacy": {
+      "name": "openssl-provider-legacy",
+      "version": "3.5.9-1~deb13u1+utilibre2",
+      "file": "openssl-provider-legacy_3.5.9-1~deb13u1+utilibre2_amd64.deb",
+      "sha256": "dbcfec4f8a2a2401ba2c4c7e180b47c91f85b43cb4b88d661e81e55fb1166973",
+      "depends": "libc6 (>= 2.14), libssl3t64 (>= 3.0.3)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "libssl-dev": {
+      "name": "libssl-dev",
+      "version": "3.5.9-1~deb13u1+utilibre2",
+      "file": "libssl-dev_3.5.9-1~deb13u1+utilibre2_amd64.deb",
+      "sha256": "010ad89084cbfbb6420ae2e0e2be7a2b749b9798a33550efc5a26d3963465ea0",
+      "depends": "libssl3t64 (= 3.5.9-1~deb13u1+utilibre2)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "libzstd-dev": {
+      "name": "libzstd-dev",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "libzstd-dev_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "b3830d44bc032361dd116f119f44bdfb22db138f444b775c85ae365563b5b87e",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd-dev_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libzstd1 (= 1.5.7+dfsg-1+deb13u1)",
+      "preDepends": ""
+    },
+    "libzstd1": {
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libc6 (>= 2.34)",
+      "preDepends": ""
+    },
+    "zstd": {
+      "name": "zstd",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "zstd_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "eec2690bbe69b317ae9adda028e87e44b60e11b39aeca44b83e325a765cc4a0a",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/zstd_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libc6 (>= 2.34), libgcc-s1 (>= 3.0), liblz4-1 (>= 1.8.0), liblzma5 (>= 5.1.1alpha+20120614), libstdc++6 (>= 14), zlib1g (>= 1:1.1.4)",
+      "preDepends": ""
+    }
+  },
+  "rows": [
+    {
+      "key": "pack-forms-app",
+      "base": "sha256:0c28864b7c0c9dea84004ddf96d86b18357667f00c01a14def75abfdd8aa838b",
+      "containers": [
+        "utilibre-pack-forms-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-pack-forms-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "9bbe06e37cfa10f83c58e637cc7813a0dcd87a00cf06902fcda9d65f9a745094",
+        "scope.json": "82cf410a2859c5a1c966e00963399bc9f7f5c74b81c77a5b6d115638ddca334e",
+        "application.json": "fffe1693330fbbc3ffdf417619c67823c7950da0016a65960e8af2cd0ebcb221",
+        "scan-gate.json": "0137d662fd8c34aedabd14bfc3c0f21a9baca1a5220141327af8e7df0df3b41f",
+        "after-scan.json": "a16a9515a2106ab9797f838ac867c5cfe960cb427d6f355a7b8ed376017f2cc8"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "1984df069119149a0476e74bb365a122c6c3b4f164bd0fe4cbea421151a60377",
+        "upstream-regression.json": "ed76c4e46f080fa53008bd8f87efad7f5b541082b3121ca4efbdeec2621fa909"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "20d1aebf9532acc3c7e32287c58727664571db40dc0db4a4ae1ff6fbe635d7f2",
+      "retainedTargetedFindingsSha256": "5dfb4448e99f8ae141f1d0b59dc573f50dab8c257ddf7d3a97578aeb98342335"
+    },
+    {
+      "key": "unfurl-proxy",
+      "base": "sha256:1907924c2cce4e7aecbda6866a048087530f1e3fe5505e2153b674d7cb2351bb",
+      "containers": [
+        "utilibre-unfurl-proxy-1",
+        "utilibre-records-egress-1",
+        "utilibre-13ft-proxy-1",
+        "utilibre-trip-proxy-1",
+        "utilibre-wallabag-proxy-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-unfurl-proxy:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "d64827bef324240a4a39381942cb78d44c073acc89f5154a8c390ce8bb02877c",
+        "scope.json": "60c5ac67563628e5da34ace0d64999a94c691526e969fdc4e514507aa7706622",
+        "application.json": "0957a2a640a7d5bd2289415a9efe78d6917e508f862d37e14161c5c67ebc2b6f",
+        "scan-gate.json": "9bc65817dd2257c47d8ef448d0eeb6d7bd285f75c1423d1eae20c4b3f850efdd",
+        "after-scan.json": "2987d4af5fe1b075a9a0a2863ffd3f3fa30ca7424ba54a0fa3ac0ee2ecdcf506"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "07ee0be7571cfd5b430ff250422a102e382e34654af72a87b33a149f2ca57d7b",
+        "upstream-regression.json": "1024d7e14061c93bef5b1711068a825a53adbddddfc578c86b715c1b1c2bb5e1"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "39876230c13ec875553885e8fa32835e709fdfbedb87fdd2b208fdb20d72bfd4",
+      "retainedTargetedFindingsSha256": "c4e8431d1d4ceae60e5b74f8c78ce83e8be1c58d433d4419ee28a522aa5aed29"
+    },
+    {
+      "key": "services-freshrss",
+      "base": "sha256:25bd78dad43ef15c466d76338466814abff0ea2dafe6dbd7458ea1cc8bfec2db",
+      "containers": [
+        "utilibre-services-freshrss-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-services-freshrss:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "sourceMirrorPreviousRef": "utilibre-vendor-leaf-services-freshrss:20261122",
+      "reviewedEvidence": {
+        "build.json": "e96df931290826acbd2ffaef75b534df2bda7f7490819695701c506fef62091b",
+        "scope.json": "f850fa58008e65f0876b7e18de43c99684f75451a7782066a9684b58f176897f",
+        "application.json": "08cabe77257ae755599aef1937c956878574bdb9465b66495b5c77e6e7d61290",
+        "scan-gate.json": "3ba383b6fbade1f480ec38469af2f07849a14392c6577ee6781d883f229ae8f0",
+        "after-scan.json": "ac4b47ef963be4a29bc48d18dab7d0d8f722ada912fb660266cd9ca6a947cdbc"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "e0b7c5b4f6d1726d847cd6f0e29baa4786057a2693233b23f9d5dfcefe56629e",
+        "upstream-regression.json": "01950cb716d10ffa095495cc47fa3223904b1e7f86506c3e92a380bee37eb34d"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "ce05b464df4cff3a583412da45e3cc72c3f10b68df477ca6b73f40ccf4192bb4",
+      "retainedTargetedFindingsSha256": "bf3ee4d0924570305a0c905c3b5186c967441d5c6c0b327abadc634cf0501866"
+    },
+    {
+      "key": "family-chess-app",
+      "base": "sha256:279d0c99ccdb13099d926490502f244d3f8498256ba9c7f9f7077012f1192ea6",
+      "containers": [
+        "utilibre-family-chess-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-family-chess-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "55c06ba14706fc820518daac144927afcb48207a9660b47d4b68e2e36e1595f6",
+        "scope.json": "193e84334ef8fcd553de3d46a322a08db69cda6fc538d7be36ec6b90a3a14c12",
+        "application.json": "dab2807f24c7c04533bbbe71f217a82e867ab2042c909e033206e3c13970489d",
+        "scan-gate.json": "ca3d44cd8703817af6618d96f38bb37b6f90daa1ebe8f042552b83b9a7056933",
+        "after-scan.json": "12f664f7bfa48f82765067251d74cb5fca3b421905b4d5d8cc5326d42f3b9030"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "878b05f90014238271b448f854e8105d35acb52dce0269a7721a0053994975b0",
+        "upstream-regression.json": "ec815f4b4a7a9041c59a86ea2bcf945cc648a099485116783ed5f3c29958ae6c"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "c1d2680464d262c80c173f06396e80e8fdd06acbe6e260074d0d490b3e377264",
+      "retainedTargetedFindingsSha256": "48f1182da73db3402233a3fda23b94dccbb987055e714cf00c5b64d0bcbc6f2f"
+    },
+    {
+      "key": "trip-app",
+      "base": "sha256:291236e4d6fc5059e0958eb8bf2979c251ae076528b18da4ceaf9ffd11551129",
+      "containers": [
+        "utilibre-trip-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-trip-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "595158fc77f8fb878c7fcd00e502b38a750cd4a65a8b4d4ae7a214fc98a25036",
+        "scope.json": "36417d3681654847d5a0033da547bdd8404e2e4aa08418441c82cdd38b3e7866",
+        "application.json": "1ee53210b1aa69a68af56f578a9c796ba7ce2f9d107934f4aa85c7c5c7ae7f4b",
+        "scan-gate.json": "cf1f14a8c8f55584457995ae75adbd47bc493d1553c74dd2dd3b1ec6184dcc99",
+        "after-scan.json": "70b2c532672bd0a709f138a10ab130811499fccb8c0bea0c9eb2ec5e6dcb3d16"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "f2b1bcdf9961eb8d8b0815137d6010c67d3781a9b4e52b317f2f67f5e7e1d995",
+        "upstream-regression.json": "30377bdcca98d3e59d23f7f1833d2349dd84d4534a550ad5f77404435ed2b74e"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "143f4c06b85098b8c2a20ce79911e1f4f1200d0ff29383f1c3b5ad47e2cdba0f",
+      "retainedTargetedFindingsSha256": "7b350f15f0da299c2c06abf313fcbbcb7b9431da15de9eb795946820aae52cf1"
+    },
+    {
+      "key": "expanded-breezewiki",
+      "base": "sha256:313175925fdc7b90108b7930183828c1f16a14f28943df2f21e862531bb7e928",
+      "containers": [
+        "utilibre-expanded-breezewiki-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-expanded-breezewiki:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "07ad683cfb14e9e6ecbfc3cd6936d99b44a9b0a59e9c0495185a8ba75e92fff5",
+        "scope.json": "41a8f69a00d5d8bf67cf63d4d1ee2d08af30f98a48dac3f6db299ce975094e7f",
+        "application.json": "e5061468c602f10c293f354a7abbe8a43064414500dec1e9e10bc3a49cf1369e",
+        "scan-gate.json": "81d0993a3faed55a34edff2e5ed82d1bea8c0ad5a7e003323c089c3a7f266823",
+        "after-scan.json": "2b3f61ca339d21d866a60956413d778e95115061bfa9dc948788dbb84e1c91ea"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "2c176263724e8bc1a8fbd1e3dd29f5efee40260c9edf0253cac0850f9d5099db",
+        "upstream-regression.json": "614ca53d55f2c959f8c834bcb02805fb2a3b0e3ac07a80a94e56337ac5bfdd10"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "72cf719ba04c749d4e4d94edda80b6bce335554cd60e73bc194a302ea1e19006",
+      "retainedTargetedFindingsSha256": "f7763ddb5e6bfa9e4fa5c4e739976e8294fe161e675cfcbb1314a9e59da3adee"
+    },
+    {
+      "key": "calendar-radicale",
+      "base": "sha256:349d4ea3c5a60c57da8a2392986b260497197e4cb6a650e6d9e544d31560452b",
+      "containers": [
+        "utilibre-calendar-radicale-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-calendar-radicale:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "ab02f0ce9996a42f49a27716310dc584705c634011dcfd40809ae8ba67538535",
+        "scope.json": "e9a08c699d21b8fe680b82575fc701432c3a1f3580c7d6adeaeb2c1142ade726",
+        "application.json": "b8c8290060c0ab9bcd3c994701aaf3aeb51fe9b018802e7291142f22ac96beff",
+        "scan-gate.json": "5529ddd2596a32abdc45e0b820280390956aa832f10fcb69b9cb078548ba6c3f",
+        "after-scan.json": "ceac04e9eaaa18bb0f1db4962941fb01f3591188228020c03cc519410d60eae2"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "3deed3338c1f238caac63cc794aae243670cff1e4cff664d4067fd8b1a5dc7fd",
+        "upstream-regression.json": "7e9eb2d8a82008b6f82482a0ba66bb3e89a91aefdf34075a4cd995897302aa85"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "a88af83b100c4af95e22ad7e71f451ad587e963a7731c7d4063f986a3fe2d042",
+      "retainedTargetedFindingsSha256": "b4548a5abda090dcbc01fef35b5bb570bac580f054b8645a30b14fa3211ad0a6"
+    },
+    {
+      "key": "services-rsshub",
+      "base": "sha256:40640ef9c19d94017d20b38dc7ef33a08101394d9053a1fbeb0c617badef8846",
+      "containers": [
+        "utilibre-services-rsshub-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-services-rsshub:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "sourceMirrorPreviousRef": "utilibre-vendor-leaf-services-rsshub:20261122",
+      "reviewedEvidence": {
+        "build.json": "3699df625c1234cf35b5ba8a1e8703f72ec3e3376335ecf4815723011da8e31d",
+        "scope.json": "3dfee93458b3af2dad95e216dcff66dc7086368c41fab19215abb54e9d82107d",
+        "application.json": "0569cee4a4cc8417dd5593c6f3a4baac3caed53c3dbc70f860591f1f0976cd0d",
+        "scan-gate.json": "db6ac0754d736faac10b88b5f08333996155b5c39c2149745a47bdc8ef716980",
+        "after-scan.json": "4f198d13380d7297d94680c4845d4cc47bee279e990b18a7b25547ea75ec6427"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "e348042d7f931252d082bc80c886b03412bc4d477f317bb1bccc643cfe41163d",
+        "upstream-regression.json": "40bcc65d46a763b1ce409f8e11f66336544e8676376c4396875c9cda82af0bb4"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "b4dca0258b06d0f31fcc3799b6d99721b60af852ccf021ed7fef268db7cb3b2a",
+      "retainedTargetedFindingsSha256": "477f5850562552a6492d401e9fe819e371858043f6a1d9ea38fa54e5e15d7e93"
+    },
+    {
+      "key": "galene-turn-turn",
+      "base": "sha256:547ab9627ed596c7f9914c1c3b734108726238b5c0657b815945f992b41d9fa7",
+      "containers": [
+        "utilibre-turn-option-turn-1",
+        "utilibre-galene-turn-turn-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-galene-turn-turn:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "b8d3d5f1abe0c126ac7a29521d40e3bae2939891573bf9d585beac603443a3ba",
+        "scope.json": "5da37bda3c0275e4fcb9fb1b85e92852c5d46501d3e741526c614cac926f7d4f",
+        "application.json": "197173812e388f61450a042524678bcd3a1d470c026bca66e074caa30bb91f3f",
+        "scan-gate.json": "0d352f2980fbed7b633e17363e9618012e28067544b6210ee3e45e1f3b1bf7da",
+        "after-scan.json": "ec2cf1bbc4d2fc84b7d2f72c9051f4a20a72b88cd7715cf12718e8ebb709db2f"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "5673e34410afe2aaa3d508adc2640e114763b7ee0814cf59dde69952a27af8f6",
+        "upstream-regression.json": "cdb36e17647b92bc8cdbd65b96ddf7b37b2be30f5c42f939d66baa0cf0b417f0"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "fa01819244ecfbcc29c26b80a5a39863702b110a73628bd31dc48ff775c0d203",
+      "retainedTargetedFindingsSha256": "d5e7fd00206cec24ff9709edd7bad9e1717e7ca990477766abf4cbf572e610eb"
+    },
+    {
+      "key": "beaverhabits-app",
+      "base": "sha256:5b46d138eaec40dae9a39ca07b8473fcaf5223f728f368c0f88aa482efea45ef",
+      "containers": [
+        "utilibre-beaverhabits-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-beaverhabits-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "db856f834365a0e06478ac0efbcc4d5cf83b1c687686a3e2f033e318e69c7ef7",
+        "scope.json": "c50458fc5db41088f08bb7bb80336bd3a9149cf0d5d97ba33706f25c2d7497a4",
+        "application.json": "e970b5e3c06e3e8e6874ed5f74d29fd6dde5a998834a3776f2aa592cbe2c20d7",
+        "scan-gate.json": "8510b683c849ce452d8555af65acb233d05d741bd0c5532701459b3f31ddab5e",
+        "after-scan.json": "640f9f1fe378ca341ef08e3a45569ee25f3635d60cd725f6df99e0179579ee97"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "2f19afdeb2809eb5b514f85a605be6806197246f7dc34450b773b419db6b58ac",
+        "upstream-regression.json": "58e1b3f73a4461565a8db848eab116ce81feef0f2c7d2881fc1de843db18571a"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "6ac4f4a148b0a1fa2c31407680835665d7f146d7f8bcbd482578004add6c94cb",
+      "retainedTargetedFindingsSha256": "90d4fba978c5f8bc1cac9a6847ce05a871d94800e9ae1b9039baca33b7296dec"
+    },
+    {
+      "key": "linkding-linkding",
+      "base": "sha256:5f53eabd4b60cc737a58098bfdddf94c2ff4c09f804ccdbc025f5801526f4dac",
+      "containers": [
+        "utilibre-linkding-linkding-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl-dev": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl-dev"
+        },
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-linkding-linkding:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "3b9cffa5cb7263d4dcc85162e080338badc637bedafd56d2a5f4cda6c58de57e",
+        "scope.json": "94c251bf4040357c76485dcc8e9c302650a69736df989a506b32adebf7636c98",
+        "application.json": "4ed0e395c87c8218c8c3f6f9953aaee78e1965564454e65487bf674724960426",
+        "scan-gate.json": "4fce7ab5cd38e38b00bb892a842ebb826b9ed80ee402d2d1a80ecbfad8b06252",
+        "after-scan.json": "335cd278326487f26cac88c5a0affbe09232602e78f0fb701fd062ef8dc068b6"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "ae755ac423df6a3a8d4d9c3c5d7630e9af1f147b8ec36add9c5cdef0482b1c60",
+        "upstream-regression.json": "94861f0466884cbbad4fed0639d4d21b4ca1dc2e29703f45b4c0b1ffca81a521"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "d46705a0eb32f4cd6c27057b753896dac40672d1ee2d7b5d3e98a640605b0e87",
+      "retainedTargetedFindingsSha256": "7f748647ac835e604c966e6740ee6d4055524e7fb67e1a0f123c0eeeb76f79a6"
+    },
+    {
+      "key": "priviblur-priviblur",
+      "base": "sha256:873a8c209b56e3b9cbd95ac6461d2222fc35815e2bcd38bb396d01fa199f3f6a",
+      "containers": [
+        "utilibre-priviblur-priviblur-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-priviblur-priviblur:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "8a759135d2ff3837dca95d682bf12c8f311236abaca45c2cca1fc4a6495319ca",
+        "scope.json": "6f281dfe55f675cc9e2fff8ceacec30d8d1f0efa1309a5bb15fce9e7e9a6e992",
+        "application.json": "a909d68eeac12a46fadc7bb6e889fab6243e4c3730cc3ef191dd00e8bd5fa9ce",
+        "scan-gate.json": "06a9dceac626306f2b0bfe43ac77900816abe9c8e4f4a10d9cb496f0988c960e",
+        "after-scan.json": "baedc0f9f93a8e730853832af5e18680232aa0dc07c4397ad3005f5b26765575"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "ed8cc6b730a01b5ddc7e541ed684993a57232cee3051e9e9dbaf0aa69df17610",
+        "upstream-regression.json": "a587b7082ad55440feb936bc071103e38ba97f2c1b100d7b77c66502e73dea42"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "75a8c92e9c5d8698ae345dde26c38b9df6733532f0c487873545c99834a4233b",
+      "retainedTargetedFindingsSha256": "06c7251dc15d26f171ab59c5df9a28b73b4ace5ea2ce0a384c9d6f8f52224f76"
+    },
+    {
+      "key": "records-candlr",
+      "base": "sha256:a522291976d098b80963734ca1035e7e30d307fd616c94c0bd31528714e4e848",
+      "containers": [
+        "utilibre-records-candlr-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-records-candlr:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "8603c42bc638d44c66a33f0340b8bf922e83f777eccb041792584f0aedcb44d4",
+        "scope.json": "789c0e3aa3582bcbb5e73fb0a95e3ca14b56fb38c67106a127230df1bf215432",
+        "application.json": "00e36c5eb0567373e84847fef82c5f5a341e69e46fe866d96062369381f1322e",
+        "scan-gate.json": "2f800c435d49681299d975150666b43a2320981659c264bf536693f752b8bba7",
+        "after-scan.json": "3dc15005db3ea606fe99a5a317ed5054abf67649a259d59d93309020381788b6"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "bf3a294596c20a3bb1611c1eae53be07d6fe5cde531506e00149d9ff753fbb0f",
+        "upstream-regression.json": "fb5f04eca23dba304b4cbe539e350a50d97829f721b0f5d66a5c1b4ee4f33c1e"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "fb9fe3a6a6dca6840498fc0fd0db4ba4bf29063612f00790a966a77d22b7b1b7",
+      "retainedTargetedFindingsSha256": "d933b69e280176a872cc99e582251e75f7927b885f22ed2d787589f70fa69dd4"
+    },
+    {
+      "key": "kitchenowl-app",
+      "base": "sha256:ae5e629349c6c49b3148486e5b617cf5be94984385bb122888597b49e952bac2",
+      "containers": [
+        "utilibre-kitchenowl-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-kitchenowl-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "559a45b6f438106b609eeb85a2e786706cdbfc9769b942ca9485e985d75000fd",
+        "scope.json": "4838124697d0c69798ad5c0826e98715ef7e6fc0f375cd163742787a60e26865",
+        "application.json": "1d2f1aeaa92eb4b06b9b1d8c91ae009ba743ac9443f3016a2d6b4419863464de",
+        "scan-gate.json": "08d4aaadf3895082958084e61adf9a21190b7863b16dcc9a7d5ba5b867cc1b3f",
+        "after-scan.json": "49865101cb235ab7cc6f831dace07f5d9fb2a97783681d682153bc7917e9fe4f"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "d088dfa7130ca4713c069ec38b60edef1f32eca274041263a1cb87ca18056b66",
+        "upstream-regression.json": "d696acb5f9ca23c8b3813b89469521ce1d3d307508a86bfafa2ae609643520f3"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "2f6b85c9f3baec7858155bed53d2e4c8d4ba2d14a9a9ec7b9a975c7ae0556d68",
+      "retainedTargetedFindingsSha256": "1ba56ff2695702892141bdccf0021f53e0f7c7d3aa8f7ce1176c9ec4db0db492"
+    },
+    {
+      "key": "unfurl-app",
+      "base": "sha256:b0b3b9b08dafaec7e69eba782651358aa21f9e3ec868f4732f6f7b18832fc07d",
+      "containers": [
+        "utilibre-unfurl-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-unfurl-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "5a5760975a6faeec8c908b8b8108c0232851da998e18ee7e6f196c5754f9b269",
+        "scope.json": "ba9c5abf552a5da115abc8bd7a5ccf32b169d619d5192de20cae5769e1ac9af6",
+        "application.json": "54ebbaca64ddd4de3200c2265c36f8d03ee3faba3d919610d4712b8a2f68fd8f",
+        "scan-gate.json": "5c65dec984ba6dbf8ae051e069e129bb4ab252cf3ad6a965305bcedb6c897111",
+        "after-scan.json": "a5176ec267aebd96b39bde4cd474d21e6542e3da0a0af64942d6fffdd0cab9ae"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "4294b8a967b49715da704f1adb6a0240e353af8598911c0cc76878e06daee3ed",
+        "upstream-regression.json": "615cc457ddc4868fd16d907d89103597af0e83b578daa705ae5d1ff797163f1f"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "5c4b5d9b09d53ce1bc50fa7a864d9bf2571cc42873f7cd8b9523422b0df46f9f",
+      "retainedTargetedFindingsSha256": "d55e81f80188646d43795634f0cc0a28662ae2b34f50d14719fafcc75225ac17"
+    },
+    {
+      "key": "records-grist",
+      "base": "sha256:d254eac37bbdb58ad3d6c1fc93a37b0710dc1426793d16bf20f03f17455d80e8",
+      "containers": [
+        "utilibre-records-grist-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-records-grist:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "1469cabd362b137f1b65d20bb5288689d4c6808f899b6480c554796448cadb26",
+        "scope.json": "602b2a8965daf0813368334a42aeae974b71b31004f8ec4ce04688a75a9a046d",
+        "application.json": "926cfafd0a9f9a0c06e877bc24762c71bfae94d5f7a3d8dc1c40fa98a23d2a7c",
+        "scan-gate.json": "f5978c71352f46fcbd7c893107f192a73a53f16430393d781238e2fc2525b55e",
+        "after-scan.json": "1d2c6ee4da285dd2e6a227b6bb71c8deb59d8b846be0ca7a8b654eb510d915ee"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "83af812ce089f4a82277092855fda41feb6a9e095a5d463a4324ed7a0a35bdeb",
+        "upstream-regression.json": "b567ff8ec8352ee47d42dd7b881355b9c9ab15a2fe9d53acd3d1be82aede3b3e"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "abe7851e5224fcecfc07ca9c405acc985a826076fd98441f5f2350239e2147a6",
+      "retainedTargetedFindingsSha256": "3e9a097e095701a3ba12a7b11992266b90e42ceafd6471ea29cd7573f66630ef"
+    },
+    {
+      "key": "13ft-app",
+      "base": "sha256:f7c3bd3f2a9fb02899cf62ebcd99af29c2eef5a01e22aaf41d92da3d3ced3d1e",
+      "containers": [
+        "utilibre-13ft-app-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-13ft-app:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "864307d2f34191ae1d0a51d78561b764b59c6b327e4bf2668476a9d80876e68b",
+        "scope.json": "ab3677c173575ca3556a690beb416e0e89b760265402d0e2ea3e903ea1fa43a7",
+        "application.json": "f9d718b133d717fcb23c3bdec5f283a96628f36377dab1fd9908bacd327816ad",
+        "scan-gate.json": "35b1c72aae2f080b94593b535b15be701ff3b883803e5391e7044409627e5e8b",
+        "after-scan.json": "21111c76de96be03a6d3d2fd56bb3526ecf991fd7326aa4a4d1d744c1b3ad4f7"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "c16cf36853e0976131958fee27026e6ca2b808b7b552a409004ff80b0e3b4340",
+        "upstream-regression.json": "0c72d1602bdd0cd9fe7ae6341df013aabf94854279b3c950018f82cef6c15b9d"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "084ceaa8db5b15e1b52c4c399f0d416ae331b9ee0f683bb88f111a801003be28",
+      "retainedTargetedFindingsSha256": "8eec04b4b7f1ae0769c37dee9b4c4de8e8afb1afd2f25310f44aa354e8a99859"
+    },
+    {
+      "key": "expanded-penpot-backend",
+      "base": "sha256:fddd125ebaae13333cd88708c08a739df24fb9ce56434af3702ca4b3fb5dcd9d",
+      "containers": [
+        "utilibre-expanded-penpot-backend-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-expanded-penpot-backend:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "8e9be1e76003029adcec6b35cc534d96c4da5511e6feaaba535c87b309398e5f",
+        "scope.json": "0efc1f0fd468a2088aa9839c5f09c007f58b06031fe4454509ad756be7e9efa0",
+        "application.json": "46642e5480fdf8b8a067d841dc6c7c65530761bc51fda07ab8c34b539682f13e",
+        "scan-gate.json": "62a550181ded150a7478a90c4da92325cdbf9a64dfee9d84ab595fdca119775b",
+        "after-scan.json": "32a03f605e274305566c67638551067f426d9ef0fea9d12174c9451a195ee810"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "4f879df7994e6a2dd6bc188fc067364a60e44ff1f7dac5f21ce17c49eccc0c04",
+        "upstream-regression.json": "a61ed4d8d46096751c7fd27ac4c1baa4e258dabafcc9a2b6a0e11bef4a740e42"
+      },
+      "sourceArchiveSha256": "b76c560f1ae96c557c6c0e23a6c4faacddf66a80c05ccffe3dc3e69407154538",
+      "completeInventorySha256": "50f78b856dc3e8d3387c3aa96a9ee023cdca5b72ece4dd33cad680bc37ae1d44",
+      "retainedTargetedFindingsSha256": "d3736554455327ac265d6daab4258ad192e67ff4e794c082e7a178e32ab9731c"
+    }
+  ]
+}

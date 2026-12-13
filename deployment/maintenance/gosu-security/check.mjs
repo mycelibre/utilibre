@@ -5,11 +5,13 @@ import {readFileSync, writeFileSync, statfsSync} from 'node:fs';
 import {randomBytes, createHash} from 'node:crypto';
 
 process.umask(0o077);
-const dependencyReview = process.argv.includes('--dependencies');
+const flags = process.argv.slice(2).filter(arg => arg.startsWith('--'));
+assert(flags.length <= 1 && flags.every(arg => ['--dependencies', '--historical-compiler-only'].includes(arg)), 'Unknown fixture option');
+const dependencyReview = !flags.includes('--historical-compiler-only');
 const directory = '/var/lib/utilibre-maintenance/gosu-security-20261011' + (dependencyReview ? '/dependencies' : '');
 const build = JSON.parse(readFileSync(directory + '/build.json'));
 const report = {date: new Date().toISOString(), status: 'running', deployed: false, binarySha256: build.binarySha256, rows: []};
-const selectedKind = process.argv.slice(2).find(arg => arg !== '--dependencies');
+const selectedKind = process.argv.slice(2).find(arg => !arg.startsWith('--'));
 if (selectedKind) {
   assert(build.rows.some(row => row.kind === selectedKind), 'Unknown selected fixture kind');
   const previous = JSON.parse(readFileSync(directory + '/checks.json'));

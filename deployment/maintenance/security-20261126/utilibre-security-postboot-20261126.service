@@ -1,0 +1,20 @@
+[Unit]
+Description=Verify the authorized 26 November kernel reboot and retain exact results
+After=network-online.target docker.service utilibre-edge-firewall.service utilibre-13ft.service utilibre-unfurl.service utilibre-trip.service utilibre-wallabag.service utilibre-addy-smtp.service utilibre-newsletters-smtp.service
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=/var/lib/utilibre-maintenance/security-20261126/kernel-reboot/armed
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/home/ubuntu/freetools
+Environment=PATH=/root/.nvm/versions/node/v24.22.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/python3 /home/ubuntu/freetools/deployment/maintenance/security-20261126/kernel-reboot.py verify
+TimeoutStartSec=30min
+UMask=0077
+StandardOutput=append:/var/lib/utilibre-maintenance/security-20261126/kernel-reboot/verifier.log
+StandardError=append:/var/lib/utilibre-maintenance/security-20261126/kernel-reboot/verifier.log
+
+[Install]
+WantedBy=multi-user.target

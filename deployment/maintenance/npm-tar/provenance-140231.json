@@ -1,0 +1,54 @@
+{
+  "package": "tar",
+  "version": "7.5.21+utilibre.20261212.4",
+  "upstreamBaseTag": "v7.5.21",
+  "upstreamBaseCommit": "0cd9cc3c5814446d3c0cbea6a31d6c00c2c8a9d9",
+  "upstreamTar7SourceCommit": "73b352e0010d6c99794ea7374800816a46d3bdb2",
+  "sourcePatchSha256": "be97343c9697bd12606489e0cffdc6d720adb0fc8a7bcdbecfaa56b5a9f3eefd",
+  "compiledCommonJsSha256": "914a79d19eaf5987507d669d3ac1ded76d207fc1abcf283c341c5c55f6cab202",
+  "compiledEsmSha256": "baab979e8b3c6dca2de239d297577c9790fbde67ac6a9ba6eabce72f340d4b70",
+  "writerCompatibility": {
+    "upstreamIssue": "https://github.com/isaacs/node-tar/issues/474",
+    "proposal": "https://github.com/isaacs/node-tar/pull/475",
+    "head": "f491f82c5d44357fe28309ac82aa57fad511e574",
+    "merged": false,
+    "productionPatchSHA256": "02b3ca36bc836ae62f3c81a2d2e8e00344c869777c4b2c3ca33ba3bc9fc18630",
+    "beforeSHA256": "15b8ed0cb62e43c29c8ebb0578f82d62d02fc37dcff1e4d460897a6ffb6a1acb",
+    "afterSHA256": "8901a0e705fc2b963f7a3242e6784183d1c50eb785aeb782624e37b78bd9a167"
+  },
+  "incrementalSourcePatch": "tar7-maintenance-20261212.patch",
+  "incrementalSourcePatchSha256": "481f4b08306debcc8c6cae767e07111a0b9f60c0e7f57f42b216f0f98d36811c",
+  "vendorSource": "7.5.24+~4.0.1-2",
+  "vendorArchiveSHA256": {
+    "node-tar_7.5.24+~4.0.1-2.dsc": "2201bba7ca3274cf53f14c4248a8cd39723f3ba137e0fe6ade30addf2a1b53f6",
+    "node-tar_7.5.24+~4.0.1.orig-isaacs-fs-minipass.tar.gz": "c312189122ddb0c2f9aaeffbbcddb4015171539214ac589e56d7c72da261e4c7",
+    "node-tar_7.5.24+~4.0.1.orig.tar.gz": "7e8358ee1f8fdaeaec5d7d37e77d1bd0dc4dd3a4fa3dd7c42b0c0413f6c57197",
+    "node-tar_7.5.24+~4.0.1-2.debian.tar.xz": "5ea4bd9ad8288970d0a7a668511c3d9e9891ff2844f1380fe86d6d6e1936812f"
+  },
+  "vendorPatch": "security-path-reservation-memory.patch",
+  "vendorPatchSHA256": "25d24f50de4f542e170d58f3ca44d4307607bb6f4bdd9b1b74ec6bad6d11bf09",
+  "upstreamPathFix": "de87900752566867b422de0ebfe6592b30fa9786",
+  "thirdPartyNoticesSHA256": "5a2c0e46405180e8a9aca6c865aadceaa59d94745a60581d10f2dd1cd20c8e46",
+  "privateQualification": true,
+  "streamPatch": "tar7-stream-input.patch",
+  "streamPatchSHA256": "4cdd6a10d678fee80a296a28b95825d493fc68aed0d3836aecc0976587d00667",
+  "codecCommit": "da66090c7a44b2140bd4a6343c478a8e411e1aa7",
+  "codecSource": {
+    "codec.ts": "46c905e382e4195244e376b5efff3c30b1b674e163f7b5965b0f5dcd332f1322",
+    "node/codecs.ts": "e26332d9cea6fb9804c6ac42a87f84850bf90a0b889855f547ed0e9881eec5e2"
+  },
+  "bufferedList": "A complete npm gzip input is decoded synchronously one 64 KiB output page at a time until the next entry or body requires consumer demand.",
+  "pako": {
+    "version": "3.0.3",
+    "url": "https://registry.npmjs.org/pako/-/pako-3.0.3.tgz",
+    "sha256": "50623ace3ae006597034b699a643bd5295fb064eab6fcd12b6587e7292f977aa",
+    "integrity": "sha512-tmrebBBYI5FOw8QICGwJNqE8fotC8R+gwcxOvoFNv+GKehOI6Lc6YBolNcQNnC4v96l1wt7rh102ifD4kVeZAQ==",
+    "signer": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+    "repository": {
+      "url": "git+https://github.com/nodeca/pako.git",
+      "type": "git"
+    },
+    "license": "(MIT AND Zlib)",
+    "gitHead": "d0101a9cf08e5260d962e47d1a095f530231e61d"
+  }
+}

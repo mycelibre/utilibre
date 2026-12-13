@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "minimumFreeBytes": 8589934592,
+  "database": {
+    "databaseSha256": "a1995b4e535c20b6179df8d8077dd965072eae5efcbcb8240487184f3d346312",
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-26T07:11:44.18325381Z",
+      "UpdatedAt": "2026-11-25T07:11:44.18325427Z",
+      "DownloadedAt": "2026-11-25T10:25:24.081182903Z"
+    },
+    "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+    "javaDatabase": {
+      "trivy-java.db": "dd29e320ad13e3d1a2e72bc1ba1ea1cb1d125829ffd15806c6e4929615529656",
+      "metadata.json": "5b91e6435b050cdc9ee826af9feeaa93937a179f87b05e064801eeed64e6444a"
+    }
+  },
+  "exporterSha256": "cdc9aabef1034e18a3951d0d83caf32f9cf5b03dd7b72ac5bd8575d8e57bbf08",
+  "sourceBuildSha256": "fc5eaac8bef16543eadf1f1096a2b46437ed99bba00e4aa412801861da7f4f34",
+  "sourceBuildDirectory": "/var/lib/utilibre-maintenance/security-20261126/openssl-fips/openssl-build",
+  "nativeFixture": {
+    "cliSha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549",
+    "cliOrigin": {
+      "imageId": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4",
+      "path": "/usr/bin/openssl",
+      "sha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549"
+    },
+    "cryptoSha256": "c53842644f9cbd9568ee4f1f25d6a960862ad1499ad8bd9c89c006eec45589b7",
+    "tlsServerSha256": "9614aa6fa6d4db4f96eeec390d8b7f2cbd26a3dea43935dd8cae7ebf4ede71a0",
+    "tlsImage": "sha256:9253d4ba4d02d712da5bafb84e5acb3f725d4584a38cbf752ee72b4cd1b4f7a4"
+  },
+  "packages": {
+    "libssl3t64": {
+      "name": "libssl3t64",
+      "version": "3.5.9-1~deb13u1+utilibre2akfips1",
+      "file": "libssl3t64_3.5.9-1~deb13u1+utilibre2akfips1_amd64.deb",
+      "sha256": "7e0cb084b364932460d160db1680843dc4f93ed18647d972801059ba16bfed14",
+      "depends": "libc6 (>= 2.38), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4), openssl-provider-legacy",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "openssl": {
+      "name": "openssl",
+      "version": "3.5.9-1~deb13u1+utilibre2akfips1",
+      "file": "openssl_3.5.9-1~deb13u1+utilibre2akfips1_amd64.deb",
+      "sha256": "cdaa09732b4499f513591895a21a96627533f57eb195ef401cbce3a3e316dbc0",
+      "depends": "libc6 (>= 2.34), libssl3t64 (>= 3.5.0)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "openssl-provider-legacy": {
+      "name": "openssl-provider-legacy",
+      "version": "3.5.9-1~deb13u1+utilibre2akfips1",
+      "file": "openssl-provider-legacy_3.5.9-1~deb13u1+utilibre2akfips1_amd64.deb",
+      "sha256": "deaca083de3728a61539790d3ae21584b8c6fa65c5e35e40e63582e56343bf9b",
+      "depends": "libc6 (>= 2.14), libssl3t64 (>= 3.0.3)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "libssl-dev": {
+      "name": "libssl-dev",
+      "version": "3.5.9-1~deb13u1+utilibre2akfips1",
+      "file": "libssl-dev_3.5.9-1~deb13u1+utilibre2akfips1_amd64.deb",
+      "sha256": "b538f69b5f87569d11b360a2e96a4c090502f69850ff114db085b76f733c17d5",
+      "depends": "libssl3t64 (= 3.5.9-1~deb13u1+utilibre2akfips1)",
+      "preDepends": "",
+      "distribution": "trixie",
+      "origin": "Authenticated Debian source, previous repairs, upstream QUIC retransmission correction"
+    },
+    "libzstd-dev": {
+      "name": "libzstd-dev",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "libzstd-dev_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "b3830d44bc032361dd116f119f44bdfb22db138f444b775c85ae365563b5b87e",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd-dev_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libzstd1 (= 1.5.7+dfsg-1+deb13u1)",
+      "preDepends": ""
+    },
+    "libzstd1": {
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libc6 (>= 2.34)",
+      "preDepends": ""
+    },
+    "zstd": {
+      "name": "zstd",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "file": "zstd_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "eec2690bbe69b317ae9adda028e87e44b60e11b39aeca44b83e325a765cc4a0a",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/zstd_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "distribution": "trixie-security",
+      "depends": "libc6 (>= 2.34), libgcc-s1 (>= 3.0), liblz4-1 (>= 1.8.0), liblzma5 (>= 5.1.1alpha+20120614), libstdc++6 (>= 14), zlib1g (>= 1:1.1.4)",
+      "preDepends": ""
+    }
+  },
+  "rows": [
+    {
+      "key": "identity-server",
+      "base": "sha256:eee4b1e3ddede4c8df48af98943e0c2471265d28992b9681d434643d9e74da47",
+      "containers": [
+        "utilibre-identity-server-1",
+        "utilibre-identity-worker-1"
+      ],
+      "kind": "debian",
+      "suite": "trixie",
+      "packages": {
+        "libssl-dev": {
+          "installed": "3.5.9-1~deb13u1+utilibre1akfips1",
+          "package": "libssl-dev"
+        },
+        "libssl3t64": {
+          "installed": "3.5.9-1~deb13u1+utilibre1akfips1",
+          "package": "libssl3t64"
+        },
+        "libzstd1": {
+          "installed": "1.5.7+dfsg-1",
+          "package": "libzstd1"
+        },
+        "openssl": {
+          "installed": "3.5.9-1~deb13u1+utilibre1akfips1",
+          "package": "openssl"
+        },
+        "openssl-provider-legacy": {
+          "installed": "3.5.9-1~deb13u1+utilibre1akfips1",
+          "package": "openssl-provider-legacy"
+        }
+      },
+      "candidate": "utilibre-security-identity-server:20261126",
+      "approval": "preparation-only",
+      "releaseApproval": "approved",
+      "reviewedEvidence": {
+        "build.json": "92ecf41659158beaa4fc03e11691f765865890fb4d170751db43ef8c3869ca2a",
+        "scope.json": "bad55594bc0d419f2dddb409ab1a7c80db1ca0d48031d95b9ca7b28b341f8b3b",
+        "application.json": "fb645081bfd1717ca3a3aecf88e0e5ec7909ad7f9ebc16d8f0213c8757e314e1",
+        "scan-gate.json": "dde72e552bd9ee635414c254a11dd46bbfc3c9e27c7d5b874b59cd379adb19a0",
+        "after-scan.json": "edb920e120d86c90ad3649768710b11287dc8b5c33ce442bdffc916238e2fa9e"
+      },
+      "additionalEvidence": {
+        "native-tls.json": "f44c220697c840722c7ebca6aaab7cdd86413441b1514325c74d7f37dba7cb1d",
+        "upstream-regression.json": "a21f3ef4cd64f2c9884c38490ad805fae7172592db42d09fc88ed49bc4e114f5",
+        "fips-native.json": "dc5aba0669bfbfa0690f504a46b973ee99215fc332be6133754d9bb0fc3f0e18"
+      },
+      "sourceArchiveSha256": "32e6091a510cf00028d32138f9c18e2c7e3d4273852a6272367a2ed655b32b0e",
+      "completeInventorySha256": "c61a538d0fc051e9dbdddf74f925eb1a789c238dc1d12475b9bb86d78e935384",
+      "retainedTargetedFindingsSha256": "3052de45d42b724021276212bf2d4bcb9a3d5f135cd149cbcba51c8b119f4c0b"
+    }
+  ]
+}

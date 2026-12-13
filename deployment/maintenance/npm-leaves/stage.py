@@ -12,11 +12,11 @@ import hashlib
 ROOT=Path(__file__).resolve().parent
 PINS={
  'kuma':('utilibre-kuma:2.5.6-security-20261011','sha256:3f54318380deeb275b2127133ec0fdd59de12ebe295c58bf3f99174b3f86f475','utilibre-kuma:2.5.6-leaves-security-20261011'),
- 'actual':('utilibre-actual:proxyaddr-security-20261011','sha256:b664a7abda3fb06c807995b93013a6acedb59fbfe103e87ccf88da6919f737ca','utilibre-actual:leaves-security-20261011'),
+ 'actual':('utilibre-actual:proxyaddr-security-20261011','sha256:b664a7abda3fb06c807995b93013a6acedb59fbfe103e87ccf88da6919f737ca','utilibre-actual:rebuild-without-npm-20261207'),
  'actual-rollback':('utilibre-actual:proxyaddr-security-20261011','sha256:b664a7abda3fb06c807995b93013a6acedb59fbfe103e87ccf88da6919f737ca','utilibre-actual:privacy-rollback-20261011'),
 }
 parser=argparse.ArgumentParser(); parser.add_argument('app',choices=PINS); args=parser.parse_args()
-if args.app in ('actual', 'kuma'):
+if args.app == 'kuma':
  # Historical tags identify their original graph. Do not overwrite them with
  # the newer canonical lock or let a replay image replace later runtime fixes.
  spec=json.loads((ROOT.parent/'security-20261103/npm-lock-inputs.json').read_text())

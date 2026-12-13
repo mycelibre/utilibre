@@ -1,0 +1,29 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE} AS runtime
+ARG RUNTIME_USER
+ARG REMOVE_NPM=1
+ARG REMOVE_LEGACY_NPM=0
+USER root
+RUN set -eu; \
+    npm_dir=/usr/local/lib/node_modules/npm; \
+    legacy_dir=/opt/utilibre-reviewed-npm; \
+    test "$(readlink -f /usr/local/bin/npm)" = "$npm_dir/bin/npm-cli.js"; \
+    test "$(readlink -f /usr/local/bin/npx)" = "$npm_dir/bin/npx-cli.js"; \
+    test -f "$npm_dir/node_modules/tar/package.json"; \
+    if [ "$REMOVE_LEGACY_NPM" = 1 ]; then \
+        test ! -L "$legacy_dir"; \
+        test ! -L "$npm_dir/node_modules/tar/node_modules"; \
+        test -z "$(find /usr/local/lib/node_modules -type l -lname "$legacy_dir*" -print -quit)"; \
+        node -e 'if (require("/opt/utilibre-reviewed-npm/tar/package.json").version !== "7.5.21") process.exit(1)'; \
+        rm -rf "$legacy_dir"; \
+    fi; \
+    if [ "$REMOVE_NPM" = 1 ]; then \
+        rm -rf "$npm_dir" /usr/local/bin/npm /usr/local/bin/npx; \
+        test -x /usr/local/bin/node && ! command -v npm && ! command -v npx; \
+    fi
+USER ${RUNTIME_USER}
+
+FROM runtime AS rsshub
+RUN node -e 'const {scripts}=require("./package.json");const expected="cross-env NODE_ENV=production NODE_OPTIONS=\x27--max-http-header-size=32768\x27 node dist/index.mjs"; if(scripts.start!==expected||scripts.prestart||scripts.poststart||!require("node:fs").existsSync("dist/index.mjs")) process.exit(1);'
+ENV NODE_ENV=production
+CMD ["node", "--max-http-header-size=32768", "dist/index.mjs"]

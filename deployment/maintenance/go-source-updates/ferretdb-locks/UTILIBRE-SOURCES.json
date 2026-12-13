@@ -1,0 +1,23 @@
+{
+  "application": "FerretDB",
+  "sourceRevision": "0d5eb3343a50b800634cc08ace608bb6f3a3f74b",
+  "parentArchiveSha256": "6130a5ad3d5d5e8e5161af3e2f248592f10abd72126b4b49b83c6d12bc8eaa32",
+  "parentImage": "sha256:8cd6f171ff9bad49a995fffe8d6bed87d9d6ef1b29fdaf2f15b25381f6585803",
+  "parentExecutableSha256": "2688b55436707bfefe0c7a67e7f623d34f9091b997dcba8f97a4ca62e8b3f8bb",
+  "toolchain": {
+    "filename": "go1.26.12.linux-amd64.tar.gz",
+    "os": "linux",
+    "arch": "amd64",
+    "version": "go1.26.12",
+    "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+    "size": 67114759,
+    "kind": "archive"
+  },
+  "locks": {
+    "go.mod": "c711d0bd9892b12b117d34b944b219eb41cd32f9be0554f4bcf094b621753056",
+    "go.sum": "5185adb727815bb67a23ad4700e8d2ac4199cdf887975ebcd74303905dec0f59"
+  },
+  "target": "./cmd/ferretdb",
+  "build": "sh ./UTILIBRE-REBUILD.sh /absolute/path/to/new/ferretdb",
+  "historicalRecipes": "utilibre-recipes/"
+}

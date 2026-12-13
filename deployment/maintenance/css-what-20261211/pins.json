@@ -1,0 +1,64 @@
+{
+  "upstream": {
+    "6.2.2": {
+      "url": "https://registry.npmjs.org/css-what/-/css-what-6.2.2.tgz",
+      "integrity": "sha512-u/O3vwbptzhMs3L1fQE82ZSLHQQfto5gyZzwteVIEyeaY5Fc7R4dapF/BvRoSYFeqfBk4m0V1Vafq5Pjv25wvA==",
+      "gitHead": "78f5e94fd0126e8574002444bd55d422533fd661",
+      "sha256": "275ef51d6c04b5f6e2441d73fa3503c5ac525cd82ef4ca55f022eeacaf227ab0"
+    },
+    "8.0.0": {
+      "url": "https://registry.npmjs.org/css-what/-/css-what-8.0.0.tgz",
+      "integrity": "sha512-DH0Bqq3DNp5tdOReuNyAA+Ev4Y2GS5FMbZpeTLP6C4CDi0h5nL0BmUPChXw3o/qbHLDWHl49sbNqQVY7bMSDdw==",
+      "gitHead": "f738dc9e6bad5cae403648c31058c8e6afd338a4",
+      "sha256": "1eccce8f4d523832253a082815495f823b8621d0aab6a2eea5853d0d37eb4417"
+    },
+    "8.1.0": {
+      "url": "https://registry.npmjs.org/css-what/-/css-what-8.1.0.tgz",
+      "integrity": "sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ==",
+      "gitHead": "480e98514d983aef97267c8aba18f8773844a5f7",
+      "sha256": "4875cfe1d74d81e3b1a0efeaa4407b099410ff7ffbabb1adc163d989bf71b33c"
+    }
+  },
+  "advisoryRelease": "https://github.com/fb55/css-what/releases/tag/v8.1.0",
+  "officialAdvisories": [
+    "https://github.com/fb55/css-what/security/advisories/GHSA-2xp8-p559-r942",
+    "https://github.com/fb55/css-what/security/advisories/GHSA-9j36-46c5-8qff",
+    "https://github.com/fb55/css-what/security/advisories/GHSA-4x64-245j-54h4"
+  ],
+  "compiler": "6.0.3",
+  "rsshubRevision": "a7d400051d8dc73c0a0a60197920df9d3f80b75c",
+  "rsshubLockSHA256": "be58cd01a990fa92f958bc3743519c98c740f3870bc0180d8e3f4585461e4245",
+  "legacy": {
+    "baseline": "6.2.2",
+    "upstreamImplementation": "8.1.0",
+    "compiler": "6.0.3",
+    "retained": [
+      "package.json",
+      "index.js",
+      "types.js",
+      "declarations"
+    ],
+    "compiled": {
+      "es/parse.js": {
+        "baselineSHA256": "71df2ad407b9a4b08a6080c9c295062f92b6f2f4fc4b2cac5bdef9f089983b31",
+        "patchedSHA256": "80901ca6353126320ec4ab22e68e7539765a8ab0a79d06f6c10f2d9fecbcb673",
+        "upstreamSourceSHA256": "04f7bd2970b029758a03288615d901f0c635ee3ad3d0fee2226b31eb5183fc64"
+      },
+      "es/stringify.js": {
+        "baselineSHA256": "5e9a20d2f648db07d1e5d4f451ead9b7d2bbf02be3268226789d2289ca7850cc",
+        "patchedSHA256": "fb04a17d12e8d16cca976c09de7afff88984c8b42f78940050efc90839f67e16",
+        "upstreamSourceSHA256": "c15c095a9b49c62487b49ef2270984ef56fa5883cbd7ee3281ebcf378512155a"
+      },
+      "commonjs/parse.js": {
+        "baselineSHA256": "1f5d2b62c0252fed524a4658d7d0b1bc663922f88d3ffb13f2bfe2d0fbea22ec",
+        "patchedSHA256": "3d0a02ebbc9e68fca44a2918dd078f4153565ee35fed058127cd7158dcf09058",
+        "upstreamSourceSHA256": "04f7bd2970b029758a03288615d901f0c635ee3ad3d0fee2226b31eb5183fc64"
+      },
+      "commonjs/stringify.js": {
+        "baselineSHA256": "c48ea3f3448add5825337430573462a090d043dee284e057560f19d25b35800c",
+        "patchedSHA256": "0496341ed9bc42ad365d0d53807f2fb04df8c6e026569a1a8bcaae5c13cff5e3",
+        "upstreamSourceSHA256": "c15c095a9b49c62487b49ef2270984ef56fa5883cbd7ee3281ebcf378512155a"
+      }
+    }
+  }
+}
