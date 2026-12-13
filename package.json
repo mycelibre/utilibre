@@ -1,0 +1,21 @@
+{
+  "name": "utilibre",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deployment, maintenance and verification tooling for Utilibre",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "check": "npm run lint:syntax && npm run validate:compose && npm run validate:queue && npm run check:duplicates && npm test",
+    "test": "node scripts/run-tests.mjs",
+    "test:host": "node scripts/run-tests.mjs --host",
+    "lint:syntax": "node scripts/check-syntax.mjs",
+    "validate:compose": "python3 scripts/validate-compose.py",
+    "validate:queue": "node scripts/validate-security-queue.mjs",
+    "check:duplicates": "node scripts/report-duplication.mjs --check",
+    "report:duplication": "node scripts/report-duplication.mjs"
+  }
+}

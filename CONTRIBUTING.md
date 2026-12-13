@@ -71,6 +71,23 @@ The `portal-checks` GitHub workflow runs the policy, lint, typecheck, build and
 unit checks for portal changes, with a 15-minute limit. It reports the result
 alongside the normal host deployment process; it contains no release step.
 
+Repository-wide checks (maintenance scripts, deployment files, the security
+decision ledger) run from the repository root:
+
+```sh
+npm run check
+```
+
+This parses every tracked JavaScript module, validates all Compose files,
+verifies the security decision ledger when it is present, rejects byte-identical
+duplicate scripts, and runs the hermetic test suite. Tests that read live host
+state under `/var/lib/utilibre-maintenance` or `/opt/utilibre` are listed in
+`scripts/host-tests.json` and run separately with `npm run test:host`.
+
+Keep each commit scoped to one change. Multi-topic commits are hard to review
+and impossible to bisect; the `Repository checks` workflow runs the same gate on
+pushes and pull requests.
+
 Service changes also require Compose validation, private functional checks,
 resource observation, edge/firewall review, bilingual catalog verification,
 and the public-path checks described in

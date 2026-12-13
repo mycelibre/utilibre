@@ -1,0 +1,29 @@
+{
+  "note": "Tests that read live host state under /var/lib/utilibre-maintenance, /opt/utilibre or /var/cache/utilibre-security. They are excluded from the hermetic CI run and executed with `npm run test:host`.",
+  "tests": [
+    {
+      "path": "deployment/maintenance/releases-20261111/libraries-policy.test.mjs",
+      "reason": "reads release evidence under /var/lib/utilibre-maintenance/libraries-20261111"
+    },
+    {
+      "path": "deployment/maintenance/security-20261109/xnet-policy.test.mjs",
+      "reason": "verifies retained xnet binaries, locks and scans under /var/lib/utilibre-maintenance/security-20261109 and /opt/utilibre/toolbox-public"
+    },
+    {
+      "path": "deployment/maintenance/security-20261109/zlib-policy.test.mjs",
+      "reason": "reads zlib build and scope evidence under /var/lib/utilibre-maintenance/security-20261109/zlib"
+    },
+    {
+      "path": "deployment/toolbox/secure-random.test.mjs",
+      "reason": "inspects installed toolbox sources under /opt/utilibre/src"
+    },
+    {
+      "path": "deployment/utilibre/tests/privatebin-storage.test.mjs",
+      "reason": "exercises privatebin storage paths under /opt/utilibre"
+    },
+    {
+      "path": "deployment/utilibre/tests/temporary-storage.test.mjs",
+      "reason": "exercises temporary volume behavior under /opt/utilibre"
+    }
+  ]
+}
