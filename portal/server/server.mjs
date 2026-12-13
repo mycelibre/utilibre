@@ -6,7 +6,7 @@ import { renderPublicShell, parseRoute, pageSeo, serializeStructuredData } from 
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets } from './status-targets.mjs';
+import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus } from './status-targets.mjs';
 import { extname, join, normalize } from 'node:path';
 
 const PORT = positiveInt(process.env.PORT, 8080);
@@ -390,12 +390,21 @@ async function checkStatuses() {
     try {
       const statusCode = await requestStatus(url);
       const accepted = statusCode >= 200 && statusCode < (require2xx ? 300 : 400);
+      if (id === 'redlib' && accepted) return { id, status: observedRedlibBrowsing() };
       return { id, status: accepted ? 'operational' : 'degraded' };
     } catch {
       return { id, status: 'unavailable' };
     }
   });
   return { checkedAt: new Date().toISOString(), services: checks };
+}
+
+function observedRedlibBrowsing() {
+  try {
+    const path = '/run/utilibre-updates/redlib/browsing.json';
+    if (statSync(path).size <= 4096) return redlibBrowsingStatus(JSON.parse(readFileSync(path, 'utf8')));
+  } catch { /* Missing or invalid observations leave Redlib's browsing status unknown. */ }
+  return 'unknown';
 }
 
 function requestStatusJson(url) {
@@ -543,6 +552,7 @@ function publicConfig() {
     publicCyberchefUrl: publicServiceUrl(process.env.PUBLIC_CYBERCHEF_URL),
     publicScrubUrl: publicServiceUrl(process.env.PUBLIC_SCRUB_URL),
     publicMindmapUrl: publicServiceUrl(process.env.PUBLIC_MINDMAP_URL),
+    publicLivecodesUrl: publicServiceUrl(process.env.PUBLIC_LIVECODES_URL),
     publicMapsUrl: publicServiceUrl(process.env.PUBLIC_MAPS_URL),
     publicCalcUrl: publicServiceUrl(process.env.PUBLIC_CALC_URL),
     publicPlanUrl: publicServiceUrl(process.env.PUBLIC_PLAN_URL),

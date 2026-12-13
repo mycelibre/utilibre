@@ -373,6 +373,9 @@ function renderTransparency(language: Language, config: PublicConfig, t: Transla
   main.append(reliability);
   const inventory = element('section', 'section');
   inventory.append(element('h2', '', t('transparency.catalog.title')));
+  inventory.append(element('p', '', language === 'es'
+    ? 'La conservación exacta de los registros del borde y de terceros no se ha verificado; no prometemos su eliminación. Las notas siguientes explican los registros propios de cada herramienta.'
+    : 'Exact edge and third-party log retention has not been verified; we do not promise its deletion. The notes below describe each tool’s own logs.'));
   for (const entry of catalog.filter((entry) => !entry.id.startsWith('omni-') && entry.id !== 'whisper-web')) {
     const details = element('details', 'inventory-entry');
     details.id = `privacy-${entry.id}`;

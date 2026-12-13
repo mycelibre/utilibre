@@ -12,6 +12,7 @@ import { familyChessAdditions } from './family-chess-addition.ts';
 import { knitNewtonAdditions } from './knit-newton-additions.ts';
 import { gravityAdditions } from './gravity-addition.ts';
 import { autoredactAdditions } from './autoredact-addition.ts';
+import { livecodesEntry } from './livecodes-addition.ts';
 import { rustpadAdditions } from './rustpad-addition.ts';
 import { moocupAdditions } from './moocup-addition.ts';
 import { standaloneAdditions } from './standalone-additions.ts';
@@ -104,6 +105,7 @@ const entries: CatalogEntry[] = [
   ...standaloneAdditions,
   ...moocupAdditions,
   ...rustpadAdditions,
+  livecodesEntry,
   ...autoredactAdditions,
   ...gravityAdditions,
   ...knitNewtonAdditions,

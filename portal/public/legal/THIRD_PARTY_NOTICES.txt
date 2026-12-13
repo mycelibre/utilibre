@@ -20,6 +20,17 @@ application, image, source-revision, license, and modification inventory in
 That manifest covers FreshRSS, internal RSSHub, PrivateBin, PostgreSQL, and
 Valkey. Those applications are not bundled into the portal browser assets.
 
+## LiveCodes (December 2)
+
+LiveCodes v49 at `69260cf27c9b34fdfafb29499c7324a5b404d145` and the
+separate LiveCodes v9 sandbox at `32c34b559bf33b342c83292978a49f9841542c10`
+are MIT-licensed. Utilibre's integration adds bilingual file controls and
+configures the local sandbox and assets. The HTTP origin is staged privately
+pending public Caddy routes. Pin and license evidence, and the local preparation
+procedure, are recorded in [the deployment review](deployment/livecodes/README.md).
+The staged editor serves the original notices for its separately pinned browser
+dependencies at `/licenses/`.
+
 ## TeXlyre (October 11)
 
 TeXlyre 0.13.0-p1, revision `0b5ebfd3dbcd2d3647dc777e8de9cbe0692b7950`,

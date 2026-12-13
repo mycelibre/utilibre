@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import process from 'node:process';
-import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets } from '../../server/status-targets.mjs';
+import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus } from '../../server/status-targets.mjs';
+
+it('uses only a fresh, recognized Redlib browsing result', () => {
+  const now = Date.parse('2026-12-02T03:45:00Z');
+  const recent = { checkedAt: '2026-12-02T03:40:00Z', status: 'unavailable' };
+  expect(redlibBrowsingStatus(recent, now)).toBe('unavailable');
+  expect(redlibBrowsingStatus({ ...recent, status: 'operational' }, now)).toBe('operational');
+  for (const receipt of [null, { ...recent, status: 'failed' }, { ...recent, checkedAt: 'invalid' },
+    { ...recent, checkedAt: '2026-12-02T04:00:00Z' }, { ...recent, checkedAt: '2026-11-30T03:40:00Z' }]) {
+    expect(redlibBrowsingStatus(receipt, now)).toBe('unknown');
+  }
+});
 
 describe('status probe concurrency', () => {
   it('limits active service checks while preserving order and failure results', async () => {
@@ -36,6 +47,13 @@ describe('status probe concurrency', () => {
 });
 
 describe('bounded status targets', () => {
+  it('restricts LiveCodes probes to the public editor health endpoint', () => {
+    const root = 'https://html.utilibre.org';
+    expect(parseStatusServices(`livecodes=${root}/healthz`, '10.10.1.43')).toMatchObject([{ id: 'livecodes', require2xx: true }]);
+    for (const target of [`${root}/`, `${root}/healthz?check=preview`, 'https://html-preview.utilibre.org/v9/']) {
+      expect(parseStatusServices(`livecodes=${target}`, '10.10.1.43')).toEqual([]);
+    }
+  });
   it('restricts Wallabag probes to its public sign-in page', () => {
     expect(parseStatusServices('wallabag=https://wallabag.utilibre.org/login', '10.10.1.43')).toMatchObject([{ id: 'wallabag', require2xx: true }]);
     for (const suffix of ['/', '/view/1', '/login?url=http://internal/', '/login#fragment']) {

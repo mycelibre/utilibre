@@ -15,7 +15,7 @@ export const creativeProviders = {
   openplan3d: reviewed('OpenPlan3D', 'laanlabs/openPlan3D', 'd68cadf703578f2cd3a7c77f820e18d342580c32', 'MIT', 'LICENSE', '0.9.0-p1'),
   blockbench: reviewed('Blockbench', 'JannisX11/blockbench', '7c92e27d237e365110030d73e92c5d1605f0d311', 'GPL-3.0-or-later', 'LICENSE.MD', '5.2.2-p1'),
   glyphr: reviewed('Glyphr Studio', 'glyphr-studio/Glyphr-Studio-2', '29b3dfb0fd58ecc8503a9af7d5ca2110373c2a44', 'GPL-3.0-or-later', 'LICENSE-gpl-3.0.txt', '2.10.8-p1'),
-  graphite: reviewed('Graphite', 'GraphiteEditor/Graphite', '7477cd2fab315494e4c2613bc446c707733e6e7b', 'Apache-2.0', 'LICENSE-APACHE', '7477cd2-p1 · alpha', false),
+  graphite: { ...reviewed('Graphite', 'GraphiteEditor/Graphite', '7477cd2fab315494e4c2613bc446c707733e6e7b', 'MIT', 'LICENSE-MIT', '7477cd2-p2 · alpha'), reviewedOn: '2026-12-06', artifactReference: 'source:7477cd2fab315494e4c2613bc446c707733e6e7b+deployment/creative-batch/graphite', reviewDocument: 'deployment/creative-batch/graphite/README.md' },
   jscad: reviewed('JSCAD', 'jscad/OpenJSCAD.org', 'f245ea3a5072024b789f276c6fb9ce6c3eb3fd0d', 'MIT', 'LICENSE', 'Web 2.6.13'),
   grid: reviewed('GridSpace', 'GridSpace/grid-apps', 'ff7692241c48c3495da0bb8eb7455f906f3abb2d', 'MIT', 'license.md', '4.7.3-p1'),
   fossflow: reviewed('FossFLOW', 'jravenel/fossflow', 'a3c5b7cafb8f2573e26a8dd086d51f037feb9fb6', 'MIT', 'LICENSE', '1.4.0'),

@@ -1,5 +1,5 @@
 import { localized, type CatalogEntry } from '../catalog/catalog';
-import { accessText, accountRecoveryText, pilotIds, privacyAnswers } from '../catalog/guidance';
+import { accessText, accountRecoveryText, pilotIds } from '../catalog/guidance';
 import { entryLaunch } from '../catalog/discovery';
 import { localizedServiceUrl } from '../catalog/locale-links';
 import type { PublicConfig } from '../config';
@@ -175,8 +175,8 @@ export function renderCatalogRow(
       ? 'La aprobación es manual. Si no tenés una aplicación de correo configurada, escribí a admin@utilibre.org e indicá la herramienta. No mandés contraseñas ni documentos privados.'
       : 'Approval is manual. If no email application is configured, write to admin@utilibre.org and name the tool. Never send passwords or private documents.'));
   }
-  const privacy = element('dl', 'privacy-answers');
-  for (const [question, answer] of privacyAnswers(entry, language)) append(privacy, element('dt', '', question), element('dd', '', answer));
+  const privacy = element('a', 'text-link', language === 'es' ? 'Datos y privacidad de esta herramienta' : 'Data and privacy for this tool');
+  privacy.href = `${routePath('transparency', language)}#privacy-${entry.id}`;
   details.append(privacy);
   if (launch && ((entry.labels.includes('local') && !entry.labels.includes('server')) || ['candlr','bookplate'].includes(entry.id))) {
     const source = element('a', 'text-link', t('software.documents.sourceBundle'));

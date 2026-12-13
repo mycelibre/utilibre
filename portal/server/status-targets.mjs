@@ -1,6 +1,7 @@
 // Operator-configured probes only. Public checks are restricted to these exact
 // application URLs; never accept arbitrary Internet destinations or redirects.
 const publicRoots = new Map([
+  ['livecodes', 'https://html.utilibre.org/healthz'],
   ['grist', 'https://grist.utilibre.org/healthz'],
   ['candlr', 'https://candlr.utilibre.org/login'],
   ['bookplate', 'https://bookplate.utilibre.org/login'],
@@ -8,6 +9,7 @@ const publicRoots = new Map([
   ['openplan3d', 'https://floorplan.utilibre.org/'],
   ['blockbench', 'https://blockbench.utilibre.org/'],
   ['glyphr', 'https://glyphr.utilibre.org/'],
+  ['graphite', 'https://graphite.utilibre.org/'],
   ['jscad', 'https://jscad.utilibre.org/'],
   ['grid', 'https://grid.utilibre.org/kiri/'],
   ['fossflow', 'https://fossflow.utilibre.org/'],
@@ -67,6 +69,12 @@ export async function checkStatusTargets(targets, check) {
     }
   }));
   return results;
+}
+
+export function redlibBrowsingStatus(receipt, now = Date.now()) {
+  const checkedAt = Date.parse(receipt?.checkedAt);
+  if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > 36 * 3600000) return 'unknown';
+  return ['operational', 'unavailable'].includes(receipt.status) ? receipt.status : 'unknown';
 }
 
 export function parseStatusServices(value, privateBindIp) {

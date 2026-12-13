@@ -71,6 +71,7 @@ export interface PublicConfig {
   publicCyberchefUrl: string;
   publicScrubUrl: string;
   publicMindmapUrl: string;
+  publicLivecodesUrl?: string;
   publicMapsUrl: string;
   publicCalcUrl: string;
   publicPlanUrl: string;
@@ -171,6 +172,7 @@ const defaults: PublicConfig = {
   publicCyberchefUrl: '',
   publicScrubUrl: '',
   publicMindmapUrl: '',
+  publicLivecodesUrl: '',
   publicMapsUrl: '',
   publicCalcUrl: '',
   publicPlanUrl: '',

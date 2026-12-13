@@ -11,6 +11,7 @@ import { familyChessGuides } from './family-chess-guide.ts';
 import { knitNewtonGuides } from './knit-newton-guides.ts';
 import { gravityGuides } from './gravity-guide.ts';
 import { autoredactGuides } from './autoredact-guide.ts';
+import { livecodesGuide } from './livecodes-guide.ts';
 import { rustpadAdditionGuides } from './rustpad-addition-guide.ts';
 import { moocupGuides } from './moocup-guide.ts';
 import { standaloneGuides } from './standalone-guides.ts';
@@ -56,6 +57,7 @@ export const practicalGuides: PracticalGuide[] = [
   ...standaloneGuides,
   ...moocupGuides,
   ...rustpadAdditionGuides,
+  livecodesGuide,
   ...autoredactGuides,
   ...gravityGuides,
   ...knitNewtonGuides,

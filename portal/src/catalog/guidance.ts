@@ -70,7 +70,7 @@ export function privacyAnswers(entry: CatalogEntry, language: Language): Array<[
     [es ? '¿Qué sale del dispositivo y quién lo recibe?' : 'What leaves my device, and who receives it?', entry.dataFlow[language]],
     [es ? '¿Se cifra antes de subirlo?' : 'Is it encrypted before upload?', encryptionText(entry, language)],
     [es ? '¿Qué se guarda y por cuánto tiempo?' : 'What is stored, and for how long?', [...new Set([entry.temporaryStorage[language], entry.retention[language]])].filter(Boolean).join(' ')],
-    [es ? 'Conexiones y registros' : 'Connections and logs', `${entry.logging[language]} ${es ? 'La conservación exacta de los registros del borde y de terceros no se ha verificado; no prometemos su eliminación.' : 'Exact edge and third-party log retention has not been verified; we do not promise its deletion.'}`],
+    [es ? 'Conexiones y registros' : 'Connections and logs', entry.logging[language]],
     ...(entry.limitation ? [[es ? 'Limitación importante' : 'Important limitation', entry.limitation[language]] as [string, string]] : []),
     [es ? 'Verificación de la tarea' : 'Task verification', verificationText(entry, language)],
   ];

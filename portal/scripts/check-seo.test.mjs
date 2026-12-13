@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import { parseHTML } from 'linkedom';
-import { assertPageSemantics, generalCrawlerRootBlocked } from './check-seo.mjs';
+import { assertIndexingAllowed, assertPageSemantics, crawlerPathBlocked, generalCrawlerRootBlocked } from './check-seo.mjs';
+import { publicSeoPaths } from './indexnow-selection.mjs';
 
 const semantics = (head, body = '<h1>A useful task</h1>') =>
   assertPageSemantics(parseHTML(`<!doctype html><html><head>${head}</head><body>${body}</body></html>`).document, 'https://example.test/en/');
@@ -43,4 +46,60 @@ test('equal root allow wins across repeated wildcard groups', () => {
 test('empty or private-path exclusions are not root bans', () => {
   assert.equal(generalCrawlerRootBlocked('User-agent: *\nDisallow:\nDisallow: /_portal/\nDisallow: /private/'), false);
   assert.equal(generalCrawlerRootBlocked('User-agent: Bingbot\nDisallow: /'), false);
+});
+
+test('search crawler checks catch named and deep path blocks that a wildcard root check misses', () => {
+  const named = 'User-agent: *\nAllow: /\nUser-agent: Googlebot\nDisallow: /en/guides/';
+  assert.equal(generalCrawlerRootBlocked(named), false);
+  assert.equal(crawlerPathBlocked(named, '/en/guides/csv-chart', 'Googlebot'), true);
+  assert.equal(crawlerPathBlocked(named, '/es/guias/csv-grafica', 'Googlebot'), false);
+  assert.equal(crawlerPathBlocked(named, '/en/guides/csv-chart', 'Bingbot'), false);
+  assert.equal(crawlerPathBlocked('User-agent: *\nDisallow: /sitemap.xml', '/sitemap.xml', 'Googlebot'), true);
+});
+
+test('named groups override wildcard, repeated groups merge, and longest allow wins a tie', () => {
+  const robots = 'User-agent: *\nDisallow: /\nUser-agent: GOOGLEBOT\nDisallow: /en/\nUser-agent: Googlebot\nAllow: /en/guides/\nDisallow: /en/guides/';
+  assert.equal(crawlerPathBlocked(robots, '/en/guides/csv-chart', 'Googlebot'), false);
+  assert.equal(crawlerPathBlocked(robots, '/en/about', 'Googlebot'), true);
+  assert.equal(crawlerPathBlocked(robots, '/es/', 'Googlebot'), false);
+  assert.equal(crawlerPathBlocked(robots, '/es/', 'Bingbot'), true);
+});
+
+test('robots matching respects case, wildcard paths, end anchors, and literal punctuation', () => {
+  const robots = 'User-agent: *\nDisallow: /*/guides/*\nAllow: /en/guides$\nDisallow: /en/?q=\nDisallow: /sitemap.xml$';
+  assert.equal(crawlerPathBlocked(robots, '/en/guides'), false);
+  assert.equal(crawlerPathBlocked(robots, '/en/guides/csv-chart'), true);
+  assert.equal(crawlerPathBlocked(robots, '/en/Guides/csv-chart'), false);
+  assert.equal(crawlerPathBlocked(robots, '/en/?q=pdf'), true);
+  assert.equal(crawlerPathBlocked(robots, '/sitemap.xml'), true);
+  assert.equal(crawlerPathBlocked(robots, '/sitemap.xml.extra'), false);
+  assert.equal(crawlerPathBlocked(robots, '/sitemapXxml'), false);
+  assert.throws(() => crawlerPathBlocked('User-agent: *\nDisallow: /%65n/', '/en/'), /needs review/);
+});
+
+test('maintained public and noindex portal pages stay crawlable without unblocking internal resources', () => {
+  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  for (const agent of ['Googlebot', 'Bingbot']) {
+    for (const path of [...publicSeoPaths, '/sitemap.xml', '/en/status', '/es/estado', '/en/?q=pdf', '/es/?view=accounts']) {
+      assert.equal(crawlerPathBlocked(robots, path, agent), false, `${agent}: ${path}`);
+    }
+    for (const path of ['/api/config', '/_portal/status', '/healthz', '/page-metadata.json', '/server-built/render.mjs']) {
+      assert.equal(crawlerPathBlocked(robots, path, agent), true, `${agent}: ${path}`);
+    }
+  }
+});
+
+const indexing = (head = '', header = '') => assertIndexingAllowed(
+  parseHTML(`<html><head>${head}</head><body></body></html>`).document,
+  { get: () => header }, 'https://example.test/en/');
+
+test('indexing check catches none, uppercase exclusions and restrictive search-bot metadata', () => {
+  for (const header of ['NOINDEX, follow', 'none', 'googlebot: NOINDEX, follow', 'bingbot: none', 'max-snippet: 20, noindex', 'unavailable_after: 25 Jun 2010 15:00:00 PST, noindex']) {
+    assert.throws(() => indexing('', header), /header prevents indexing/);
+  }
+  for (const head of ['<meta name="ROBOTS" content="none">', '<meta name="googlebot" content="NOINDEX">', '<meta name="bingbot" content="noindex,follow">']) {
+    assert.throws(() => indexing(head), /metadata prevents indexing/);
+  }
+  assert.doesNotThrow(() => indexing('<meta name="robots" content="index,follow">', 'max-snippet: 20, max-image-preview: large'));
+  assert.doesNotThrow(() => indexing('', 'GPTBot: noindex, nofollow, googlebot: index, follow'));
 });

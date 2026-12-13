@@ -43,6 +43,8 @@ test('PDF relevance, direct tasks, disclosure and one-click local saving', async
     for (const path of ['merge-pdf.html', 'compress-pdf.html', 'ocr-pdf.html']) await expect(first.locator(`a[href="https://pdf.utility.test${prefix}/${path}"]`)).toBeVisible();
     await first.locator('.catalog-help summary').click();
     await expect(first.locator('.catalog-guide-link')).toHaveAttribute('href', lang === 'es' ? '/es/guias/documentos-escaneados' : '/en/guides/scanned-documents');
+    await expect(first.getByRole('link', { name: lang === 'es' ? 'Datos y privacidad de esta herramienta' : 'Data and privacy for this tool' }))
+      .toHaveAttribute('href', lang === 'es' ? '/es/transparencia#privacy-bentopdf' : '/en/transparency#privacy-bentopdf');
     const saves: string[] = [];
     const listener = (request: Request) => saves.push(request.url());
     page.on('request', listener);

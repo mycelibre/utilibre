@@ -230,7 +230,7 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(recovery?.querySelector('.guide-actions a:last-child')?.getAttribute('href')).toBe(language === 'es' ? '/es/guias' : '/en/guides');
     }
     for (const path of ['/page-metadata.json', '/%70age-metadata.json', '//page-metadata.json', '/server-built/render.mjs']) expect((await fetch(base + path)).status).toBe(404);
-    for (const [path, destination] of [['/en', '/en/'], ['/en/privacy/', '/en/privacy'], ['/es/support', '/es/apoyar'], ['/index.html', '/']]) {
+    for (const [path, destination] of [['/en', '/en/'], ['/es', '/es/'], ['/en/privacy/', '/en/privacy'], ['/es/support', '/es/apoyar'], ['/index.html', '/']]) {
       const response = await fetch(base + path, { redirect: 'manual' });
       expect(response.status).toBe(308);
       expect(response.headers.get('location')).toBe(destination);

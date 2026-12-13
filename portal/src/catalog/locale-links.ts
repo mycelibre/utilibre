@@ -18,6 +18,8 @@ export function localizedServiceUrl(id: string, base: string, language: Language
     url.pathname = language === 'es' ? '/es.html' : '/';
   } else if (['one-file-core', 'tiddlywiki'].includes(id) && (!path || path === `/apps/${id}/`)) {
     url.pathname = `/apps/${id}/${language === 'es' ? 'es/' : ''}`;
+  } else if (id === 'livecodes' && !path) {
+    url.pathname = language === 'es' ? '/es/' : '/';
   } else if (id === 'jupyterlite') {
     url.pathname = language === 'es' ? '/es/lab/index.html' : '/lab/index.html';
     url.search = new URLSearchParams({ path: language === 'es' ? 'Empeza-aqui.ipynb' : 'Start-here.ipynb' }).toString();

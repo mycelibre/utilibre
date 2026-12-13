@@ -17,13 +17,14 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run build",
-    "test": "npm run test:searx-pagination && npm run test:searx-redaction && vitest run",
+    "test": "npm run test:searx-pagination && npm run test:searx-redaction && npm run test:seo-policy && vitest run",
     "test:searx-pagination": "python3 ../scripts/test-searx-pagination-config.py",
     "test:searx-redaction": "python3 ../scripts/test-searx-redaction.py",
     "test:foss-policy": "node scripts/check-foss-policy.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:seo": "node scripts/check-seo.mjs",
+    "test:seo-policy": "node --test scripts/check-seo.test.mjs scripts/indexnow-selection.test.mjs",
     "seo:indexnow": "node scripts/submit-indexnow.mjs"
   },
   "devDependencies": {

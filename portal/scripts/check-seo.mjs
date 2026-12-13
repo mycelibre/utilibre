@@ -20,9 +20,7 @@ export function assertPageSemantics(document, url) {
   return { description, images: images.length };
 }
 
-// Only the wildcard group's root rule, not a claim about named bots, every URL
-// or WAF access. A named training/search-agent exclusion is not a site-wide ban.
-export function generalCrawlerRootBlocked(text) {
+function robotsGroups(text) {
   const groups = [];
   let group = { agents: [], rules: [] };
   for (const line of text.split(/\r?\n/)) {
@@ -37,11 +35,50 @@ export function generalCrawlerRootBlocked(text) {
     }
   }
   groups.push(group);
-  const rootRules = groups.filter(item => item.agents.includes('*')).flatMap(item => item.rules)
-    .filter(rule => ['/', '/*', '/$', '/*$'].includes(rule.value));
-  const longest = Math.max(0, ...rootRules.map(rule => rule.value.replace(/[*$]/g, '').length));
-  const relevant = rootRules.filter(rule => rule.value.replace(/[*$]/g, '').length === longest);
+  return groups;
+}
+
+// A local policy check for the portal's ASCII canonical paths, not evidence of
+// genuine crawler/WAF access. Named groups override the wildcard group; repeated
+// matching groups combine. Keep training-bot preferences independent of search.
+export function crawlerPathBlocked(text, path, agent = '*') {
+  assert(/^\/[\x21-\x7e]*$/.test(path) && !path.includes('%'), 'Use the reviewed ASCII portal path');
+  const groups = robotsGroups(text);
+  const named = groups.filter(group => group.agents.includes(agent.toLowerCase()));
+  const matching = named.length ? named : groups.filter(group => group.agents.includes('*'));
+  const rules = matching.flatMap(group => group.rules).filter(rule => {
+    if (!rule.value.startsWith('/')) return false;
+    // Fail explicitly rather than silently claim a complete RFC 9309 evaluator.
+    assert(/^[\x21-\x7e]+$/.test(rule.value) && !rule.value.includes('%'), 'Encoded/non-ASCII robots rule needs review');
+    const anchored = rule.value.endsWith('$');
+    const pattern = (anchored ? rule.value.slice(0, -1) : rule.value)
+      .split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+    return new RegExp(`^${pattern}${anchored ? '$' : ''}`).test(path);
+  });
+  const longest = Math.max(0, ...rules.map(rule => rule.value.replace(/[*$]/g, '').length));
+  const relevant = rules.filter(rule => rule.value.replace(/[*$]/g, '').length === longest);
   return relevant.some(rule => rule.directive === 'disallow') && !relevant.some(rule => rule.directive === 'allow');
+}
+
+export function generalCrawlerRootBlocked(text) {
+  return crawlerPathBlocked(text, '/');
+}
+
+export function assertIndexingAllowed(document, headers, url) {
+  const searchAgents = new Set(['robots', 'googlebot', 'bingbot']);
+  const valueDirectives = new Set(['max-snippet', 'max-image-preview', 'max-video-preview', 'unavailable_after']);
+  const excluded = value => /(?:^|[,\s])(?:noindex|none)(?:$|[,\s])/i.test(value || '');
+  for (const meta of document.querySelectorAll('meta[name]')) {
+    if (searchAgents.has(meta.getAttribute('name').toLowerCase())) {
+      assert(!excluded(meta.getAttribute('content')), `${url}: ${meta.getAttribute('name')} metadata prevents indexing`);
+    }
+  }
+  let scope = 'robots';
+  for (const part of (headers.get('x-robots-tag') || '').split(',')) {
+    const scoped = part.trim().match(/^([\w-]+):\s*(.*)$/);
+    if (scoped && !valueDirectives.has(scoped[1].toLowerCase())) scope = scoped[1].toLowerCase();
+    if (searchAgents.has(scope)) assert(!excluded(scoped ? scoped[2] : part), `${url}: ${scope} header prevents indexing`);
+  }
 }
 
 // Bounded read-only audit of the portal's public canonical pages. No analytics,
@@ -53,6 +90,9 @@ export async function auditSeo(origin = 'https://utilibre.org', { allowUnadverti
   const robotsSitemapAdvertised = robots.includes(`Sitemap: ${origin}/sitemap.xml`);
   assert(robotsSitemapAdvertised || allowUnadvertisedSitemap, 'Missing sitemap discovery');
   assert(!generalCrawlerRootBlocked(robots), 'Wildcard crawler group blocks the root; inspect robots.txt');
+  for (const agent of ['Googlebot', 'Bingbot']) for (const path of ['/', '/sitemap.xml']) {
+    assert(!crawlerPathBlocked(robots, path, agent), `${path}: robots.txt blocks ${agent}`);
+  }
   const sitemap = (await readPublic(`${origin}/sitemap.xml`)).text;
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert(urls.length > 0 && urls.length <= publicSeoPaths.length, 'Unexpected sitemap size; review before crawling/submitting');
@@ -64,9 +104,12 @@ export async function auditSeo(origin = 'https://utilibre.org', { allowUnadverti
     const target = new URL(url);
     assert(target.origin === origin && !target.search && !target.hash, 'Only this portal, without queries or fragments');
     assert(isPublicSeoPath(target.pathname), 'Unexpected sitemap route: review its privacy/indexing status');
+    for (const agent of ['Googlebot', 'Bingbot']) {
+      assert(!crawlerPathBlocked(robots, target.pathname, agent), `${url}: robots.txt blocks ${agent}`);
+    }
     const { response, text } = await readPublic(url);
     const { document } = parseHTML(text);
-    assert(!response.headers.get('x-robots-tag')?.includes('noindex'), `${url}: header prevents indexing`);
+    assertIndexingAllowed(document, response.headers, url);
     assert.equal(document.querySelector('meta[name="robots"]')?.getAttribute('content'), 'index,follow', `${url}: robots metadata`);
     assert.equal(document.querySelectorAll('link[rel="canonical"]').length, 1, `${url}: exactly one canonical`);
     assert.equal(document.querySelector('link[rel="canonical"]')?.getAttribute('href'), url, `${url}: canonical`);
