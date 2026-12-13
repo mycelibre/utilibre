@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "source": "Public release endpoints that require independent checks",
+  "targets": [
+    {
+      "id": "microstudio-editor",
+      "name": "MicroStudio editor",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://microstudio.utilibre.org/",
+      "interval": 300
+    },
+    {
+      "id": "microstudio-preview",
+      "name": "MicroStudio preview bundle",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://microstudio-run.utilibre.org/all.js",
+      "interval": 300
+    },
+    {
+      "id": "graphite",
+      "name": "Utilibre Vector",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://graphite.utilibre.org/",
+      "interval": 300
+    },
+    {
+      "id": "livecodes",
+      "name": "LiveCodes",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://html.utilibre.org/healthz",
+      "interval": 300
+    }
+  ]
+}

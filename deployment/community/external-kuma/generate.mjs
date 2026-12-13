@@ -95,6 +95,31 @@ export function buildTargets(config) {
     enabledServiceCount: enabled.size, targets: all };
 }
 
+export function uncoveredServices(config, configuredTargets) {
+  const covered = new Set(configuredTargets.flatMap(target => target.services));
+  const expected = new Set(buildTargets(config).targets.flatMap(target => target.services));
+  return [...expected].filter(id => !covered.has(id)).sort();
+}
+
+// Keep the catalogue service IDs while using the reviewed release URL and
+// interval. Preview hosts and deployed, unlisted editors also need heartbeats.
+export function withReleaseTargets(manifest, releases) {
+  const targets = [...manifest.targets];
+  for (const release of releases) {
+    const index = targets.findIndex(target => target.id === release.id || target.url === release.url);
+    if (index < 0) {
+      targets.push({ ...release, services: [] });
+      continue;
+    }
+    const prior = targets[index];
+    if (new URL(prior.url).origin !== new URL(release.url).origin) throw Error('Release origin mismatch');
+    targets[index] = { ...prior, ...release, services: prior.services };
+  }
+  if (new Set(targets.map(target => target.id)).size !== targets.length ||
+      new Set(targets.map(target => target.name)).size !== targets.length) throw Error('Duplicate release monitor');
+  return { ...manifest, targets };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const from = args.indexOf('--config');
@@ -109,7 +134,8 @@ async function main() {
     : JSON.parse(await readFile(args[from + 1], 'utf8'));
   const out = args.indexOf('--out');
   const output = out === -1 ? new URL('targets.json', here) : args[out + 1];
-  const manifest = buildTargets(config);
+  const releases = JSON.parse(await readFile(new URL('release-targets.json', here), 'utf8'));
+  const manifest = withReleaseTargets(buildTargets(config), releases.targets);
   await writeFile(output, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`${manifest.targets.length} targets cover ${manifest.enabledServiceCount} enabled service IDs.`);
 }

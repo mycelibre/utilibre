@@ -21,3 +21,20 @@ Compare candidate/base with the same frozen Trivy cache, all database updates di
 Before activation acquire `acquireReleaseLock('/var/lib/utilibre-maintenance/package-release.lock')` from `deployment/maintenance/security-20261103/release-lock.mjs`. Back up the two app settings files, mounted engine directory and Compose file privately. Run `configure.py STAGED_ENGINE_DIRECTORY`, change only DeGoog's image and the two explicit hosts in `compose.evaluation.yaml`, and use `docker compose ... up -d --no-deps degoog`. Preserve the previous image and backup. Publish with `publish-degoog-source.sh`; it keeps the previous source archive in its private staging directory and includes exact runtime assets, dependency manifests, bridge patches and engine provenance. Complete one bounded public synthetic browser query and retain its counts/statuses. No repeated provider retries or bypasses.
 
 For rollback restore only the backed-up DeGoog settings/engines and its two Compose values under the same lock, recreate only DeGoog, and restore the retained source archive. Browser preferences are untouched in either direction.
+
+### December dependency release
+
+The source archive includes the runtime manifest and Bun lock. The package pins
+cover DOMPurify 3.5.0, Hono 4.13.23 and ip-address 10.7.7. Starting from the
+archive root, install the locked production dependencies with Bun 1.3.14
+using `bun install --frozen-lockfile --production --ignore-scripts`. Install
+esbuild separately using the version and integrity in
+`utilibre-deployment/degoog-search-repair/build-toolchain.json`, then build
+the two shipped browser entry points:
+
+```sh
+DEGOOG_ESBUILD_ENTRYPOINT=/absolute/path/to/esbuild/lib/main.js \
+  bun utilibre-deployment/degoog-search-repair/build-dependency-bundles.mjs
+```
+
+The two outputs are `src/public/app.js` and `src/public/settings-page.js`.

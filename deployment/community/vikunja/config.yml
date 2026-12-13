@@ -96,3 +96,7 @@ cors:
   enable: false
 license:
   key: ''
+
+# Operator privacy notice shown by Vikunja's native legal menu.
+legal:
+  privacyurl: https://utilibre.org/en/privacy

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Utilibre public catalogue and /_portal/config",
-  "enabledServiceCount": 109,
+  "enabledServiceCount": 111,
   "targets": [
     {
       "id": "portal-health",
@@ -110,6 +110,17 @@
       ]
     },
     {
+      "id": "graphite",
+      "name": "Utilibre Vector",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://graphite.utilibre.org/",
+      "interval": 300,
+      "services": [
+        "graphite"
+      ]
+    },
+    {
       "id": "grist",
       "name": "Grist",
       "group": "Data",
@@ -188,6 +199,17 @@
         "drawdb",
         "bookbinder",
         "omnitools"
+      ]
+    },
+    {
+      "id": "livecodes",
+      "name": "LiveCodes",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://html.utilibre.org/healthz",
+      "interval": 300,
+      "services": [
+        "livecodes"
       ]
     },
     {
@@ -1061,6 +1083,24 @@
       "services": [
         "privatebin"
       ]
+    },
+    {
+      "id": "microstudio-editor",
+      "name": "MicroStudio editor",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://microstudio.utilibre.org/",
+      "interval": 300,
+      "services": []
+    },
+    {
+      "id": "microstudio-preview",
+      "name": "MicroStudio preview bundle",
+      "group": "Creative",
+      "type": "http",
+      "url": "https://microstudio-run.utilibre.org/all.js",
+      "interval": 300,
+      "services": []
     }
   ]
 }

@@ -4,12 +4,19 @@
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,statfsSync,statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
-import {reportIssues,queueIssues,externalIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues} from '../maintenance/report-health.mjs';
+import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues} from '../maintenance/report-health.mjs';
+import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
+import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
+import {uncoveredServices} from './external-kuma/generate.mjs';
 const directory='/var/lib/utilibre-monitor-alerts',file=`${directory}/state.json`;
 // Validate live observations without sending mail or acknowledging alert state.
 const checkOnly=process.argv.includes('--check-only');
 mkdirSync(directory,{recursive:true,mode:0o700});
 const previous=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{};
+function saveAlertState(state){
+  writeFileSync(`${file}.tmp`,JSON.stringify(state)+'\n',{mode:0o600});
+  renameSync(`${file}.tmp`,file);
+}
 const issues=[];
 async function json(path){
   const response=await fetch(`http://127.0.0.1:3135/api/status-page/${path}`,{signal:AbortSignal.timeout(10000)});
@@ -83,14 +90,39 @@ for(const [file,name,hours,unit]of [
  }
  catch{issues.push(`${name}: report unavailable`);}
 }
-// Read-only repository calls; fetch the scheduled completion separately so a
-// burst of manual diagnostics cannot push it outside the first results page.
+// The offsite VM runs its own schedule. Verify every configured check directly.
+let offsiteHealthy=false;
+try{
+ const {targets}=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
+ const offsiteJson=async(path)=>{
+  const response=await fetch(`https://status.utilibre.org/api/status-page/${path}`,{
+   redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw Error('Offsite status API unavailable');
+  return response.json();
+ };
+ const [page,heartbeats]=await Promise.all([offsiteJson('utilibre'),offsiteJson('heartbeat/utilibre')]);
+ const offsite=offsiteKumaIssues(page,heartbeats,targets);
+ issues.push(...offsite);
+ offsiteHealthy=offsite.length===0;
+ console.log(`Offsite heartbeats healthy for ${targets.length-offsite.length} of ${targets.length} expected monitors.`);
+}catch{issues.push('Independent offsite monitoring API is unavailable or invalid');}
+try{
+ const response=await fetch('http://10.10.1.43:4173/_portal/config',{signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw Error('Public catalogue configuration unavailable');
+ const {targets}=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
+ for(const id of uncoveredServices(await response.json(),targets))issues.push(`Independent offsite monitoring coverage missing: ${id}`);
+}catch{issues.push('Cannot compare the public catalogue with offsite monitoring coverage');}
+// Preserve GitHub content-probe failures. An independently healthy Kuma
+// schedule covers missing GitHub cron deliveries, which remain in the journal.
 try{
  const base='repos/mycelibre/utilibre/actions/workflows/independent-availability.yml';
  const query=p=>JSON.parse(execFileSync('gh',['api',p],{encoding:'utf8',timeout:10000,maxBuffer:512*1024}));
  const workflow=query(base),recent=query(base+'/runs?per_page=10');
  const scheduled=query(base+'/runs?event=schedule&status=completed&per_page=1');
- issues.push(...externalIssues(workflow,{workflow_runs:[...(recent.workflow_runs||[]),...(scheduled.workflow_runs||[])]}));
+ for(const issue of externalIssues(workflow,{workflow_runs:[...(recent.workflow_runs||[]),...(scheduled.workflow_runs||[])]})){
+  if(offsiteHealthy&&issue.includes('has no recent'))console.log('GitHub Actions: '+issue);
+  else issues.push(issue);
+ }
 }catch{issues.push('Cannot verify independent external monitoring schedule/results');}
 if(existsSync('/etc/systemd/system/utilibre-storagebox-backup.service')) {
   try {
@@ -120,11 +152,52 @@ if(existsSync('/etc/systemd/system/utilibre-privatebin-update.service')) {
  catch{issues.push('PrivateBin updater: report unavailable');}
 }
 issues.sort();
+const releasesEnabled=existsSync('/etc/systemd/system/utilibre-service-recovery.service');
+let releaseIssues=[];
+if(releasesEnabled){
+ try{
+  const releaseReport=JSON.parse(readFileSync('/var/lib/utilibre-service-recovery/latest.json','utf8'));
+  releaseIssues=releaseIssuesFor(releaseReport);
+ }catch{releaseIssues=releaseIssuesFor(null);}
+ for(const editor of editors){
+  const sample=await readJourney(editor).catch(()=>null);
+  const issue=journeyIssue(editor,sample);
+  if(issue)releaseIssues.push(issue);
+  if(checkOnly)console.log(`Last scheduled browser journey: ${editor} ${sample?.checks?.journey??'unavailable'}`);
+ }
+}
+if(checkOnly){
+ try{
+  const live=await collectReleaseHealth();
+  for(const [id,service] of Object.entries(live.services)){
+   for(const [zone,observation] of [['public',service.public],['origin',service.origin]]){
+    for(const [check,status] of Object.entries(observation.checks)){
+     if(status!=='ok')console.log(`Read-only release probe: ${id} ${zone} ${check}: ${status}`);
+    }
+   }
+  }
+ }catch{releaseIssues.push('Read-only release probes could not complete');}
+}
 const observation=alertState(previous,issues);
 const {fingerprint,due,recovered}=observation;
 const test=process.argv.includes('--test');
 let alertedFingerprint=previous.alertedFingerprint||'',sentAt=previous.sentAt||0;
 let alertedUrgent=previous.alertedUrgent,lastMailAt=previous.lastMailAt||previous.sentAt||0;
+let releaseAvailability=previous.releaseAvailability, releaseMailFailed=false;
+if(releasesEnabled&&!checkOnly&&!test){
+ try{
+  releaseAvailability=notifyReleaseIssues(releaseAvailability,releaseIssues,{
+   send:sendOperatorMail,
+   acknowledge:accepted=>{
+    saveAlertState({...previous,releaseAvailability:accepted});
+    console.log('Release availability notification accepted by the verified-TLS SMTP relay.');
+   },
+  });
+ }catch{
+  console.error('Release availability notification or acknowledgement failed; will retry.');
+  releaseMailFailed=true;
+ }
+}
 if(!checkOnly&&(test||due||recovered)){
   const subject=test?'Utilibre monitoring test':issues.length?'Utilibre service attention needed':'Utilibre monitoring recovered';
   const body=test?'Verified monitoring mail test. The host checks public-service heartbeats and disk/memory every five minutes. This does not independently detect a complete VM outage.':issues.length?issues.join('\n'):'Previously reported monitor/resource issues have cleared.';
@@ -134,8 +207,9 @@ if(!checkOnly&&(test||due||recovered)){
   console.log('Monitoring notification accepted by the verified-TLS SMTP relay.');
 }
 if(!checkOnly){
-  writeFileSync(`${file}.tmp`,JSON.stringify({fingerprint,observed:observation.observed,healthyObserved:observation.healthyObserved,alertedFingerprint,alertedUrgent,sentAt,lastMailAt,checkedAt:Date.now()})+'\n',{mode:0o600});
-  renameSync(`${file}.tmp`,file);
+  saveAlertState({fingerprint,observed:observation.observed,healthyObserved:observation.healthyObserved,alertedFingerprint,alertedUrgent,sentAt,lastMailAt,releaseAvailability,checkedAt:Date.now()});
 }
-if(checkOnly){console.log('Read-only check: no mail sent and no alert state changed.');for(const issue of issues)console.log(issue);}
-console.log(issues.length?`${issues.length} issue(s); notifications require two consecutive observations.`:'All observed monitors and resource thresholds are healthy.');
+if(checkOnly){console.log('Read-only check: no mail sent and no alert state changed.');for(const issue of [...issues,...releaseIssues])console.log(issue);}
+if(releaseMailFailed)process.exitCode=1;
+const issueCount=issues.length+releaseIssues.length;
+console.log(issueCount?`${issueCount} issue(s) in current monitoring results.`:'All observed monitors and resource thresholds are healthy.');

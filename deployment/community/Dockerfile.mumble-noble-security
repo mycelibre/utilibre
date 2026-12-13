@@ -1,0 +1,15 @@
+FROM utilibre-mumble:sqlite-runtime-20261207
+
+# The build context contains the authenticated Noble security archives.
+RUN --mount=type=bind,source=packages,target=/packages,readonly \
+    set -eu; \
+    cd /packages; \
+    printf '%s  %s\n' 0a39cf41340cebd59ce77541e8856e0d6f0ba540647781a082e7c69f2b590139 SHA256SUMS | sha256sum --strict --check; \
+    sha256sum --strict --check SHA256SUMS; \
+    test "$(find . -maxdepth 1 -name '*.deb' | wc -l)" -eq "$(wc -l < SHA256SUMS)"; \
+    DEBIAN_FRONTEND=noninteractive dpkg --force-confold -i /packages/*.deb; \
+    test -z "$(dpkg --audit)"; \
+    for file in /usr/bin/mumble-server /usr/lib/x86_64-linux-gnu/qt5/plugins/sqldrivers/libqsqlite.so; do \
+        dependencies="$(ldd "$file")"; \
+        if printf '%s\n' "$dependencies" | grep -q 'not found'; then exit 1; fi; \
+    done

@@ -1,0 +1,22 @@
+FROM utilibre-security-linkding-linkding:20261126
+
+USER root
+RUN set -eu; \
+    sed -i 's@^URIs: http://@URIs: https://@' /etc/apt/sources.list.d/debian.sources; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get purge -y bash-completion icu-devtools krb5-locales libc-dev-bin libc6-dev \
+        libcrypt-dev libicu-dev libpq-dev libssl-dev linux-libc-dev manpages manpages-dev rpcsvc-proto; \
+    apt-get -o APT::Update::Error-Mode=any update; \
+    apt-get install -y --no-install-recommends --no-remove --only-upgrade \
+        ca-certificates=20250419+deb13u1 libssl3t64=3.5.10-1~deb13u1 \
+        login.defs=1:4.17.4-2+deb13u1 openssl=3.5.10-1~deb13u1 \
+        openssl-provider-legacy=3.5.10-1~deb13u1 passwd=1:4.17.4-2+deb13u1; \
+    rm -rf /usr/local/include/python3.13; \
+    rm -f /usr/local/bin/python-config /usr/local/bin/python3-config /usr/local/bin/python3.13-config \
+        /usr/local/lib/pkgconfig/python3*.pc; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*; \
+    test ! -e /usr/include/linux/version.h; \
+    test -z "$(dpkg --audit)"
+
+USER 33:33

@@ -15,7 +15,12 @@ class ManifestTests(unittest.TestCase):
         manifest = validate_manifest(self.manifest)
         covered = {service for target in manifest["targets"] for service in target["services"]}
         self.assertEqual(len(covered), manifest["enabledServiceCount"])
-        self.assertEqual(len(manifest["targets"]), 92)
+        self.assertEqual(len(manifest["targets"]), 99)
+        releases = json.loads((Path(__file__).parent / "release-targets.json").read_text())
+        by_id = {t["id"]: t for t in manifest["targets"]}
+        for release in releases["targets"]:
+            self.assertEqual(by_id[release["id"]]["url"], release["url"])
+            self.assertEqual(by_id[release["id"]]["interval"], release["interval"])
 
     def test_rejects_url_tricks_and_duplicate_endpoints(self):
         for url in ("https://utilibre.org.evil/", "https://u:p@utilibre.org/",

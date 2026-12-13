@@ -1,0 +1,56 @@
+# Keep the tested Debian, SQLite, health probe and dependency hardening from 2.5.6.
+FROM louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa AS vendor
+
+FROM sha256:aeee15562770f4691bec8b4bf0487b672ccecfa5621d2e379da4a582d61dd0d1
+USER root
+RUN rm -rf /app/server /app/src /app/dist
+COPY --from=vendor /app/server /app/server
+COPY --from=vendor /app/src /app/src
+COPY --from=vendor /app/dist /app/dist
+COPY --from=vendor /app/package.json /app/package-lock.json /app/
+COPY --from=vendor /usr/local/bin/node /usr/local/bin/node
+
+ADD https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.1.tgz /tmp/kuma-cross-spawn.tgz
+ADD https://registry.npmjs.org/engine.io/-/engine.io-6.6.13.tgz /tmp/kuma-engine.io.tgz
+ADD https://registry.npmjs.org/engine.io-client/-/engine.io-client-6.6.8.tgz /tmp/kuma-engine.io-client.tgz
+ADD https://registry.npmjs.org/liquidjs/-/liquidjs-10.30.1.tgz /tmp/kuma-liquidjs.tgz
+ADD https://registry.npmjs.org/socket.io/-/socket.io-4.8.4.tgz /tmp/kuma-socket.io.tgz
+ADD https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.4.tgz /tmp/kuma-socket.io-client.tgz
+ADD https://registry.npmjs.org/tar/-/tar-8.0.2.tgz /tmp/kuma-tar.tgz
+ADD https://registry.npmjs.org/ws/-/ws-8.23.0.tgz /tmp/kuma-ws.tgz
+ADD https://registry.npmjs.org/ws/-/ws-7.5.14.tgz /tmp/kuma-ws7.tgz
+
+RUN set -eux; cd /tmp; \
+    printf '%s\n' \
+      '362828f7bf26b4140738209c146c9ba65aa9e1ffa9005a289ac9e24b26fc7c05  kuma-cross-spawn.tgz' \
+      '50a920b701ec25e2e829a3dab064d3b9e15b88566681e4f1da1139854d527629  kuma-engine.io.tgz' \
+      '483047d7ffe82e7266c53fd147d345342fe2bfb7901dbaf44963d1776729dd25  kuma-engine.io-client.tgz' \
+      '7ba9684c1be8bf19e30ee7e16bf70e949e4dde66da2c2af57afe47aeec38e8b5  kuma-liquidjs.tgz' \
+      'eac2f8dd36bd1ddc827407c6890cc9fa305e5f94038b9abdba98a4351934c6c2  kuma-socket.io.tgz' \
+      '0b40f47a2e2fe81182785dfcd333156d854e50bc4a5f23e654de7d7f7b0c151b  kuma-socket.io-client.tgz' \
+      'eec70368f61a0017a50be754b767432b1d554c3b9a4acc4650c4e1968988b222  kuma-tar.tgz' \
+      'b8bd105a274ae9ca114f8c6ce4d9dbb0c764fe5118ba633c557e1703e297c587  kuma-ws.tgz' \
+      '64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf  kuma-ws7.tgz' \
+      | sha256sum -c -; \
+    replace_package() { \
+      test -f "$2/package.json"; \
+      find "$2" -mindepth 1 -maxdepth 1 ! -name node_modules -exec rm -rf -- {} +; \
+      tar --extract --gzip --file "/tmp/kuma-$1.tgz" --strip-components=1 --no-same-owner --directory "$2"; \
+    }; \
+    for package in cross-spawn engine.io engine.io-client liquidjs socket.io socket.io-client tar ws; do \
+      replace_package "$package" "/app/node_modules/$package"; \
+    done; \
+    for package in engine.io engine.io-client socket.io-adapter; do \
+      replace_package ws "/app/node_modules/$package/node_modules/ws"; \
+    done; \
+    replace_package ws7 /app/node_modules/mqtt/node_modules/ws; \
+    for package in cross-spawn ws; do \
+      replace_package "$package" "/opt/utilibre-reviewed-leaves/node_modules/$package"; \
+    done; \
+    replace_package tar /usr/local/lib/node_modules/npm/node_modules/tar; \
+    rm /tmp/kuma-*.tgz; \
+    dpkg --purge python3-requests-oauthlib python3-oauthlib python3-jwt; \
+    test -z "$(dpkg --audit)"; \
+    test "$(node -p 'require("/app/package.json").version')" = 2.5.13; \
+    npm --version
+USER 1000:1000

@@ -7,10 +7,18 @@ Socket.IO management interface already used by Utilibre's internal Kuma scripts.
 No companion service or scheduler remains running after import. This does not use
 GitHub for checks or status hosting.
 
-The current inventory covers all 109 enabled catalogue service IDs with 92
-distinct application HTTPS endpoints, the portal health and homepage endpoints,
-and one Mumble TCP listener: **95 checks**. Shared application URLs are checked
-once. Normal application checks run every 10 minutes, SearXNG and the portal
+The VM monitor verifies the offsite Kuma API over HTTPS and checks heartbeat
+freshness for every target in `targets.json`. GitHub Actions still runs its
+content probes. Late GitHub cron deliveries are logged while all offsite
+heartbeats are fresh and healthy. A failed GitHub probe or missing, stale or
+failed offsite heartbeat remains alertable.
+
+The inventory expects **99 checks** covering 111 enabled catalogue service IDs
+and the unlisted MicroStudio editor and preview. It includes 98 HTTPS endpoints
+and one Mumble TCP listener. The generator merges `release-targets.json`
+with the catalogue, preserving service IDs when an endpoint has a dedicated
+release check. It schedules Graphite, LiveCodes and both MicroStudio endpoints
+every five minutes. Normal application checks run every 10 minutes, SearXNG and the portal
 homepage every 5 minutes, and portal health every 2 minutes. Each new monitor
 has two retries, a 20-second timeout, and **no notification**. The importer
 creates or extends only the `utilibre` public status page. It preserves existing
@@ -54,8 +62,8 @@ of the repository and backups sent to others. This is a one-shot operation, so
 interactive entry is preferred.
 
 The final JSON line reports `added`, `reused`, `missing`, and `paused`. `--check`
-must report 95 targets for this inventory. After `--apply`, it should report
-95 `added + reused`
+must report 99 targets for this inventory. After `--apply`, it should report
+99 `added + reused`
 and zero `missing`; inspect `/status/utilibre` on the outside VM and wait for at
 least one check cycle. Configure a single alert after results settle, rather
 than attaching an email notification to every monitor immediately. Map a
@@ -133,6 +141,28 @@ HTTP, change that admin password over HTTPS and enable Kuma's native two-factor
 authentication.
 
 ## Scope and limits
+
+On 7 December 2026 the public outside Kuma API returned fresh healthy heartbeats
+for 95 of the 99 expected monitors. The remaining four were Utilibre Vector,
+LiveCodes, MicroStudio editor and MicroStudio preview bundle. The host alert
+runner checks those names and freshness against the generated inventory.
+Offsite provisioning is complete when the four monitors have fresh healthy
+heartbeats on the outside status page.
+
+On the application VM, `utilibre-service-recovery.timer` also starts two
+bounded Chromium units every five minutes. One opens MicroStudio's anonymous
+Projects panel. The other draws a rectangle and exports a PNG in Utilibre
+Vector. Each unit records its native result, including timeout, in
+`/var/lib/utilibre-release-journeys/{microstudio,graphite}.json`. Two
+separated failures or a report older than 15 minutes enter the availability
+notification path. The HTTP probes and bounded MicroStudio start retain their
+own state in `/var/lib/utilibre-service-recovery/latest.json`.
+
+The existing GitHub availability workflow checks the public release assets,
+the Graphite WASM header and the LiveCodes health route. The operator can
+inspect outstanding issues with `node deployment/community/monitor-alerts.mjs
+--check-only`. Relay acceptance is recorded in the systemd journal. Final
+inbox receipt needs recipient confirmation.
 
 These are public, synthetic GET/TCP checks. They send no user files, search
 terms, credentials, or task data. They verify reachability and simple responses,

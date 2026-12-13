@@ -496,3 +496,1225 @@ index fbfe1cd..aa05b06 100644
    include mime.types;
    lua_shared_dict web_state 5m;
    lua_package_path "./?/?.lua;./?/init.lua;;";
+--- a/lib/instagram/web/user/grid.lua
++++ b/lib/instagram/web/user/grid.lua
+@@ -74,8 +74,18 @@
+     local grid_cache_query = cache.query_item(grid_key)
+     local user_cache_query = cache.query_item(user_key)
+ 
+-    if grid_cache_query ~= ngx.null and user_cache_query ~= ngx.null then
+-        return { grid = grid_cache_query, info = user_cache_query }
++    -- Profile information and grids have different cache lifetimes. Reuse
++    -- each successful component independently when the other one expires.
++    local grid_from_cache = type(grid_cache_query) == "table" and not grid_cache_query.has_errors
++    local user_from_cache = type(user_cache_query) == "table" and not user_cache_query.has_errors
++    if grid_from_cache then
++        grid = grid_cache_query
++    end
++    if user_from_cache then
++        user = user_cache_query
++    end
++    if grid and user then
++        return { grid = grid, info = user }
+     end
+ 
+     local request_url = "https://www.instagram.com/" .. username .. "/"
+@@ -105,45 +115,49 @@
+             }
+         end
+ 
+-        if feed_type == "all" then
+-            local grid_preloader_result =
+-                helpers.check_nested_field(request, "data", "preloaders", "PolarisLoggedOutDesktopWWWProfilePostsTabContentQuery", "result")
+-            if grid_preloader_result and grid_preloader_result ~= ngx.null then
+-                grid = formatters.format_grid.from_anon_web_graphql(grid_preloader_result.data, page_data)
++        if not grid then
++            if feed_type == "all" then
++                local grid_preloader_result =
++                    helpers.check_nested_field(request, "data", "preloaders", "PolarisLoggedOutDesktopWWWProfilePostsTabContentQuery", "result")
++                if grid_preloader_result and grid_preloader_result ~= ngx.null then
++                    grid = formatters.format_grid.from_anon_web_graphql(grid_preloader_result.data, page_data)
++                else
++                    local query, doc_id = graphql.queries.anon_initial_grid(username)
++                    grid = graphql.query_and_format(query, doc_id, formatters.format_grid.from_anon_web_graphql, {
++                        purpose = "user_posts",
++                        page_data = page_data,
++                        extra_formatter_options = { page_data },
++                    })
++                end
++            elseif feed_type == "reels" then
++                local grid_preloader_result =
++                    helpers.check_nested_field(request, "data", "preloaders", "PolarisLoggedOutDesktopWWWProfileReelsTabContentQuery", "result")
++                if grid_preloader_result and grid_preloader_result ~= ngx.null then
++                    grid = formatters.format_grid.from_anon_reel_web_graphql(grid_preloader_result.data, page_data)
++                else
++                    local query, doc_id = graphql.queries.anon_reel_initial_grid(username)
++                    grid = graphql.query_and_format(query, doc_id, formatters.format_grid.from_anon_reel_web_graphql, {
++                        purpose = "user_posts",
++                        page_data = page_data,
++                        extra_formatter_options = { page_data },
++                    })
++                end
++            end
++        end
++
++        if not user then
++            local user_preloader_result =
++                helpers.check_nested_field(request, "data", "preloaders", "PolarisLoggedOutDesktopWWWProfileRootContentQuery", "result")
++            if user_preloader_result and user_preloader_result ~= ngx.null then
++                user = formatters.format_user_info.from_anon_web_graphql(user_preloader_result.data)
+             else
+-                local query, doc_id = graphql.queries.anon_initial_grid(username)
+-                grid = graphql.query_and_format(query, doc_id, formatters.format_grid.from_anon_web_graphql, {
+-                    purpose = "user_posts",
++                local query, doc_id = graphql.queries.anon_user_info(username)
++                user = graphql.query_and_format(query, doc_id, formatters.format_user_info.from_anon_web_graphql, {
++                    purpose = "user_info",
+                     page_data = page_data,
+                     extra_formatter_options = { page_data },
+                 })
+             end
+-        elseif feed_type == "reels" then
+-            local grid_preloader_result =
+-                helpers.check_nested_field(request, "data", "preloaders", "PolarisLoggedOutDesktopWWWProfileReelsTabContentQuery", "result")
+-            if grid_preloader_result and grid_preloader_result ~= ngx.null then
+-                grid = formatters.format_grid.from_anon_reel_web_graphql(grid_preloader_result.data, page_data)
+-            else
+-                local query, doc_id = graphql.queries.anon_reel_initial_grid(username)
+-                grid = graphql.query_and_format(query, doc_id, formatters.format_grid.from_anon_reel_web_graphql, {
+-                    purpose = "user_posts",
+-                    page_data = page_data,
+-                    extra_formatter_options = { page_data },
+-                })
+-            end
+-        end
+-
+-        local user_preloader_result =
+-            helpers.check_nested_field(request, "data", "preloaders", "PolarisLoggedOutDesktopWWWProfileRootContentQuery", "result")
+-        if user_preloader_result and user_preloader_result ~= ngx.null then
+-            user = formatters.format_user_info.from_anon_web_graphql(user_preloader_result.data)
+-        else
+-            local query, doc_id = graphql.queries.anon_user_info(username)
+-            user = graphql.query_and_format(query, doc_id, formatters.format_user_info.from_anon_web_graphql, {
+-                purpose = "user_info",
+-                page_data = page_data,
+-                extra_formatter_options = { page_data },
+-            })
+         end
+     end
+ 
+@@ -168,12 +182,12 @@
+         end
+     end
+ 
+-    if not grid.has_errors then
++    if not grid_from_cache and not grid.has_errors then
+         grid.is_grid = true
+         cache.cache_item(grid_key, grid, "latest_timeline")
+     end
+ 
+-    if not user.has_errors then
++    if not user_from_cache and not user.has_errors then
+         cache.cache_item(user_key, user, "user_info")
+     end
+--- a/lib/instagram/web/user.lua
++++ b/lib/instagram/web/user.lua
+@@ -35,6 +35,12 @@
+         end
+     end
+ 
++    -- A failed timeline may not identify the user. Preserve that failure
++    -- instead of attempting metadata and hover lookups with a missing ID.
++    if not user_id and posts and posts.has_errors then
++        return posts
++    end
++
+     local info = get_user_info(user_id, username, page_data)
+ 
+     if is_grid_fallback then
+--- a/lib/instagram/web/user/info.lua
++++ b/lib/instagram/web/user/info.lua
+@@ -6,7 +6,7 @@
+ local function get_user_hover_info(user_id, page_info)
+     local key = "ig:user_hover_info:" .. user_id
+     local cache_query = cache.query_item(key)
+-    if cache_query ~= ngx.null then
++    if type(cache_query) == "table" and not cache_query.has_errors then
+         return cache_query
+     end
+ 
+@@ -28,7 +28,7 @@
+ local function get_user_info(user_id, username, page_info)
+     local user_query = cache.query_item("ig:user:" .. username)
+ 
+-    if user_query ~= ngx.null then
++    if type(user_query) == "table" and not user_query.has_errors then
+         return user_query
+     end
+ 
+@@ -38,8 +38,11 @@
+         page_data = page_info,
+     })
+ 
+-    if user_info.has_errors and user_info.error_type == "ratelimited" then
+-        return get_user_hover_info(user_id, page_info)
++    if user_info.has_errors then
++        if user_info.error_type == "ratelimited" and user_id then
++            return get_user_hover_info(user_id, page_info)
++        end
++        return user_info
+     end
+ 
+     cache.cache_item("ig:user:" .. username, user_info, "user_info")
+--- a/lib/instagram/web/html.lua
++++ b/lib/instagram/web/html.lua
+@@ -156,6 +156,10 @@
+         ngx_resp.add_header("X-Kg-Debug-Endpoints", "html:" .. tostring(pattern))
+     end
+ 
++    if not request then
++        return errors.network_error { blob = err }
++    end
++
+     if request.status == 302 then
+         cooldown(pattern)
+         return errors.ratelimited {
+--- /dev/null
++++ b/lib/search_input.lua
+@@ -0,0 +1,62 @@
++-- Resolve only supported Instagram links and explicit @handles to local routes.
++-- This module performs no network requests and never returns an external URL.
++local reserved = { search = true, popular = true, settings = true, stories = true }
++
++local function username(value)
++    if #value < 1 or #value > 30 or not value:match("^[A-Za-z0-9_.]+$") then
++        return nil
++    end
++    value = value:lower()
++    if reserved[value] or not value:match("[A-Za-z0-9_]") then
++        return nil
++    end
++    return value
++end
++
++local function shortcode(value)
++    return #value >= 1 and #value <= 64 and value:match("^[A-Za-z0-9_-]+$")
++end
++
++local function resolve(value)
++    if value == nil then return { query = "" } end
++    if type(value) ~= "string" or #value > 2048 then return nil end
++    local query = value:match("^%s*(.-)%s*$")
++    local result = { query = query }
++
++    if query:sub(1, 1) == "@" then
++        local user = username(query:sub(2))
++        if user then result.target = "/" .. user end
++        return result
++    end
++
++    local address = query:gsub("^[Hh][Tt][Tt][Pp][Ss]?://", "")
++    local host, path = address:match("^([^/]+)/(.+)$")
++    if host and ({ ["instagram.com"] = true, ["www.instagram.com"] = true, ["m.instagram.com"] = true })[host:lower()] then
++        -- Discard Instagram sharing/tracking parameters; never forward them.
++        path = path:match("^[^?#]*"):gsub("/$", "")
++        local kind, code = path:match("^(p)/([^/]+)$")
++        if not kind then kind, code = path:match("^(reels?)/([^/]+)$") end
++        if not kind then kind, code = path:match("^(p)/([^/]+)/embed$") end
++        if not kind then kind, code = path:match("^(reel)/([^/]+)/embed$") end
++        if not kind then
++            local owner
++            owner, kind, code = path:match("^([^/]+)/(p)/([^/]+)$")
++            if not kind then owner, kind, code = path:match("^([^/]+)/(reels?)/([^/]+)$") end
++            if owner and not username(owner) then kind, code = nil, nil end
++        end
++        if kind and shortcode(code) then
++            result.target = (kind == "p" and "/p/" or "/reel/") .. code
++            return result
++        end
++        local user = username(path)
++        local reel_user = path:match("^([^/]+)/reels$")
++        if not user and reel_user then user = username(reel_user) end
++        if user then result.target = "/" .. user .. (reel_user and "/reels" or "") end
++        return result
++    end
++
++    result.username = username(query)
++    return result
++end
++
++return { resolve = resolve }
+--- a/app.lua
++++ b/app.lua
+@@ -4,6 +4,7 @@
+ local date = require("date")
+ local helpers = require("lib.helpers")
+ local version = require("version")
++local search_input = require("lib.search_input")
+ 
+ local instances = require("lib.instances")
+ local locales = require("i18n.languages")
+@@ -51,6 +52,8 @@
+         language_code = "en"
+     end
+     self.strings = locales[language_code].strings
++    self.search_is_local = not (config.web_session and config.web_session.cookies
++        and config.web_session.use_for and config.web_session.use_for.search)
+ end)
+ 
+ -- set cookie attributes. This code sets cookies to last for 7300 days.
+@@ -185,27 +188,29 @@
+ end)
+ 
+ app:get("/search(/)", function(self)
+-    local instagram_url_regex = [[^(?:https?://)?(?:www\.)?instagram\.com/(?:p|reel|[^/]+/(?:p|reel))/([A-Za-z0-9_-]+)/?(?:\?.*)?$]]
+-    if self.params.q then
+-        -- check if a url leads to an instagram post, if so, redirect to that post.
+-        local url_match = ngx.re.match(self.params.q, instagram_url_regex, "jo")
+-        if url_match and url_match[1] then
+-            return { redirect_to = "/p/" .. tostring(url_match[1]) }
+-        end
+-
+-        local search_results = instagram.search.search(self.params.q)
+-        if search_results.has_errors then
+-            return render_error(self, search_results)
+-        end
+-        self.page_title = 'Search for "' .. self.params.q .. '" | kittygram'
+-        self.search_query = self.params.q
+-        self.search_results = search_results
+-
+-        return { render = "search_results" }
+-    else
++    local input = search_input.resolve(self.params.q)
++    if not input then
++        return { status = 400, "Enter one search value, at most 2048 characters long." }
++    end
++    if input.target then
++        return { redirect_to = input.target }
++    end
++    if input.query == "" then
+         self.page_title = "Search | kittygram"
+         return { render = "search" }
+     end
++
++    local search_results = instagram.search.search(input.query)
++    if search_results.has_errors then
++        return render_error(self, search_results)
++    end
++    self.page_title = 'Search for "' .. input.query .. '" | kittygram'
++    self.search_query = input.query
++    self.search_results = search_results
++    if search_results.search_source == "database" then
++        self.direct_username = input.username
++    end
++    return { render = "search_results" }
+ end)
+ 
+ app:get("/popular(/)", function(self)
+--- /dev/null
++++ b/views/search_form.etlua
+@@ -0,0 +1,15 @@
++<%
++    local fallback = require("i18n.en").explore
++    local function text(key) return strings.explore[key] or fallback[key] end
++%>
++<div class="item-card search-form">
++    <form method="GET" action="/search">
++        <label for="gram-search"><%= text("lookup_label") %></label>
++        <input id="gram-search" type="text" placeholder="@username or https://www.instagram.com/p/..." name="q" value="<%= search_query or "" %>" maxlength="2048">
++        <button><%= strings.explore.search %></button>
++    </form>
++    <p><%= text("lookup_help") %></p>
++    <% if search_is_local then %>
++        <p class="search-warning"><%= text("local_search_help") %></p>
++    <% end %>
++</div>
+--- a/views/index.etlua
++++ b/views/index.etlua
+@@ -1,17 +1,12 @@
+ <main id="main">
+-    <div class="item-card search-form">
+-        <form method="GET" action="/search">
+-            <input type="text" placeholder="<%= strings.explore.enter_search %>" name="q">
+-            <button><%= strings.explore.search %></button>
+-        </form>
+-    </div>
++    <% render("views.search_form") %>
+     <h2 class="item-heading"><%= strings.about %></h2>
+     <div class="item-card">
+         <p>Kittygram is an anonymous, privacy-friendly, lightweight, and open-source Instagram frontend inspired by <a href="https://github.com/zedeus/nitter">nitter</a>. It offers a clean, fast way to browse Instagram without the usual clutter or tracking.</p>
+ 
+         <p>The official Instagram web interface is heavy on JavaScript, slow to load, and filled with pop-ups. Kittygram avoids all of that by serving fully prerendered pages, making it faster and easier to use. Kittygram also helps you avoid the heavy tracking instagram does, as all requests are handled by kittygram.</p>
+ 
+-        <p>To get started using it, you can search for users or hashtags by clicking on the search icon above, or replace www.instagram.com in any Instagram link with this domain.</p>
++        <p>To get started, enter an exact @username or paste an Instagram profile, post, or reel link above. You can also replace www.instagram.com in a supported Instagram link with this domain. Instagram may limit anonymous access; a direct link does not guarantee that a profile or post can be loaded.</p>
+         <p>The source code of this software is available on <a href="https://codeberg.org/irelephant/kittygram">Codeberg</a> under the AGPL-3.0 license.</p>
+         <p>Version: <strong><%= version %></strong></p>
+     </div>
+--- a/views/search.etlua
++++ b/views/search.etlua
+@@ -1,9 +1,4 @@
+ <main id="main">
+     <h2 class="item-heading"><%= strings.explore.search %></h2>
+-    <div class="item-card search-form">
+-        <form method="GET">
+-            <input type="text" placeholder="<%= strings.explore.enter_search %>" name="q">
+-            <button><%= strings.explore.search %></button>
+-        </form>
+-    </div>
++    <% render("views.search_form") %>
+ </main>
+--- a/views/search_results.etlua
++++ b/views/search_results.etlua
+@@ -2,9 +2,18 @@
+     local proxy_url = require("lib.helpers").proxy_url
+     local util = require("lapis.util")
+     local json = require("cjson")
++    local fallback = require("i18n.en").explore
++    local function text(key) return strings.explore[key] or fallback[key] end
+ %>
+ 
+ <main id="main">
++    <% render("views.search_form") %>
++    <% if direct_username then %>
++        <div class="item-card">
++            <p><a href="<%= "/" .. direct_username %>"><%= text("open_profile") .. " @" .. direct_username %></a></p>
++            <p><%= text("direct_profile_help") %></p>
++        </div>
++    <% end %>
+     <h2 class="item-heading"><%= strings.explore.results_for .. search_query %></h2>
+     <% if search_results.users and #search_results.users > 0 then %>
+         <h3 class="item-heading"><%= strings.explore.users %></h3>
+@@ -24,9 +33,9 @@
+         <% end %>
+     <% end %>
+ 
+-    <% if search_results.search_source == "database" then %>
+-        <div class="item-card search-warning">
+-            <%= strings.explore.missing_info_warning %>
++    <% if (not search_results.users or #search_results.users == 0) and (not search_results.hashtags or #search_results.hashtags == 0) then %>
++        <div class="item-card">
++            <p><%= search_results.search_source == "database" and text("no_known_users") or text("no_results") %></p>
+         </div>
+     <% end %>
+ </main>
+--- a/i18n/en.lua
++++ b/i18n/en.lua
+@@ -32,7 +32,14 @@
+     explore = {
+         posts_matching = "Posts matching: ",
+         popular = "Popular",
+-        enter_search = "Enter search...",
++        enter_search = "Enter @username, an Instagram link, or a name...",
++        lookup_label = "Open a profile or link, or search known users",
++        lookup_help = "Use @username for an exact profile, or paste an Instagram profile, post, or reel link. A name without @ searches the known-user list.",
++        local_search_help = "This anonymous instance cannot search all Instagram users or hashtags. Name searches only include users previously seen here. Direct profile and post links do not require a match in that list, but Instagram may still limit access.",
++        open_profile = "Open profile",
++        direct_profile_help = "Try this exact username directly, even if it is absent from the known-user list. Instagram may still limit access.",
++        no_known_users = "No matching users in this instance's known-user list. This does not mean the Instagram account does not exist. Use @username or paste its Instagram profile link if you know it.",
++        no_results = "No matching results.",
+         search = "Search",
+         results_for = "Search results for ",
+         users = "Users",
+--- a/lib/instagram/web/graphql.lua
++++ b/lib/instagram/web/graphql.lua
+@@ -280,18 +280,34 @@
+     end,
+ }
+ 
+-local function cooldown(doc_id)
++-- Respect a bounded Retry-After without trusting arbitrary response text.
++local function retry_delay(value)
++    if type(value) ~= "string" then return nil end
++    local seconds = tonumber(value)
++    if not seconds and ngx.parse_http_time then
++        local when = ngx.parse_http_time(value)
++        if when then seconds = when - ngx.time() end
++    end
++    if not seconds or seconds ~= seconds or seconds <= 0 then return nil end
++    return math.min(3600, math.ceil(seconds))
++end
++
++local function cooldown(doc_id, retry_after)
++    local key = "graphql:" .. doc_id
++    local remaining = web_state:ttl(key)
++    local wait = math.max(remaining and remaining > 0 and remaining or WINDOW_LENGTH,
++        retry_delay(retry_after) or 0)
+     if config.ratelimits.cooldown_on_ratelimit then
+-        -- Get the remaining ttl on the key
+-        local key_ttl = web_state:ttl("graphql:" .. doc_id)
+-        local count = web_state:get("graphql:" .. doc_id)
+-        ngx.log(ngx.WARN, "Rate limit hit on " .. tostring(doc_id) .. " after " .. tostring(count) .. " requests.")
+-        if key_ttl and key_ttl > 0 then
+-            web_state:replace("graphql:" .. doc_id, REQUEST_LIMIT + 999, key_ttl)
+-        else
+-            web_state:replace("graphql:" .. doc_id, REQUEST_LIMIT + 999, WINDOW_LENGTH)
+-        end
+-    end
++        ngx.log(ngx.WARN, "Upstream cooldown for " .. tostring(doc_id))
++        web_state:set(key, REQUEST_LIMIT + 999, wait)
++    end
++    return math.ceil(wait)
++end
++
++local function response_error(kind, args, wait)
++    local error = errors[kind](args)
++    error.retry_after = wait
++    return error
+ end
+ 
+ local default_tokens = {
+@@ -314,9 +330,9 @@
+     -- Note that the 200 reqs / 11 minutes ratelimit does not apply to most server/datacenter ips, those are ratelimited much more aggressively, and in most cases entirely blocked.
+     local request_count = web_state:incr("graphql:" .. doc_id.doc_id, 1, 0, WINDOW_LENGTH)
+     if request_count > REQUEST_LIMIT and config.ratelimits.cooldown_on_ratelimit then
+-        return errors.ratelimited {
++        return response_error("ratelimited", {
+             message = "The server has blocked further requests to Instagram temporarily.",
+-        }
++        }, math.max(1, math.ceil(web_state:ttl("graphql:" .. doc_id.doc_id) or WINDOW_LENGTH)))
+     end
+ 
+     local cookie
+@@ -393,17 +409,31 @@
+         return errors.network_error {
+             blob = err,
+         }
+-    elseif request.status == 302 then
+-        -- Since a 302 usually indicates a ratelimit or block of some sort,
+-        cooldown(doc_id.doc_id)
+-        return errors.ratelimited {
+-            message = "Instagram returned 302 with location: " .. tostring(request.headers.location),
+-        }
++    end
++
++    -- Classify HTTP failures before JSON decoding. Instagram often sends an
++    -- empty body for 429; decoding it first lost the rate-limit cooldown.
++    local retry_after = (request.headers or {})["retry-after"] or (request.headers or {})["Retry-After"]
++    if request.status == 429 or request.status == 302 then
++        local wait = cooldown(doc_id.doc_id, retry_after)
++        return response_error("ratelimited", {
++            message = "Instagram is temporarily limiting requests from this instance (HTTP " .. tostring(request.status) .. ").",
++        }, wait)
++    elseif request.status == 401 or request.status == 403 then
++        local wait = cooldown(doc_id.doc_id, retry_after)
++        return response_error("blocked", {
++            message = "Instagram denied anonymous access to this request (HTTP " .. tostring(request.status) .. ").",
++        }, wait)
++    elseif request.status >= 500 and request.status <= 599 then
++        local wait = cooldown(doc_id.doc_id, retry_after)
++        return response_error("upstream_unavailable", {
++            message = "Instagram is temporarily unavailable (HTTP " .. tostring(request.status) .. ").",
++        }, wait)
+     end
+ 
+     local decode_status, decoded_body = helpers.safe_json_decode(request.body)
+ 
+-    if not decode_status then
++    if not decode_status or type(decoded_body) ~= "table" then
+         return errors.unknown {
+             message = "Instagram returned invalid json. Status code: " .. request.status,
+             blob = request.body,
+@@ -411,10 +441,8 @@
+     end
+ 
+     if decoded_body.status == "fail" and decoded_body.require_login then
+-        cooldown(doc_id.doc_id)
+-        return errors.ratelimited {
+-            blob = decoded_body,
+-        }
++        local wait = cooldown(doc_id.doc_id)
++        return response_error("ratelimited", { blob = decoded_body }, wait)
+     elseif (decoded_body.data == json.null or not decoded_body.data) and decoded_body.errors then
+         for _, gql_error in ipairs(decoded_body.errors) do
+             if gql_error.code == 4630001 then
+@@ -423,10 +451,8 @@
+                     blob = decoded_body,
+                 }
+             elseif gql_error.code == 1675004 then
+-                cooldown(doc_id.doc_id)
+-                return errors.ratelimited {
+-                    blob = decoded_body,
+-                }
++                local wait = cooldown(doc_id.doc_id)
++                return response_error("ratelimited", { blob = decoded_body }, wait)
+             end
+         end
+         return errors.unknown {
+--- a/lib/helpers.lua
++++ b/lib/helpers.lua
+@@ -63,6 +63,16 @@
+ end
+ 
+ local create_error = {
++    upstream_unavailable = function(args)
++        return {
++            has_errors = true,
++            error_type = "upstream_unavailable",
++            error_info = {
++                message = args.message or "Instagram is temporarily unavailable.",
++                blob = args.blob and json.encode(args.blob) or nil,
++            },
++        }
++    end,
+     not_found = function(args)
+         return {
+             has_errors = true,
+--- a/conf/cache.lua
++++ b/conf/cache.lua
+@@ -5,6 +5,7 @@
+         posts = {
+             negative = 1800,
+             positive = 3600,
++            stale = 7200, -- maximum age since a successful public post fetch, memory only
+         },
+         user_info = {
+             positive = 86400,
+--- a/lib/cache.lua
++++ b/lib/cache.lua
+@@ -7,6 +7,7 @@
+ 
+ local POSITIVE_POST_EXPIRE_TIME = config.cache.expire_times.posts.positive
+ local NEGATIVE_POST_EXPIRE_TIME = config.cache.expire_times.posts.negative
++local STALE_POST_EXPIRE_TIME = math.min(7200, config.cache.expire_times.posts.stale or 7200)
+ local USER_INFO_EXPIRE_TIME = config.cache.expire_times.user_info.positive
+ local LATEST_USER_TIMELINE_EXPIRE_TIME = config.cache.expire_times.user_timelines.latest
+ local CURSORED_USER_TIMELINE_EXPIRE_TIME = config.cache.expire_times.user_timelines.with_cursor
+@@ -55,6 +56,14 @@
+     end
+ 
+     redis:set(key, json.encode(data), "EX", ttl)
++    if expire_type == "positive_post" and type(data) == "table" and not data.has_errors
++        and type(data.user) == "table" and data.shortcode and data.id
++        and not data.is_private and not data.user.is_private
++        and key == "ig:shortcode:" .. data.shortcode then
++        -- Separate fallback expires at a fixed age; reads never renew it.
++        redis:set("ig:stale_shortcode:" .. data.shortcode,
++            json.encode({ post = data, saved_at = ngx.time() }), "EX", STALE_POST_EXPIRE_TIME)
++    end
+ end
+ local function query_item(key)
+     local redis = get_redis()
+@@ -71,11 +80,30 @@
+     end
+ end
+ 
+--- cache individual posts from a users timeline
++-- Cache complete post records from either a timeline wrapper or a list.
+ local function cache_timeline(posts)
+-    for _, post in ipairs(posts) do
+-        cache_item("ig:shortcode:" .. post.shortcode, post, "positive_post")
++    if type(posts) ~= "table" or posts.has_errors then return end
++    for _, post in ipairs(posts.items or posts) do
++        if type(post) == "table" and not post.has_errors and post.shortcode then
++            cache_item("ig:shortcode:" .. post.shortcode, post, "positive_post")
++        end
+     end
++end
++
++local function stale_post(shortcode)
++    local entry = query_item("ig:stale_shortcode:" .. shortcode)
++    if type(entry) ~= "table" or type(entry.post) ~= "table" or entry.post.has_errors
++        or type(entry.post.user) ~= "table" or entry.post.is_private or entry.post.user.is_private
++        or entry.post.shortcode ~= shortcode or type(entry.saved_at) ~= "number" then return nil end
++    local age = ngx.time() - entry.saved_at
++    if age < 0 or age > STALE_POST_EXPIRE_TIME then return nil end
++    entry.post.cache_saved_at = entry.saved_at
++    return entry.post
++end
++
++local function invalidate_post(shortcode)
++    local redis = get_redis()
++    if redis then redis:del("ig:shortcode:" .. shortcode, "ig:stale_shortcode:" .. shortcode) end
+ end
+ 
+ -- functions to cache all the user Ids from different objects.
+@@ -112,5 +140,7 @@
+     cache_item = cache_item,
+     query_item = query_item,
+     cache_timeline = cache_timeline,
++    stale_post = stale_post,
++    invalidate_post = invalidate_post,
+     bulk_save_users = bulk_save_users,
+ }
+--- a/lib/instagram/web/get_post.lua
++++ b/lib/instagram/web/get_post.lua
+@@ -9,6 +9,28 @@
+ local get_comments = require("lib.instagram.web.get_comments")
+ local helpers = require("lib.helpers")
+ local users_db = require("models.users")
++local resty_lock = require("resty.lock")
++
++local function unavailable_comments()
++    return errors.upstream_unavailable { message = "Comments are temporarily unavailable; the post is still shown." }
++end
++
++local function safe_comments(id, cursor)
++    local ok, comments = pcall(get_comments, id, cursor)
++    if ok and type(comments) == "table" and (comments.has_errors or type(comments.items) == "table") then return comments end
++    return unavailable_comments()
++end
++
++local function parse_initial_comments(connection)
++    if type(connection) ~= "table" or type(connection.edges) ~= "table" then
++        return unavailable_comments()
++    end
++    local ok, comments = pcall(format_comments.from_web_graphql, connection)
++    if not ok or type(comments) ~= "table" or (not comments.has_errors and type(comments.items) ~= "table") then return unavailable_comments() end
++    -- Optional comment metadata must never prevent displaying the post.
++    pcall(cache.bulk_save_users.from_comments, connection)
++    return comments
++end
+ 
+ -- TODO: It's hard to detect if a post wasn't made, vs if an actual error occurred, so a post being missing will trigger a 500
+ local function get_post_graphql_shortcode(shortcode, comments_cursor)
+@@ -37,7 +59,7 @@
+         post = formatted_post
+     end
+ 
+-    local comments = get_comments(post.id, comments_cursor)
++    local comments = safe_comments(post.id, comments_cursor)
+ 
+     return post, comments
+ end
+@@ -64,7 +86,6 @@
+         end
+ 
+         post = format_post.from_media_id_anon(request.data.xig_polaris_media.if_not_gated_logged_out)
+-        cache.bulk_save_users.from_comments(request.data.xig_polaris_media.comments_connection)
+         users_db.save_user {
+             id = post.user.id,
+             username = post.user.username,
+@@ -72,13 +93,15 @@
+             is_verified = post.user.is_verified,
+         }
+         cache.cache_item("ig:shortcode:" .. shortcode, post, "positive_post")
+-        initial_comments = format_comments.from_web_graphql(request.data.xig_polaris_media.comments_connection)
+-        cache.cache_item("ig:comments:" .. post.id .. ":initial", initial_comments, "comments")
++        initial_comments = parse_initial_comments(request.data.xig_polaris_media.comments_connection)
++        if not initial_comments.has_errors then
++            cache.cache_item("ig:comments:" .. post.id .. ":initial", initial_comments, "comments")
++        end
+     end
+ 
+     local comments
+     if comments_cursor or not initial_comments then
+-        comments = get_comments(post.id, comments_cursor)
++        comments = safe_comments(post.id, comments_cursor)
+     elseif initial_comments then
+         comments = initial_comments
+     end
+@@ -87,18 +110,51 @@
+ end
+ 
+ local function fetch_post(shortcode, comments_cursor)
+-    local match = ngx.re.match(shortcode, "^[a-zA-Z0-9_-]+$", "jo")
+-    if not match then
+-        return errors.not_found {
+-            message = "Post shortcode is invalid. Open an issue if this post really exists.",
+-        }
++    if type(shortcode) ~= "string" or #shortcode < 1 or #shortcode > 64
++        or not shortcode:match("^[a-zA-Z0-9_-]+$") then
++        return errors.not_found { message = "Post shortcode is invalid." }
+     end
+ 
++    local key = "ig:shortcode:" .. shortcode
++    local cached = cache.query_item(key)
++    if type(cached) == "table" and not cached.has_errors then
++        return cached, safe_comments(cached.id, comments_cursor)
++    end
++
++    -- Deduplicate simultaneous cold requests across Nginx workers without
++    -- changing provider limits. Lock contention does not contact Instagram.
++    local lock = resty_lock:new("web_state", { timeout = 1, exptime = 45 })
++    local elapsed = lock and lock:lock("post-fetch:" .. shortcode)
++    if not elapsed then
++        local ready = cache.query_item(key)
++        if type(ready) == "table" and not ready.has_errors then
++            return ready, safe_comments(ready.id, comments_cursor)
++        end
++        local stale = cache.stale_post(shortcode)
++        if stale then return stale, unavailable_comments() end
++        local error = errors.upstream_unavailable { message = "This post is already being loaded. Please retry shortly." }
++        error.retry_after = 2
++        return error
++    end
++
++    local fetch = get_post_graphql_media_id
+     if config.web_session and config.web_session.cookies and config.web_session.use_for and config.web_session.use_for.comments then
+-        return get_post_graphql_shortcode(shortcode, comments_cursor)
+-    else
+-        return get_post_graphql_media_id(shortcode, comments_cursor)
++        fetch = get_post_graphql_shortcode
+     end
++    local ok, post, comments = pcall(fetch, shortcode, comments_cursor)
++    lock:unlock()
++    if not ok or type(post) ~= "table" then
++        return errors.unknown { message = "Instagram returned an unsupported post response." }
++    end
++    if post.has_errors then
++        if post.error_type == "not_found" or post.error_type == "null_content" or post.error_type == "private" then
++            cache.invalidate_post(shortcode)
++        elseif post.error_type == "ratelimited" or post.error_type == "network_error" or post.error_type == "upstream_unavailable" then
++            local stale = cache.stale_post(shortcode)
++            if stale then return stale, unavailable_comments() end
++        end
++    end
++    return post, comments
+ end
+ 
+ return fetch_post
+--- a/app.lua
++++ b/app.lua
+@@ -64,6 +64,9 @@
+ 
+ local function render_error(self, error)
+     self.error = error
++    if error.retry_after then
++        self.res.headers["Retry-After"] = tostring(math.max(1, math.min(3600, math.ceil(error.retry_after))))
++    end
+ 
+     -- select an alternate instance.
+     local instances_list = instances.get_list()
+@@ -75,6 +78,9 @@
+     if error.error_type == "not_found" or error.error_type == "route_not_defined" then
+         self.page_title = "Not Found | Kittygram"
+         return { status = 404, render = "error" }
++    elseif error.error_type == "upstream_unavailable" then
++        self.page_title = "Temporarily unavailable | Kittygram"
++        return { status = 503, render = "error" }
+     elseif error.error_type == "ratelimited" then
+         self.page_title = "Ratelimited | Kittygram"
+         return { status = 503, render = "error" }
+@@ -82,8 +88,8 @@
+         self.page_title = "Unavailable | Kittygram"
+         return { status = 410, render = "error" }
+     elseif error.error_type == "network_error" then
+-        self.page_title = "Error | Kittygram"
+-        return { status = 500, render = "error" }
++        self.page_title = "Upstream connection error | Kittygram"
++        return { status = 502, render = "error" }
+     elseif error.error_type == "blocked" then
+         self.page_title = "Blocked | Kittygram"
+         return { status = 502, render = "error" }
+@@ -193,7 +199,7 @@
+         return { status = 400, "Enter one search value, at most 2048 characters long." }
+     end
+     if input.target then
+-        return { redirect_to = input.target }
++        return { status = 302, layout = false, headers = { Location = input.target }, "" }
+     end
+     if input.query == "" then
+         self.page_title = "Search | kittygram"
+--- a/views/error.etlua
++++ b/views/error.etlua
+@@ -6,10 +6,19 @@
+             has_details = true,
+             error = error
+         }) %>
++    <% elseif error.error_type == "upstream_unavailable" then %>
++        <% render("views.widgets.error_card", {
++            title = "This post is temporarily unavailable on Gram.",
++            description = error.error_info.message,
++            has_details = false,
++            error = error,
++            include_instagram_link = true,
++        }) %>
+     <% elseif error.error_type == "ratelimited" then %>
+         <% render("views.widgets.error_card", {
+-            title = "This instance has been ratelimited.",
+-            description = "Try again in a few minutes.",
++            title = "Instagram is limiting this instance.",
++            description = "Gram cannot load this content right now. Retry after the cooldown, or open the original on Instagram. You may need to sign in there.",
++            include_instagram_link = true,
+             has_details = true,
+             error = error
+         }) %>
+@@ -23,6 +32,7 @@
+     <% elseif error.error_type == "blocked" then %>
+         <% render("views.widgets.error_card", {
+             title = "Blocked by instagram.",
++            include_instagram_link = true,
+             description = "This server has been blocked from accessing some data by instagram. \nNon-private users or users with posts may still be accessible",
+             has_details = true,
+             error = error
+@@ -46,6 +56,7 @@
+     <% else %>
+         <% render("views.widgets.error_card", {
+             title = "Error!",
++            include_instagram_link = true,
+             description = "An unexpected error occurred.",
+             has_details = true,
+             error = error
+--- a/views/post.etlua
++++ b/views/post.etlua
+@@ -1,3 +1,8 @@
+ <main id="main">
++    <% if post.cache_saved_at then %>
++        <div class="item-card">
++            <p>Instagram is temporarily unavailable. Showing a cached copy saved at <%= os.date("!%Y-%m-%d %H:%M UTC", post.cache_saved_at) %>, at most two hours ago. Counts and captions may be out of date, and media links may have expired.</p>
++        </div>
++    <% end %>
+     <% render("views.widgets.post_card", { post = post, comments = comments}) %>
+ </main>
+--- a/views/widgets/post_card.etlua
++++ b/views/widgets/post_card.etlua
+@@ -53,7 +53,7 @@
+                 <h2><%= strings.post.comments %></h2>
+                 <div class="comments">
+                     <% if comments.has_errors then %>
+-                        <p><%= strings.post.error_loading_comments ..  (comments.error_info or {}).message or "Unknown error" %></p>
++                        <p><%= strings.post.error_loading_comments .. ((comments.error_info or {}).message or "Unknown error") %></p>
+                     <% else %>
+                         <% for _, comment in ipairs(comments.items) do %>
+                             <article>
+--- a/lib/http.lua
++++ b/lib/http.lua
+@@ -68,8 +68,22 @@
+     return request, err
+ end
+ 
+-if config.http_sidecar and config.http_sidecar.enabled then
+-    return sidecar_request
+-else
+-    return resty_request
++local guard = require("lib.upstream_guard")
++local metrics = require("lib.delivery_metrics")
++local transport = config.http_sidecar and config.http_sidecar.enabled and sidecar_request or resty_request
++
++return function(url, options)
++    if not guard.protected_url(url) then return transport(url, options) end
++    local allowed, wait, reason = guard.before()
++    if not allowed then
++        metrics.record("metadata_suppressed_" .. reason)
++        return {
++            status = reason == "unavailable" and 503 or 429,
++            headers = { ["retry-after"] = tostring(wait) }, body = "",
++        }
++    end
++    metrics.record("metadata_attempted")
++    local response, err = transport(url, options)
++    guard.observe(response)
++    return response, err
+ end
+--- a/app.lua
++++ b/app.lua
+@@ -6,7 +6,8 @@
+ local version = require("version")
+ local search_input = require("lib.search_input")
+ 
+-local instances = require("lib.instances")
++local instance_fallback = require("lib.instance_fallback")
++local upstream_guard = require("lib.upstream_guard")
+ local locales = require("i18n.languages")
+ 
+ app:enable("etlua")
+@@ -64,16 +65,18 @@
+ 
+ local function render_error(self, error)
+     self.error = error
+-    if error.retry_after then
+-        self.res.headers["Retry-After"] = tostring(math.max(1, math.min(3600, math.ceil(error.retry_after))))
+-    end
+-
+-    -- select an alternate instance.
+-    local instances_list = instances.get_list()
+-    if #instances_list > 1 then
+-        local current_path = self.req.parsed_url.path .. (self.req.parsed_url.query or "")
+-        local selected_instance = instances_list[math.random(1, #instances_list)]
+-        self.alternate_instance = selected_instance.url .. current_path
++    local wait = math.max(tonumber(error.retry_after) or 0, upstream_guard.remaining())
++    if wait > 0 and (error.error_type == "ratelimited" or error.error_type == "blocked"
++        or error.error_type == "upstream_unavailable") then
++        self.retry_after_seconds = math.max(1, math.min(86400, math.ceil(wait)))
++        self.res.headers["Retry-After"] = tostring(self.retry_after_seconds)
++    end
++
++    -- Fixed, independently operated alternative; only a deliberate user click
++    -- sends the validated public path, never cookies or search parameters.
++    if error.error_type ~= "not_found" and error.error_type ~= "null_content"
++        and error.error_type ~= "route_not_defined" then
++        self.alternate_instance = instance_fallback.target(self.req.parsed_url.path)
+     end
+     if error.error_type == "not_found" or error.error_type == "route_not_defined" then
+         self.page_title = "Not Found | Kittygram"
+--- a/views/widgets/error_card.etlua
++++ b/views/widgets/error_card.etlua
+@@ -16,8 +16,12 @@
+         </details>
+     <% end %>
+ 
++    <% if retry_after_seconds then %>
++        <p>Try Gram again in about <%= math.ceil(retry_after_seconds / 60) %> minutes.</p>
++    <% end %>
+     <% if alternate_instance then %>
+-        <p><a href="<%= alternate_instance %>">Try another random instance</a></p>
++        <p><a href="<%= alternate_instance %>" rel="noreferrer noopener">Open this content on kittygram.irelephant.net</a></p>
++        <p>This opens an independently operated instance. Availability may differ.</p>
+     <% end %>
+ 
+     <p><%= version %></p>
+--- a/lib/instagram/web/get_post.lua
++++ b/lib/instagram/web/get_post.lua
+@@ -10,6 +10,7 @@
+ local helpers = require("lib.helpers")
+ local users_db = require("models.users")
+ local resty_lock = require("resty.lock")
++local metrics = require("lib.delivery_metrics")
+ 
+ local function unavailable_comments()
+     return errors.upstream_unavailable { message = "Comments are temporarily unavailable; the post is still shown." }
+@@ -61,7 +62,7 @@
+ 
+     local comments = safe_comments(post.id, comments_cursor)
+ 
+-    return post, comments
++    return post, comments, post_query ~= ngx.null and "cached" or "fresh"
+ end
+ 
+ local function get_post_graphql_media_id(shortcode, comments_cursor)
+@@ -106,7 +107,7 @@
+         comments = initial_comments
+     end
+ 
+-    return post, comments
++    return post, comments, post_query ~= ngx.null and "cached" or "fresh"
+ end
+ 
+ local function fetch_post(shortcode, comments_cursor)
+@@ -118,7 +119,7 @@
+     local key = "ig:shortcode:" .. shortcode
+     local cached = cache.query_item(key)
+     if type(cached) == "table" and not cached.has_errors then
+-        return cached, safe_comments(cached.id, comments_cursor)
++        return cached, safe_comments(cached.id, comments_cursor), "cached"
+     end
+ 
+     -- Deduplicate simultaneous cold requests across Nginx workers without
+@@ -128,10 +129,10 @@
+     if not elapsed then
+         local ready = cache.query_item(key)
+         if type(ready) == "table" and not ready.has_errors then
+-            return ready, safe_comments(ready.id, comments_cursor)
++            return ready, safe_comments(ready.id, comments_cursor), "cached"
+         end
+         local stale = cache.stale_post(shortcode)
+-        if stale then return stale, unavailable_comments() end
++        if stale then return stale, unavailable_comments(), "stale" end
+         local error = errors.upstream_unavailable { message = "This post is already being loaded. Please retry shortly." }
+         error.retry_after = 2
+         return error
+@@ -141,7 +142,7 @@
+     if config.web_session and config.web_session.cookies and config.web_session.use_for and config.web_session.use_for.comments then
+         fetch = get_post_graphql_shortcode
+     end
+-    local ok, post, comments = pcall(fetch, shortcode, comments_cursor)
++    local ok, post, comments, source = pcall(fetch, shortcode, comments_cursor)
+     lock:unlock()
+     if not ok or type(post) ~= "table" then
+         return errors.unknown { message = "Instagram returned an unsupported post response." }
+@@ -151,10 +152,18 @@
+             cache.invalidate_post(shortcode)
+         elseif post.error_type == "ratelimited" or post.error_type == "network_error" or post.error_type == "upstream_unavailable" then
+             local stale = cache.stale_post(shortcode)
+-            if stale then return stale, unavailable_comments() end
++            if stale then return stale, unavailable_comments(), "stale" end
+         end
++    end
++    return post, comments, source
++end
++
++return function(shortcode, comments_cursor)
++    local post, comments, source = fetch_post(shortcode, comments_cursor)
++    if type(post) == "table" and not post.has_errors and source then
++        metrics.record("posts_" .. source)
++    else
++        metrics.record("posts_failed")
+     end
+     return post, comments
+ end
+-
+-return fetch_post
+--- a/lib/upstream_guard.lua
++++ b/lib/upstream_guard.lua
+@@ -0,0 +1,111 @@
++-- Shared, memory-only Instagram metadata budget and progressive rejection rest.
++-- The fixed keys contain no request paths, accounts, or client identifiers.
++local get_redis = require("lapis.redis").get_redis
++local json = require("cjson")
++local metrics = require("lib.delivery_metrics")
++local admit = [[-- utilibre:admit
++local pause = redis.call('TTL', 'kg:upstream:pause')
++if pause >= 0 then return {0, math.max(1, pause), 'cooldown'} end
++local count = tonumber(redis.call('GET', 'kg:upstream:budget') or '0')
++if count >= 100 then
++    return {0, math.max(1, redis.call('TTL', 'kg:upstream:budget')), 'budget'}
++end
++local n = redis.call('INCR', 'kg:upstream:budget')
++if n == 1 then redis.call('EXPIRE', 'kg:upstream:budget', 660) end
++return {1, 0, 'allowed'}
++]]
++local reject = [[-- utilibre:reject
++local pause = redis.call('TTL', 'kg:upstream:pause')
++if pause >= 0 then return math.max(1, pause) end
++local strikes = redis.call('INCR', 'kg:upstream:strikes')
++redis.call('EXPIRE', 'kg:upstream:strikes', 86400)
++local wait = math.max(1800 * 2 ^ math.min(2, strikes - 1), tonumber(ARGV[1]) or 0)
++wait = math.min(86400, math.ceil(wait))
++redis.call('SET', 'kg:upstream:pause', '1', 'EX', wait)
++return wait
++]]
++local reset = [[-- utilibre:success
++if redis.call('EXISTS', 'kg:upstream:pause') == 0 then
++    redis.call('DEL', 'kg:upstream:strikes')
++end
++return 1
++]]
++local function evaluate(script, ...)
++    local args = {...}
++    local ok, result = pcall(function()
++        local redis = get_redis()
++        if not redis then return nil end
++        return redis:eval(script, 0, unpack(args))
++    end)
++    return ok and result or nil
++end
++local function protected_url(url)
++    if type(url) ~= "string" then return false end
++    local scheme, host = url:lower():match("^(https?)://([^/?#]+)")
++    if host then
++        host = host:gsub(scheme == "https" and ":443$" or ":80$", "")
++    end
++    return host == "instagram.com" or host == "www.instagram.com" or host == "i.instagram.com"
++end
++local function before()
++    local result = evaluate(admit)
++    if type(result) ~= "table" or (result[1] ~= 0 and result[1] ~= 1) then
++        return false, 60, "unavailable"
++    end
++    return result[1] == 1, tonumber(result[2]) or 60, result[3]
++end
++local function remaining()
++    local ok, value = pcall(function()
++        local redis = get_redis()
++        if not redis then return nil end
++        return redis:ttl("kg:upstream:pause")
++    end)
++    return ok and type(value) == "number" and value >= 0 and math.max(1, value) or 0
++end
++local function retry_hint(headers)
++    local value = (headers or {})["retry-after"] or (headers or {})["Retry-After"]
++    if type(value) ~= "string" then return 0 end
++    local seconds = tonumber(value)
++    if not seconds and ngx.parse_http_time then
++        local when = ngx.parse_http_time(value)
++        if when then seconds = when - ngx.time() end
++    end
++    if not seconds or seconds ~= seconds or seconds <= 0 then return 0 end
++    return math.min(86400, math.ceil(seconds))
++end
++local function observe(response)
++    if not response then metrics.record("metadata_failed"); return end
++    local status, headers = response.status, response.headers or {}
++    local location = headers.location or headers.Location or ""
++    local limited = status == 429 or status == 401 or status == 403
++        or (status == 302 and type(location) == "string"
++            and (location:find("/accounts/login", 1, true) or location:find("/challenge", 1, true)))
++    local decoded
++    if status == 200 and type(response.body) == "string" and #response.body <= 1048576 then
++        local ok, value = pcall(json.decode, response.body)
++        if ok and type(value) == "table" then
++            decoded = value
++            limited = limited or (value.status == "fail" and value.require_login == true)
++            if type(value.errors) == "table" then
++                for _, err in ipairs(value.errors) do
++                    if type(err) == "table" and err.code == 1675004 then limited = true end
++                end
++            end
++        end
++    end
++    if limited then
++        local wait = evaluate(reject, retry_hint(headers))
++        metrics.record((status == 401 or status == 403) and "metadata_denied" or "metadata_rate_limited")
++        return tonumber(wait)
++    elseif decoded and (not decoded.errors or decoded.errors == json.null
++        or (type(decoded.errors) == "table" and next(decoded.errors) == nil))
++        and ((type(decoded.data) == "table" and next(decoded.data) ~= nil) or decoded.status == "ok") then
++        evaluate(reset)
++        metrics.record("metadata_valid_data")
++    elseif status and status >= 500 then
++        metrics.record("metadata_failed")
++    else
++        metrics.record("metadata_other_response")
++    end
++end
++return { protected_url=protected_url, before=before, observe=observe, remaining=remaining }
+--- a/lib/delivery_metrics.lua
++++ b/lib/delivery_metrics.lua
+@@ -0,0 +1,31 @@
++-- Operational result totals only: no visitors, addresses, paths, or queries.
++local get_redis = require("lapis.redis").get_redis
++local allowed = {
++    posts_fresh=true, posts_cached=true, posts_stale=true, posts_failed=true,
++    metadata_attempted=true, metadata_valid_data=true, metadata_rate_limited=true,
++    metadata_denied=true, metadata_failed=true, metadata_other_response=true,
++    metadata_suppressed_cooldown=true, metadata_suppressed_budget=true,
++    metadata_suppressed_unavailable=true,
++}
++local increment = [[-- utilibre:metrics
++redis.call('HINCRBY', KEYS[1], ARGV[1], 1)
++redis.call('EXPIREAT', KEYS[1], ARGV[2])
++return 1
++]]
++local function record(name)
++    if not allowed[name] then return end
++    if name:match("^posts_") then
++        local ua = ngx.var and ngx.var.http_user_agent or ""
++        if ua:match("^Utilibre%-") or ua:find("Utilibre-infrastructure-", 1, true)
++            or ua:match("^Mozilla/5%.0 Utilibre%-") then return end
++    end
++    -- Metrics must never make content unavailable when the counter store fails.
++    pcall(function()
++        local redis = get_redis()
++        if not redis then return end
++        local now = ngx.time()
++        local key = "kg:delivery:" .. os.date("!%Y%m%d", now)
++        redis:eval(increment, 1, key, name, (math.floor(now / 86400) + 8) * 86400)
++    end)
++end
++return { record = record }
+--- a/lib/instance_fallback.lua
++++ b/lib/instance_fallback.lua
+@@ -0,0 +1,32 @@
++-- User-clicked fallback only. Never relay traffic or forward query parameters.
++-- The maintainer's post page and image were checked on 2026-11-06.
++local destination = "https://kittygram.irelephant.net"
++local reserved = {search=true, settings=true, popular=true, stories=true, api=true,
++    static=true, mediaproxy=true, proxy=true, p=true, reel=true, reels=true}
++local function handle(s)
++    return type(s) == "string" and #s >= 1 and #s <= 30
++        and s:match("^[A-Za-z0-9_.]+$") and s:match("[A-Za-z0-9_]")
++        and not reserved[s:lower()]
++end
++local function target(path)
++    if type(path) ~= "string" or #path > 256 or path:find("[?#%%\\\r\n]") then return nil end
++    path = path:gsub("/$", "")
++    local kind, code = path:match("^/(p)/([A-Za-z0-9_-]+)$")
++    if not kind then kind, code = path:match("^/(reels?)/([A-Za-z0-9_-]+)$") end
++    if not kind then kind, code = path:match("^/(p)/([A-Za-z0-9_-]+)/embed$") end
++    if not kind then kind, code = path:match("^/(reel)/([A-Za-z0-9_-]+)/embed$") end
++    if not kind then
++        local owner
++        owner, kind, code = path:match("^/([^/]+)/(p)/([A-Za-z0-9_-]+)$")
++        if not kind then owner, kind, code = path:match("^/([^/]+)/(reels?)/([A-Za-z0-9_-]+)$") end
++        if owner and not handle(owner) then return nil end
++    end
++    if kind and #code <= 64 then
++        return destination .. (kind == "p" and "/p/" or "/reel/") .. code
++    end
++    local user = path:match("^/([^/]+)$")
++    if handle(user) then return destination .. "/" .. user end
++    user = path:match("^/([^/]+)/reels$")
++    if handle(user) then return destination .. "/" .. user .. "/reels" end
++end
++return { target=target }

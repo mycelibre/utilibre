@@ -1,10 +1,11 @@
+import { tarExecutable, aclTarOptions } from '../pack/acl-tar.mjs';
 import { execFileSync } from 'node:child_process';
-import { openSync, closeSync, realpathSync, writeFileSync, existsSync } from 'node:fs';
+import { openSync, closeSync, realpathSync, writeFileSync, existsSync, mkdtempSync, lstatSync, rmSync } from 'node:fs';
 const target = realpathSync(process.argv[2] || '');
 if (!/^\/opt\/utilibre\/community-backups\/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(target)) throw Error('Pass one exact community-backups snapshot directory');
 execFileSync('sha256sum', ['--check', 'SHA256SUMS'], { cwd: target, stdio: 'inherit' });
 if (existsSync(`${target}/binternet-onion-identity.tar.gz`)) {
-  const names = execFileSync('tar', ['-tzf', `${target}/binternet-onion-identity.tar.gz`], { encoding: 'utf8' }).split('\n');
+  const names = execFileSync(tarExecutable, ['-tzf', `${target}/binternet-onion-identity.tar.gz`], { encoding: 'utf8' }).split('\n');
   for (const file of ['hostname', 'hs_ed25519_public_key', 'hs_ed25519_secret_key']) {
     if (!names.includes(`binternet/${file}`)) throw Error('Incomplete onion identity backup');
   }
@@ -12,10 +13,20 @@ if (existsSync(`${target}/binternet-onion-identity.tar.gz`)) {
 }
 const name = `utilibre-community-restore-${process.pid}`;
 if (existsSync(`${target}/additional-private-config.tar.gz`)) {
-  const names = execFileSync('tar', ['-tzf', `${target}/additional-private-config.tar.gz`], { encoding: 'utf8' }).trim().split('\n');
+  const names = execFileSync(tarExecutable, ['-tzf', `${target}/additional-private-config.tar.gz`], { encoding: 'utf8' }).trim().split('\n');
   if (!names.length || names.some(file => !['mumble/runtime.env', 'kittygram/runtime.env'].includes(file))) throw Error('Unexpected additional private archive content');
   if (existsSync(`${target}/mumble.sqlite`) && !names.includes('mumble/runtime.env')) throw Error('Missing Mumble private configuration');
-  console.log('Additional private configuration archive structure verified; no credentials printed.');
+  const restored = mkdtempSync('/dev/shm/community-backup-restore-');
+  try {
+    execFileSync(tarExecutable, [...aclTarOptions, '-xzpf', `${target}/additional-private-config.tar.gz`, '-C', restored, '--', ...names], { stdio: 'ignore' });
+    for (const file of names) {
+      const entry = lstatSync(`${restored}/${file}`);
+      if (!entry.isFile() && !entry.isSymbolicLink()) throw Error('Unexpected restored configuration type');
+    }
+  } finally {
+    rmSync(restored, { recursive: true, force: true });
+  }
+  console.log('Additional private configuration restored in temporary storage.');
 }
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8' });
 let created = false;
