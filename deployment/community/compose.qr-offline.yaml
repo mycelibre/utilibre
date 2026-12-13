@@ -1,7 +1,7 @@
 name: utilibre-qr-offline
 services:
   qr-offline:
-    image: utilibre-security-qr-offline-qr-offline:20261122
+    image: utilibre-nginx-1309:92595730b473a8c7-busybox
     build:
       context: /opt/utilibre/community-src/qr-offline-utilibre-p1
       dockerfile: /home/ubuntu/freetools/deployment/community/Dockerfile.qr-offline

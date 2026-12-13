@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-openssl-beaverhabits-app:20261122
+    image: utilibre-uvfix-beaverhabits:0.13.15
     user: '1000:1000'
     env_file: /opt/utilibre/beaverhabits/private/app.env
     environment:
@@ -44,7 +44,7 @@ services:
       app: {ipv4_address: 172.29.145.10}
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     mem_limit: 96m

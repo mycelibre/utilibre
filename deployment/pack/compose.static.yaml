@@ -1,7 +1,7 @@
 name: utilibre-pack-static
 services:
   static:
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     entrypoint: [nginx, -g, 'daemon off;']
     restart: unless-stopped
     user: '101:101'

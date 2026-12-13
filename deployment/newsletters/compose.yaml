@@ -1,6 +1,6 @@
 name: utilibre-newsletters
 x-app: &app
-  image: utilibre-newsletters:2.1.3-p1
+  image: utilibre-newsletters:openssl-20261207-3f204eddb09a
   user: '1000:1000'
   read_only: true
   cap_drop: [ALL]
@@ -28,7 +28,7 @@ services:
   web:
     <<: *app
     # Copy-only revision; SMTP and jobs retain the same native processing build.
-    image: utilibre-crypto-newsletters-web:20261122
+    image: utilibre-node-tar-newsletters-web:caddyfix-20261213
     restart: unless-stopped
     networks:
       data: {ipv4_address: 172.29.132.10}
@@ -39,7 +39,7 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   smtp:
     <<: *app
-    image: utilibre-crypto-newsletters-smtp:20261122
+    image: utilibre-node-tar-newsletters-mail:caddyfix-20261213
     restart: "no"
     networks:
       data: {ipv4_address: 172.29.132.20}
@@ -56,14 +56,14 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   jobs:
     <<: *app
-    image: utilibre-crypto-newsletters-smtp:20261122
+    image: utilibre-node-tar-newsletters-mail:caddyfix-20261213
     restart: unless-stopped
     networks:
       data: {ipv4_address: 172.29.132.30}
     command: [node, build/application.mjs, /configuration.mjs, --type, backgroundJobWorker]
     depends_on: {initialize: {condition: service_completed_successfully}}
   gateway:
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     restart: unless-stopped
     user: '101:101'
     read_only: true

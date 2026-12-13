@@ -19,7 +19,7 @@ x-app: &app
   logging: {driver: json-file, options: {max-size: 1m, max-file: '2'}}
 services:
   db:
-    image: utilibre-xml-simplelogin-db:20261122
+    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
     env_file: [/opt/utilibre/simplelogin/private/db.env]
     volumes: [/opt/utilibre/simplelogin/data/postgres:/var/lib/postgresql/data]
     networks: {data: {ipv4_address: 172.29.135.20}}
@@ -45,14 +45,14 @@ services:
     restart: 'no'
   web:
     <<: *app
-    image: utilibre-headers-simplelogin-web:20261114
+    image: utilibre-simplelogin:framework-v5-sec-20261212
     command: [gunicorn, 'wsgi:app', -b, '0.0.0.0:7777', -w, '1', --timeout, '30', --log-level, warning]
     networks: {data: {ipv4_address: 172.29.135.10}, ingress: {ipv4_address: 172.29.136.10}}
     restart: unless-stopped
     depends_on: {initialize: {condition: service_completed_successfully}}
   smtp:
     <<: *app
-    image: utilibre-headers-simplelogin-web:20261114
+    image: utilibre-simplelogin:framework-v5-sec-20261212
     command: [python, email_handler.py]
     networks: {data: {ipv4_address: 172.29.135.11}, ingress: {ipv4_address: 172.29.136.11}}
     ports: ['127.0.0.1:2528:20381']
@@ -60,13 +60,13 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   jobs:
     <<: *app
-    image: utilibre-headers-simplelogin-web:20261114
+    image: utilibre-simplelogin:framework-v5-sec-20261212
     command: [python, job_runner.py]
     networks: {data: {ipv4_address: 172.29.135.12}, ingress: {ipv4_address: 172.29.136.12}}
     restart: unless-stopped
     depends_on: {initialize: {condition: service_completed_successfully}}
   gateway:
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     read_only: true
     cap_drop: [ALL]

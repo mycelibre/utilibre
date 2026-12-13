@@ -14,7 +14,7 @@ x-runtime: &runtime
 services:
   radicale:
     <<: *runtime
-    image: utilibre-openssl-calendar-radicale:20261122
+    image: utilibre-radicale:acl-runtime-full-glibc-20261211-749fd892bb9c
     build:
       context: .
       dockerfile: Dockerfile.radicale
@@ -31,7 +31,7 @@ services:
       retries: 3
   calino:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     cpus: 0.5

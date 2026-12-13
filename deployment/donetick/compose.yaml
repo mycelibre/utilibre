@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-donetick:xnet-security-20261109
+    image: utilibre-donetick:josefix-20261213
     user: '1000:1000'
     env_file: /opt/utilibre/donetick/private/app.env
     environment:
@@ -29,7 +29,7 @@ services:
       app: {ipv4_address: 172.29.143.10}
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     mem_limit: 96m

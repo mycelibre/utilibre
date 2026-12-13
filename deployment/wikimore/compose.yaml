@@ -1,7 +1,7 @@
 name: utilibre-wikimore
 services:
   wikimore:
-    image: utilibre-wikimore:0.1.27-p1-20261124
+    image: utilibre-wikimore:sqlite-3541-7610a754351d
     restart: unless-stopped
     user: '65532:65532'
     read_only: true

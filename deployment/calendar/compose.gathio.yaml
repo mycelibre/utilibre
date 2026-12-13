@@ -11,7 +11,7 @@ x-bounded: &bounded
 services:
   postgres:
     <<: *bounded
-    image: utilibre-remaining-gathio-postgres:20261122
+    image: maintenance-glibc-charmap:gathio-postgis37-pg1712-gosu1275-20261212
     user: '999:999'
     cpus: 1.0
     mem_limit: 768m
@@ -32,7 +32,7 @@ services:
       retries: 6
   ferretdb:
     <<: *bounded
-    image: utilibre-ferretdb:xnet-security-20261109
+    image: utilibre-ferretdb:go1275-20261213-fixes
     cpus: 0.5
     mem_limit: 256m
     tmpfs: ['/state:size=4m,mode=1777']
@@ -50,7 +50,7 @@ services:
       postgres: {condition: service_healthy}
   gathio:
     <<: *bounded
-    image: utilibre-crypto-gathio-gathio:20261122
+    image: utilibre-gathio:mongodb-srv-20261211-r2
     user: '1000:1000'
     cpus: 1.0
     mem_limit: 512m
@@ -70,7 +70,7 @@ services:
       retries: 3
   gateway:
     <<: *bounded
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     cpus: 0.25

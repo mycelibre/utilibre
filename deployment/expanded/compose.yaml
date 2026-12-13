@@ -16,7 +16,7 @@ x-runtime: &runtime
 services:
   jupyterlite:
     <<: *runtime
-    image: utilibre-security-expanded-jupyterlite:20261122
+    image: utilibre-nginx-1309:a76bc5d39b249d1a-busybox
     read_only: true
     user: "101:101"
     volumes:
@@ -37,7 +37,7 @@ services:
   # Rollback: compose.whisper-withdrawn.yaml restores the previous 410 notice.
   whisper:
     <<: *runtime
-    image: utilibre-security-expanded-whisper:20261122
+    image: utilibre-nginx-1309:522b33d395e62426-busybox
     entrypoint: [nginx, -g, 'daemon off;']
     read_only: true
     user: "101:101"
@@ -61,7 +61,7 @@ services:
 
   breezewiki:
     <<: *runtime
-    image: utilibre-vendor-leaf-expanded-breezewiki:20261122
+    image: utilibre-glibc-u6:654aff2b89c1df7a
     read_only: true
     user: "1000:1000"
     environment:
@@ -88,7 +88,7 @@ services:
 
   wiki-gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     read_only: true
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
@@ -103,7 +103,7 @@ services:
 
   wakapi:
     <<: *runtime
-    image: utilibre-wakapi:2.18.2-20261111
+    image: utilibre-wakapi:josefix-20261213
     read_only: true
     user: "65532:65532"
     environment:
@@ -137,7 +137,7 @@ services:
 
   actual:
     <<: *runtime
-    image: utilibre-expanded-actual:zlib-bookworm-security-20261109
+    image: utilibre-glibc-u6:754fd9ce7bf24166
     read_only: true
     user: "1000:1000"
     environment:
@@ -166,7 +166,7 @@ services:
   resume:
     <<: *runtime
     # Same pinned upstream runtime; narrow visitor-statistics removal in Dockerfile.resume.
-    image: utilibre-expanded-resume:zlib-bookworm-security-20261109
+    image: utilibre-glibc-u6:resume-globfix-20261213
     read_only: true
     user: "1000:1000"
     command: ["node", "/usr/local/bin/utilibre-resume-start.mjs"]
@@ -205,7 +205,7 @@ services:
 
   resume-db:
     <<: *runtime
-    image: utilibre-xml-simplelogin-db:20261122
+    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
     read_only: true
     user: "70:70"
     environment:
@@ -225,7 +225,7 @@ services:
 
   penpot-frontend:
     <<: *runtime
-    image: utilibre-dhi-penpot-frontend-glibc:20261122
+    image: utilibre-dhi-glibc-u6:frontend-30653f024cd3
     user: "1001:1001"
     # Run after the upstream entrypoint has generated its environment config.
     command: ["/bin/sh", "/usr/local/bin/utilibre-penpot-nginx-start.sh"]
@@ -247,7 +247,7 @@ services:
 
   penpot-backend:
     <<: *runtime
-    image: utilibre-vendor-leaf-expanded-penpot-backend:20261122
+    image: utilibre-penpot-backend:python-cli-3.13.16-109c44d4c446
     user: "1001:1001"
     environment:
       PENPOT_PUBLIC_URI: https://design.utilibre.org
@@ -289,7 +289,7 @@ services:
 
   penpot-admin-console:
     <<: *runtime
-    image: utilibre-admin:build-deps-20261122
+    image: utilibre-dhi-glibc-u6:admin-globfix3-20261213
     environment:
       PENPOT_PUBLIC_URI: https://design.utilibre.org
       PENPOT_INTERNAL_URI: http://penpot-frontend:8080
@@ -303,7 +303,7 @@ services:
 
   penpot-exporter:
     <<: *runtime
-    image: utilibre-dhi-penpot-exporter-glibc:20261122
+    image: utilibre-penpot-exporter:2.19.5-nostatusd-20261213
     environment:
       PENPOT_PUBLIC_URI: https://design.utilibre.org
       PENPOT_INTERNAL_URI: http://penpot-frontend:8080
@@ -312,13 +312,14 @@ services:
     networks: [penpot, penpot-data]
     depends_on:
       penpot-valkey: {condition: service_healthy}
-    mem_limit: 768m
+    mem_limit: 1g
+    memswap_limit: 1792m
     pids_limit: 256
     shm_size: 128m
 
   penpot-db:
     <<: *runtime
-    image: utilibre-xml-simplelogin-db:20261122
+    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
     read_only: true
     user: "70:70"
     environment:
@@ -338,7 +339,7 @@ services:
 
   penpot-valkey:
     <<: *runtime
-    image: utilibre-crypto-services-valkey:20261122
+    image: utilibre-crypto-services-valkey:openssl-20261207-6f29531b6043
     read_only: true
     user: "999:1000"
     command: [valkey-server, --save, "", --appendonly, "no", --maxmemory, 128mb, --maxmemory-policy, noeviction, --loglevel, warning]

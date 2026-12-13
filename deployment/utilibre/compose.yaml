@@ -9,7 +9,7 @@ x-security: &default-security
 
 services:
   postgres:
-    image: utilibre-xml-simplelogin-db:20261122
+    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
     user: "70:70"
     restart: unless-stopped
     <<: *default-security
@@ -59,7 +59,7 @@ services:
   valkey:
     ulimits: {core: 0}
     memswap_limit: 384m
-    image: utilibre-crypto-services-valkey:20261122
+    image: utilibre-crypto-services-valkey:openssl-20261207-6f29531b6043
     user: "999:1000"
     restart: unless-stopped
     read_only: true
@@ -81,7 +81,7 @@ services:
     logging: *default-logging
 
   freshrss:
-    image: utilibre-vendor-leaf-services-freshrss:20261122
+    image: utilibre-freshrss:perl-regexec1-d270968113dc
     init: true
     restart: unless-stopped
     <<: *default-security
@@ -129,7 +129,7 @@ services:
   rsshub:
     ulimits: {core: 0}
     memswap_limit: 1536m
-    image: utilibre-vendor-leaf-services-rsshub:20261122
+    image: utilibre-rsshub:tar-extraction-acl-fd-20261212
     init: true
     restart: unless-stopped
     read_only: true
@@ -170,7 +170,7 @@ services:
     logging: *default-logging
 
   privatebin:
-    image: utilibre-xml-privatebin:20261122
+    image: sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9
     user: "65534:82"
     restart: unless-stopped
     read_only: true

@@ -12,14 +12,14 @@ x-runtime: &runtime
 services:
   binternet:
     <<: *runtime
-    image: utilibre-security-binternet:20261122
+    image: utilibre-stateless-binternet-binternet:openssl-20261207-7149f7cfe44f
     user: "65534:65534"
     volumes: ["./binternet-fpm.conf:/etc/php84/utilibre-fpm.conf:ro"]
     networks:
       binternet: {ipv4_address: 172.29.85.10}
   gateway:
     <<: *runtime
-    image: utilibre-security-binternet-onion-gateway:20261122
+    image: utilibre-nginx-1309:9ed4696e6cd39815-busybox
     user: "101:101"
     ports: ["10.10.1.43:3150:8080"]
     volumes:

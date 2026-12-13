@@ -8,7 +8,7 @@ x-runtime: &runtime
 services:
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     entrypoint: [nginx, -g, 'daemon off;']
     user: '101:101'
     volumes: ['./nginx.conf:/etc/nginx/nginx.conf:ro']
@@ -23,7 +23,7 @@ services:
       ingress: {ipv4_address: 172.29.149.20}
   db:
     <<: *runtime
-    image: utilibre-xml-records-db:20261122
+    image: utilibre-gosu-go1275-records-db:go1.27.5-e3b36a5f01c1
     user: '70:70'
     env_file: /opt/utilibre/projects/private/database.env
     volumes: ['/opt/utilibre/projects/database:/var/lib/postgresql/data']
@@ -40,7 +40,7 @@ services:
       private: {ipv4_address: 172.29.148.30}
   app:
     <<: *runtime
-    image: utilibre-crypto-projects-app:20261122
+    image: utilibre-projects:sails-glob-14.0.9-58a3f1cea808
     user: '1000:1000'
     env_file: /opt/utilibre/projects/private/runtime.env
     extra_hosts: ['auth.utilibre.org:10.10.1.3']

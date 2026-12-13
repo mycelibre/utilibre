@@ -11,8 +11,10 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-openssl-extra-kitchenowl-app:20261122
-    build: .
+    image: utilibre-kitchenowl:tar-3.1-u1.1-bf5295ce
+    build:
+      context: ./tar-20261212
+      dockerfile: Dockerfile
     user: '1000:1000'
     env_file: /opt/utilibre/kitchenowl/private/app.env
     environment:
@@ -43,7 +45,7 @@ services:
       app: {ipv4_address: 172.29.131.10}
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     mem_limit: 96m

@@ -1,7 +1,7 @@
 name: utilibre-chitchatter
 services:
   tracker:
-    image: utilibre-crypto-chitchatter-tracker:20261122
+    image: utilibre-chitchatter-tracker:ip-address-10.7.4-20261211
     build: {context: ., dockerfile: Dockerfile.tracker}
     restart: unless-stopped
     read_only: true
@@ -18,7 +18,7 @@ services:
       timeout: 5s
       retries: 3
   gateway:
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     entrypoint: [nginx, -g, 'daemon off;']
     restart: unless-stopped
     read_only: true

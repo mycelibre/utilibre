@@ -11,8 +11,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-effect-wishlist:20261122
-    build: /opt/utilibre/community-src/wishlist-utilibre-0.67.1-p1
+    image: utilibre-wishlist:caddyfix-20261213
     user: '1000:1000'
     mem_limit: 512m
     cpus: 1
@@ -42,7 +41,7 @@ services:
       start_period: 60s
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     mem_limit: 96m

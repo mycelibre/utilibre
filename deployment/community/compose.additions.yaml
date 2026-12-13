@@ -16,7 +16,7 @@ services:
     # Compatibility service key; LRCLIB replaces the stateless Dumb image here.
     # This preserves the protected network address and existing Caddy target.
     <<: *runtime
-    image: utilibre-crypto-additions-dumb:20261122
+    image: utilibre-stateless-additions-dumb:openssl-20261207-cde3404efb03
     user: "65532:65532"
     environment: {PORT: "5555"}
     networks:
@@ -28,7 +28,7 @@ services:
       retries: 3
   dumb-gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     ports: ["10.10.1.43:3142:8080"]
@@ -38,7 +38,7 @@ services:
     depends_on: [dumb]
   mezzo:
     <<: *runtime
-    image: utilibre-mezzo:xnet-security-20261109
+    image: utilibre-go-dec11-mezzo:go1.27.5-xnet0.64.0-526ac607e52f
     user: "65532:65532"
     environment:
       MEZZO_PORT: "8006"
@@ -52,7 +52,7 @@ services:
       tenor: {ipv4_address: 172.29.74.10}
   mezzo-gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     ports: ["10.10.1.43:3140:8080"]
@@ -63,7 +63,7 @@ services:
     depends_on: [mezzo]
   fmd:
     <<: *runtime
-    image: utilibre-crypto-additions-fmd:20261122
+    image: utilibre-fmd:busybox-r32-df8ba625
     user: "1000:1000"
     command: [--config, /etc/fmd-server/config.yml, --web-dir, /opt/utilibre-web]
     volumes:
@@ -79,7 +79,7 @@ services:
       retries: 3
   fmd-gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     ports: ["10.10.1.43:3141:8080"]

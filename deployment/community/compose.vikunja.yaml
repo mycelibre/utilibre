@@ -11,7 +11,7 @@ x-bounded: &bounded
 services:
   vikunja:
     <<: *bounded
-    image: vikunja/vikunja@sha256:12c860da57e1d354d3a75f01ec6b88acb35ea3a38b213a1b9ecab339d59aa243
+    image: utilibre-vikunja:go1275-20261213-echo
     user: '1000:1000'
     cpus: 1.5
     mem_limit: 768m
@@ -33,7 +33,7 @@ services:
       retries: 3
   gateway:
     <<: *bounded
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     cpus: 0.25

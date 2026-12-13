@@ -10,7 +10,7 @@ services:
   app:
     ulimits: {core: 0}
     <<: *limits
-    image: utilibre-openssl-family-chess-app:20261122
+    image: utilibre-family-chess:django5220-20261213
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=4)"]
       interval: 30s
@@ -30,7 +30,7 @@ services:
   gateway:
     ulimits: {core: 0}
     <<: *limits
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     cpus: 0.25

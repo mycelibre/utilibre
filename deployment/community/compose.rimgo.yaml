@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   rimgo:
     <<: *runtime
-    image: utilibre-rimgo:xnet-security-20261109-zlib
+    image: utilibre-go-dec11-rimgo:go1.26.12-xnet0.64.0-60e2a2257d61
     user: "65534:65534"
     mem_limit: 384m
     environment:
@@ -31,7 +31,7 @@ services:
       images: {ipv4_address: 172.29.90.10}
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     mem_limit: 128m
     entrypoint: [nginx, -g, "daemon off;"]

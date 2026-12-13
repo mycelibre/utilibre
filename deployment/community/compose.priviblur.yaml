@@ -14,7 +14,7 @@ x-runtime: &runtime
 services:
   priviblur:
     <<: *runtime
-    image: utilibre-vendor-leaf-priviblur-priviblur:20261122
+    image: utilibre-glibc-u6:priviblur-pip2631-20261212
     user: "1000:1000"
     environment:
       PRIVIBLUR_ACCESS_LOG: "false"
@@ -30,7 +30,7 @@ services:
       retries: 3
   cache:
     <<: *runtime
-    image: utilibre-crypto-services-valkey:20261122
+    image: utilibre-crypto-services-valkey:openssl-20261207-6f29531b6043
     user: "999:1000"
     command: [valkey-server, --save, "", --appendonly, "no", --maxmemory, 96mb, --maxmemory-policy, allkeys-lru, --loglevel, warning]
     tmpfs: ["/data:rw,nosuid,nodev,noexec,size=8m,uid=999,gid=1000"]
@@ -39,7 +39,7 @@ services:
       tumblr: {ipv4_address: 172.29.73.11}
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     volumes:

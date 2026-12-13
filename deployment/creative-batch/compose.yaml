@@ -1,7 +1,7 @@
 name: utilibre-creative-batch
 services:
   static:
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     entrypoint: [nginx, -g, 'daemon off;']
     restart: unless-stopped
     read_only: true
@@ -40,7 +40,7 @@ services:
       - '10.10.1.43:3239:3239'
     networks: [static, ingress]
   glyphr:
-    image: utilibre-security-creative-batch-glyphr:20261122
+    image: utilibre-nginx-1309:9d8e7a54c653eda7-busybox
     restart: unless-stopped
     read_only: true
     user: '101:101'

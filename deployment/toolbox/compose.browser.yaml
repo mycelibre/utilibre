@@ -23,7 +23,7 @@ x-browser: &browser
 services:
   markmap:
     <<: *browser
-    image: utilibre-security-browser-tools-markmap:20261122
+    image: utilibre-nginx-1309:5aec2ddbe4628cd5
     build:
       context: ./markmap
       dockerfile: ../Dockerfile.markmap
@@ -35,7 +35,7 @@ services:
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
   zip-manager:
     <<: *browser
-    image: utilibre-security-browser-tools-zip-manager:20261122
+    image: utilibre-nginx-1309:7ad1ae81f86c9e03
     build:
       context: /opt/utilibre/src/zip-manager
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.browser
@@ -48,7 +48,7 @@ services:
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
   rawgraphs:
     <<: *browser
-    image: utilibre-security-browser-tools-rawgraphs:20261122
+    image: utilibre-nginx-1309:be676573bb25a4e7
     build:
       context: /opt/utilibre/src/rawgraphs
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.rawgraphs
@@ -60,7 +60,7 @@ services:
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
   audiomass:
     <<: *browser
-    image: utilibre-security-browser-tools-audiomass:20261122
+    image: utilibre-nginx-1309:3599ac6635dc40a1
     build:
       context: /opt/utilibre/src/audiomass
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.audiomass
@@ -72,7 +72,7 @@ services:
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
   minipaint:
     <<: *browser
-    image: utilibre-security-browser-tools-minipaint:20261122
+    image: utilibre-nginx-1309:2f166874e6f5d529
     build:
       context: /opt/utilibre/src/minipaint
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.browser
@@ -86,7 +86,7 @@ services:
 
   excalidraw:
     <<: *browser
-    image: utilibre-security-browser-tools-excalidraw:20261122
+    image: utilibre-nginx-1309:2884dffbe4d7181a
     build:
       context: /opt/utilibre/src/excalidraw
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.excalidraw
@@ -98,7 +98,7 @@ services:
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
   svgedit:
     <<: *browser
-    image: utilibre-security-browser-tools-svgedit:20261122
+    image: utilibre-nginx-1309:43fd566aae6a21bd
     build:
       context: /opt/utilibre/src/svgedit
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.svgedit
@@ -111,7 +111,7 @@ services:
 
   image-scrubber:
     <<: *browser
-    image: utilibre-security-browser-tools-image-scrubber:20261122
+    image: utilibre-nginx-1309:1dd9cf1f134c0388
     build:
       context: /opt/utilibre/src/image-scrubber
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.image-scrubber
@@ -124,7 +124,7 @@ services:
 
   cyberchef:
     <<: *browser
-    image: utilibre-security-browser-tools-cyberchef:20261122
+    image: utilibre-nginx-1309:bcf858ff91d56cde
     build:
       context: /opt/utilibre/src/cyberchef
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.cyberchef

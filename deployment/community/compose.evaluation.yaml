@@ -17,7 +17,7 @@ services:
     ulimits: {core: 0}
     memswap_limit: 512m
     <<: *runtime
-    image: utilibre-security-degoog:20261122
+    image: utilibre-degoog:css-what-20261211
     user: "1000:1000"
     entrypoint: [bun, run, src/server/index.ts]
     env_file: /opt/utilibre/community-data/degoog-private/runtime.env
@@ -44,7 +44,7 @@ services:
     ulimits: {core: 0}
     memswap_limit: 64m
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     mem_limit: 64m
     logging: {driver: none}

@@ -1,7 +1,7 @@
 name: utilibre-librespeed
 services:
   backend:
-    image: utilibre-librespeed:go-security-20261028
+    image: utilibre-go-dec11-librespeed:go1.26.12-chi5.4.0-7dcb12e07bf0
     restart: unless-stopped
     user: '10001:10001'
     read_only: true

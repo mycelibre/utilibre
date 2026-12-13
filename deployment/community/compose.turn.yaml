@@ -21,7 +21,7 @@ services:
     volumes: ["/opt/utilibre/turn-lab/turnserver.conf:/run/config/turnserver.conf:ro"]
   turn:
     <<: *turn
-    image: utilibre-openssl-relays:20261122
+    image: utilibre-coturn-libtinfo:dhi6-1c3164dc1fdc
     # Dedicated UID makes host-network egress filtering independent of Galene.
     user: "4005:4005"
     profiles: [public-turn]

@@ -3,11 +3,13 @@ services:
   wbo:
     ulimits: {core: 0}
     profiles: [pilot]
-    image: utilibre-crypto-collaboration-pilot-wbo:20261122
+    image: utilibre-stateless-collaboration-pilot-wbo:js-security-20261207-70cbc0a7d953
     build:
-      context: /opt/utilibre/src/whitebophir
-      dockerfile: /home/ubuntu/freetools/deployment/community/wbo/Dockerfile
-      additional_contexts: {integration: /home/ubuntu/freetools/deployment/community/wbo}
+      context: ./wbo/runtime-2.18.33
+      dockerfile: Dockerfile
+      args:
+        EXACT_PARENT: utilibre-stateless-collaboration-pilot-wbo:openssl-20261207-cbcbff096486
+        RUNTIME_USER: "1000:1000"
     restart: "no"
     read_only: true
     user: "1000:1000"
@@ -48,7 +50,7 @@ services:
   gateway:
     ulimits: {core: 0}
     profiles: [pilot]
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     entrypoint: [nginx, -g, "daemon off;"]
     restart: "no"
     user: "101:101"

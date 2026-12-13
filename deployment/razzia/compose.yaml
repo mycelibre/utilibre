@@ -14,14 +14,14 @@ x-runtime: &runtime
 services:
   socket:
     <<: *runtime
-    image: utilibre-crypto-razzia-socket:20261122
+    image: utilibre-crypto-razzia-socket:openssl-20261207-d0a0289ff063
     volumes: ["/opt/utilibre/razzia-data:/app/config"]
     networks: [quiz]
     # Native connection messages contain client identifiers; do not retain them.
     logging: {driver: none}
   gateway:
     <<: *runtime
-    image: utilibre-security-shared-nginx:20261122
+    image: utilibre-nginx-1309:f57bceee8db100e0
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     cpus: 0.5
