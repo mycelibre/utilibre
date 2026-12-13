@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {imageInventory,summarize,registryFallback,scannerManifestName,imageScanStatus,inventoryFormat,diskPreflight,failureSummary} from './security-review.mjs';
-import {reportIssues,queueIssues,externalIssues,unattendedIssues,alertState,privatebinUpdateIssues} from './report-health.mjs';
+import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,privatebinUpdateIssues} from './report-health.mjs';
 import {validateDecision,applyDecisions} from './triage.mjs';
 import {findingsQueue,retainUnrechecked,recheckedTarget,queueCounts} from './build-queue.mjs';
 import {probe,validResponse,targets} from './check-external.mjs';
@@ -103,6 +103,16 @@ test('manual success cannot conceal an overdue or failed automatic schedule',()=
  assert.deepEqual(externalIssues({state:'active'},{workflow_runs:[manual,failed]},now),['Independent scheduled monitoring failed; inspect GitHub Actions']);
  const drill={...manual,event:'schedule',display_title:'Synthetic alert drill (not an outage)'};
  assert(externalIssues({state:'active'},{workflow_runs:[drill,scheduled]},now).some(x=>x.includes('scheduled completion')));
+});
+test('offsite Kuma requires a fresh native heartbeat for each configured monitor',()=>{
+ const page={publicGroupList:[{monitorList:[{id:1,name:'Utilibre · Portal'}]}]};
+ const targets=[{name:'Portal',interval:120}];
+ const health={heartbeatList:{1:[{time:'2026-10-11 11:58:00.000',status:1}]}};
+ assert.deepEqual(offsiteKumaIssues(page,health,targets,now),[]);
+ assert.match(offsiteKumaIssues(page,health,targets,now+600000)[0],/missing or stale/);
+ assert.match(offsiteKumaIssues(page,health,[{name:'Search',interval:120}],now)[0],/missing or stale/);
+ health.heartbeatList[1][0].status=0;
+ assert.match(offsiteKumaIssues(page,health,targets,now)[0],/external monitoring failed/);
 });
 test('queue deduplicates findings and preserves first seen/deadlines across repeated scans',()=>{
  const f={id:'CVE-test',package:'x',installed:'1',severity:'HIGH',fixed:null};

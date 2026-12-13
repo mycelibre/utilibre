@@ -1,4 +1,8 @@
 FROM utilibre-kuma:libraries-security-20261011-p4 AS previous
+FROM node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 AS security-libraries
+WORKDIR /reviewed
+COPY kuma-libraries/package*.json ./
+RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund
 FROM golang:1.26.9-alpine@sha256:3082400e369fa24d5fc60bca20edab3f6d604e0c5a690ec66b295eff4dd87ade AS healthcheck
 COPY --from=previous /app/extra/healthcheck.go /source/healthcheck.go
 RUN test "$(sha256sum /source/healthcheck.go | cut -d ' ' -f 1)" = d16fd78404ed92d7e8b61f535790f4f508d807d5d76c2d9fbb275e2cd86f3f9e
@@ -9,5 +13,12 @@ USER root
 COPY --from=healthcheck --chmod=0555 /healthcheck /app/extra/healthcheck
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 RUN node -e 'if(process.version!=="v22.23.2")throw Error("Wrong Node runtime");require("/app/node_modules/@louislam/sqlite3")'
-RUN node -e 'const fs=require("fs"),p="/usr/local/lib/node_modules/npm/node_modules/tar",deps="/opt/utilibre-reviewed-libraries/node_modules";if(JSON.parse(fs.readFileSync(p+"/package.json")).version!=="7.5.11")throw Error("Changed npm tar");fs.rmSync(p,{recursive:true});fs.cpSync(deps+"/tar",p,{recursive:true});fs.symlinkSync(deps,p+"/node_modules");if(JSON.parse(fs.readFileSync(p+"/package.json")).version!=="7.5.21")throw Error("Missing replacement")' && npm --version
+RUN --mount=type=bind,from=security-libraries,source=/reviewed/node_modules/tar,target=/reviewed-tar,readonly \
+    set -eu; \
+    test "$(node -p 'require("/reviewed-tar/package.json").version')" = 8.0.2; \
+    rm -rf /app/node_modules/tar /opt/utilibre-reviewed-libraries/node_modules/tar; \
+    cp -a /reviewed-tar /app/node_modules/tar
+COPY kuma-tar8-download-dist.cjs /app/extra/download-dist.js
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+ && ! command -v npm && ! command -v npx
 USER 1000:1000

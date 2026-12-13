@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "2026-10-14.1",
+  "testPrerequisites": {
+    "adapter": "deployment/toolbox/check-token-candidate.mjs",
+    "adapterSha256": "ecf294b5fc71c9ead1ed01aa64fc246a23c205181aaa4495f1b13ff27ba0f912",
+    "typescriptVersion": "6.0.3"
+  },
+  "recipes": [
+    {
+      "id": "it-tools-secure-token-20261008",
+      "purpose": "Use browser WebCrypto rejection sampling for the IT Tools token generator; preserve token options and fail closed without WebCrypto.",
+      "component": "ittools",
+      "category": "security-and-functionality",
+      "identifiers": [],
+      "approval": "approved-for-isolated-replay",
+      "deployPermission": false,
+      "reviewBasis": [
+        "deployment/source-patches.json",
+        "docs/source-patches.md"
+      ],
+      "input": {
+        "origin": "https://github.com/CorentinTh/it-tools.git",
+        "revision": "5732483fc24a6e6818839060bdf3cc7d9d324b9f",
+        "localRepository": "/opt/utilibre/src/it-tools"
+      },
+      "implementation": {
+        "kind": "patch",
+        "path": "deployment/toolbox/it-tools-secure-random.patch",
+        "sha256": "a3f36ad984d702e1a8d9016f1226a65e8b94fef891c0d6e607bdfbce48348377",
+        "prerequisites": []
+      },
+      "files": [
+        {
+          "path": "src/tools/token-generator/token-generator.service.ts",
+          "beforeSha256": "7ec1122fa09bbb92e3d9139a8582e70257c02212cac6b9d83017d49011d4e151",
+          "afterSha256": "c795bdb1901a3fb3e3b6236f7ca029c7eae797d39ea7f77434bff1dc5f739eaa"
+        }
+      ],
+      "testAdapter": "ittools-token-v1",
+      "evidence": [
+        "deployment/toolbox/secure-random.test.mjs",
+        "docs/source-patches.md"
+      ],
+      "network": "none",
+      "sideEffects": "Temporary Git index and synthetic test files only; no application source or service changes.",
+      "privileges": "unprivileged read access to pinned local source repository",
+      "scope": "IT Tools source candidate only",
+      "migration": "none",
+      "rollback": "Keep the previous pinned image and source; replacing an image does not alter browser-saved data.",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "id": "omnitools-secure-password-20261008",
+      "purpose": "Use browser WebCrypto rejection sampling for the OmniTools password generator; preserve option handling and fail closed without WebCrypto.",
+      "component": "omnitools",
+      "category": "security-and-functionality",
+      "identifiers": [],
+      "approval": "approved-for-isolated-replay",
+      "deployPermission": false,
+      "reviewBasis": [
+        "deployment/source-patches.json",
+        "docs/source-patches.md"
+      ],
+      "input": {
+        "origin": "https://github.com/iib0011/omni-tools.git",
+        "revision": "922b28ce154e8f22da4a721472889717a95f7562",
+        "localRepository": "/opt/utilibre/src/omnitools"
+      },
+      "implementation": {
+        "kind": "patch",
+        "path": "deployment/toolbox/omnitools-secure-random.patch",
+        "sha256": "bdcd7cdee9d5c4ee8393de41a4674cf0ee12b178153533a2c601c772dff40b89",
+        "prerequisites": []
+      },
+      "files": [
+        {
+          "path": "src/pages/tools/string/password-generator/service.ts",
+          "beforeSha256": "78627d224d97fd48cac833339f9aa634a85fe2eca711d63fd4553ff271a2e3a0",
+          "afterSha256": "269367e266796c3b35d62874c3fe2734ce74a334b1754baab78f9cff8fab7f1c"
+        }
+      ],
+      "testAdapter": "omnitools-password-v1",
+      "evidence": [
+        "deployment/toolbox/secure-random.test.mjs",
+        "docs/source-patches.md"
+      ],
+      "network": "none",
+      "sideEffects": "Temporary Git index and synthetic test files only; no application source or service changes.",
+      "privileges": "unprivileged read access to pinned local source repository",
+      "scope": "OmniTools source candidate only",
+      "migration": "none",
+      "rollback": "Keep the previous pinned image and source; replacing an image does not alter browser-saved data.",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "id": "root-compose-security-anchor-20261014",
+      "purpose": "Retain the existing no-new-privileges and all-capabilities-drop shared Compose anchor on the portal and SearXNG, with the portal root filesystem read-only.",
+      "component": "root-compose",
+      "category": "configuration-and-security",
+      "identifiers": [],
+      "approval": "approved-for-isolated-replay",
+      "deployPermission": false,
+      "reviewBasis": [
+        "compose.yaml",
+        "docs/deployment.md"
+      ],
+      "input": {
+        "path": "compose.yaml",
+        "sha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390"
+      },
+      "implementation": {
+        "kind": "native-config-invariant",
+        "path": "compose.yaml",
+        "sha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390",
+        "prerequisites": []
+      },
+      "files": [
+        {
+          "path": "compose.yaml",
+          "beforeSha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390",
+          "afterSha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390"
+        }
+      ],
+      "testAdapter": "root-compose-hardening-v1",
+      "evidence": [
+        "compose.yaml",
+        "docs/deployment.md"
+      ],
+      "network": "none",
+      "sideEffects": "Render synthetic configuration in memory; no Docker socket or service lifecycle action.",
+      "privileges": "unprivileged repository read access",
+      "scope": "Root Compose project; portal and SearXNG",
+      "migration": "none",
+      "rollback": "No activation occurs here; a later scoped release must retain the previous Compose file and image pins.",
+      "upstreamStatus": "local-only"
+    }
+  ],
+  "artifactChecks": [
+    {
+      "id": "wallabag-private-library-native",
+      "component": "wallabag",
+      "image": "sha256:377062036d58e98a69df2de531499219703a7b0129d51077cbd56e4a42040c7a",
+      "test": "deployment/pack/wallabag/check-private-library.php",
+      "testSha256": "3e37f50a507faa1eca5cce52b0edae75f4deed890357bad73a07aafe97b8aac5",
+      "approval": "existing-isolated-image-regression",
+      "network": "none",
+      "deployPermission": false
+    },
+    {
+      "id": "wallabag-otphp-native",
+      "component": "wallabag",
+      "image": "sha256:377062036d58e98a69df2de531499219703a7b0129d51077cbd56e4a42040c7a",
+      "test": "deployment/pack/wallabag/check-otphp.php",
+      "testSha256": "69456d4550af98ce87f1828311952b2c7ff594769de85cfaed32a7e1ba252fcb",
+      "approval": "existing-isolated-image-regression",
+      "network": "none",
+      "deployPermission": false
+    },
+    {
+      "id": "simplelogin-vendor-native",
+      "component": "simplelogin",
+      "image": "sha256:fd27de8cc838e398183978ac4342b83fad4db46712c08ed5e4d05436d18ae15b",
+      "test": "deployment/maintenance/python-closure/check-backports.py",
+      "testSha256": "c2df2fbeb0eb631f38cdac52f724c31b9449b8de4d755254f656be6564447956",
+      "approval": "existing-isolated-image-regression",
+      "network": "none",
+      "deployPermission": false
+    },
+    {
+      "id": "grist-image-native",
+      "component": "grist",
+      "image": "sha256:520323b7ce5a9c6a8e1ddfd54dc2f654522cf9b8d8620a130d87edeb585ca829",
+      "test": "deployment/maintenance/js-closure/library.cjs",
+      "testSha256": "ff30b6fadf7487671f0dbf64726c8e4619c09bdd281769858e4650da0d30d037",
+      "approval": "existing-isolated-image-regression",
+      "network": "none",
+      "deployPermission": false
+    }
+  ]
+}

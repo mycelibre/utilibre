@@ -32,6 +32,23 @@ export function externalIssues(workflow,runs,now=Date.now()){
  else if(scheduled.conclusion!=='success')issues.push('Independent scheduled monitoring failed; inspect GitHub Actions');
  return issues;
 }
+export function offsiteKumaIssues(page,health,targets,now=Date.now()){
+ const monitors=page.publicGroupList.flatMap(group=>group.monitorList);
+ const byName=new Map(monitors.map(m=>[m.name,m.id]));
+ if(!targets.length||byName.size!==monitors.length||new Set(byName.values()).size!==monitors.length)
+  throw Error('Invalid offsite monitor inventory');
+ const issues=[];
+ for(const {name,interval} of targets){
+  const id=byName.get('Utilibre · '+name);
+  const beat=health.heartbeatList?.[id]?.at(-1);
+  const timestamp=typeof beat?.time==='string'?Date.parse(beat.time.replace(' ','T')+'Z'):NaN;
+  const maxAge=Math.max(300,interval*3)*1000;
+  if(!Number.isInteger(id)||!Number.isFinite(timestamp)||timestamp>now+300000||now-timestamp>maxAge)
+   issues.push(`Independent offsite monitoring is missing or stale: ${name}`);
+  else if(beat.status!==1)issues.push(`Independent external monitoring failed: ${name}`);
+ }
+ return issues;
+}
 export function unattendedIssues(unit,upgradeStamp,now=Date.now()){
  const issues=[];
  if(unit?.LoadState!=='loaded')return ['Unattended OS update unit is unavailable'];
@@ -75,6 +92,7 @@ export function redlibUpdateIssues(report,now=Date.now()){
  if(!Number.isFinite(date)||date>now+300000||now-date>36*3600000)issues.push('Redlib updater: daily report is missing, stale or invalid');
  if(report?.mode!=='--apply')issues.push('Redlib updater: scheduled application check is unverified');
  if(report?.status==='review-required')issues.push('Redlib updater: new upstream revision needs compatibility and patch review');
+ else if(report?.status==='failed'&&report.upstreamStatus===403)issues.push('Redlib browsing unavailable: Reddit denied content requests (HTTP 403)');
  else if(!['up-to-date','updated'].includes(report?.status))issues.push('Redlib updater: failed or requires recovery review');
  if(report?.status==='up-to-date'&&report?.browsing?.passed!==true)issues.push('Redlib updater: useful browsing check is incomplete');
  return issues;

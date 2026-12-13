@@ -9,12 +9,14 @@ import {promisify} from 'node:util';
 test('record CLI completes its circular queue rebuild without touching the live ledger',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'utilibre-triage-test-'));
  try{
-  for(const name of ['triage.mjs','build-queue.mjs']){
+  for(const name of ['triage.mjs','build-queue.mjs','decision-ledger.mjs']){
    const source=await readFile(new URL(name,import.meta.url),'utf8');
    await writeFile(join(dir,name),source.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));
   }
+  const kernelIdentity='a'.repeat(64);
+  await writeFile(join(dir,'running-kernel.mjs'),`export async function collectRunningKernel(){return {sha256:${JSON.stringify(kernelIdentity)}};}`);
   const item={id:'TEST-ONLY',package:'fixture',installed:'1',severity:'HIGH'};
-  const report={status:'checked',host:{status:'checked',findings:[item]},images:[],sources:[]};
+  const report={status:'checked',host:{status:'checked',findings:[item]},images:[],sources:[{name:'host-running-kernel',scope:'host-running-kernel',status:'checked',sha256:kernelIdentity,findings:[]}]};
   await writeFile(join(dir,'security.json'),JSON.stringify(report));
   const {findingsQueue}=await import('./build-queue.mjs');
   const queue=findingsQueue(report);

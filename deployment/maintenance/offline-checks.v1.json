@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "id": "searx-log-redaction",
+      "components": [
+        "searxng"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "scripts/test-searx-redaction.py",
+          "sha256": "70e6ac494d2621641a125d1f007259e6126f59d91fde228e7a1fffd0efca2f33"
+        },
+        {
+          "path": "config/searxng/sitecustomize.py",
+          "sha256": "12069265652d68b09a65d68916bf8751d2ac0d8dc42be9af1319e671d869c5f9"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "searx-pagination",
+      "components": [
+        "searxng"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "scripts/test-searx-pagination-config.py",
+          "sha256": "8699a86081ee40d4a6f38bbe7903bcb56457609a1843a7cfece93cd0ce8c31b1"
+        },
+        {
+          "path": "config/searxng/settings.yml",
+          "sha256": "d872eabc34f431ae44d856abd79a7fc79f4f853ed809f439cbc27f8120e34d3a"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "searx-update-safety",
+      "components": [
+        "searxng",
+        "shared-updater"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "scripts/test-searxng-maintain.py",
+          "sha256": "ad5c9236c3f17a2716280fbb9e67299219cff2de426b9c41f8c89e0a6ea658b6"
+        },
+        {
+          "path": "scripts/searxng-maintain.py",
+          "sha256": "d9649b3ea9a916c47d2fbd2c20ad77f8b41e6e415b02e28ab74c1fb63bb0ab2f"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "privatebin-upload-boundary",
+      "components": [
+        "privatebin"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "deployment/utilibre/tests/privatebin-upload-limit.test.mjs",
+          "sha256": "8950864c6333fc5f265271d58ef490cae802cb7ac8b3fe241a4a601201ffbfe7"
+        },
+        {
+          "path": "deployment/utilibre/config/privatebin/upload-limit.js",
+          "sha256": "9cc33331358d95b8141fcfc5eae28516e19c617a706ee55d610283e622dd3a93"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "drawio-native-config",
+      "components": [
+        "drawio"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "deployment/toolbox/tests/drawio-config.test.mjs",
+          "sha256": "47b97a8067abd2d0e7e7f3c6779309ebb734d8e8aa5bac5472bbc64cf20c86f0"
+        },
+        {
+          "path": "deployment/toolbox/drawio-PreConfig.js",
+          "sha256": "afcb9de8541ca54c7335167696f1b1848e9f189cce659111fd61a57e7045df7a"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "resume-discovery",
+      "components": [
+        "reactive-resume"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "deployment/expanded/resume-start.test.mjs",
+          "sha256": "e17a4bba2262b58bcfdd4d55d3f31ceb7c28132f9c17f3d6ce1830f5463467ba"
+        },
+        {
+          "path": "deployment/expanded/resume-start.mjs",
+          "sha256": "b9e2a3b812aa29ae8b1483d6eeec11db2751bf3bff1f6e8ed2de64035b87f6b9"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "temporary-content-backup-policy",
+      "components": [
+        "privatebin",
+        "freshrss",
+        "shared-backup"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "deployment/utilibre/tests/backup-policy.test.mjs",
+          "sha256": "fafbe6140f7f2d62398b78e5fbf01699fbab3bc8b1614b8fd3c42c395918d7e4"
+        },
+        {
+          "path": "deployment/utilibre/scripts/backup.sh",
+          "sha256": "c932bd93103e1f447342cd48b15b99cc5ef2224e559ce96f2c3d4145fb7ec628"
+        },
+        {
+          "path": "deployment/utilibre/scripts/restore.sh",
+          "sha256": "1f3c70452372a0445f31eb4e4b0a318f6817973769d4c2e491dac5a4ca340d17"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "shared-assessment-and-alert-policy",
+      "components": [
+        "shared-maintenance"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "category": "functional/privacy/configuration/reliability; see existing tests",
+      "files": [
+        {
+          "path": "deployment/maintenance/maintenance.test.mjs",
+          "sha256": "76c03399fecfb9362f794455a496d4c95d55ce2a3a64fc4cb63f9272057c656b"
+        },
+        {
+          "path": "deployment/maintenance/security-review.mjs",
+          "sha256": "ca22d0cc3fc1ec44d5237c284e2af7b4fcd155af89642fb9721f7f66b1edba41"
+        },
+        {
+          "path": "deployment/maintenance/report-health.mjs",
+          "sha256": "7c282948d0ea6c47cf3e257025ee7d17d3f0322e338470712a8c0cc84b820452"
+        },
+        {
+          "path": "deployment/maintenance/triage.mjs",
+          "sha256": "ada017b1eeba82c0ab4a235093de00acb2b09b2ace8f27670ba6b41e7d49ccc9"
+        },
+        {
+          "path": "deployment/maintenance/build-queue.mjs",
+          "sha256": "7c49dfb2bfa4adf81a2a13fbbe60ac411fde0f9cd4a223c7b2bcccbb879062b6"
+        },
+        {
+          "path": "deployment/maintenance/check-external.mjs",
+          "sha256": "85c0046dd842c27b6a5f4debb90cf0c004b460a1406bc6fd53825c426b08a9f7"
+        },
+        {
+          "path": "deployment/maintenance/sandbox-inventory/collect.mjs",
+          "sha256": "f5432b89e26f483dcb623cfdd082aa131f4c3004e3604c3ca4d6a55ffe24d1af"
+        },
+        {
+          "path": "deployment/maintenance/sandbox-inventory/source-scan-status.mjs",
+          "sha256": "6903639578cdcfb54d6df15571c4d86ee09293fb277bf0386a5a12d8a488cd06"
+        },
+        {
+          "path": "deployment/maintenance/sandbox-inventory/binding.mjs",
+          "sha256": "ce927c155c6e0d5a8d5ae0e5caa5d9ddd1bd0d80580e63f98d7f54761f554ebd"
+        }
+      ],
+      "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
+    },
+    {
+      "id": "freshrss-bootstrap-behavior",
+      "components": [
+        "freshrss"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "files": [
+        {
+          "path": "deployment/utilibre/tests/freshrss-bootstrap.test.mjs",
+          "sha256": "9c5900d1e6cd9ec3dc171d51c16ab573dbfeb849c3342682123985aa388ea4f8"
+        },
+        {
+          "path": "deployment/utilibre/scripts/bootstrap-freshrss.sh",
+          "sha256": "f6e4d573650315b77abf2bacdc8ccc3bc6f978abc9c5f99b0475c259cd1647fc",
+          "executable": true
+        },
+        {
+          "path": "deployment/utilibre/scripts/freshrss-bootstrap-container.sh",
+          "sha256": "fec24ffc7086fdaac341009815055316c480ea364003da3964ea9ef1aacfd302",
+          "executable": true
+        }
+      ]
+    },
+    {
+      "id": "account-and-proxy-policy",
+      "components": [
+        "freshrss",
+        "rsshub"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "files": [
+        {
+          "path": "deployment/utilibre/tests/account-security.test.mjs",
+          "sha256": "9146efd038f2f8163042846dcfd380ce3307945a19db73c6311fedbfed2cb05d"
+        },
+        {
+          "path": "deployment/utilibre/compose.yaml",
+          "sha256": "31b8eb3c4c8b29709790904211083bf515b03f3fbc2355e8b596c9debe0e0a05"
+        },
+        {
+          "path": "deployment/utilibre/scripts/init-secrets.sh",
+          "sha256": "c225a7afbe0cf29f2d2b133ea75223387a75d6182b226326a80846cdd3946714",
+          "executable": true
+        },
+        {
+          "path": "deployment/utilibre/scripts/bootstrap-freshrss.sh",
+          "sha256": "f6e4d573650315b77abf2bacdc8ccc3bc6f978abc9c5f99b0475c259cd1647fc",
+          "executable": true
+        },
+        {
+          "path": "deployment/utilibre/scripts/freshrss-bootstrap-container.sh",
+          "sha256": "fec24ffc7086fdaac341009815055316c480ea364003da3964ea9ef1aacfd302",
+          "executable": true
+        }
+      ]
+    },
+    {
+      "id": "breezewiki-privacy-boundaries",
+      "components": [
+        "breezewiki"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "files": [
+        {
+          "path": "deployment/expanded/tests/wiki-privacy.test.mjs",
+          "sha256": "e8708aac7bb60605d6da4af0469bb3d6502f806b45182aa0f4747726b5e8cc51"
+        },
+        {
+          "path": "deployment/expanded/compose.yaml",
+          "sha256": "909da4783ea88052d63c3227be5328117db33e1f873e03a62c3e868dfd6cd72a"
+        },
+        {
+          "path": "deployment/expanded/wiki-gateway.conf",
+          "sha256": "0286bd7d3dd894ae42575dc6742290c96aabaa8b9ef97446e01b00b350e2333d"
+        }
+      ]
+    },
+    {
+      "id": "safetwitch-media-boundaries",
+      "components": [
+        "safetwitch"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "files": [
+        {
+          "path": "deployment/community/tests/safetwitch-gateway.test.mjs",
+          "sha256": "d90d2374080ad56d2e612b35ad820a4fb2bfd5ff929fe8d19e3bae9e2aa928c5"
+        },
+        {
+          "path": "deployment/community/safetwitch-evaluation.conf",
+          "sha256": "2e8220368a21e65d6d8512f82eaea893a564252f6aa1b3e1615e685b60d1fb64"
+        }
+      ]
+    },
+    {
+      "id": "lyrics-proxy-behavior",
+      "components": [
+        "lrclib"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "files": [
+        {
+          "path": "deployment/community/lrclib-server.test.mjs",
+          "sha256": "61de90304d1f5c8ca3086924bb76d7154f2377bd3a6d906e9aa9fc958ecedd92"
+        },
+        {
+          "path": "deployment/community/lrclib-server.mjs",
+          "sha256": "2accbbdf8fc2ea51dd2adc9b1f14d3240ee238391091abf967d57218e476bd8e"
+        }
+      ]
+    },
+    {
+      "id": "restic-synthetic-retention-and-restore",
+      "components": [
+        "shared-backup"
+      ],
+      "approval": "existing-offline-regression",
+      "network": "none",
+      "deployPermission": false,
+      "files": [
+        {
+          "path": "deployment/storagebox/retention.test.mjs",
+          "sha256": "ec949e3ccc8a68070d6b1bf262971bb5ab4acbac55c63cf2ffecfb0cc791b6a6"
+        },
+        {
+          "path": "deployment/storagebox/retention.mjs",
+          "sha256": "03bbb3426837e3e85d5ace78ddf45a95b87ff430b508d2a8cf77ce7c197a6213"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+USER root
+RUN --mount=type=bind,source=packages,target=/tmp/updates,readonly <<'SH'
+set -eu
+cd /tmp/updates
+sha256sum -c SHA256SUMS
+
+for archive in ./*.deb; do
+    package=$(dpkg-deb -f "$archive" Package)
+    test "$(dpkg-query -W -f='${db:Status-Status}' "$package")" = installed
+    printf '%s\n' "$package"
+done | sort > /tmp/expected-upgrades
+
+apt-get -s --no-download --only-upgrade --allow-change-held-packages install /tmp/updates/*.deb > /tmp/upgrade-plan
+if grep -qE '^(Remv|Purg) ' /tmp/upgrade-plan; then
+    exit 1
+fi
+awk '/^Inst / {print $2}' /tmp/upgrade-plan | sort > /tmp/actual-upgrades
+cmp /tmp/expected-upgrades /tmp/actual-upgrades
+
+DEBIAN_FRONTEND=noninteractive dpkg --force-confdef --force-confold --install /tmp/updates/*.deb
+for archive in ./*.deb; do
+    package=$(dpkg-deb -f "$archive" Package)
+    test "$(dpkg-query -W -f='${Version}' "$package")" = "$(dpkg-deb -f "$archive" Version)"
+done
+rm /tmp/upgrade-plan /tmp/expected-upgrades /tmp/actual-upgrades
+SH
+
+ARG RUNTIME_USER
+USER ${RUNTIME_USER}

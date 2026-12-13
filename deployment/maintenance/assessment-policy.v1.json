@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "2026-10-14.1",
+  "engine": {
+    "name": "Trivy",
+    "version": "0.75.0",
+    "sha256": "93f9da8e4ba5e0c1c76d8234ed2494cf9afb0a96fd21953e424bb795f3299b8e",
+    "origin": "https://github.com/aquasecurity/trivy",
+    "license": "Apache-2.0",
+    "licenseSource": "https://github.com/aquasecurity/trivy/blob/v0.75.0/LICENSE"
+  },
+  "advisories": {
+    "license": "Apache-2.0",
+    "licenseSource": "https://github.com/aquasecurity/trivy-db/blob/main/LICENSE",
+    "freshnessHours": 48,
+    "snapshotRequired": true
+  },
+  "rules": "No registry/SAST/misconfiguration rules. Vulnerability matching only.",
+  "isolation": "bubblewrap, network/PID/user/IPC namespaces, no production mounts or sockets",
+  "sandboxSource": "https://github.com/containers/bubblewrap",
+  "sandboxLicense": "LGPL-2.0-or-later",
+  "sandbox": {
+    "version": "0.12.0",
+    "package": "bubblewrap=0.12.0-1~deb13u1",
+    "architecture": "amd64",
+    "packageUrl": "https://deb.debian.org/debian/pool/main/b/bubblewrap/bubblewrap_0.12.0-1~deb13u1_amd64.deb",
+    "packageSha256": "70aca4fa8daeacb677ec00e8063eb586f08ae3d94b1f11e684370b5524c43431",
+    "binarySha256": "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f",
+    "installation": "Extract authenticated Debian package in a disposable directory; no host installation required"
+  },
+  "review": "Every finding requires scoped human disposition; no automatic suppressions.",
+  "deploymentPermission": false
+}

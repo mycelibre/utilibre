@@ -1,0 +1,1638 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "redlib-local-redirect",
+      "component": "redlib",
+      "purpose": "Reject scheme-relative settings redirects while keeping local settings destinations",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "config/redlib/patches/0001-reject-scheme-relative-settings-redirects.patch",
+          "sha256": "6cc933d0aaa151e1c6a6afb1c5ff8848215f942cedecb82b85b79c8f193ac9ec",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/tmp/utilibre-repair-inputs.Tg8eUF/redlib.tar.gz",
+            "sha256": "618c22a7ff586ae0954101a70b2d71b7b9e4877a2a73cee317222a431bcd7b37",
+            "origin": "https://codeload.github.com/redlib-org/redlib/tar.gz/a4d36e954cf1bd64f209cd8868c5a29edc81b374"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "src/settings.rs",
+          "member": "redlib-a4d36e954cf1bd64f209cd8868c5a29edc81b374/src/settings.rs"
+        }
+      ],
+      "reviewBasis": [
+        "config/redlib/Dockerfile"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "98f3372c3d7d151570adb268daf6738df41c75eb",
+        "baselineTree": "98f3372c3d7d151570adb268daf6738df41c75eb",
+        "candidateTree": "41149337bebf28f4a2deae44f474ab2301d44a68",
+        "before": [
+          {
+            "path": "src/settings.rs",
+            "mode": "100644",
+            "sha256": "09ece553b030fa0a3336be5a8605ea03ab3129a9852e041fa2ca601dc4f68063"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/settings.rs",
+            "mode": "100644",
+            "sha256": "aee1ec2dc85b71fbc3765de05a2e14730ab9d6af1408ed7fb776d5b177c8dce9"
+          }
+        ]
+      }
+    },
+    {
+      "id": "curl-feature-preservation",
+      "component": "shared-curl",
+      "purpose": "Preserve native protocol/library build features",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/closure-followup/curl-preserve-features.patch",
+          "sha256": "eb1770099747137aaefeab6ad945a449a4b90c1faedf82a07e23107637eda2c6",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/sources/curl_8.22.0-1.debian.tar.xz",
+            "sha256": "5c20c1b4eab8a991d1a4a543d36c96c56291bf36337452756796765506b8821c"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "debian/rules",
+          "member": "debian/rules"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/closure-followup/curl-inner.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "cb7f261ff5e5fa0f6deb71eff16f6cbc5f077341",
+        "baselineTree": "cb7f261ff5e5fa0f6deb71eff16f6cbc5f077341",
+        "candidateTree": "d80057e358f2da6eb3e1afbdddd85dd251d92948",
+        "before": [
+          {
+            "path": "debian/rules",
+            "mode": "100644",
+            "sha256": "d43a6660bfba751a7826c9a2520928564e23356ba875ce93a252f081659b47ef"
+          }
+        ],
+        "after": [
+          {
+            "path": "debian/rules",
+            "mode": "100644",
+            "sha256": "4c57fe6754ff3fede1e343ce0c8d50a9e4266eccaba2487f3a754931d814bcf6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python313-packaging",
+      "component": "shared-python",
+      "purpose": "Compatible Debian packaging for exact Python 3.13.16 build",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/closure-followup/python-tk-packaging-context.patch",
+          "sha256": "98c8979a4d8a4e373b2a323398025a27d63774cd9e841292348d90db498bef7a",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/closure-followup/python-build-imp.patch",
+          "sha256": "6a3358d6ef48f9eeb23e902cd52545bdf430962b48d466ad821affdfd6377eb1",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/sources/python3.13_3.13.15-1.debian.tar.xz",
+            "sha256": "1cf592dd51de735ff73644743e8959fb16bd50714168855509b709fdeede8342"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "debian/imp.py",
+          "member": "debian/imp.py"
+        },
+        {
+          "path": "debian/patches/test-freeze-strip-libdir.diff",
+          "member": "debian/patches/test-freeze-strip-libdir.diff"
+        },
+        {
+          "path": "debian/patches/tkinter-import.diff",
+          "member": "debian/patches/tkinter-import.diff"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/closure-followup/python-system-inner.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "4693edf5dd828fe3e486de2467ad611b64c4e34a",
+        "baselineTree": "4693edf5dd828fe3e486de2467ad611b64c4e34a",
+        "candidateTree": "a5e80ddab1917c963f960d474de217ec0538d585",
+        "before": [
+          {
+            "path": "debian/imp.py",
+            "mode": "100644",
+            "sha256": "3c64d27e656df0baaefb1f0953e25a865d18085b07422fdcfba8705c7b3893be"
+          },
+          {
+            "path": "debian/patches/test-freeze-strip-libdir.diff",
+            "mode": "100644",
+            "sha256": "6f57941b860246cf64eaef8fd9fe818079757ff057a39fd6871fe2ba8fa7ef77"
+          },
+          {
+            "path": "debian/patches/tkinter-import.diff",
+            "mode": "100644",
+            "sha256": "b733d2dee6d1ed1c013c08133d90cf215ede8da804245002d4fef8bddc035ad5"
+          }
+        ],
+        "after": [
+          {
+            "path": "debian/imp.py",
+            "mode": "100644",
+            "sha256": "577311df92b6b9190b0a0c7d802ec149fae24d56d5638552822419136e2fa31b"
+          },
+          {
+            "path": "debian/patches/test-freeze-strip-libdir.diff",
+            "mode": "100644",
+            "sha256": "acbe3b315cba12f0ebff7d869a4fdf1ca9508898362192d2d689963e6ef13405"
+          },
+          {
+            "path": "debian/patches/tkinter-import.diff",
+            "mode": "100644",
+            "sha256": "b698f6a0711b79d862af3e6035d00542acf864742fa348fe07daa46c608e0139"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sqlite-fts-test-compatibility",
+      "component": "shared-sqlite",
+      "purpose": "Retain corruption regression on the native older FTS API; test-only adaptation",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/closure-followup/sqlite-fts-test-compat.patch",
+          "sha256": "58e4ff2cdcc5913d81dda13a777f60b6f6b3b6f7f2696c75d7275e58a9b14c2e",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/sqlite-fts-bookworm/fts-test-harness.tar.gz",
+            "sha256": "89a400790dbb7ffa7295d704c3331c7950f4b2fe4deece0e535f7be1ad34e5c2"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "ext/fts5/test/fts5corruptA.test",
+          "member": "ext/fts5/test/fts5corruptA.test"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/closure-followup/sqlite-fts-inner.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "4932af20218c5f55dc8e32085ad367f7219968b5",
+        "baselineTree": "4932af20218c5f55dc8e32085ad367f7219968b5",
+        "candidateTree": "8d53d6c8c67333dfc12b6cbafe12d4d59d072950",
+        "before": [
+          {
+            "path": "ext/fts5/test/fts5corruptA.test",
+            "mode": "100644",
+            "sha256": "1424e78f0af3994735b86c75ace69006b6fb649dcb3d20c138af2aa88ce0a67d"
+          }
+        ],
+        "after": [
+          {
+            "path": "ext/fts5/test/fts5corruptA.test",
+            "mode": "100644",
+            "sha256": "236ff1e7f595b573fb13a7215630a96337c1229bb16b7ea208feb13785da6fc5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util-linux-header-compatibility",
+      "component": "shared-util-linux",
+      "purpose": "Retain required fileutils declaration in native source package",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/closure-followup/util-linux-fileutils-include.patch",
+          "sha256": "8155eb7a9677c03f6470224c8aa10e25723df174d69cbf34e9127b618af59b43",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/util-linux-trixie-v1-native-tested/util-linux_2.41.5-0+deb13u1+utilibre1.dsc",
+            "sha256": "d9f53815d25de15c37d1d20b17e2b8ce806a1d63f40ef39cfeeb895ea118cf36"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/util-linux-trixie-v1-native-tested/util-linux_2.41.5.orig.tar.xz",
+            "sha256": "f586e35d320ff537aab3ffeca37e9ecd482ccbe013590db4429a414d8aa6a728"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/util-linux-trixie-v1-native-tested/util-linux_2.41.5-0+deb13u1+utilibre1.debian.tar.xz",
+            "sha256": "87ac2b2c3192dbf1e1d9e84220eb4611abcad72f783932504f7de948ae71bb42"
+          }
+        ],
+        "state": "already-patched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "libmount/src/hook_idmap.c"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/closure-followup/util-linux-inner.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "2de4dd9bc1443bd093a87e03ad39ebe6d455574c",
+        "baselineTree": "d26636bf0fffcb5317e2f5aba39a65c8d866f672",
+        "candidateTree": "2de4dd9bc1443bd093a87e03ad39ebe6d455574c",
+        "before": [
+          {
+            "path": "libmount/src/hook_idmap.c",
+            "mode": "100644",
+            "sha256": "f6fc59c0ffa7e4d1a9adfc2b0811e64e9c146dc7f625297031fa9666523ab374"
+          }
+        ],
+        "after": [
+          {
+            "path": "libmount/src/hook_idmap.c",
+            "mode": "100644",
+            "sha256": "ade369934df89aed0cefdb4d1caeea671a043d2175f4f99a08349c97ed9e1c2a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "openssh-client-and-server",
+      "component": "shared-openssh",
+      "purpose": "Preserve client rekey lifetime and server event/GSS backports",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/closure-review/openssh-client-lifetime.patch",
+          "sha256": "564772341b5b2bdf71715f002d4efb5cacbf5e845b3f5116139e24f05bd525fb",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/ssh-server-followup/openssh-server-backport.patch",
+          "sha256": "f60edd29acef1ea6c41a950c2c3bc04c649f62010eff75f0a3c16d5cbe74955d",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/ssh-closure-20261012/openssh_10.0p1-7+deb13u4.dsc",
+            "sha256": "73fed3fd77d60925ed342bcb0afd3c037e4ea0d39333107bf617aa90f859910f"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/ssh-closure-20261012/openssh_10.0p1.orig.tar.gz",
+            "sha256": "021a2e709a0edf4250b1256bd5a9e500411a90dddabea830ed59cef90eb9d85c"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/ssh-closure-20261012/openssh_10.0p1.orig.tar.gz.asc",
+            "sha256": "f71cf3240516ce59c2240532143982fcd97e2e286e6eb1eb6c3080a1ec012a04"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/ssh-closure-20261012/openssh_10.0p1-7+deb13u4.debian.tar.xz",
+            "sha256": "102e1065030c6002acabd7f896eeba1462bf54b4d7393bac34b0308312868ec6"
+          }
+        ],
+        "state": "unpatched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "auth2-gss.c"
+        },
+        {
+          "path": "serverloop.c"
+        },
+        {
+          "path": "ssh.c"
+        },
+        {
+          "path": "sshconnect.c"
+        },
+        {
+          "path": "sshconnect.h"
+        },
+        {
+          "path": "sshconnect2.c"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/ssh-server-followup/source.sh",
+        "deployment/maintenance/closure-review/README.md"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "2f7a6effe908a5b6639dadeaed0802d94f292d9c",
+        "baselineTree": "2f7a6effe908a5b6639dadeaed0802d94f292d9c",
+        "candidateTree": "073421308fbb566d30ee895a5fe31befc9a2e8d2",
+        "before": [
+          {
+            "path": "auth2-gss.c",
+            "mode": "100644",
+            "sha256": "5cc0083a3c55b4acae9bced552c7ea88c8861720cf5a37f2d50f87b63f01c1f6"
+          },
+          {
+            "path": "serverloop.c",
+            "mode": "100644",
+            "sha256": "83461d8d4ff78aaa76fb948b748335e355d3f2e9c9f7d772133a8ce026cd4268"
+          },
+          {
+            "path": "ssh.c",
+            "mode": "100644",
+            "sha256": "0d2069a961d705554a4a4ec53bf1ee1e5d6ac19d7cc244c655211d21336acf66"
+          },
+          {
+            "path": "sshconnect.c",
+            "mode": "100644",
+            "sha256": "bc1503bc9bdc6426a5a41d18afd08a10e74ed3e61949b8ff746e5629209386c0"
+          },
+          {
+            "path": "sshconnect.h",
+            "mode": "100644",
+            "sha256": "385d3a8eaf84afdf875e309a3e538cc93c2fea26e8550f77fb89206df8da1b76"
+          },
+          {
+            "path": "sshconnect2.c",
+            "mode": "100644",
+            "sha256": "3b7c5f12c17d205a278abb6577684ec3dd85fed637a09c44d74e81951e230c86"
+          }
+        ],
+        "after": [
+          {
+            "path": "auth2-gss.c",
+            "mode": "100644",
+            "sha256": "b03ade3f6ec2c67786d140bffcf1c0cec81116175248242e236663c05c933eda"
+          },
+          {
+            "path": "serverloop.c",
+            "mode": "100644",
+            "sha256": "3e042cab2c697dacdd4a176a5c4a751b457b80b4cad9bffcbfc64a3103a9010d"
+          },
+          {
+            "path": "ssh.c",
+            "mode": "100644",
+            "sha256": "426bdcd639fd4d0f0b683093396a2eaca6bd4ce89874d56e8147118fbba675d5"
+          },
+          {
+            "path": "sshconnect.c",
+            "mode": "100644",
+            "sha256": "8b13b7edb813d1201946208a148a6214ea760dd5c7f989b9ad80fd8af821612d"
+          },
+          {
+            "path": "sshconnect.h",
+            "mode": "100644",
+            "sha256": "88d5b01b1ebb442c99d4701b205d5b0ae4af9f1e0490ac646ef00602151dd1f1"
+          },
+          {
+            "path": "sshconnect2.c",
+            "mode": "100644",
+            "sha256": "59e93318e0bd923624f5113e66177d9eb40fb419ed59a59c40ecea3b905b8600"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ferretdb-mcp-library",
+      "component": "ferretdb",
+      "purpose": "Native MCP SDK signature compatibility; listener activation is not authorized",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/ferretdb-libraries/mcp-v1.patch",
+          "sha256": "be25b5038d88cdb4631cb452b74be5ce515576b9ebd8806c6feaf2ca5bc72ea1",
+          "zeroContext": true
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/ferretdb-libraries-20261011/source.tar.gz",
+            "sha256": "7f17d04d55e272365208291473045cbc3d8e460033a94b8085c373b22a57f5c1"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "internal/mcp/find.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/find.go"
+        },
+        {
+          "path": "internal/mcp/listcollections.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/listcollections.go"
+        },
+        {
+          "path": "internal/mcp/listdatabases.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/listdatabases.go"
+        },
+        {
+          "path": "internal/mcp/server.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/server.go"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/ferretdb-libraries/build.sh",
+        "deployment/maintenance/go-closure/build.py"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "71775fdd5c6c3b26905a639b6456d7935f12eb21",
+        "baselineTree": "71775fdd5c6c3b26905a639b6456d7935f12eb21",
+        "candidateTree": "956961f418bdce95281ba3a0910ba95a9acaa364",
+        "before": [
+          {
+            "path": "internal/mcp/find.go",
+            "mode": "100644",
+            "sha256": "94856694c158f350cdf16f6cfe85afc92ddaf9cb83309519e98e0148dee1acc5"
+          },
+          {
+            "path": "internal/mcp/listcollections.go",
+            "mode": "100644",
+            "sha256": "1639d11ea407deaad19039c1deb118443a5f9d4af68efe3217d88d0e8fe65a18"
+          },
+          {
+            "path": "internal/mcp/listdatabases.go",
+            "mode": "100644",
+            "sha256": "eb328004cf50f6e442f7521d9bd7ce3805071981a255141878f2e1489e9772ed"
+          },
+          {
+            "path": "internal/mcp/server.go",
+            "mode": "100644",
+            "sha256": "4f23a95cc8965a7f33564f9267fface74756afa316a236e84d7558dc4f9596c5"
+          }
+        ],
+        "after": [
+          {
+            "path": "internal/mcp/find.go",
+            "mode": "100644",
+            "sha256": "0d710bd39a1da658412f2bffd7879c447a3c1e0ec64fdcf689486a321d08f675"
+          },
+          {
+            "path": "internal/mcp/listcollections.go",
+            "mode": "100644",
+            "sha256": "a4fb4f32bc176a46e49d56b211ba9935e4b14762530422dbeb0f614ee55419b1"
+          },
+          {
+            "path": "internal/mcp/listdatabases.go",
+            "mode": "100644",
+            "sha256": "af46f12ae65ecfb69f8ce804f3c03b194abd029f00fe6f7332800acc3a537544"
+          },
+          {
+            "path": "internal/mcp/server.go",
+            "mode": "100644",
+            "sha256": "383abf2f118e03ebe61746d2f483f385b37a19f8928cf1acf62ac6f683ea004b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ferretdb-mcp-closure",
+      "component": "ferretdb",
+      "purpose": "Native MCP SDK signature compatibility; listener activation is not authorized",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/go-closure/ferretdb-mcp-v1.patch",
+          "sha256": "be25b5038d88cdb4631cb452b74be5ce515576b9ebd8806c6feaf2ca5bc72ea1",
+          "zeroContext": true
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/ferretdb-libraries-20261011/source.tar.gz",
+            "sha256": "7f17d04d55e272365208291473045cbc3d8e460033a94b8085c373b22a57f5c1"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "internal/mcp/find.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/find.go"
+        },
+        {
+          "path": "internal/mcp/listcollections.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/listcollections.go"
+        },
+        {
+          "path": "internal/mcp/listdatabases.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/listdatabases.go"
+        },
+        {
+          "path": "internal/mcp/server.go",
+          "member": "FerretDB-0d5eb3343a50b800634cc08ace608bb6f3a3f74b/internal/mcp/server.go"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/ferretdb-libraries/build.sh",
+        "deployment/maintenance/go-closure/build.py"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "71775fdd5c6c3b26905a639b6456d7935f12eb21",
+        "baselineTree": "71775fdd5c6c3b26905a639b6456d7935f12eb21",
+        "candidateTree": "956961f418bdce95281ba3a0910ba95a9acaa364",
+        "before": [
+          {
+            "path": "internal/mcp/find.go",
+            "mode": "100644",
+            "sha256": "94856694c158f350cdf16f6cfe85afc92ddaf9cb83309519e98e0148dee1acc5"
+          },
+          {
+            "path": "internal/mcp/listcollections.go",
+            "mode": "100644",
+            "sha256": "1639d11ea407deaad19039c1deb118443a5f9d4af68efe3217d88d0e8fe65a18"
+          },
+          {
+            "path": "internal/mcp/listdatabases.go",
+            "mode": "100644",
+            "sha256": "eb328004cf50f6e442f7521d9bd7ce3805071981a255141878f2e1489e9772ed"
+          },
+          {
+            "path": "internal/mcp/server.go",
+            "mode": "100644",
+            "sha256": "4f23a95cc8965a7f33564f9267fface74756afa316a236e84d7558dc4f9596c5"
+          }
+        ],
+        "after": [
+          {
+            "path": "internal/mcp/find.go",
+            "mode": "100644",
+            "sha256": "0d710bd39a1da658412f2bffd7879c447a3c1e0ec64fdcf689486a321d08f675"
+          },
+          {
+            "path": "internal/mcp/listcollections.go",
+            "mode": "100644",
+            "sha256": "a4fb4f32bc176a46e49d56b211ba9935e4b14762530422dbeb0f614ee55419b1"
+          },
+          {
+            "path": "internal/mcp/listdatabases.go",
+            "mode": "100644",
+            "sha256": "af46f12ae65ecfb69f8ce804f3c03b194abd029f00fe6f7332800acc3a537544"
+          },
+          {
+            "path": "internal/mcp/server.go",
+            "mode": "100644",
+            "sha256": "383abf2f118e03ebe61746d2f483f385b37a19f8928cf1acf62ac6f683ea004b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cryptography-vendor-test",
+      "component": "shared-cryptography",
+      "purpose": "Test-only Debug compatibility in retained vendor verification-budget backport",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/host-cryptography-followup/vendor-test-compat.patch",
+          "sha256": "6b114f17e9a75302038dd51a177f5b6e428cb100d0652c010eb084fa798f1692",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/host-cryptography-followup-20261012/build/python-cryptography_43.0.0-3+deb13u1+utilibre1.dsc",
+            "sha256": "4d497a6a2d306e55c62089f92e227aaf771794864142280d4853de8a4f1198ab"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/host-cryptography-followup-20261012/build/python-cryptography_43.0.0.orig.tar.gz",
+            "sha256": "b88075ada2d51aa9f18283532c9f60e72170041bba88d7f37e49cbb10275299e"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/host-cryptography-followup-20261012/build/python-cryptography_43.0.0-3+deb13u1+utilibre1.debian.tar.xz",
+            "sha256": "bac5a7b1e8b27eaf529f5d6798df88da58ffb27255154a1fc8b7ae134919ddd1"
+          }
+        ],
+        "state": "already-patched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "src/rust/cryptography-x509-verification/src/lib.rs"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/host-cryptography-followup/README.md",
+        "deployment/maintenance/host-cryptography-followup/inner.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "089a210505d6bd9549199ce9b0703b758e1a4677",
+        "baselineTree": "e66f07849a8fff7bd14611e6b8abc4db7c633abb",
+        "candidateTree": "089a210505d6bd9549199ce9b0703b758e1a4677",
+        "before": [
+          {
+            "path": "src/rust/cryptography-x509-verification/src/lib.rs",
+            "mode": "100644",
+            "sha256": "a2959c30020acf684030b71257c16d06c551c6ed7ac2659038db8842e7aea505"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/rust/cryptography-x509-verification/src/lib.rs",
+            "mode": "100644",
+            "sha256": "f7181c51b1b5f49941cc0a1e78082e81d1acde5122256e1c2b864b948b304999"
+          }
+        ]
+      }
+    },
+    {
+      "id": "setuptools-archive-confinement",
+      "component": "shared-python-vendor",
+      "purpose": "Use native safe extraction filter for vendor jaraco context",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/host-python-vendor-followup/context.patch",
+          "sha256": "5d455e7eb770851f000a03f28a69a19366db615abea11bb0d006eb0c145234a8",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/host-python-vendor-followup-20261012/sources/setuptools_78.1.1-0.1.dsc",
+            "sha256": "d0425d9385c8ad1cd5635b222dd90e1964c03de4ed3b1484317e912f0aac7e39"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/host-python-vendor-followup-20261012/sources/setuptools_78.1.1.orig.tar.gz",
+            "sha256": "fcc17fd9cd898242f6b4adfaca46137a9edef687f43e6f78469692a5e70d851d"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/host-python-vendor-followup-20261012/sources/setuptools_78.1.1-0.1.debian.tar.xz",
+            "sha256": "cf74bf9817f5eba7bc9bfcfbdce16ec57ba89c38280e5004b97e7caa9e1c9361"
+          }
+        ],
+        "state": "unpatched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "setuptools/_vendor/jaraco/context.py"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/host-python-vendor-followup/inner.sh",
+        "deployment/maintenance/host-python-vendor-followup/check.py"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "801c456d92f0af3d40eb5fa6dd974487b96b5105",
+        "baselineTree": "801c456d92f0af3d40eb5fa6dd974487b96b5105",
+        "candidateTree": "3f5426dd9805b9bf0633bd0a63036b826beb743b",
+        "before": [
+          {
+            "path": "setuptools/_vendor/jaraco/context.py",
+            "mode": "100644",
+            "sha256": "444a0b2310e43b931f118a30b7f5a8ba9342468c414b9bfb617d8f6d6f2521cb"
+          }
+        ],
+        "after": [
+          {
+            "path": "setuptools/_vendor/jaraco/context.py",
+            "mode": "100644",
+            "sha256": "f2d16218183d1f9a982914c85730803b684f09ce5d87157f43e90ec12a8ebc35"
+          }
+        ]
+      }
+    },
+    {
+      "id": "grist-image-size-api",
+      "component": "grist",
+      "purpose": "Attachment dimension API compatibility with image-size 2.0.4",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/js-closure/grist-image-size.patch",
+          "sha256": "cd2bfda8c8b98af8587c4c80e31e6cf6fba8c9bd868293abe816846aa3462a02",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "git",
+        "repository": "/opt/utilibre/evaluation-src/grist-20261011",
+        "revision": "6dfae2fa33af6ef057b5de676afc85e6f3026fc6",
+        "origin": "https://github.com/gristlabs/grist-core.git"
+      },
+      "files": [
+        {
+          "path": "app/server/lib/ActiveDoc.ts"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/js-closure/specs.mjs",
+        "deployment/maintenance/js-closure/build.mjs",
+        "deployment/maintenance/js-closure/library.cjs",
+        "deployment/maintenance/closure-review/README.md"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "status": "reviewed-source-companion",
+      "supersedesPatchSha256": "3f85497a5829a6b402afe413e18c4c7864db42d911b52171708df0e26b884673",
+      "reviewFinding": "Explicit source-companion correction on 14 October: retain the existing two API changes, correct indentation against the same pinned commit, and add exact context. Compile comparison must match the two already-reviewed compiled adapter substitutions. No fuzzy fallback or runtime deployment permission.",
+      "sourceCheck": {
+        "adapter": "deployment/maintenance/js-closure/check-source-companion.mjs",
+        "sha256": "3a678837ad173925be75d81acc828dcc9369ad63526048e894996645edaef838",
+        "compiler": "TypeScript 6.0.3, portal/node_modules/typescript/lib/typescript.js",
+        "compilerSha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+      },
+      "expected": {
+        "inputTree": "e1072d9d88c4b69da39aacda7a5a88d83b1cee7f",
+        "baselineTree": "e1072d9d88c4b69da39aacda7a5a88d83b1cee7f",
+        "candidateTree": "2626461139eb4de725dcd154057ea46f442f030b",
+        "before": [{"path": "app/server/lib/ActiveDoc.ts", "mode": "100644", "sha256": "f0e9d0809d8f4eb626d39323a9e0dd6f5f9e9824237a7d552e236b833f973177"}],
+        "after": [{"path": "app/server/lib/ActiveDoc.ts", "mode": "100644", "sha256": "9d605d6ca9eeb87a42aa7b15c224df15f4e655a2e1e0a7fc11bfe0fb113646ec"}]
+      }
+    },
+    {
+      "id": "spliit-no-remote-flags",
+      "component": "spliit",
+      "purpose": "Remove decorative third-party flags while retaining currency names and codes",
+      "category": "privacy",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/language-final/app-leaves/spliit-no-flags.patch",
+          "sha256": "ebcedb605df0342e18c7b9e5b615a640a5651d8c9ef2b218e20264a0a3470a78",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "git",
+        "repository": "/opt/utilibre/community-src/spliit-1.29.0",
+        "revision": "d3b1e1e6787ffe13c6dfe0b6a2fcfc403d81686a",
+        "origin": "https://github.com/spliit-app/spliit.git"
+      },
+      "files": [
+        {
+          "path": "src/components/currency-selector.tsx"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/language-final/app-leaves/README.md",
+        "deployment/maintenance/language-final/app-leaves/spliit-privacy.cjs"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "fea58a27140381f6750fb9cc8edf3d7251d47cd6",
+        "baselineTree": "fea58a27140381f6750fb9cc8edf3d7251d47cd6",
+        "candidateTree": "bd01b0a7b03ee326e0a54d0eebbdddf76a98b1cb",
+        "before": [
+          {
+            "path": "src/components/currency-selector.tsx",
+            "mode": "100644",
+            "sha256": "4272e220dcd11b51fadcf95ce8b823940174eb65cfc0c1e3b44a881f7693b3e0"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/components/currency-selector.tsx",
+            "mode": "100644",
+            "sha256": "dd3ce437fd0e02d374130372a462b6c2180da89c661f281940c224a77a12ebad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bookworm-mount-target-pinning",
+      "component": "shared-util-linux",
+      "purpose": "Preserve restricted target file-descriptor pinning on Bookworm",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/mount-acl-final/legacy-target-pinning.patch",
+          "sha256": "45d2b7ba1de8747b07b1d8c1926db572e4a2baf9a76c9a3d01551c86695baed5",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/mount-acl-final-20261012/sources/util-linux_2.38.1-5+deb12u3.dsc",
+            "sha256": "0fe5fcd2b83d0465e32ca5cb9d8319e9b6fbf14c9a69abfd7ea905e45fa90b67"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/mount-acl-final-20261012/sources/util-linux_2.38.1.orig.tar.xz",
+            "sha256": "60492a19b44e6cf9a3ddff68325b333b8b52b6c59ce3ebd6a0ecaa4c5117e84f"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/mount-acl-final-20261012/sources/util-linux_2.38.1-5+deb12u3.debian.tar.xz",
+            "sha256": "d46b85313f536fc4831a69ba3fa2c8160450b5b26c7c5dfafce4f078fe4f205c"
+          }
+        ],
+        "state": "unpatched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "include/fileutils.h"
+        },
+        {
+          "path": "lib/fileutils.c"
+        },
+        {
+          "path": "libmount/src/context.c"
+        },
+        {
+          "path": "libmount/src/context_mount.c"
+        },
+        {
+          "path": "libmount/src/mountP.h"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/mount-acl-final/README.md",
+        "deployment/maintenance/mount-acl-final/build.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "2e02ca9421531d6e7897dd6e861f7dca172cfbfa",
+        "baselineTree": "2e02ca9421531d6e7897dd6e861f7dca172cfbfa",
+        "candidateTree": "e6d85aa1750cc4233241b5c40a01c6697b1bdd42",
+        "before": [
+          {
+            "path": "include/fileutils.h",
+            "mode": "100644",
+            "sha256": "9b224622ed3ad53c33fcf8ea307b34d960923d80654b707964cf05ec5391b612"
+          },
+          {
+            "path": "lib/fileutils.c",
+            "mode": "100644",
+            "sha256": "da2df41aac00d8f8d955a42d18eb97aed94fb6387142c6f324079013bb69bfcb"
+          },
+          {
+            "path": "libmount/src/context.c",
+            "mode": "100644",
+            "sha256": "b4bd89b9bdb8e52e8bd9ca79c00139f703fb646256866cc19527bda09d09b4f0"
+          },
+          {
+            "path": "libmount/src/context_mount.c",
+            "mode": "100644",
+            "sha256": "09ded04a551e96ae05faca35bf9d56c995ecd7a77efc76f7d785ba6d358862dc"
+          },
+          {
+            "path": "libmount/src/mountP.h",
+            "mode": "100644",
+            "sha256": "e15cb24d66ab48855d1659b0fd9806fafb81e88b7dbe498153009d3d1b5b8525"
+          }
+        ],
+        "after": [
+          {
+            "path": "include/fileutils.h",
+            "mode": "100644",
+            "sha256": "86cd12853adf2b18a575c93fcf7596f6846867fea69dafa0fe61d939cb333075"
+          },
+          {
+            "path": "lib/fileutils.c",
+            "mode": "100644",
+            "sha256": "e1f6b3326f44f9a465eb54fe06fb0cc369df2732dc0c9aff1fa46a6caeaccfa2"
+          },
+          {
+            "path": "libmount/src/context.c",
+            "mode": "100644",
+            "sha256": "390463047eb65c5500b2cc77d46d17c5c027a36051c842f840c5f6f5418a501e"
+          },
+          {
+            "path": "libmount/src/context_mount.c",
+            "mode": "100644",
+            "sha256": "b1e1c51705f3089cc82c7730add3c3bb391d93988b891de236a6e9f700412a46"
+          },
+          {
+            "path": "libmount/src/mountP.h",
+            "mode": "100644",
+            "sha256": "f1b44b7495ad139f397b0a5cb57cddab635c725bec3978f43bcee5f80c765ccb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ubuntu-mount-target-pinning",
+      "component": "shared-util-linux",
+      "purpose": "Preserve restricted target file-descriptor pinning on Ubuntu",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/mount-acl-final/ubuntu-target-pinning.patch",
+          "sha256": "c1496fca30a1358182f9197b9684fda103287d13c4997f0cda8176c695a4e5c8",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/mount-acl-final-20261012/ubuntu-input/util-linux_2.39.3-9ubuntu6.6.dsc",
+            "sha256": "b30cb22e05473810a48e14db8b5ea7786bb38aed7617dc89ad4f81cd7c6c3397"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/mount-acl-final-20261012/ubuntu-input/util-linux_2.39.3.orig.tar.xz",
+            "sha256": "7b6605e48d1a49f43cc4b4cfc59f313d0dd5402fa40b96810bd572e167dfed0f"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/mount-acl-final-20261012/ubuntu-input/util-linux_2.39.3-9ubuntu6.6.debian.tar.xz",
+            "sha256": "d63476e26c149179ae8a19f4c701e27cf9235c3df2482714d369211683824e37"
+          }
+        ],
+        "state": "unpatched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "include/fileutils.h"
+        },
+        {
+          "path": "lib/fileutils.c"
+        },
+        {
+          "path": "libmount/src/context_mount.c"
+        },
+        {
+          "path": "libmount/src/hook_mount_legacy.c"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/mount-acl-final/README.md",
+        "deployment/maintenance/mount-acl-final/ubuntu-build.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "f4d403acce25c81d967a2d4848eb5e68beddc492",
+        "baselineTree": "f4d403acce25c81d967a2d4848eb5e68beddc492",
+        "candidateTree": "7ba3ea44bf56a0ca3957d99214a82f07049c392f",
+        "before": [
+          {
+            "path": "include/fileutils.h",
+            "mode": "100644",
+            "sha256": "97ebc1ceca6d1631c9001bb6e74ed56649169bf78eedca90fd834c57db911b82"
+          },
+          {
+            "path": "lib/fileutils.c",
+            "mode": "100644",
+            "sha256": "349e74a2c1483b632c530c93598396a10c0495dfd7975eb9ec7916c4bcde1ff1"
+          },
+          {
+            "path": "libmount/src/context_mount.c",
+            "mode": "100644",
+            "sha256": "712a41c74b0d553a890fc38fe03a0501d29733bf730932d1b21766f5803f88ea"
+          },
+          {
+            "path": "libmount/src/hook_mount_legacy.c",
+            "mode": "100644",
+            "sha256": "97a4a73507bf22c949ebfec770568dc0a6df7ca4b1524d923f07199147c61d2c"
+          }
+        ],
+        "after": [
+          {
+            "path": "include/fileutils.h",
+            "mode": "100644",
+            "sha256": "3a5a36eeaf7966bf030fd61ee864ee74f0d26ad215effb07a9673d4826c20843"
+          },
+          {
+            "path": "lib/fileutils.c",
+            "mode": "100644",
+            "sha256": "c7a281f32cea7d8748287146458b52eedda95a1dda4c077230e72f866c6df475"
+          },
+          {
+            "path": "libmount/src/context_mount.c",
+            "mode": "100644",
+            "sha256": "ab6e1bf6e619d8be0248950e226ed857ebc7bcead84fcdcb0d2f945ab055c211"
+          },
+          {
+            "path": "libmount/src/hook_mount_legacy.c",
+            "mode": "100644",
+            "sha256": "a870122393eaaef9dadcf74ebced04018aa3b056ea517a810d14747d3598e754"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python311-expat-entropy",
+      "component": "shared-python",
+      "purpose": "Retain vendor ABI and 128-bit Expat hash entropy backport",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/python-bookworm-followup/entropy.patch",
+          "sha256": "eaf8c816267fef32aae9b8eeb649885475f7e260a44f9a873f867ab125fa4fd7",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "dsc",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/python-bookworm-followup-20261012/sources/python3.11_3.11.2-6+deb12u9.dsc",
+            "sha256": "49c0d6e1f0d3aeef542de2e908da11bcbcb9343654fb70b51fe4f80865c9dc92"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/python-bookworm-followup-20261012/sources/python3.11_3.11.2.orig.tar.gz",
+            "sha256": "2411c74bda5bbcfcddaf4531f66d1adc73f247f529aee981b029513aefdbf849"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/python-bookworm-followup-20261012/sources/python3.11_3.11.2-6+deb12u9.debian.tar.xz",
+            "sha256": "c40df926f2856785028b4a40478e90382b84e2c7b2d22e3b8e49e79377586627"
+          }
+        ],
+        "state": "unpatched",
+        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+      },
+      "files": [
+        {
+          "path": "Include/pyexpat.h"
+        },
+        {
+          "path": "Include/pyhash.h"
+        },
+        {
+          "path": "Modules/_elementtree.c"
+        },
+        {
+          "path": "Modules/pyexpat.c"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/python-bookworm-followup/inner.sh"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "4e32e2d2f8a02c212f9cf4c255ef569af68644d6",
+        "baselineTree": "4e32e2d2f8a02c212f9cf4c255ef569af68644d6",
+        "candidateTree": "a265627652dbc1a55e6ff0c56e8ca5eba804b0df",
+        "before": [
+          {
+            "path": "Include/pyexpat.h",
+            "mode": "100644",
+            "sha256": "4bde05b3b7d6dbff5b7565b71ef59a4ce1e796a549d28edb4c75a5cabd00fe96"
+          },
+          {
+            "path": "Include/pyhash.h",
+            "mode": "100644",
+            "sha256": "a6ea755ff42ec955feaf49b1d234a5c2935899309ea59925d1d30f3e62fed67d"
+          },
+          {
+            "path": "Modules/_elementtree.c",
+            "mode": "100644",
+            "sha256": "2e39cbbab06ddc555b5acc9858df1fdf27fbb5dd7196fdcc1f878a2c8e86a858"
+          },
+          {
+            "path": "Modules/pyexpat.c",
+            "mode": "100644",
+            "sha256": "a8d1366ebff371b9ab2b7b98ef0a34208068f0cfc148e87f6c08b7135329d3af"
+          }
+        ],
+        "after": [
+          {
+            "path": "Include/pyexpat.h",
+            "mode": "100644",
+            "sha256": "6e861776b5300a002c250ff07e1f79b17f553b326d46735580ff9b12a81c1481"
+          },
+          {
+            "path": "Include/pyhash.h",
+            "mode": "100644",
+            "sha256": "a6bfc2bdb7d20abd9ee39d1a4ded6308632bf5d7534683d4032e4b7de2d8b355"
+          },
+          {
+            "path": "Modules/_elementtree.c",
+            "mode": "100644",
+            "sha256": "aed8cdece6197c88e18bd0411a3b1714afd2b3318744ea1ce4e42d22f4bfb91f"
+          },
+          {
+            "path": "Modules/pyexpat.c",
+            "mode": "100644",
+            "sha256": "135c2fe3136d39b01a68f68fc3351dcd337365b78ad953e1c95ba5c0dbb26c8e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flask-session-vary",
+      "component": "simplelogin",
+      "purpose": "Vary Cookie for accessed and cleared sessions; restricted service remains restricted",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/python-closure/CVE-2023-30861.patch",
+          "sha256": "eba16dde90bc7c179018921968fddea9147305b93c09326db120cf321379464e",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/tmp/utilibre-repair-inputs.Tg8eUF/Flask-1.1.2.tar.gz",
+            "sha256": "4efa1ae2d7c9865af48986de8aeb8504bf32c7f3d6fdc9353d34b21f4b127060",
+            "origin": "https://files.pythonhosted.org/packages/4e/0b/cb02268c90e67545a0e3a37ea1ca3d45de3aca43ceb7dbf1712fb5127d5d/Flask-1.1.2.tar.gz"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "src/flask/sessions.py",
+          "member": "Flask-1.1.2/src/flask/sessions.py"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/python-closure/prepare.py",
+        "deployment/maintenance/python-closure/check-backports.py"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "61b1210a3c43b107bd63133b01c59670c5e71291",
+        "baselineTree": "61b1210a3c43b107bd63133b01c59670c5e71291",
+        "candidateTree": "5e00439f5a2f2f0c7b07c101c0143848bc37dd96",
+        "before": [
+          {
+            "path": "src/flask/sessions.py",
+            "mode": "100644",
+            "sha256": "1b42ac124aff8b52c6ff0388370152396dedb3b5dbbf86cd80464a73b4d19687"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/flask/sessions.py",
+            "mode": "100644",
+            "sha256": "db3e92cccea6b43056c6a1a8c4ac8dd94231046a0d4486f277717a15ff9a4829"
+          }
+        ]
+      }
+    },
+    {
+      "id": "werkzeug-native-backports",
+      "component": "simplelogin",
+      "purpose": "Cookie, multipart and debugger-host protections in exact legacy framework",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/python-closure/don-t-strip-leading-when-parsing-cookie.patch",
+          "sha256": "6874fc7b40bf01d1331fe04e7b0f7628dc8c5e6ce710216a8f949f4e56fb4a49",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/python-closure/limit-the-maximum-number-of-multipart-form-parts.patch",
+          "sha256": "d61908babe92a958ecfdbbc98ba2eabbcadd8072051e036c7c20076e11380ee5",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/python-closure/CVE-2024-34069-1.patch",
+          "sha256": "af4939cdaa55d6b8e66aaf4939fa97bba0ac24482d3b915bc0b352f1703ee628",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/python-closure/CVE-2024-34069-2.patch",
+          "sha256": "4aff12ad9a90dff43c769d1d23094e675c069df6c335e6fc5d3df06bd7ed2a1f",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/tmp/utilibre-repair-inputs.Tg8eUF/Werkzeug-1.0.1.tar.gz",
+            "sha256": "6c80b1e5ad3665290ea39320b91e1be1e0d5f60652b964a3070216de83d2e47c",
+            "origin": "https://files.pythonhosted.org/packages/10/27/a33329150147594eff0ea4c33c2036c0eadd933141055be0ff911f7f8d04/Werkzeug-1.0.1.tar.gz"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "src/werkzeug/_internal.py",
+          "member": "Werkzeug-1.0.1/src/werkzeug/_internal.py"
+        },
+        {
+          "path": "src/werkzeug/debug/__init__.py",
+          "member": "Werkzeug-1.0.1/src/werkzeug/debug/__init__.py"
+        },
+        {
+          "path": "src/werkzeug/debug/shared/debugger.js",
+          "member": "Werkzeug-1.0.1/src/werkzeug/debug/shared/debugger.js"
+        },
+        {
+          "path": "src/werkzeug/formparser.py",
+          "member": "Werkzeug-1.0.1/src/werkzeug/formparser.py"
+        },
+        {
+          "path": "src/werkzeug/serving.py",
+          "member": "Werkzeug-1.0.1/src/werkzeug/serving.py"
+        },
+        {
+          "path": "src/werkzeug/wrappers/base_request.py",
+          "member": "Werkzeug-1.0.1/src/werkzeug/wrappers/base_request.py"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/python-closure/prepare.py",
+        "deployment/maintenance/python-closure/check-backports.py"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "patchEngine": "gnu-patch",
+      "expected": {
+        "inputTree": "e6f09e948b70a3b2050f9bc5a61a091bd5749a45",
+        "baselineTree": "e6f09e948b70a3b2050f9bc5a61a091bd5749a45",
+        "candidateTree": "afa6fabe278ccb1f3c2fb288b64aa703292c2c27",
+        "before": [
+          {
+            "path": "src/werkzeug/_internal.py",
+            "mode": "100644",
+            "sha256": "77fe00aa17b24ba7473158b075cd1dac5ae3b3aed9cd3e848f68167fe67e232b"
+          },
+          {
+            "path": "src/werkzeug/debug/__init__.py",
+            "mode": "100644",
+            "sha256": "dd1b5431ce58f616322b5d6e80796d82443d0edf95891f78e55cbf5f9355ef35"
+          },
+          {
+            "path": "src/werkzeug/debug/shared/debugger.js",
+            "mode": "100644",
+            "sha256": "ace86a64c45fa599e7bbafd70869fac0c58f86d7f044073264a92c748c4f25ab"
+          },
+          {
+            "path": "src/werkzeug/formparser.py",
+            "mode": "100644",
+            "sha256": "4ada348d989df629bd65521fe7abe29427725fe6ab2b7df049fb6462c2c29f3a"
+          },
+          {
+            "path": "src/werkzeug/serving.py",
+            "mode": "100644",
+            "sha256": "62f4eabeeac0f8c9e3f2692a45eda405d56bd9aa7889b0aad41c908ce03a835c"
+          },
+          {
+            "path": "src/werkzeug/wrappers/base_request.py",
+            "mode": "100644",
+            "sha256": "e13b8694a59e290765ab8794f7884961c5d27d6a3c464ec24b511fe6527764cd"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/werkzeug/_internal.py",
+            "mode": "100644",
+            "sha256": "b2452cda5488a72d753c8bc5e0ac38890ac0a8a2e72824cc2feaaca73ffb716d"
+          },
+          {
+            "path": "src/werkzeug/debug/__init__.py",
+            "mode": "100644",
+            "sha256": "24488cd4d15ccfdc96a9454a5f4f2dd91065d2399fe6fadd26acc1cf1874e23e"
+          },
+          {
+            "path": "src/werkzeug/debug/shared/debugger.js",
+            "mode": "100644",
+            "sha256": "08423fa28044964820acc87adb5d6e310cf50f2aebd2f72169326f0496acda4d"
+          },
+          {
+            "path": "src/werkzeug/formparser.py",
+            "mode": "100644",
+            "sha256": "a62d3d3e6b444869224904794cd856158b722c448a5adb0b2fbb74898ca7f076"
+          },
+          {
+            "path": "src/werkzeug/serving.py",
+            "mode": "100644",
+            "sha256": "d0a3616e317ae452a5ea520725beed43833b6383982907054b5de7dbd31023d2"
+          },
+          {
+            "path": "src/werkzeug/wrappers/base_request.py",
+            "mode": "100644",
+            "sha256": "baf45accf23d4469c221200fbe8325a513fd0ee7f3be07e5dce8780ffa4a04d9"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wallabag-otphp10",
+      "component": "wallabag",
+      "purpose": "Native OTP parameter validation and supported provisioning behavior",
+      "category": "security",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/pack/wallabag/otphp-10-security.patch",
+          "sha256": "5c653b4a341f44344adf18171ebe8341ae627c636b4fb298ff72d3c5af5583fc",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "git",
+        "repository": "/opt/utilibre/src/otphp-v10-review",
+        "revision": "9784d9f7c790eed26e102d6c78f12c754036c366",
+        "origin": "https://github.com/Spomky-Labs/otphp.git"
+      },
+      "files": [
+        {
+          "path": "src/Factory.php"
+        },
+        {
+          "path": "src/ParameterTrait.php"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/pack/wallabag/apply-otphp-backport.mjs",
+        "deployment/pack/wallabag/check-otphp.php"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Exact changed-source files; not a complete build or live deployment",
+      "rollback": "Source reversal only; does not reverse persistent data or package migrations",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Existing native procedure is linked; historical claims are not new test passes",
+      "expected": {
+        "inputTree": "6be8cc150aed732404bca81c8d6d85716573107a",
+        "baselineTree": "6be8cc150aed732404bca81c8d6d85716573107a",
+        "candidateTree": "38fb167420e573400aec2aa294b26f113e9f52cc",
+        "before": [
+          {
+            "path": "src/Factory.php",
+            "mode": "100644",
+            "sha256": "31728539521a7cec96f76d52c9f83f07c13955542e87a0c2d74c7e2e8985c348"
+          },
+          {
+            "path": "src/ParameterTrait.php",
+            "mode": "100644",
+            "sha256": "3a071b2dedb0578440628ebbf25c5b28d22e3c9c5d39181b41304c05230f909d"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/Factory.php",
+            "mode": "100644",
+            "sha256": "404ea47d4c2ca60ae2c728a1cbed5faccc99d035684a51872b31caa041cd77e3"
+          },
+          {
+            "path": "src/ParameterTrait.php",
+            "mode": "100644",
+            "sha256": "0a4884236f433f20b0f176c57a3c92874f0628d3effbbfce2ade54942f7f5484"
+          }
+        ]
+      }
+    }
+  ],
+  "dispositions": [
+    {
+      "patch": "deployment/expanded/whisper-hardening-candidate.patch",
+      "sha256": "91772b542e9e1935ebf07e09693d6347312dacc783019b8f9469aa558099a67d",
+      "status": "superseded-private-candidate",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Explicitly superseded private dependency experiment, not a deployed desired-state correction. Preserve for comparison; do not replay onto current Whisper.",
+      "reviewBasis": [
+        "docs/service-pack.md",
+        "deployment/source-patches.json"
+      ]
+    }
+  ]
+}

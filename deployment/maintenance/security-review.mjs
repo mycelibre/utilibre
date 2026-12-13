@@ -9,6 +9,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {collectSandboxSources,denoLockPath} from './sandbox-inventory/collect.mjs';
 import {sourceScanStatus} from './sandbox-inventory/source-scan-status.mjs';
+import {scanRunningKernel} from './running-kernel.mjs';
 const exec=promisify(execFile), root=fileURLToPath(new URL('../../',import.meta.url));
 const directory='/var/lib/utilibre-maintenance', cache='/var/cache/utilibre-security';
 const binary='/opt/utilibre/maintenance/bin/trivy';
@@ -27,6 +28,8 @@ export function failureSummary(stage,preflight){
 // Ask Docker only for inventory fields; never load live credentials/mounts into
 // a large child-process buffer or an exception's captured stdout.
 export const inventoryFormat='{"Name":{{json .Name}},"Image":{{json .Image}},"Config":{"Image":{{json .Config.Image}}}}';
+const productionNamePattern = '^/(utilibre-|public-utility-)';
+const productionName = new RegExp(productionNamePattern);
 export function scannerManifestName(file){
  const name=path.basename(file);
  if(/^(auth|linkding)-python-requirements\.txt$/.test(name))return 'requirements.txt';
@@ -64,7 +67,7 @@ export function imageScanStatus(result){return result.packages>0&&result.os?.inv
 export function imageInventory(rows){
  const map=new Map();
  for(const row of rows){
-  if(!/^\/(?:utilibre-|public-utility-)/.test(row.Name))continue;
+  if(!productionName.test(row.Name))continue;
   if(!/^sha256:[a-f0-9]{64}$/.test(row.Image))throw Error('Invalid image identifier');
   const item=map.get(row.Image)||{id:row.Image,containers:[],references:[]};
   item.containers.push(row.Name.slice(1));
@@ -103,11 +106,12 @@ export async function run({refreshDatabase=true}={}){
   report.database={updatedAt:metadata.UpdatedAt,downloadedAt:metadata.DownloadedAt,refreshRequested:refreshDatabase};
   if(!Number.isFinite(Date.parse(metadata.UpdatedAt))||Date.now()-Date.parse(metadata.UpdatedAt)>48*3600000)throw Error('Vulnerability database is stale');
   stage='runtime-inventory';
-  const ids=(await command('docker',['ps','-q'])).trim().split(/\s+/).filter(Boolean);
-  if(!ids.length)throw Error('No running containers');
+  const ids=(await command('docker',['ps','-q','--no-trunc','--filter','name='+productionNamePattern])).trim().split(/\s+/).filter(Boolean);
+  if(!ids.length)throw Error('No running production containers');
   const rows=(await command('docker',['inspect','--format',inventoryFormat,...ids])).trim().split('\n').map(line=>JSON.parse(line));
   const inventory=imageInventory(rows);
   report.expectedImages=inventory.length;report.containers=inventory.reduce((n,i)=>n+i.containers.length,0);
+  if(report.containers!==ids.length)throw Error('Production container inventory changed during inspection');
   scratch=await mkdtemp(directory+'/security-scratch-');
   const flags=['--disable-telemetry','--cache-dir',cache,'--scanners','vuln','--offline-scan','--skip-db-update','--skip-java-db-update','--parallel','1','--timeout','8m','--no-progress','--list-all-pkgs','--format','json'];
   async function scan(kind,target,extra=[]){
@@ -136,6 +140,13 @@ export async function run({refreshDatabase=true}={}){
   await copyFile('/etc/os-release',osRoot+'/etc/os-release');await copyFile('/etc/debian_version',osRoot+'/etc/debian_version');await copyFile('/var/lib/dpkg/status',osRoot+'/var/lib/dpkg/status');
   report.host={status:'checked',...await scan('rootfs',osRoot,['--pkg-types','os'])};
   if(!report.host.packages)throw Error('Host package inventory was empty');
+  stage='running-kernel-scan';
+  // Keep this evidence after scratch cleanup. Signed Debian kernel packages
+  // require Built-Using source attribution, independent of newer headers.
+  await mkdir(directory+'/kernel-scans',{recursive:true,mode:0o700});
+  const kernelEvidence=await mkdtemp(directory+'/kernel-scans/scan-');
+  try{report.sources.push({...await scanRunningKernel({command,binary,cache,directory:kernelEvidence,summarize}),evidenceDirectory:kernelEvidence});}
+  catch{report.sources.push({name:'host-running-kernel',scope:'host-running-kernel',status:'failed',evidenceDirectory:kernelEvidence,note:'Running kernel coverage failed; installed headers do not provide security clearance.'});}
   // Only named maintenance executables: never walk live data or secret paths.
   stage='host-tool-scan';
   const hostTools=JSON.parse(await readFile(new URL('./host-tools/runtime-artifacts.json',import.meta.url),'utf8'));

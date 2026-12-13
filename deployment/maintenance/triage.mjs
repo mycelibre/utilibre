@@ -1,5 +1,6 @@
 // Operator-only review records. No wildcard/indefinite suppression or auto-approval.
-import {readFile,writeFile,rename,open,rm,stat} from 'node:fs/promises';
+import {readFile,open,rm,stat} from 'node:fs/promises';
+import {replaceDecisions} from './decision-ledger.mjs';
 import {pathToFileURL} from 'node:url';
 const directory='/var/lib/utilibre-maintenance';
 export function validateDecision(value,now=Date.now()){
@@ -7,7 +8,7 @@ export function validateDecision(value,now=Date.now()){
  if(typeof value.reason!=='string'||value.reason.trim().length<20||value.reason.length>1200)throw Error('An evidence-backed reason (20–1200 characters) is required');
  const expiry=Date.parse(value.expiresAt);
  if(!Number.isFinite(expiry)||expiry<=now||expiry>now+30*86400000)throw Error('Review expiry must be in the next 30 days');
- if(value.condition!==undefined&&(!value.condition||Object.keys(value.condition).sort().join(',')!=='kind,sha256'||value.condition.kind!=='superseded-go-v1'||!/^[a-f0-9]{64}$/.test(value.condition.sha256)))throw Error('Unsupported or malformed review condition');
+ if(value.condition!==undefined&&(!value.condition||Object.keys(value.condition).sort().join(',')!=='kind,sha256'||!['superseded-go-v1','shadow-runtime-v1'].includes(value.condition.kind)||!/^[a-f0-9]{64}$/.test(value.condition.sha256)))throw Error('Unsupported or malformed review condition');
  return {key:value.key,status:value.status,reason:value.reason.trim(),expiresAt:new Date(expiry).toISOString(),reviewedAt:new Date(now).toISOString(),...(value.condition?{condition:{...value.condition}}:{})};
 }
 // Operator-reviewed exact decisions only. Validate the entire set before any
@@ -59,9 +60,7 @@ export async function run(args=process.argv.slice(2)){
  const accepted=batch?validateBatch(value,queue):[validateDecision(value)];
  if(accepted.some(d=>!queue.items.some(x=>x.key===d.key)))throw Error('Finding is not in the current queue');
  if(batch){const scan=JSON.parse(await readFile(directory+'/security.json','utf8'));if(scan.status!=='checked'||scan.completedAt!==value.scanDate)throw Error('Scan changed; review batch again');}
- let decisions=[];try{decisions=JSON.parse(await readFile(directory+'/security-decisions.json','utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
- const keys=new Set(accepted.map(d=>d.key));decisions=decisions.filter(x=>!keys.has(x.key));decisions.push(...accepted);
- await writeFile(directory+'/security-decisions.json.tmp',JSON.stringify(decisions,null,2)+'\n',{mode:0o600});await rename(directory+'/security-decisions.json.tmp',directory+'/security-decisions.json');
+ await replaceDecisions(directory+'/security-decisions.json',accepted);
  const {run:buildQueue}=await import('./build-queue.mjs');await buildQueue();
  console.log(batch?`${accepted.length} exact reviewed decisions recorded; expire automatically. Raw scan remains unchanged.`:'Exact finding review recorded; expires automatically. Raw scan remains unchanged.');
  }finally{await lock.close();await rm(directory+'/triage-write.lock');}

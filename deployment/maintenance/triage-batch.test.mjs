@@ -11,8 +11,10 @@ test('incomplete or historical observations cannot qualify',()=>{assert.throws((
 test('CLI rejects the whole invalid batch, then records valid reviews once without altering scan',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'utilibre-triage-batch-'));
  try{
-  for(const file of ['triage.mjs','build-queue.mjs']){const text=await readFile(new URL(file,import.meta.url),'utf8');await writeFile(join(dir,file),text.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));}
-  const scan={date,completedAt:date,status:'checked',host:{status:'checked',findings:['one','two'].map(id=>({id,package:'fixture',installed:'1',severity:'HIGH'}))},images:[],sources:[]};
+  for(const file of ['triage.mjs','build-queue.mjs','decision-ledger.mjs']){const text=await readFile(new URL(file,import.meta.url),'utf8');await writeFile(join(dir,file),text.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));}
+  const kernelIdentity='a'.repeat(64);
+  await writeFile(join(dir,'running-kernel.mjs'),`export async function collectRunningKernel(){return {sha256:${JSON.stringify(kernelIdentity)}};}`);
+  const scan={date,completedAt:date,status:'checked',host:{status:'checked',findings:['one','two'].map(id=>({id,package:'fixture',installed:'1',severity:'HIGH'}))},images:[],sources:[{name:'host-running-kernel',scope:'host-running-kernel',status:'checked',sha256:kernelIdentity,findings:[]}]};
   const q=findingsQueue(scan),original=JSON.stringify(q),raw=JSON.stringify(scan);await writeFile(join(dir,'security.json'),raw);await writeFile(join(dir,'security-queue.json'),original);await writeFile(join(dir,'security-decisions.json'),'[]');
   const good={schemaVersion:1,scanDate:date,decisions:q.items.map(i=>({...one,key:i.key}))},file=join(dir,'batch.json');
   await writeFile(file,JSON.stringify({...good,decisions:[good.decisions[0],{...good.decisions[1],key:'*'}]}));

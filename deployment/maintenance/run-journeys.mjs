@@ -12,6 +12,8 @@ export const checks=[
  ['qr-export-offline-mobile','deployment/community/check-qr-offline.mjs',150],
  ['pairdrop-direct','deployment/community/check-pairdrop.mjs',180],
  ['poll-create-vote-export-delete','deployment/community/check-pollaris.mjs',180],
+ ['microstudio-projects-panel','deployment/maintenance/check-release-editors.mjs',55,'microstudio'],
+ ['vector-draw-export','deployment/maintenance/check-release-editors.mjs',100,'graphite'],
 ];
 export async function run(){
  const directory='/var/lib/utilibre-maintenance',output=directory+'/journeys';

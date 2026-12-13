@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 assert.equal(require('/app/package.json').version, '2.5.6');
 assert.equal(process.version, 'v22.23.2');
 assert.equal(require('/app/node_modules/qs/package.json').version, '6.16.0');
-assert.equal(require('/usr/local/lib/node_modules/npm/node_modules/tar/package.json').version, '7.5.21');
+assert.equal(require('/app/node_modules/tar/package.json').version, '8.0.2');
 for (const [name, version] of [['express','4.22.3'], ['body-parser','1.20.8'], ['engine.io','6.6.10'], ['proxy-addr','2.0.8']]) {
   assert.equal(require('/app/node_modules/' + name + '/package.json').version, version);
 }

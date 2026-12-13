@@ -2,7 +2,9 @@
 import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {readDecisions} from './decision-ledger.mjs';
 import {applyDecisions} from './triage.mjs';
+import {collectRunningKernel} from './running-kernel.mjs';
 const directory='/var/lib/utilibre-maintenance';
 // Counts describe scanner occurrences, not unique vulnerabilities or exploits.
 // Keep unresolved/revalidation work separate from retained raw observations.
@@ -36,6 +38,14 @@ export function retainUnrechecked(queue,report,previous){
  const seen=new Set(queue.items.map(x=>x.key));
  return [...queue.items,...(previous.items||[]).filter(x=>!seen.has(x.key)&&!recheckedTarget(x,report)).map(x=>({...x,status:'not-rechecked'}))];
 }
+export function kernelCoverageReport(report,currentIdentity){
+ const kernel=(report.sources||[]).find(x=>x.scope==='host-running-kernel');
+ if(currentIdentity&&kernel?.status==='checked'&&kernel.sha256===currentIdentity)return report;
+ // Do not edit the immutable scan or let old boot-bound decisions clear a new
+ // boot. Preserve previous kernel findings as not-rechecked until rescanned.
+ return {...report,status:'incomplete',sources:[...(report.sources||[]).filter(x=>x.scope!=='host-running-kernel'),
+  {name:'host-running-kernel',scope:'host-running-kernel',status:'failed',note:'Running kernel is missing, changed or unverified; a fresh kernel scan is required.'}]};
+}
 export function findingsQueue(report,previous={items:[]},now=new Date().toISOString()){
  const old=new Map((previous.items||[]).map(x=>[x.key,x]));const found=new Map();
  const continuity=new Map();
@@ -61,18 +71,40 @@ export function findingsQueue(report,previous={items:[]},now=new Date().toISOStr
 }
 export async function run(){
  await mkdir(directory,{recursive:true,mode:0o700});
- const report=JSON.parse(await readFile(directory+'/security.json','utf8'));
+ const observed=JSON.parse(await readFile(directory+'/security.json','utf8'));
+ let identity;try{identity=(await collectRunningKernel()).sha256;}catch{identity=null;}
+ const report=kernelCoverageReport(observed,identity);
  let previous;try{previous=JSON.parse(await readFile(directory+'/security-queue.json','utf8'));}catch{previous={items:[]};}
  const queue=findingsQueue(report,previous);
  // Preserve unresolved observations across failed/partial scans.
  if(report.status!=='checked'){
   queue.items=retainUnrechecked(queue,report,previous);
  }
- let decisions=[];try{decisions=JSON.parse(await readFile(directory+'/security-decisions.json','utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+ const currentKeys=new Set(queue.items.map(item=>item.key));
+ const decisions=[];
+ const conditions=new Map();
+ for await(const decision of readDecisions(directory+'/security-decisions.json')){
+  if(currentKeys.has(decision.key))decisions.push(decision);
+  if(decision.condition&&Date.parse(decision.expiresAt)>Date.now()){
+   const condition=decision.condition;
+   conditions.set(condition.kind+':'+condition.sha256,condition);
+  }
+ }
  const verifiedConditions=new Set();queue.reviewConditions=[];
- for(const value of new Map(decisions.filter(d=>d.condition&&Date.parse(d.expiresAt)>Date.now()).map(d=>[d.condition.sha256,d.condition])).values()){
+ for(const value of conditions.values()){
   let verified=false;
-  try{if(value.kind==='superseded-go-v1'){const {verifyReview}=await import('./security-20261109/superseded-go-condition.mjs');const keys=verifyReview(value.sha256);for(const key of keys)verifiedConditions.add(value.sha256+':'+key);verified=true;}}catch{/* Missing evidence is not acceptance. */}
+  try{
+   let keys=[];
+   if(value.kind==='superseded-go-v1'){
+    const {verifyReview}=await import('./security-20261109/superseded-go-condition.mjs');
+    keys=[...verifyReview(value.sha256)];
+   }else if(value.kind==='shadow-runtime-v1'){
+    const {verifyShadowReview}=await import('./shadow-runtime-condition.mjs');
+    keys=verifyShadowReview(value.sha256,queue.items);
+   }
+   for(const key of keys)verifiedConditions.add(value.sha256+':'+key);
+   verified=keys.length>0;
+  }catch{/* Missing evidence is not acceptance. */}
   queue.reviewConditions.push({...value,verified});
  }
  queue.items=applyDecisions(queue.items,decisions,Date.now(),verifiedConditions);

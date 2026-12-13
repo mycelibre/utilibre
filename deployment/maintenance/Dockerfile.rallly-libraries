@@ -5,5 +5,5 @@ RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund
 FROM utilibre-rallly:debian-security-20261011
 USER root
 COPY --from=dependencies /reviewed /opt/utilibre-reviewed-libraries
-RUN node -e 'const fs=require("fs"),p="/app/node_modules/.pnpm/fast-xml-parser@5.3.4/node_modules/fast-xml-parser",deps="/opt/utilibre-reviewed-libraries/node_modules";if(JSON.parse(fs.readFileSync(p+"/package.json")).version!=="5.3.4")throw Error("Review changed package");fs.rmSync(p,{recursive:true});fs.cpSync(deps+"/fast-xml-parser",p,{recursive:true});fs.symlinkSync(deps,p+"/node_modules");if(JSON.parse(fs.readFileSync(p+"/package.json")).version!=="5.11.2")throw Error("Patch missing")'
+RUN node -e 'const fs=require("fs"),p="/app/node_modules/.pnpm/fast-xml-parser@5.3.4/node_modules/fast-xml-parser",deps="/opt/utilibre-reviewed-libraries/node_modules";if(JSON.parse(fs.readFileSync(p+"/package.json")).version!=="5.3.4")throw Error("Review changed package");fs.rmSync(p,{recursive:true});fs.cpSync(deps+"/fast-xml-parser",p,{recursive:true});fs.symlinkSync(deps,p+"/node_modules");if(JSON.parse(fs.readFileSync(p+"/package.json")).version!=="5.12.1")throw Error("Patch missing")'
 USER nextjs

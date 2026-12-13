@@ -9,5 +9,5 @@ ARG APP_ROOT
 ARG RUN_USER
 COPY --from=dependencies /reviewed/node_modules/seroval /opt/utilibre-reviewed-seroval
 # Exec-form RUN also works in the upstream shell-less admin-console image.
-RUN ["node", "-e", "const fs=require('fs');const root=process.env.APP_ROOT;if(!['/app','/nitrate/apps/admin-console'].includes(root))throw Error('Unreviewed root');const p=root+'/node_modules/.pnpm/seroval@1.5.6/node_modules/seroval';if(JSON.parse(fs.readFileSync(p+'/package.json')).version!=='1.5.6')throw Error('Changed source');if(JSON.parse(fs.readFileSync('/opt/utilibre-reviewed-seroval/package.json')).version!=='1.6.8')throw Error('Changed replacement');fs.rmSync(p,{recursive:true});fs.cpSync('/opt/utilibre-reviewed-seroval',p,{recursive:true})"]
+RUN ["node", "-e", "const fs=require('fs');const root=process.env.APP_ROOT;if(!['/app','/nitrate/apps/admin-console'].includes(root))throw Error('Unreviewed root');const p=root+'/node_modules/.pnpm/seroval@1.5.6/node_modules/seroval';if(JSON.parse(fs.readFileSync(p+'/package.json')).version!=='1.5.6')throw Error('Changed source');if(JSON.parse(fs.readFileSync('/opt/utilibre-reviewed-seroval/package.json')).version!=='1.6.11')throw Error('Changed replacement');fs.rmSync(p,{recursive:true});fs.cpSync('/opt/utilibre-reviewed-seroval',p,{recursive:true})"]
 USER ${RUN_USER}

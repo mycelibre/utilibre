@@ -6,4 +6,7 @@ FROM utilibre-kuma:proxyaddr-security-20261011
 USER root
 COPY --from=dependencies /reviewed /opt/utilibre-reviewed-libraries
 RUN node -e 'const fs=require("fs"),deps="/opt/utilibre-reviewed-libraries/node_modules";for(const [name,old] of [["tar","6.2.1"],["protobufjs","7.2.6"],["@grpc/grpc-js","1.8.22"]]){const p="/app/node_modules/"+name;if(require(p+"/package.json").version!==old)throw Error("Review changed package "+name);fs.rmSync(p,{recursive:true});fs.cpSync(deps+"/"+name,p,{recursive:true});fs.symlinkSync(deps,p+"/node_modules")}'
+COPY kuma-tar8-download-dist.cjs /app/extra/download-dist.js
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+ && ! command -v npm && ! command -v npx
 USER 1000:1000

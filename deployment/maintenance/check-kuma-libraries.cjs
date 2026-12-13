@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises');
 const proto=require('/app/node_modules/protobufjs'),tar=require('/app/node_modules/tar');
 assert.equal(require('/app/node_modules/protobufjs/package.json').version,'7.6.6');
-assert.equal(require('/app/node_modules/tar/package.json').version,'7.5.21');
+assert.equal(require('/app/node_modules/tar/package.json').version,'8.0.2');
 assert.equal(require('/app/node_modules/@grpc/grpc-js/package.json').version,'1.14.5');
 (async()=>{
  const type=proto.parse('syntax="proto3"; message Example { string label=1; int32 value=2; }').root.lookupType('Example');
