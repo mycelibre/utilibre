@@ -9,6 +9,12 @@ let server: ChildProcess;
 
 describe('portal server security boundaries', () => {
   beforeAll(async () => {
+    const occupied = await new Promise<boolean>((resolve) => {
+      const socket = createConnection({ host: '127.0.0.1', port });
+      socket.once('connect', () => { socket.destroy(); resolve(true); });
+      socket.once('error', () => resolve(false));
+    });
+    if (occupied) throw new Error(`port ${port} is already in use; refusing to test a stale server`);
     server = spawn(process.execPath, ['server/server.mjs'], {
       cwd: process.cwd(),
       env: {
@@ -36,7 +42,15 @@ describe('portal server security boundaries', () => {
     throw new Error('server did not start');
   });
 
-  afterAll(() => server?.kill('SIGTERM'));
+  afterAll(async () => {
+    if (!server || server.exitCode !== null) return;
+    const exited = new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), 2000);
+      server.once('exit', () => { clearTimeout(timer); resolve(true); });
+    });
+    server.kill('SIGTERM');
+    if (!(await exited)) server.kill('SIGKILL');
+  });
 
   it('serves identical hashed asset bytes on cold and warm requests, with bodyless HEAD', async () => {
     const html = await (await fetch(`${base}/en/`)).text();
