@@ -15,6 +15,14 @@ const directory='/var/lib/utilibre-maintenance', cache='/var/cache/utilibre-secu
 const binary='/opt/utilibre/maintenance/bin/trivy';
 const env={...process.env,TRIVY_DISABLE_TELEMETRY:'true',TRIVY_SKIP_VERSION_CHECK:'true',GOMAXPROCS:'2',GOMEMLIMIT:'1GiB'};
 const authentikDigest='sha256:ab9b4e8cc4ab3f8d1198d2db6aeea66bafea1963b3f2843589e0d163f97d9849';
+// Historical xnet lock evidence is retained for the superseded-Go review. It
+// is not a current build input: scanning it as one reopens 76 records that were
+// already reviewed against the running, repaired artifacts.
+export const historicalEvidencePrefix='deployment/maintenance/security-20261109/xnet-locks/';
+export function trackedBuildInput(file){
+ if(file.startsWith(historicalEvidencePrefix))return false;
+ return /(^|\/)((?:security-)?package-lock\.json|(?:auth|linkding)-python-requirements\.txt|pnpm-lock\.yaml|yarn\.lock|composer\.lock|Cargo\.lock|go\.mod|go\.sum|poetry\.lock|uv\.lock)$/.test(file);
+}
 export function diskPreflight(space){
  const availableBytes=Number(space.bavail)*Number(space.bsize),requiredBytes=8*1024**3;
  if(!Number.isSafeInteger(availableBytes)||availableBytes<0)throw Error('Invalid filesystem capacity');
@@ -162,7 +170,7 @@ export async function run({refreshDatabase=true}={}){
   // Explicit code-only roots. Extra/missing source manifests are reported, not
   // interpreted as proof of what is bundled in a deployed static application.
   stage='source-inventory';
-  const tracked=(await command('git',['ls-files','-z'])).split('\0').filter(x=>/(^|\/)((?:security-)?package-lock\.json|(?:auth|linkding)-python-requirements\.txt|pnpm-lock\.yaml|yarn\.lock|composer\.lock|Cargo\.lock|go\.mod|go\.sum|poetry\.lock|uv\.lock)$/.test(x));
+  const tracked=(await command('git',['ls-files','-z'])).split('\0').filter(trackedBuildInput);
   const sources=[...tracked.filter(p=>p!==denoLockPath).map(p=>({path:path.join(root,p),name:p,scope:'tracked-build-input'})),{path:'/opt/utilibre/src/cryptpad/package-lock.json',name:'cryptpad/package-lock.json',scope:'mounted-runtime-code'},...await collectSandboxSources(command)];
   for(const source of sources){
    if(source.status==='failed'){report.sources.push(source);continue;}
