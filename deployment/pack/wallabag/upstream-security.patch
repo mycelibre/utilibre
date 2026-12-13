@@ -1,0 +1,836 @@
+diff --git a/app/config/wallabag.yml b/app/config/wallabag.yml
+index f06ac7fceac507e857dba7c3c858d92e5b858c20..a8ce9a92ae58e84f7e6832fd6001bebd44fc5bfe 100644
+--- a/app/config/wallabag.yml
++++ b/app/config/wallabag.yml
+@@ -184,4 +184,4 @@ parameters:
+         - 'text/csv'
+         - 'text/html'
+         - 'application/vnd.ms-excel'
+-    wallabag.resource_dir: "%kernel.project_dir%/web/uploads/import"
++    wallabag.resource_dir: "%kernel.project_dir%/var/import"
+diff --git a/composer.json b/composer.json
+index 0a4b468b55a133f7f20919219da3636f1d22ef5a..83cb2c43db51eb0d43fdf77cf6ff784bb987400f 100644
+--- a/composer.json
++++ b/composer.json
+@@ -76,7 +76,7 @@
+         "doctrine/orm": "^2.20.2",
+         "doctrine/persistence": "^3.4",
+         "egulias/email-validator": "^4.0.4",
+-        "enshrined/svg-sanitize": "^1.0",
++        "enshrined/svg-sanitize": "1.1.1",
+         "friendsofsymfony/jsrouting-bundle": "^3.5",
+         "friendsofsymfony/oauth-server-bundle": "dev-master#dc8ff343363cf794d30eb1a123610d186a43f162",
+         "friendsofsymfony/rest-bundle": "^3.8",
+diff --git a/composer.lock b/composer.lock
+index 9499052a4eaf2e613f6f59f3af7ade08e9752ed5..e1a604d908a0ac15bbdf37f295a2c9dacd9069d9 100644
+--- a/composer.lock
++++ b/composer.lock
+@@ -4,7 +4,7 @@
+         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+         "This file is @generated automatically"
+     ],
+-    "content-hash": "3048787b4a8dfb841a303fe9bc7ea1ed",
++    "content-hash": "9cf181ae7c851121779479e44c9ca233",
+     "packages": [
+         {
+             "name": "babdev/pagerfanta-bundle",
+@@ -1894,16 +1894,16 @@
+         },
+         {
+             "name": "enshrined/svg-sanitize",
+-            "version": "1.0.0",
++            "version": "1.1.1",
+             "source": {
+                 "type": "git",
+                 "url": "https://github.com/darylldoyle/svg-sanitizer.git",
+-                "reference": "f3300fcd1bbf67d205b52217c75d0f7d6a8c47ff"
++                "reference": "1976ff93c8d8a234cdd3ff99626bd43ecf11bf49"
+             },
+             "dist": {
+                 "type": "zip",
+-                "url": "https://api.github.com/repos/darylldoyle/svg-sanitizer/zipball/f3300fcd1bbf67d205b52217c75d0f7d6a8c47ff",
+-                "reference": "f3300fcd1bbf67d205b52217c75d0f7d6a8c47ff",
++                "url": "https://api.github.com/repos/darylldoyle/svg-sanitizer/zipball/1976ff93c8d8a234cdd3ff99626bd43ecf11bf49",
++                "reference": "1976ff93c8d8a234cdd3ff99626bd43ecf11bf49",
+                 "shasum": ""
+             },
+             "require": {
+@@ -1933,9 +1933,9 @@
+             "description": "An SVG sanitizer for PHP",
+             "support": {
+                 "issues": "https://github.com/darylldoyle/svg-sanitizer/issues",
+-                "source": "https://github.com/darylldoyle/svg-sanitizer/tree/1.0.0"
++                "source": "https://github.com/darylldoyle/svg-sanitizer/tree/1.1.1"
+             },
+-            "time": "2026-09-01T09:35:47+00:00"
++            "time": "2026-10-20T09:45:10+00:00"
+         },
+         {
+             "name": "fossar/htmlawed",
+diff --git a/src/Controller/ConfigController.php b/src/Controller/ConfigController.php
+index cf79ec992b95805e4bb48ffe7600acb37485c091..0e8fc6a972ce323bf54e06e2aa851eabaa9952bd 100644
+--- a/src/Controller/ConfigController.php
++++ b/src/Controller/ConfigController.php
+@@ -59,7 +59,7 @@ class ConfigController extends AbstractController
+ 
+     #[Route(path: '/config', name: 'config', methods: ['GET', 'POST'])]
+     #[IsGranted('EDIT_CONFIG')]
+-    public function indexAction(Request $request, Config $craueConfig, TaggingRuleRepository $taggingRuleRepository, IgnoreOriginUserRuleRepository $ignoreOriginUserRuleRepository, UserRepository $userRepository)
++    public function indexAction(Request $request, Config $craueConfig, TaggingRuleRepository $taggingRuleRepository, IgnoreOriginUserRuleRepository $ignoreOriginUserRuleRepository, UserRepository $userRepository, ValidatorInterface $validator)
+     {
+         $config = $this->getConfig();
+         $user = $this->getUser();
+@@ -176,17 +176,41 @@ class ConfigController extends AbstractController
+                 $content = json_decode(file_get_contents($file->getPathname()), true);
+ 
+                 if (\is_array($content)) {
++                    $taggingRules = [];
++
+                     foreach ($content as $rule) {
++                        // imported rules must go through the same validation as the ones created from the form,
++                        // otherwise they are compiled to PHP and executed without any check
++                        if (!\is_array($rule) || !isset($rule['rule'], $rule['tags']) || !\is_string($rule['rule']) || !\is_array($rule['tags']) || \count($rule['tags']) !== \count(array_filter($rule['tags'], 'is_string'))) {
++                            $taggingRules = [];
++
++                            break;
++                        }
++
+                         $taggingRule = new TaggingRule();
+                         $taggingRule->setRule($rule['rule']);
+                         $taggingRule->setTags($rule['tags']);
+                         $taggingRule->setConfig($config);
++
++                        if (0 < \count($validator->validate($taggingRule))) {
++                            $taggingRules = [];
++
++                            break;
++                        }
++
++                        $taggingRules[] = $taggingRule;
++                    }
++
++                    // nothing is imported if one rule is invalid
++                    foreach ($taggingRules as $taggingRule) {
+                         $this->entityManager->persist($taggingRule);
+                     }
+ 
+                     $this->entityManager->flush();
+ 
+-                    $message = 'flashes.config.notice.tagging_rules_imported';
++                    if ([] !== $taggingRules) {
++                        $message = 'flashes.config.notice.tagging_rules_imported';
++                    }
+                 }
+             }
+ 
+diff --git a/src/Controller/Import/BrowserController.php b/src/Controller/Import/BrowserController.php
+index 236c2d8206adbf19ed67605d8e6990cb41192ad0..8b0b6d3d20f3b26401783a44e82919377d811b3e 100644
+--- a/src/Controller/Import/BrowserController.php
++++ b/src/Controller/Import/BrowserController.php
+@@ -35,13 +35,18 @@ abstract class BrowserController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = $this->getUser()->getId() . '.json';
++            $name = bin2hex(random_bytes(16)) . '.json';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $wallabag
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $wallabag
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -57,8 +62,6 @@ abstract class BrowserController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/DeliciousController.php b/src/Controller/Import/DeliciousController.php
+index d0e06df98e2e7ab35fb6c006239ac7b570b02228..a312d472487021ff9c84384afa121fbec0c62357 100644
+--- a/src/Controller/Import/DeliciousController.php
++++ b/src/Controller/Import/DeliciousController.php
+@@ -41,13 +41,18 @@ class DeliciousController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = 'delicious_' . $this->getUser()->getId() . '.json';
++            $name = bin2hex(random_bytes(16)) . '.json';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $delicious
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $delicious
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -63,8 +68,6 @@ class DeliciousController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/HtmlController.php b/src/Controller/Import/HtmlController.php
+index b302ece48d4113fbac8c8f4c12a3f5ba42180c12..c0ec02f780edbb3387344382982a409ec2d9771b 100644
+--- a/src/Controller/Import/HtmlController.php
++++ b/src/Controller/Import/HtmlController.php
+@@ -35,13 +35,18 @@ abstract class HtmlController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = $this->getUser()->getId() . '.html';
++            $name = bin2hex(random_bytes(16)) . '.html';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $wallabag
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $wallabag
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -57,8 +62,6 @@ abstract class HtmlController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/InstapaperController.php b/src/Controller/Import/InstapaperController.php
+index 7bd1815a092c702c8d99aa6e83803a7e133f9c4a..9b03034028dabf8b5dcf2868a301950dffd4d21c 100644
+--- a/src/Controller/Import/InstapaperController.php
++++ b/src/Controller/Import/InstapaperController.php
+@@ -41,13 +41,18 @@ class InstapaperController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = 'instapaper_' . $this->getUser()->getId() . '.csv';
++            $name = bin2hex(random_bytes(16)) . '.csv';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $instapaper
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $instapaper
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -63,8 +68,6 @@ class InstapaperController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/OmnivoreController.php b/src/Controller/Import/OmnivoreController.php
+index 8c079371456361f0186f65ed15e14833088a0e78..1242fe19e7a5181f1c8b067c2c81b0fc351e5653 100644
+--- a/src/Controller/Import/OmnivoreController.php
++++ b/src/Controller/Import/OmnivoreController.php
+@@ -41,13 +41,18 @@ class OmnivoreController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = 'omnivore_' . $this->getUser()->getId() . '.json';
++            $name = bin2hex(random_bytes(16)) . '.json';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $omnivore
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $omnivore
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -63,8 +68,6 @@ class OmnivoreController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/PinboardController.php b/src/Controller/Import/PinboardController.php
+index bb447f9a441460d15403fb2f3d323d8fa870103c..4571c4e6247d81da43e7e61bd631f0766623609f 100644
+--- a/src/Controller/Import/PinboardController.php
++++ b/src/Controller/Import/PinboardController.php
+@@ -41,13 +41,18 @@ class PinboardController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = 'pinboard_' . $this->getUser()->getId() . '.json';
++            $name = bin2hex(random_bytes(16)) . '.json';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $pinboard
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $pinboard
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -63,8 +68,6 @@ class PinboardController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/PocketCsvController.php b/src/Controller/Import/PocketCsvController.php
+index 2d949a7c822c2cfcede1b7fde5fdbea11b42a20e..7058fb05b9b17563bfb135099d14af5047af269e 100644
+--- a/src/Controller/Import/PocketCsvController.php
++++ b/src/Controller/Import/PocketCsvController.php
+@@ -43,13 +43,18 @@ class PocketCsvController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = 'pocket_' . $this->getUser()->getId() . '.csv';
++            $name = bin2hex(random_bytes(16)) . '.csv';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $this->pocketCsvImport
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $this->pocketCsvImport
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -65,8 +70,6 @@ class PocketCsvController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/ReadabilityController.php b/src/Controller/Import/ReadabilityController.php
+index 560dea8f4808d68915806fd365cf8a217ed53942..7820d9da26557f690667f29e85232c00491bc91f 100644
+--- a/src/Controller/Import/ReadabilityController.php
++++ b/src/Controller/Import/ReadabilityController.php
+@@ -41,13 +41,18 @@ class ReadabilityController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = 'readability_' . $this->getUser()->getId() . '.json';
++            $name = bin2hex(random_bytes(16)) . '.json';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $readability
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $readability
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -63,8 +68,6 @@ class ReadabilityController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Controller/Import/WallabagController.php b/src/Controller/Import/WallabagController.php
+index 394224e075678ab92fe5dcafbfed7035afdb12bc..3d7744b0b07d472fcc5854a906b7a2eb9e7ba32c 100644
+--- a/src/Controller/Import/WallabagController.php
++++ b/src/Controller/Import/WallabagController.php
+@@ -37,13 +37,18 @@ abstract class WallabagController extends AbstractController
+         if ($form->isSubmitted() && $form->isValid()) {
+             $file = $form->get('file')->getData();
+             $markAsRead = $form->get('mark_as_read')->getData();
+-            $name = $this->getUser()->getId() . '.json';
++            $name = bin2hex(random_bytes(16)) . '.json';
+ 
+             if (null !== $file && \in_array($file->getClientMimeType(), $this->allowMimetypes, true) && $file->move($this->resourceDir, $name)) {
+-                $res = $wallabag
+-                    ->setFilepath($this->resourceDir . '/' . $name)
+-                    ->setMarkAsRead($markAsRead)
+-                    ->import();
++                try {
++                    $res = $wallabag
++                        ->setFilepath($this->resourceDir . '/' . $name)
++                        ->setMarkAsRead($markAsRead)
++                        ->import();
++                } finally {
++                    // never leave the uploaded file on disk, whatever the import result is
++                    @unlink($this->resourceDir . '/' . $name);
++                }
+ 
+                 $message = 'flashes.import.notice.failed';
+ 
+@@ -59,8 +64,6 @@ abstract class WallabagController extends AbstractController
+                             '%queued%' => $summary['queued'],
+                         ]);
+                     }
+-
+-                    unlink($this->resourceDir . '/' . $name);
+                 }
+ 
+                 $this->addFlash('notice', $message);
+diff --git a/src/Entity/IgnoreOriginInstanceRule.php b/src/Entity/IgnoreOriginInstanceRule.php
+index d0c1cce313711ca11d24c6f73e6a01741f9573d6..940d8c7fbe103f6eb013ff399fafd681fd8576ff 100644
+--- a/src/Entity/IgnoreOriginInstanceRule.php
++++ b/src/Entity/IgnoreOriginInstanceRule.php
+@@ -33,6 +33,7 @@ class IgnoreOriginInstanceRule implements IgnoreOriginRuleInterface, RuleInterfa
+     #[ORM\Column(name: 'rule', type: 'string', nullable: false)]
+     #[Assert\NotBlank]
+     #[Assert\Length(max: 255)]
++    #[Assert\Regex(pattern: '/[\x00-\x08\x0A-\x1F\x7F]|\?>/', match: false, message: 'The rule can not contain control characters or the ?> sequence.')]
+     private $rule;
+ 
+     /**
+diff --git a/src/Entity/IgnoreOriginUserRule.php b/src/Entity/IgnoreOriginUserRule.php
+index 58af49d82f700e6971ad0e704596da001366f290..eb3ab5173b83c73102808e9d0595dab33735d197 100644
+--- a/src/Entity/IgnoreOriginUserRule.php
++++ b/src/Entity/IgnoreOriginUserRule.php
+@@ -33,6 +33,7 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
+     #[ORM\Column(name: 'rule', type: 'string', nullable: false)]
+     #[Assert\NotBlank]
+     #[Assert\Length(max: 255)]
++    #[Assert\Regex(pattern: '/[\x00-\x08\x0A-\x1F\x7F]|\?>/', match: false, message: 'The rule can not contain control characters or the ?> sequence.')]
+     private $rule;
+ 
+     #[ORM\JoinColumn(nullable: false)]
+diff --git a/src/Entity/TaggingRule.php b/src/Entity/TaggingRule.php
+index c7729398b0c8ba4a4e698faa6cee3121adafe119..6e62c40ba227c3a201fdd5696f2b6f37d4769880 100644
+--- a/src/Entity/TaggingRule.php
++++ b/src/Entity/TaggingRule.php
+@@ -37,6 +37,7 @@ class TaggingRule implements RuleInterface
+     #[ORM\Column(name: 'rule', type: 'string', nullable: false)]
+     #[Assert\NotBlank]
+     #[Assert\Length(max: 255)]
++    #[Assert\Regex(pattern: '/[\x00-\x08\x0A-\x1F\x7F]|\?>/', match: false, message: 'The rule can not contain control characters or the ?> sequence.')]
+     #[Groups(['export_tagging_rule'])]
+     private $rule;
+ 
+diff --git a/src/Helper/EntriesExport.php b/src/Helper/EntriesExport.php
+index 1cf478737cd926b87af8ec0ef58e8fd4b70ae4a2..0bcb08366afcacb3a37c465d65306a1f2952c1c3 100644
+--- a/src/Helper/EntriesExport.php
++++ b/src/Helper/EntriesExport.php
+@@ -25,16 +25,20 @@ class EntriesExport
+     private $language = '';
+ 
+     /**
+-     * @param TranslatorInterface   $translator   Translator service
+-     * @param string                $wallabagUrl  Wallabag instance url
+-     * @param string                $logoPath     Path to the logo FROM THE BUNDLE SCOPE
+-     * @param TokenStorageInterface $tokenStorage Needed to retrieve the current user
++     * @param TranslatorInterface   $translator     Translator service
++     * @param string                $wallabagUrl    Wallabag instance url
++     * @param string                $logoPath       Path to the logo FROM THE BUNDLE SCOPE
++     * @param TokenStorageInterface $tokenStorage   Needed to retrieve the current user
++     * @param EpubContentCleaner    $contentCleaner Cleans the content of the entries for the EPUB
++     * @param InstanceImageLocator  $imageLocator   Finds the images stored by wallabag
+      */
+     public function __construct(
+         private readonly TranslatorInterface $translator,
+         private $wallabagUrl,
+         private $logoPath,
+         private readonly TokenStorageInterface $tokenStorage,
++        private readonly EpubContentCleaner $contentCleaner,
++        private readonly InstanceImageLocator $imageLocator,
+     ) {
+     }
+ 
+@@ -152,7 +156,7 @@ class EntriesExport
+          * Book metadata
+          */
+ 
+-        $book->setTitle($this->title);
++        $book->setTitle($this->escapeXml($this->title));
+         // EPub specification requires BCP47-compliant languages, thus we replace _ with -
+         $book->setLanguage(str_replace('_', '-', $this->language));
+         $book->setDescription('Some articles saved on my wallabag');
+@@ -163,7 +167,7 @@ class EntriesExport
+         $book->setPublisher('wallabag', 'wallabag');
+         // Strictly not needed as the book date defaults to time().
+         $book->setDate(time());
+-        $book->setSourceURL($this->wallabagUrl);
++        $book->setSourceURL($this->escapeXml($this->wallabagUrl));
+ 
+         $book->addDublinCoreMetadata(DublinCore::CONTRIBUTOR, 'PHP');
+         $book->addDublinCoreMetadata(DublinCore::CONTRIBUTOR, 'wallabag');
+@@ -184,8 +188,9 @@ class EntriesExport
+              * Front page
+              * Set if there's only one entry in the given set
+              */
+-            if (1 === $entryCount && null !== $entry->getPreviewPicture()) {
+-                $book->setCoverImage($entry->getPreviewPicture());
++            $coverImage = 1 === $entryCount ? $this->imageLocator->locate($entry->getPreviewPicture()) : null;
++            if (null !== $coverImage) {
++                $book->setCoverImage('cover.' . $coverImage['extension'], file_get_contents($coverImage['path']), $coverImage['mimetype']);
+             }
+ 
+             foreach ($entry->getTags() as $tag) {
+@@ -210,21 +215,21 @@ class EntriesExport
+             $tagLabels = array_map(static fn ($tag) => $tag->getLabel(), $entry->getTags()->toArray());
+ 
+             $titlepage = $content_start .
+-                '<h1>' . $entry->getTitle() . '</h1>' .
++                '<h1>' . $this->escapeXml($entry->getTitle()) . '</h1>' .
+                 '<dl>' .
+-                '<dt>' . $this->translator->trans('entry.view.published_by') . '</dt><dd>' . $authors . '</dd>' .
+-                '<dt>' . $this->translator->trans('entry.metadata.published_on') . '</dt><dd>' . $publishedDate . '</dd>' .
+-                '<dt>' . $this->translator->trans('entry.metadata.reading_time') . '</dt><dd>' . $this->translator->trans('entry.metadata.reading_time_minutes_short', ['%readingTime%' => $readingTime]) . '</dd>' .
+-                '<dt>' . $this->translator->trans('entry.metadata.added_on') . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
+-                '<dt>' . $this->translator->trans('entry.metadata.address') . '</dt><dd><a href="' . $entry->getUrl() . '">' . $entry->getUrl() . '</a></dd>' .
+-                (!empty($tagLabels) ? '<dt>' . $this->translator->trans('entry.metadata.tags') . '</dt><dd>' . implode(', ', $tagLabels) . '</dd>' : '') .
++                '<dt>' . $this->escapeXml($this->translator->trans('entry.view.published_by')) . '</dt><dd>' . $this->escapeXml($authors) . '</dd>' .
++                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.published_on')) . '</dt><dd>' . $publishedDate . '</dd>' .
++                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time')) . '</dt><dd>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time_minutes_short', ['%readingTime%' => $readingTime])) . '</dd>' .
++                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.added_on')) . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
++                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.address')) . '</dt><dd><a href="' . $this->escapeXml($entry->getUrl()) . '">' . $this->escapeXml($entry->getUrl()) . '</a></dd>' .
++                (!empty($tagLabels) ? '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.tags')) . '</dt><dd>' . $this->escapeXml(implode(', ', $tagLabels)) . '</dd>' : '') .
+                 '</dl>' .
+                 $bookEnd;
+-            $book->addChapter("Entry {$i} of {$entryCount}", "{$filename}_cover.html", $titlepage, true, EPub::EXTERNAL_REF_ADD);
+-            $chapter = $content_start . $entry->getContent() . $bookEnd;
++            $book->addChapter("Entry {$i} of {$entryCount}", "{$filename}_cover.html", $titlepage, true, EPub::EXTERNAL_REF_IGNORE);
++            $chapter = $content_start . $this->contentCleaner->clean($book, $entry->getContent()) . $bookEnd;
+ 
+             $entryIds[] = $entry->getId();
+-            $book->addChapter($entry->getTitle(), "{$filename}.html", $chapter, true, EPub::EXTERNAL_REF_ADD);
++            $book->addChapter($this->escapeXml($entry->getTitle()), "{$filename}.html", $chapter, true, EPub::EXTERNAL_REF_IGNORE);
+         }
+ 
+         $book->addChapter('Notices', 'Cover2.html', $content_start . $this->getExportInformation('PHPePub') . $bookEnd);
+@@ -485,6 +490,11 @@ class EntriesExport
+         return str_replace('%IMAGE%', '', $info);
+     }
+ 
++    private function escapeXml(?string $value): string
++    {
++        return htmlspecialchars($value ?? '', \ENT_XML1 | \ENT_COMPAT, 'UTF-8', false);
++    }
++
+     /**
+      * Return a sanitized version of the title by applying translit iconv
+      * and removing non alphanumeric characters, - and space.
+diff --git a/src/Helper/EpubContentCleaner.php b/src/Helper/EpubContentCleaner.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..06f6694b792dce456fea3fb50fe9828cc2a4636d
+--- /dev/null
++++ b/src/Helper/EpubContentCleaner.php
+@@ -0,0 +1,56 @@
++<?php
++
++namespace Wallabag\Helper;
++
++use PHPePub\Core\EPub;
++
++class EpubContentCleaner
++{
++    public function __construct(
++        private readonly InstanceImageLocator $imageLocator,
++    ) {
++    }
++
++    /**
++     * Return the content as XHTML, with the images stored by wallabag added to the book.
++     * Nothing is fetched: other references are left untouched.
++     */
++    public function clean(EPub $book, ?string $content): string
++    {
++        $document = new \DOMDocument();
++        $previousErrors = libxml_use_internal_errors(true);
++        $document->loadHTML('<?xml encoding="UTF-8"><html><body>' . $content . '</body></html>', \LIBXML_NONET);
++        libxml_clear_errors();
++        libxml_use_internal_errors($previousErrors);
++
++        $body = $document->getElementsByTagName('body')->item(0);
++        $xpath = new \DOMXPath($document);
++
++        foreach (iterator_to_array($xpath->query('.//comment()', $body)) as $comment) {
++            $comment->parentNode->removeChild($comment);
++        }
++
++        foreach ($xpath->query('.//img', $body) as $image) {
++            \assert($image instanceof \DOMElement);
++
++            $localImage = $this->imageLocator->locate($image->getAttribute('src'));
++
++            if (null === $localImage) {
++                continue;
++            }
++
++            $fileName = 'images/' . sha1($localImage['path']) . '.' . $localImage['extension'];
++            $book->addFile($fileName, 'image-' . sha1($localImage['path']), file_get_contents($localImage['path']), $localImage['mimetype']);
++
++            $image->setAttribute('src', $fileName);
++            $image->removeAttribute('srcset');
++        }
++
++        $xhtml = '';
++        foreach ($body->childNodes as $node) {
++            $xhtml .= $document->saveXML($node);
++        }
++
++        return $xhtml;
++    }
++}
+diff --git a/src/Helper/InstanceImageLocator.php b/src/Helper/InstanceImageLocator.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e8b2aa3604f897222835fa8b8b3e20ff7731cf7
+--- /dev/null
++++ b/src/Helper/InstanceImageLocator.php
+@@ -0,0 +1,72 @@
++<?php
++
++namespace Wallabag\Helper;
++
++class InstanceImageLocator
++{
++    /**
++     * @param string $wallabagUrl Wallabag instance url
++     * @param string $projectDir  Wallabag project directory
++     */
++    public function __construct(
++        private $wallabagUrl,
++        private $projectDir,
++    ) {
++    }
++
++    /**
++     * Find the file of an image stored by wallabag (see DownloadImages) from its url.
++     *
++     * @return array{path: string, extension: string, mimetype: string}|null
++     */
++    public function locate(?string $url): ?array
++    {
++        if (null === $url) {
++            return null;
++        }
++
++        $prefix = rtrim($this->wallabagUrl, '/') . '/assets/images/';
++
++        if (!str_starts_with($url, $prefix)) {
++            return null;
++        }
++
++        $relativePath = rawurldecode(strtok(substr($url, \strlen($prefix)), '?#'));
++
++        if ('' === $relativePath || str_contains($relativePath, "\0")) {
++            return null;
++        }
++
++        $folder = realpath($this->projectDir . '/web/assets/images');
++
++        if (false === $folder) {
++            return null;
++        }
++
++        $path = realpath($folder . '/' . $relativePath);
++
++        if (false === $path || !is_file($path)) {
++            return null;
++        }
++
++        if (!str_starts_with($path, $folder . \DIRECTORY_SEPARATOR)) {
++            return null;
++        }
++
++        $mimetypes = [
++            'jpg' => 'image/jpeg',
++            'jpeg' => 'image/jpeg',
++            'png' => 'image/png',
++            'gif' => 'image/gif',
++            'webp' => 'image/webp',
++            'svg' => 'image/svg+xml',
++        ];
++        $extension = strtolower(pathinfo($path, \PATHINFO_EXTENSION));
++
++        if (!isset($mimetypes[$extension])) {
++            return null;
++        }
++
++        return ['path' => $path, 'extension' => $extension, 'mimetype' => $mimetypes[$extension]];
++    }
++}
+diff --git a/src/Helper/RuleBasedIgnoreOriginProcessor.php b/src/Helper/RuleBasedIgnoreOriginProcessor.php
+index dc6ac56542398a48b2d0b274140cd2ea96dc0325..d1bb9c54caa46d222d363d2ef89978d68e300b19 100644
+--- a/src/Helper/RuleBasedIgnoreOriginProcessor.php
++++ b/src/Helper/RuleBasedIgnoreOriginProcessor.php
+@@ -4,6 +4,7 @@ namespace Wallabag\Helper;
+ 
+ use Psr\Log\LoggerInterface;
+ use RulerZ\RulerZ;
++use Symfony\Component\Validator\Validator\ValidatorInterface;
+ use Wallabag\Entity\Entry;
+ use Wallabag\Repository\IgnoreOriginInstanceRuleRepository;
+ 
+@@ -13,6 +14,7 @@ class RuleBasedIgnoreOriginProcessor
+         protected RulerZ $rulerz,
+         protected LoggerInterface $logger,
+         protected IgnoreOriginInstanceRuleRepository $ignoreOriginInstanceRuleRepository,
++        protected ValidatorInterface $validator,
+     ) {
+     }
+ 
+@@ -32,6 +34,12 @@ class RuleBasedIgnoreOriginProcessor
+         $parsed_url['_all'] = $url;
+ 
+         foreach ($rules as $rule) {
++            if (0 < \count($this->validator->validate($rule))) {
++                $this->logger->warning('Ignoring invalid ignore origin rule.', ['rule' => $rule->getRule()]);
++
++                continue;
++            }
++
+             if ($this->rulerz->satisfies($parsed_url, $rule->getRule())) {
+                 $this->logger->info('Origin url matching ignore rule.', [
+                     'rule' => $rule->getRule(),
+diff --git a/src/Helper/RuleBasedTagger.php b/src/Helper/RuleBasedTagger.php
+index 23690f610bc52a49860005c9f603b4c2b45d614d..305dfce7e4fb3c269554c82fdac36e6a80611840 100644
+--- a/src/Helper/RuleBasedTagger.php
++++ b/src/Helper/RuleBasedTagger.php
+@@ -2,9 +2,9 @@
+ 
+ namespace Wallabag\Helper;
+ 
+-use Doctrine\Common\Collections\ArrayCollection;
+ use Psr\Log\LoggerInterface;
+ use RulerZ\RulerZ;
++use Symfony\Component\Validator\Validator\ValidatorInterface;
+ use Wallabag\Entity\Entry;
+ use Wallabag\Entity\Tag;
+ use Wallabag\Entity\TaggingRule;
+@@ -19,6 +19,7 @@ class RuleBasedTagger
+         private readonly TagRepository $tagRepository,
+         private readonly EntryRepository $entryRepository,
+         private readonly LoggerInterface $logger,
++        private readonly ValidatorInterface $validator,
+     ) {
+     }
+ 
+@@ -116,11 +117,23 @@ class RuleBasedTagger
+     /**
+      * Retrieves the tagging rules for a given user.
+      *
+-     * @return ArrayCollection<TaggingRule>
++     * @return list<TaggingRule>
+      */
+     private function getRulesForUser(User $user)
+     {
+-        return $user->getConfig()->getTaggingRules();
++        $rules = [];
++
++        foreach ($user->getConfig()->getTaggingRules() as $rule) {
++            if (0 < \count($this->validator->validate($rule))) {
++                $this->logger->warning('Ignoring invalid tagging rule.', ['rule' => $rule->getRule()]);
++
++                continue;
++            }
++
++            $rules[] = $rule;
++        }
++
++        return $rules;
+     }
+ 
+     /**
+diff --git a/templates/Entry/share.html.twig b/templates/Entry/share.html.twig
+index b62f2016fe6d1119e7894b223d5c4b501745c80d..e85b6d3b6f3667844198441f7203471fb7e12c42 100644
+--- a/templates/Entry/share.html.twig
++++ b/templates/Entry/share.html.twig
+@@ -24,7 +24,11 @@
+     <body>
+         <header class="block">
+             <h1>{{ entry.title|e|raw }}</h1>
+-            <a href="{{ entry.url|e }}" target="_blank" rel="noopener" title="{{ 'entry.view.original_article'|trans }} : {{ entry.title|e|raw }}" class="tool">{{ entry.domainName|removeWww }}</a>
++            {% if entry.url|lower starts with 'http://' or entry.url|lower starts with 'https://' %}
++                <a href="{{ entry.url|e }}" target="_blank" rel="noopener" title="{{ 'entry.view.original_article'|trans }} : {{ entry.title|e|raw }}" class="tool">{{ entry.domainName|removeWww }}</a>
++            {% else %}
++                <span class="tool">{{ entry.domainName|removeWww }}</span>
++            {% endif %}
+             <p class="shared-by">{{ "entry.public.shared_by_wallabag"|trans({'%wallabag_instance%': url('homepage'), '%username%': entry.user.name|escape})|raw }}.</p>
+         </header>
+         <article class="block">

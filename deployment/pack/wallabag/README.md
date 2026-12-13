@@ -167,18 +167,16 @@ First setup uses `prepare.mjs` (exclusive secret creation) and `bootstrap.php`
 is an upgrade or reset mechanism. Never use upstream default passwords. The
 production install is already complete: **do not bootstrap it again**.
 
-Normal startup, after checks:
+After validating a local image pin, restart the whole Wallabag project through its unit.
 
 ```sh
-sh deployment/pack/wallabag/firewall.sh
-docker compose -f deployment/pack/wallabag/compose.yaml -f deployment/pack/wallabag/compose.edge.yaml up -d
 systemctl restart utilibre-wallabag.service
 ```
 
-The installed unit is enabled and reapplies its scoped firewall before startup.
-It supervises the three containers together; Docker auto-restarts are off so a
-host reboot cannot start them before the network restrictions. Health checks hit
-the native login page; they are not a task-success or public-TLS test.
+The unit applies the scoped firewall before Compose starts the services with
+their configured local images. If a member exits, systemd restarts the whole
+project and reapplies that firewall. Docker auto-restarts are off. Verify the
+public login page and the native reading workflow after maintenance.
 
 For a private rehearsal, omit the edge override and use `compose.local-check.yaml`
 so upstream absolute asset URLs point to loopback. Never combine that override

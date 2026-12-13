@@ -1,5 +1,6 @@
 // Native pg_dump/tar, encrypted by OpenSSL CMS AES-256-GCM. No content logging.
 // The decryption key remains outside snapshots. These are LOCAL backups, not DR.
+import { tarExecutable, aclTarOptions } from './acl-tar.mjs';
 import {execFileSync, spawn} from 'node:child_process';
 import {mkdir, access, writeFile, statfs} from 'node:fs/promises';
 import {pipeline} from 'node:stream/promises';
@@ -27,10 +28,10 @@ async function encrypt(name,command,args){
   if(a!==0||b!==0)throw Error(`Backup failed: ${name}; incomplete generation retained for inspection.`);
 }
 await encrypt('forms.dump.cms','docker',['exec','utilibre-pack-forms-db-1','pg_dump','-U','forms','-d','forms','-Fc']);
-await encrypt('forms-files.tar.gz.cms','tar',['-czf','-','-C','/opt/utilibre/pack-data/liberaforms','uploads']);
+await encrypt('forms-files.tar.gz.cms',tarExecutable,[...aclTarOptions,'-czf','-','-C','/opt/utilibre/pack-data/liberaforms','uploads']);
 const pad='utilibre-pack-cryptpad-cryptpad-1';
 execFileSync('docker',['pause',pad],{stdio:'ignore'});
-try { await encrypt('cryptpad.tar.gz.cms','tar',['-czf','-','-C','/opt/utilibre/pack-data/cryptpad','blob','block','data','datastore']); }
+try { await encrypt('cryptpad.tar.gz.cms',tarExecutable,[...aclTarOptions,'-czf','-','-C','/opt/utilibre/pack-data/cryptpad','blob','block','data','datastore']); }
 finally { execFileSync('docker',['unpause',pad],{stdio:'ignore'}); }
 // Keep the native relay identity/certificate renewal state with the meeting
 // configuration. Optional before TURN is installed; never regenerate over it.
@@ -38,7 +39,7 @@ const relayPaths=await exists('/opt/utilibre/pack-data/galene-turn/settings.json
   ? ['pack-data/galene-turn'] : [];
 const acmePaths=await exists('/etc/letsencrypt/renewal/turn.utilibre.org.conf')
   ? ['-C','/','etc/letsencrypt'] : [];
-await encrypt('private-config.tar.gz.cms','tar',['-czf','-','-C','/opt/utilibre','pack-secrets','pack-data/galene',...relayPaths,'-C','/home/ubuntu/freetools','deployment/pack','.env','secrets','config','compose.yaml',...acmePaths]);
+await encrypt('private-config.tar.gz.cms',tarExecutable,[...aclTarOptions,'-czf','-','-C','/opt/utilibre','pack-secrets','pack-data/galene',...relayPaths,'-C','/home/ubuntu/freetools','deployment/pack','.env','secrets','config','compose.yaml',...acmePaths]);
 const names=['forms.dump.cms','forms-files.tar.gz.cms','cryptpad.tar.gz.cms','private-config.tar.gz.cms'];
 if(await exists('/opt/utilibre/pack-data/wallabag/db/wallabag.sqlite')) {
   await backupWallabag(`${target}/wallabag.sqlite.cms`);

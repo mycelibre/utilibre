@@ -1,0 +1,85 @@
+# syntax=docker/dockerfile:1.8
+FROM scratch AS svg
+ADD --checksum=sha256:d1ca3d860050f0b4fa27ab9b9b407dc21258621d42e8bace47bca51601c1cd94 https://codeload.github.com/darylldoyle/svg-sanitizer/tar.gz/1976ff93c8d8a234cdd3ff99626bd43ecf11bf49 /svg.tar.gz
+
+FROM utilibre-wallabag-review:20261009 AS tools
+FROM utilibre-wallabag:article-content-20261205
+
+USER root
+WORKDIR /app
+RUN --mount=type=bind,source=upstream-security.patch,target=/tmp/upstream-security.patch \
+    --mount=type=bind,source=upstream-security-input.sha256,target=/tmp/upstream-security-input.sha256 \
+    --mount=type=bind,source=upstream-security-output.sha256,target=/tmp/upstream-security-output.sha256 \
+    --mount=type=bind,from=svg,source=/svg.tar.gz,target=/tmp/svg.tar.gz \
+    --mount=type=bind,from=tools,source=/usr/local/bin/composer,target=/tmp/composer.phar <<'SH'
+set -eu
+sha256sum -c /tmp/upstream-security-input.sha256
+apk add --no-cache --virtual .wallabag-build-tools patch
+patch --batch --forward --fuzz=0 --strip=1 < /tmp/upstream-security.patch
+sha256sum -c /tmp/upstream-security-output.sha256
+apk del .wallabag-build-tools
+
+package=vendor/enshrined/svg-sanitize
+rm -rf "$package"
+mkdir "$package"
+tar -xzf /tmp/svg.tar.gz --strip-components=1 -C "$package"
+
+export COMPOSER_HOME=/tmp/wallabag-composer COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_DISABLE_NETWORK=1
+php <<'PHP'
+<?php
+require 'phar:///tmp/composer.phar/vendor/autoload.php';
+
+$name = 'enshrined/svg-sanitize';
+$lock = json_decode(file_get_contents('composer.lock'), true, flags: JSON_THROW_ON_ERROR);
+if ($lock['content-hash'] !== Composer\Package\Locker::getContentHash(file_get_contents('composer.json'))) {
+    throw new RuntimeException('Unexpected Composer content hash');
+}
+$locked = array_column($lock['packages'], null, 'name')[$name];
+if ('1.1.1' !== $locked['version'] || '1976ff93c8d8a234cdd3ff99626bd43ecf11bf49' !== $locked['source']['reference']) {
+    throw new RuntimeException('Unexpected SVG sanitizer source');
+}
+$file = 'vendor/composer/installed.json';
+$installed = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+$replaced = false;
+foreach ($installed['packages'] as &$package) {
+    if ($name !== $package['name']) {
+        continue;
+    }
+    if ($replaced || '1.0.0' !== $package['version'] || '../enshrined/svg-sanitize' !== $package['install-path']) {
+        throw new RuntimeException('Unexpected installed SVG sanitizer');
+    }
+    $package = $locked + [
+        'version_normalized' => '1.1.1.0',
+        'installation-source' => 'dist',
+        'install-path' => $package['install-path'],
+    ];
+    $replaced = true;
+}
+unset($package);
+if (!$replaced || false === file_put_contents($file, json_encode($installed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n")) {
+    throw new RuntimeException('Could not update installed Composer metadata');
+}
+
+// dump-autoload reads installed.json but does not refresh the runtime version table.
+$composer = Composer\Factory::create(new Composer\IO\NullIO(), 'composer.json', true, true);
+$composer->getRepositoryManager()->getLocalRepository()->write(false, $composer->getInstallationManager());
+PHP
+
+php /tmp/composer.phar dump-autoload --no-dev --no-plugins --no-scripts --optimize --no-interaction
+php <<'PHP'
+<?php
+require 'vendor/autoload.php';
+$name = 'enshrined/svg-sanitize';
+if (Composer\InstalledVersions::getPrettyVersion($name) !== '1.1.1'
+    || Composer\InstalledVersions::getReference($name) !== '1976ff93c8d8a234cdd3ff99626bd43ecf11bf49'
+    || !class_exists(enshrined\svgSanitize\Sanitizer::class)
+) {
+    throw new RuntimeException('Unexpected SVG sanitizer at runtime');
+}
+echo "Verified the SVG sanitizer version, source reference and autoload.\n";
+PHP
+find src/Controller/Import src/Entity src/Helper -name '*.php' -exec php -l '{}' + >/dev/null
+php -l src/Controller/ConfigController.php
+SH
+
+USER 4007:4007

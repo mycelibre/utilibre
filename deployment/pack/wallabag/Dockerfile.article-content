@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.8
+FROM utilibre-maintenance-wallabag:20261128
+
+USER root
+COPY --chmod=0644 ArticleContent.php /app/src/Twig/ArticleContent.php
+RUN <<'SH'
+set -eu
+cd /app
+sha256sum -c <<'CHECKSUMS'
+e49924125a0b429ca0bf843b689a385ab2049ea02214641c539979c77faabc79  src/Twig/WallabagExtension.php
+225ab2f5cbc2081bfe704f0f69f8f7767fd5039f1846d2024fda1abcd91f7300  templates/Entry/entry.html.twig
+0c938e2ed1706434a1a770642b7e145ee784182c6b29828b1dba5000957caa91  templates/Entry/share.html.twig
+CHECKSUMS
+php <<'PHP'
+<?php
+$extension = 'src/Twig/WallabagExtension.php';
+$code = file_get_contents($extension);
+$registration = '    public function getFilters(): array' . "\n" . '    {' . "\n" . '        return [' . "\n";
+$replacement = $registration . "            new TwigFilter('article_content_for_reader', ArticleContent::forReader(...)),\n";
+$code = str_replace($registration, $replacement, $code, $registered);
+if ($registered !== 1 || file_put_contents($extension, $code) === false) {
+    exit(1);
+}
+foreach (['entry', 'share'] as $name) {
+    $template = "templates/Entry/{$name}.html.twig";
+    $content = str_replace('entry.content|raw', 'entry.content|article_content_for_reader|raw', file_get_contents($template), $changed);
+    if ($changed !== 1 || file_put_contents($template, $content) === false) {
+        exit(1);
+    }
+}
+PHP
+php -l src/Twig/ArticleContent.php
+php -l src/Twig/WallabagExtension.php
+SH
+
+USER 4007:4007

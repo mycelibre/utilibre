@@ -1,4 +1,5 @@
 // One isolated native restore, never a copy over the live datastore.
+import { tarExecutable, aclTarOptions } from './acl-tar.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,mkdir,rm,chown} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -16,10 +17,10 @@ let browser;
 try {
   for(const name of ['cryptpad','private-config'])execFileSync('openssl',['cms','-decrypt','-binary','-inform','DER','-in',`${snapshot}/${name}.tar.gz.cms`,'-inkey','/opt/utilibre/pack-backup-key/private.pem','-out',`${temp}/${name}.tar.gz`],{stdio:'ignore'});
   for(const name of ['cryptpad','private-config']){
-    const paths=execFileSync('tar',['-tzf',`${temp}/${name}.tar.gz`],{encoding:'utf8'}).trim().split('\n');
+    const paths=execFileSync(tarExecutable,['-tzf',`${temp}/${name}.tar.gz`],{encoding:'utf8'}).trim().split('\n');
     assert(paths.every(p=>!p.startsWith('/')&&!p.split('/').includes('..')));
     await mkdir(`${temp}/${name}`,{mode:0o700});
-    execFileSync('tar',['-xzf',`${temp}/${name}.tar.gz`,'-C',`${temp}/${name}`],{stdio:'ignore'});
+    execFileSync(tarExecutable,[...aclTarOptions,'-xzf',`${temp}/${name}.tar.gz`,'-C',`${temp}/${name}`],{stdio:'ignore'});
   }
   await chown(`${temp}/cryptpad`,4001,4001);
   const mounts=['blob','block','data','datastore'].flatMap(n=>['-v',`${temp}/cryptpad/${n}:/cryptpad/${n}`]);

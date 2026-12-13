@@ -1,4 +1,5 @@
 // Isolated restore rehearsal. No production table or live file is overwritten.
+import { tarExecutable, aclTarOptions } from './acl-tar.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp, mkdir, readFile, rm, access} from 'node:fs/promises';
 import {pbkdf2Sync, timingSafeEqual} from 'node:crypto';
@@ -19,7 +20,7 @@ try {
   for(const name of ['forms.dump','forms-files.tar.gz','cryptpad.tar.gz','private-config.tar.gz']) {
     execFileSync('openssl',['cms','-decrypt','-binary','-inform','DER','-in',`${snapshot}/${name}.cms`,'-inkey','/opt/utilibre/pack-backup-key/private.pem','-out',`${temp}/${name}`],{stdio:'ignore'});
     if(name.endsWith('.tar.gz')) {
-      const entries=execFileSync('tar',['-tzf',`${temp}/${name}`],{encoding:'utf8'}).trim().split('\n');
+      const entries=execFileSync(tarExecutable,['-tzf',`${temp}/${name}`],{encoding:'utf8'}).trim().split('\n');
       assert.ok(entries.every(p=>!p.startsWith('/')&&!p.split('/').includes('..')));
       assert.ok(entries.length>0);
     }
@@ -55,11 +56,11 @@ print('Restored native login, authorized form access and encrypted synthetic ans
   const result=command(['-i','-e',`DB_NAME=${db}`,'utilibre-pack-forms-app-1','python','-c',code],{input:owner+'\n',encoding:'utf8'});
   console.log(result.trim());
   // Extract to the private rehearsal directory, never over the live datastore.
-  execFileSync('tar',['-xzf',`${temp}/cryptpad.tar.gz`,'-C',temp,'--no-same-owner'],{stdio:'ignore'});
+  execFileSync(tarExecutable,[...aclTarOptions,'-xzf',`${temp}/cryptpad.tar.gz`,'-C',temp,'--no-same-owner'],{stdio:'ignore'});
   for(const path of ['blob','block','data','datastore'])await access(`${temp}/${path}`);
   console.log('All encrypted archives authenticated; CryptPad state extracted. Browser recovery of this copy is a separate gate.');
   await mkdir(`${temp}/config`,{mode:0o700});
-  execFileSync('tar',['-xzf',`${temp}/private-config.tar.gz`,'-C',`${temp}/config`,'--no-same-owner'],{stdio:'ignore'});
+  execFileSync(tarExecutable,[...aclTarOptions,'-xzf',`${temp}/private-config.tar.gz`,'-C',`${temp}/config`,'--no-same-owner'],{stdio:'ignore'});
   // Older snapshots predate root-config inclusion; newly created snapshots also
   // preserve portal configuration and stable signing keys inside encryption.
   if(await access(`${temp}/config/.env`).then(()=>true,()=>false)) {
