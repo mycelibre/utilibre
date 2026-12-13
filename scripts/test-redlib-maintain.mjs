@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ROOT,command,sha,validateApproval,decide,retainedRuntimeIdentity,normalizedFindings,checkScans,selectedLines,replaceLines,replaceImageOverride,validateRuntimeDiff,validateJournal,activate} from './redlib-maintain.mjs';
+import {ROOT,command,sha,validateApproval,decide,verifyOsOverlay,retainedRuntimeIdentity,normalizedFindings,checkScans,selectedLines,replaceLines,replaceImageOverride,validateRuntimeDiff,validateJournal,activate} from './redlib-maintain.mjs';
 import {redlibUpdateIssues} from '../deployment/maintenance/report-health.mjs';
 const root=new URL('../',import.meta.url),bytes=readFileSync(new URL('config/redlib/recipe.json',root)),recipe=JSON.parse(bytes),policy=JSON.parse(readFileSync(new URL('config/redlib/update-policy.json',root)));
 const readPatch=p=>readFileSync(new URL('config/redlib/'+p,root));
@@ -27,6 +27,16 @@ test('retained OS overlay cannot authorize a downgrade or unknown runtime',()=>{
  assert.throws(()=>retainedRuntimeIdentity(recipe,'unknown',s,b,release));
  assert.throws(()=>retainedRuntimeIdentity(recipe,live,s,{...b,unrelatedPackagesUnchanged:false},release));
  assert.throws(()=>retainedRuntimeIdentity(recipe,live,s,b,{...release,status:'failed'}));
+});
+test('Redlib OS release binds the service, config and one layer to its exact predecessor',()=>{
+ const parent={Id:'before',Config:{User:'redlib'},RootFS:{Layers:['a']}};
+ const image={Id:'after',Config:{User:'redlib'},RootFS:{Layers:['a','b']}};
+ const release={baseline:'before',live:'after',roles:['public-utility-redlib-1'],status:'deployed',nativePassed:true};
+ verifyOsOverlay(parent,image,release);
+ for(const wrong of [{...image,Id:'other'},{...image,Config:{User:'root'}},{...image,RootFS:{Layers:['x','b']}}])
+  assert.throws(()=>verifyOsOverlay(parent,wrong,release));
+ for(const change of [{baseline:'other'},{roles:['unknown']},{nativePassed:false}])
+  assert.throws(()=>verifyOsOverlay(parent,image,{...release,...change}));
 });
 test('exact recipe, ordered patches and source approval validate',()=>check());
 test('changed recipe and patches require review',()=>{
@@ -119,5 +129,6 @@ test('journal is saved before changing any live pin',async()=>{
 test('daily checks distinguish review, failure, stale and manual results',()=>{
  const good={completedAt:new Date(now).toISOString(),mode:'--apply',status:'up-to-date',browsing:{passed:true}};assert.deepEqual(redlibUpdateIssues(good,now),[]);
  for(const change of [{mode:'--stage'},{status:'failed'},{status:'review-required'},{completedAt:'2026-10-20'},{browsing:{passed:false}}])assert(redlibUpdateIssues({...good,...change},now).length);
+ assert.deepEqual(redlibUpdateIssues({...good,status:'failed',upstreamStatus:403},now),['Redlib browsing unavailable: Reddit denied content requests (HTTP 403)']);
  assert(redlibUpdateIssues(null,now).length);
 });

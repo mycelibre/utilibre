@@ -1,9 +1,10 @@
 # Utilibre documentation
 
-Start with the current [services and access](services.md),
-[updates and rollback](updates.md), [security](security.md) or
-[operator work queue](work-queue.md). These pages point to the evidence needed
-for the current decision.
+Start with the [current operations summary](current-operations.md). For detail,
+use [services and access](services.md), [security](security.md),
+[updates and rollback](updates.md), or the [operator work queue](work-queue.md).
+The long work queue and dated records are the evidence trail; the summary is
+the entry point for the current state.
 
 [Dated records](records/README.md) hold deployment checks and earlier
 observations. The short files in this directory with dated names are links

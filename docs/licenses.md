@@ -55,6 +55,13 @@ to `AGPL-3.0-only`. Deprecated SPDX identifiers remain valid; these changes use
 their current spelling without editing upstream grants or component notices.
 The review names the remaining generic or conflicting grants separately.
 
+## LiveCodes
+
+The [reviewed LiveCodes and sandbox revisions](../deployment/livecodes/README.md)
+use the MIT license. The origin supplies upstream and browser dependency notices
+under `/licenses/`. Utilibre's hosting integration is covered by this
+repository's AGPL-3.0-or-later grant.
+
 ## Root Compose inventory
 
 | Component | Reviewed version | License | Official source | Local status |

@@ -15,7 +15,13 @@ async function get(path) {
   const response = await fetch(new URL(path, origin), { redirect: 'manual', signal: AbortSignal.timeout(35000) });
   const body = await response.text();
   assert(body.length < 8 * 1024 * 1024);
-  return { response, body, document: parseHTML(body).document };
+  const { document } = parseHTML(body);
+  if (response.status === 404 &&
+      document.querySelector('#error h1')?.textContent.trim() === 'Reddit data request failed (HTTP 403)') {
+    report.upstreamStatus = 403;
+    throw Error('Reddit denied browsing requests (HTTP 403)');
+  }
+  return { response, body, document };
 }
 function comments(page) {
   assert.equal(page.response.status, 200);

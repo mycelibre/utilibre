@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {repository,reviewedRef,recentAdvisories,partitionReviewed,runtimeEvidenceFormat,releaseComparison,selectStableRelease,parseRuntimeVersion} from './review-upstream-maintenance.mjs';
+import {repository,reviewedRef,recentAdvisories,mergeAdvisoryPages,partitionReviewed,runtimeEvidenceFormat,releaseComparison,selectStableRelease,parseRuntimeVersion} from './review-upstream-maintenance.mjs';
 import {creativeProviders} from '../portal/src/catalog/creative-providers.ts';
 test('runtime advisory evidence requests no environment, credentials or mount data',()=>{
  assert.deepEqual([...runtimeEvidenceFormat.matchAll(/\{\{json ([^}]+)\}\}/g)].map(m=>m[1]),['.Name','.Image','.State.Running']);
@@ -28,6 +28,14 @@ test('advisory review excludes older and withdrawn notices, not unknown security
  const rows=[{ghsa_id:'old',published_at:'2026-10-01'},{ghsa_id:'new',published_at:'2026-10-12',severity:'high'},{ghsa_id:'withdrawn',published_at:'2026-10-12',withdrawn_at:'2026-10-13'}];
  assert.deepEqual(recentAdvisories(rows,'2026-10-11').map(a=>a.id),['new']);
 });
+test('cursor pages retain later advisories and merge overlapping versions by identity',()=>{
+ const first={ghsa_id:'first',updated_at:'2026-10-12'};
+ const overlap={...first,updated_at:'2026-10-13'};
+ const second={ghsa_id:'second',updated_at:'2026-10-09'};
+ assert.deepEqual(mergeAdvisoryPages([[first],[overlap,second]]),[overlap,second]);
+ assert.deepEqual(mergeAdvisoryPages([[]]),[]);
+ assert.throws(()=>mergeAdvisoryPages([first]));
+});
 test('an older advisory updated after the review remains visible',()=>{
  assert.equal(recentAdvisories([{ghsa_id:'changed',published_at:'2020-01-01',updated_at:'2026-10-12'}],'2026-10-11')[0].id,'changed');
 });
@@ -43,10 +51,19 @@ test('reviewed advisory reopens on changed runtime, advisory revision or range',
  for(const changed of [[],[{...live[0],Image:'different'}],[{...live[0],State:{Running:false}}]])assert.equal(partitionReviewed([advisory],review,changed).needsReview.length,1);
  for(const changed of [{...advisory,updated:'2026-10-06'},{...advisory,affected:[{range:'<2.19.0'}]}])assert.equal(partitionReviewed([changed],review,live).needsReview.length,1);
 });
+test('a new review binding does not transfer unverified dispositions from a previous image',()=>{
+ const first={id:'first',updated:'today',affected:[]};
+ const second={...first,id:'second'};
+ const review={version:'1',containers:{'/app':'old'},advisories:[first,second],
+  additionalReviews:[{version:'1',containers:{'/app':'new'},advisories:[first]}]};
+ const active=Image=>[{Name:'/app',Image,State:{Running:true}}];
+ assert.deepEqual(partitionReviewed([first,second],review,active('new')).needsReview,[second]);
+ assert.equal(partitionReviewed([first,second],review,active('old')).reviewed.length,2);
+});
 test('every deployed creative addition is included by canonical metadata; holds remain excluded',()=>{
  const deployed=Object.entries(creativeProviders).filter(([,p])=>p.reviewStatus==='deployed');
- assert.equal(deployed.length,11);for(const [,p]of deployed){assert(repository(p.sourceUrl));assert.match(reviewedRef(p.reviewedSourceUrl),/^[a-f0-9]{40}$/);}
- assert.equal(creativeProviders.microstudio.reviewStatus,'staged');assert.equal(creativeProviders.graphite.reviewStatus,'staged');
+ assert.equal(deployed.length,12);for(const [,p]of deployed){assert(repository(p.sourceUrl));assert.match(reviewedRef(p.reviewedSourceUrl),/^[a-f0-9]{40}$/);}
+ assert.equal(creativeProviders.microstudio.reviewStatus,'staged');assert.equal(creativeProviders.graphite.reviewStatus,'deployed');
 });
 test('host and mounted-code reviews require exact file bytes, not empty container evidence',()=>{
  const a={id:'one',updated:'today',affected:[]};

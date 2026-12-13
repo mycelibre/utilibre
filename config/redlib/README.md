@@ -13,6 +13,13 @@ Release status and observed results are recorded in
 [the incident record](../../docs/records/redlib-threads-2026-10-20.md).
 Do not infer successful public operation from the `/settings` health check.
 
+The scheduled updater publishes only the browsing status and check time in
+`/opt/utilibre/update-public/redlib/browsing.json`. The directory is owned by
+root with mode `0755`, and the updater unit has write access there. The portal
+uses the receipt alongside `/settings` and reports the browsing state as
+unknown after 36 hours without a fresh check. Reddit HTTP 403 is reported as
+unavailable. The next passing scheduled browsing check clears that state.
+
 ### Exact repair sequence
 
 [recipe.json](recipe.json) pins the archive, ordered patches, input/output file

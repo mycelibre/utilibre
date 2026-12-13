@@ -1271,6 +1271,53 @@ operator attention. Public-IP checks from this VM are not independent uptime
 evidence; retain an external monitor. Automatic rollbacks cover this stateless
 search service, **not** schema-migrating databases or other applications.
 
+### SearXNG updater cache guard repaired: 2026-10-23
+
+The 02:27 UTC run stopped before registry discovery because the reviewed
+`utilibre-searxng:certifi-20261021` image generated two normal certifi Python
+cache files after startup. Search itself remained operational. The original
+validator reproduced the rejection against the actual container's changed-path
+set; this was not an upstream outage or a failed search task.
+
+The runtime guard now accepts only those two added files, their cache directory
+and changed ancestor directories, on that exact reviewed image ID. Both complete
+file SHA-256 hashes must match native `py_compile` output reproduced inside the
+immutable image with no network, a read-only root and a disposable 1 MiB tmpfs.
+Inspection reads bounded regular files, rejects symlinks, and neither loads the
+cache code nor writes new bytecode. Changed sources, certificate data, unexpected
+cache contents/paths, other images and unverified inspections still block an
+update. Remove this image-specific exception with the existing CA-overlay
+exception when a tested upstream release incorporates the repair; do not extend
+it into a blanket cache-directory exemption.
+
+Verification: 19 offline updater tests, the separate query-redaction and
+pagination regressions, and two consecutive real runtime checks passed. The
+runtime checks left the container's changed-path set unchanged (Docker's listing
+order is not stable). The existing offline adapter's two input hashes were
+refreshed, without changing its no-network/no-deployment authority.
+The refreshed adapter also passed inside its pinned network namespace with
+read-only copied inputs, no production credentials and no Docker socket.
+
+`python3 scripts/searxng-maintain.py --apply` completed at 03:55 UTC without
+notifications. The registry still advertised upstream `2026.10.19-81371861f`,
+digest `sha256:5ed0323b5f5f8701264ef65e239a2bd83cb57098f2b971fa30bf79c06eeae271`.
+That is the base of the running reviewed CA overlay: status `up-to-date`, zero
+outstanding days, and public homepage reachable. The normal EN/ES private-edge
+browser searches passed. No image was replaced and no application restarted.
+The normal systemd service was then run successfully at 03:57 UTC (exit 0,
+`up-to-date`), confirming its actual scheduled execution environment. The daily
+timer remains enabled. Additional public-DNS-route EN/ES browser searches each
+returned at least three real result links. Container start time and restart
+count remained unchanged. This does not promise future upstream engine
+availability or security clearance for unrelated dependencies.
+
+Evidence: private `/var/lib/utilibre-searx-updater/last-run.json`, the focused
+tests in `scripts/test-searxng-maintain.py`, and the exact cache identities in
+`scripts/searxng-maintain.py`. Reverting this guard change requires only restoring
+those two scripts and the matching offline-adapter hashes; no service restart,
+data migration or image rollback is required. Reverting reintroduces the blocked
+updater until the caches are reviewed by another explicit mechanism.
+
 ### Verified SearXNG update: 2026-10-07
 
 The official registry's latest image at 22:16 UTC was

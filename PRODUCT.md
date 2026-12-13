@@ -39,10 +39,13 @@ encouraged to support it.
 
 ## Service admission rule
 
-Operator update, 2026-10-11: expansion is closed. Prioritize the existing
-collection's reliability, privacy, usability and maintenance. Earlier proposed
-additions do not authorize further installations or activating held services.
-Any new service needs a new explicit owner request.
+The current collection is the reviewed, runtime-enabled catalog, including
+browser tools and account services. Expansion closed on 11 October 2026.
+Prioritize reliability, privacy, usability and maintenance. Any new service
+or activation of a held service needs a new explicit owner request.
+
+The following dated decisions explain how this collection was admitted. They
+are historical approvals, not a standing expansion roadmap.
 
 Operator update, 2026-10-05: useful no-account browser tools are also admitted
 when they complement the collection, even if the upstream offers free hosting.
@@ -88,25 +91,15 @@ The complete implementation and licensing requirements are in
 
 ## Current direction
 
-The intentionally small operated set is:
+Maintain the existing collection before adding applications. The catalog and
+runtime configuration determine what is listed and launchable; the four-service
+selection recorded in the earlier strategic reset is historical. Evaluate
+existing services by maintenance cost, overlap, upstream reliability and the
+access barrier they remove before proposing retirement. Give account holders
+an export path and notice where possible before removing a persistent service.
 
-- **SearXNG**, where additional independently operated instances contribute to
-  the project's decentralized public infrastructure;
-- **FreshRSS**, as a persistent feed reader for provisioned users once a
-  documented request process is ready;
-- **Redlib**, retained conditionally while it remains useful and operable
-  within its disclosed upstream fragility and bandwidth risks; and
-- **PrivateBin**, retained as a small ancillary encrypted-paste service rather
-  than a headline product.
-
-The deployment defines RSSHub only as internal support for operator-approved
-feeds that make FreshRSS more useful. It has no public route or catalog entry,
-but the stock runtime does not technically allowlist routes. That gap must be
-resolved or explicitly contained before unrelated-user account requests open.
-
-Applications removed by the strategic reset are not a pending release batch,
-external directory, or active inventory. The earlier catalog expansion no
-longer shapes the deployment or roadmap.
+RSSHub remains internal support for FreshRSS; its generic route catalog needs
+an explicit containment decision before unrelated-user account requests open.
 
 ## Account model
 
@@ -148,7 +141,7 @@ upstream credit; Utilibre never implies authorship or affiliation.
 
 ## Product constraints
 
-- Keep the operated catalog deliberately small.
+- Keep the existing catalog maintainable; expansion is closed.
 - Put the visitor's task and access conditions before the project story.
 - Never expose internal targets, credentials, container names, or private
   infrastructure details to the browser.
@@ -177,20 +170,12 @@ upstream credit; Utilibre never implies authorship or affiliation.
   verified. Without a valid donation destination, its navigation, appeals,
   page, metadata, and aliases remain unavailable.
 
-## Requested next batch — not yet approved for public launch
+## Historical expansion record
 
-Finish and verify the current batch before deploying further services. The
-operator's next-batch shortlist, in supplied priority order, is Reactive
-Resume, Penpot, curated feed expansion, JupyterLite, BreezeWiki, Actual Budget
-and Wakapi. Whisper Web is also shortlisted for browser-local transcription.
-Recheck stable releases, licenses and operating requirements before acting.
-No donation-conversion or income forecast is established by this shortlist.
-
-Account-based additions need private defaults, user separation, recovery,
-export/deletion and tested backups. Pilot controls are especially important
-for Penpot, Actual and Wakapi. No bank integrations are requested. Whisper Web
-needs ordinary-laptop/mobile testing, long-recording and recovery tests, and a
-network audit of model/application downloads before any no-upload claim.
+The earlier shortlist of Reactive Resume, Penpot, feed expansion, JupyterLite,
+BreezeWiki, Actual Budget, Wakapi and Whisper Web is historical. Consult the
+catalog and runtime for current availability. It does not authorize new
+installations or activation of held services.
 
 ## Accessibility and inclusion
 

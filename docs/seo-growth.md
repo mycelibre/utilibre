@@ -1,12 +1,95 @@
 # Utilibre search and traffic foundation
 
 Current inventory and checks: [catalog SEO review and October 10 performance release](records/seo-catalog-2026-10-09.md).
-The live loading improvement, repeatable lab measurements, rollback and unresolved
-IndexNow ownership rejection are recorded at the top of that review.
+The live loading improvement, repeatable lab measurements, rollback and dated
+IndexNow notification receipts are recorded in that review. Its older ownership
+rejections are historical, not the latest notification result.
 Latest entry-point work: [10 October everyday collections and guide discovery](records/ux-friction-2026-10-10.md#everyday-collections-and-easier-guide-entry--october-10),
 including six localized collection pages, share previews, voluntary outreach drafts
 and the remaining Search Console/real-phone checks. No visitor analytics added.
 The release counts and measurements below are dated historical checkpoints.
+
+## Search Console indexing alerts — 14 October 2026
+
+This is repository implementation plus an explicitly authorized bounded public
+read-only recheck, not a production change or a claim that Google has recrawled
+the site. Keep indexing eligibility separate from actual indexing.
+The owner supplied the following report examples:
+
+| Reported example | Intended treatment / current evidence |
+| --- | --- |
+| `http://utilibre.org/`, `http://www.utilibre.org/`, `https://www.utilibre.org/`, `https://utilibre.org/`, `https://utilibre.org/en/`: 403, last crawled 8–9 October | All five returned 200 or 308 in the 14 October recheck below, not 403. The report dates precede the documented 10 October Cloudflare managed AI-search block investigation. This does not establish current access from Google's infrastructure. HTTPS www currently serves a duplicate with the correct non-www canonical, rather than redirecting; a hostname redirect is a possible improvement, not a current access failure. The separate edge's effective configuration remains uninspected. |
+| Search service: excluded by noindex | Intentional: `config/searxng/settings.yml` sets `X-Robots-Tag: noindex, nofollow`. Search result URLs are not public editorial landing pages. Keep the portal's search-tool description discoverable; do not index visitors' queries. |
+| `https://utilibre.org/es`: crawled, currently not indexed | This is the noncanonical alias of `/es/`; the portal's existing redirect returns 308 to `/es/`. The canonical language homepage, not both spellings, is the intended indexing target. The redirect assertion now explicitly covers Spanish. A report of a crawled alias does not establish a problem with the canonical page. |
+| `https://status.utilibre.org/`: crawled, currently not indexed | Operational status is not a priority search landing page. The portal's `/en/status` and `/es/estado` deliberately have noindex and stay out of the sitemap. The separate Kuma root redirects to `/status/utilibre`; that destination returned 200 without noindex in its response header or initial HTML. Do not confuse its indexing status with portal policy or change it just to remove a Search Console notice. |
+| Indexed, though blocked by robots.txt | Exact example URL is still needed. A URL can be indexed from links without being crawled. For a public noindex page, allow crawling of that page so the directive can be read; do not remove account protection or blanket-unblock user-content paths. |
+
+Current safe implementation extends `portal/scripts/check-seo.mjs`, rather than
+changing the site's indexing policy. It now checks Googlebot and Bingbot groups
+for every reviewed sitemap path, including the sitemap itself, and detects
+case-insensitive `noindex`, `none`, and restrictive bot-specific metadata. The
+previous wildcard-root-only check could miss a named-agent or deeper guide-path
+block. Named training-crawler restrictions remain independent. This is a bounded
+ASCII portal-rule checker, not a complete robots library: encoded/non-ASCII rules
+stop the audit for review rather than silently claiming coverage.
+
+`npm --prefix portal run test:seo-policy` runs the 26 focused SEO/notification
+tests without network requests or submissions. It is included in the existing
+`npm test`/portal CI path. These tests cover all maintained canonical portal
+paths and representative intentional noindex pages against source robots rules;
+internal API/build exclusions remain intact. Targeted lint and whitespace checks
+pass. The first server-backed attempt was blocked by the sandbox's loopback
+restriction (`listen EPERM`), and six initial public attempts failed local DNS
+resolution (`EAI_AGAIN`). After the environment changed and the owner authorized
+the bounded public recheck, all eight server-backed SEO cases passed at 09:03 UTC
+in a scrubbed environment against an isolated loopback server, including the
+new `/es` redirect assertion. Those local checks do not establish edge behavior.
+
+### Authorized public recheck — 14 October, 09:03:21–09:03:55 UTC
+
+Exactly **12 GET requests** were made to the URLs below. Redirects were not
+automatically followed; the status destination used the twelfth request. Each
+response was bounded to 1 MiB and 12 seconds. The request identified itself as
+`Utilibre-indexing-readonly-check/1.0`, not Googlebot. No query, account, cookie,
+visitor content, unrelated resource, notification or indexing submission was sent.
+
+| Requested URL | Observed response |
+| --- | --- |
+| `http://utilibre.org/` | 308 → `https://utilibre.org/` |
+| `http://www.utilibre.org/` | 308 → `https://www.utilibre.org/` |
+| `https://www.utilibre.org/` | 200; `index,follow`; canonical `https://utilibre.org/en/` |
+| `https://utilibre.org/` | 200; `index,follow`; canonical `https://utilibre.org/en/` |
+| `https://utilibre.org/en/` | 200; `index,follow`; self-canonical |
+| `https://utilibre.org/es` | 308 → `/es/` |
+| `https://utilibre.org/es/` | 200; `index,follow`; self-canonical |
+| `https://utilibre.org/robots.txt` | 200, text/plain; advertises the canonical sitemap. Effective rules permit Googlebot/Bingbot on `/`, `/en/`, `/es/` and `/sitemap.xml`. Named training/agent restrictions remain present and untouched. |
+| `https://utilibre.org/sitemap.xml` | 200, application/xml; 196 canonical URLs, including `/en/` and `/es/`, excluding `/es` and application subdomains |
+| `https://status.utilibre.org/` | 302 → `/status/utilibre` |
+| `https://status.utilibre.org/status/utilibre` | 200; no noindex in response header or initial HTML |
+| `https://search.utilibre.org/` | 200; `X-Robots-Tag: noindex, nofollow`, intentional; HTML also declares `noarchive` |
+
+The five historical 403s were not reproduced from this VM. This is not proof of
+Googlebot access, a full live sitemap audit, a new indexing result or a guarantee
+that a later request cannot be challenged. HTTPS www's canonical signal already
+points to non-www; any redirect improvement must be reviewed against the
+existing edge block and separately authorized before activation. No running
+configuration, crawler preference, cache, service or access control was changed.
+
+To close the report: obtain the exact robots-blocked example and its last-crawl
+date, then inspect the affected public canonical URLs with Search Console's live
+test and compare with the stored crawl. The bounded ordinary public checks above
+are complete. If Google's live test still returns 403, identify the
+current denying rule before preparing a narrowly scoped change; never exempt
+private accounts or content. If HTTP/www aliases lack canonical redirects,
+prepare them in the existing edge configuration, avoiding duplicate host blocks.
+Validate a confirmed fix only after its separately authorized deployment. A
+successful ordinary GET or spoofed bot name does not prove Googlebot access.
+
+Primary guidance rechecked 14 October 2026:
+[Search Console indexing reasons](https://support.google.com/webmasters/answer/7440203?hl=en),
+[noindex requires crawler access](https://developers.google.com/search/docs/crawling-indexing/block-indexing),
+[robots group and path matching](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec).
+Do not relax privacy controls just to reduce a report's excluded-page count.
 
 ## Task-first catalogue and practical guides — 7 October 2026
 

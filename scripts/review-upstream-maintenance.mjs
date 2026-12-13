@@ -2,11 +2,16 @@
 // visitor requests, dependency installs, source execution or database access.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {readFileSync,mkdirSync,writeFileSync,renameSync} from 'node:fs';
+import {createReadStream,readFileSync,mkdirSync,writeFileSync,renameSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {reviewedFossProviders} from '../portal/src/catalog/upstreams.ts';
 const exec=promisify(execFile);
+async function hashFile(path){
+ const hash=createHash('sha256');
+ for await(const chunk of createReadStream(path))hash.update(chunk);
+ return hash.digest('hex');
+}
 export const runtimeEvidenceFormat='{"Name":{{json .Name}},"Image":{{json .Image}},"State":{"Running":{{json .State.Running}}}}';
 const advisoryReviews=JSON.parse(readFileSync(new URL('../deployment/maintenance/advisory-reviews.json',import.meta.url),'utf8'));
 const operationalProviders=JSON.parse(readFileSync(new URL('../deployment/maintenance/operational-providers.json',import.meta.url),'utf8'));
@@ -14,12 +19,17 @@ export function partitionReviewed(advisories,review,live,files={}){
  const needsReview=[],reviewed=[];
  // Exact runtime identities and advisory revision/range must all still match.
  // Missing access, stopped containers, a new image or edited advisory reopens it.
- const matches=review&&(Object.keys(review.containers||{}).length+Object.keys(review.files||{}).length>0)
-  &&Object.entries(review.containers||{}).every(([name,image])=>live.some(x=>x.Name===name&&x.Image===image&&x.State?.Running===true))
-  &&Object.entries(review.files||{}).every(([name,hash])=>files[name]===hash);
+ const matching=review?[...(review.additionalReviews||[]),review].filter(candidate=>
+  Object.keys(candidate.containers||{}).length+Object.keys(candidate.files||{}).length>0
+  &&Object.entries(candidate.containers||{}).every(([name,image])=>live.some(x=>x.Name===name&&x.Image===image&&x.State?.Running===true))
+  &&Object.entries(candidate.files||{}).every(([name,hash])=>files[name]===hash)):[];
+ const decisions=matching.flatMap(candidate=>candidate.advisories.map(decision=>({candidate,decision})));
  for(const advisory of advisories){
-  const decision=matches&&review.advisories.find(x=>x.id===advisory.id&&x.updated===advisory.updated&&JSON.stringify(x.affected)===JSON.stringify(advisory.affected));
-  if(decision)reviewed.push({...advisory,disposition:decision.disposition||'not-affected-at-reviewed-version',version:review.version,reviewedAt:review.reviewedAt,reason:decision.reason,evidence:decision.source});
+  const found=decisions.find(({decision})=>decision.id===advisory.id&&decision.updated===advisory.updated&&JSON.stringify(decision.affected)===JSON.stringify(advisory.affected));
+  if(found){
+   const {candidate,decision}=found;
+   reviewed.push({...advisory,disposition:decision.disposition||'not-affected-at-reviewed-version',version:candidate.version,reviewedAt:candidate.reviewedAt,reason:decision.reason,evidence:decision.source});
+  }
   else needsReview.push(advisory);
  }
  return {needsReview,reviewed};
@@ -40,6 +50,16 @@ export function recentAdvisories(rows,date){
  .map(a=>({id:a.ghsa_id,severity:a.severity,url:a.html_url,published:a.published_at,
  updated:a.updated_at||a.published_at,
  affected:(a.vulnerabilities||[]).map(v=>({package:v.package?.name,range:v.vulnerable_version_range,patched:v.patched_versions}))}));
+}
+export function mergeAdvisoryPages(pages){
+ if(!Array.isArray(pages)||!pages.length||!pages.every(Array.isArray))throw Error('Invalid advisory response');
+ const byId=new Map();
+ for(const row of pages.flat()){
+  if(typeof row?.ghsa_id!=='string')throw Error('Missing advisory identity');
+  const previous=byId.get(row.ghsa_id);
+  if(!previous||Date.parse(row.updated_at||row.published_at)>Date.parse(previous.updated_at||previous.published_at))byId.set(row.ghsa_id,row);
+ }
+ return [...byId.values()];
 }
 // Compare only explicit stable numeric versions. Branches, commits and custom
 // version strings require inspection; a different tag is not a newer release.
@@ -66,8 +86,8 @@ const hostCommands={
  'trivy-host':['/opt/utilibre/maintenance/bin/trivy',['--version']],
  'restic-host':['/opt/utilibre/maintenance/bin/restic',['version']],
 };
-async function gh(path){
- const {stdout}=await exec('gh',['api','--hostname','github.com',path],{timeout:25000,maxBuffer:4*1024**2,env:{...process.env,GH_TELEMETRY:'disabled'}});return JSON.parse(stdout);
+async function gh(path,options=[]){
+ const {stdout}=await exec('gh',['api','--hostname','github.com',...options,path],{timeout:25000,maxBuffer:4*1024**2,env:{...process.env,GH_TELEMETRY:'disabled'}});return JSON.parse(stdout);
 }
 export async function inspectProvider(id,p){
  if(id==='searxng'||id==='privatebin'){
@@ -82,7 +102,7 @@ export async function inspectProvider(id,p){
   if(Object.hasOwn(hostCommands,id)){
    const [program,args]=hostCommands[id];
    const {stdout}=await exec(program,args,{timeout:10000,maxBuffer:16384,env:{PATH:'/usr/bin:/bin',GH_TELEMETRY:'disabled',TRIVY_DISABLE_TELEMETRY:'true',TRIVY_SKIP_VERSION_CHECK:'true'}});
-   result.installed=parseRuntimeVersion(stdout);result.runtimeEvidence={path:program,sha256:createHash('sha256').update(readFileSync(program)).digest('hex')};
+   result.installed=parseRuntimeVersion(stdout);result.runtimeEvidence={path:program,sha256:await hashFile(program)};
    if(id==='github-cli-host'){
     const {stdout:telemetry}=await exec(program,['config','get','telemetry'],{timeout:10000,maxBuffer:1024,env:{PATH:'/usr/bin:/bin',HOME:'/root',GH_TELEMETRY:'disabled'}});
     if(telemetry.trim()!=='disabled')throw Error('Host CLI telemetry configuration does not satisfy the disabled policy');
@@ -108,24 +128,31 @@ export async function inspectProvider(id,p){
    result.defaultBranchHead=commits[0]?.sha||null;
    result.branchChanged=/^[a-f0-9]{40}$/i.test(ref)?ref!==result.defaultBranchHead:null;
    // Published repository advisories only, not private drafts or dependency SBOM analysis.
-   const all=[];let complete=false;
    try{
-    for(let page=1;page<=3;page++){
-     const rows=await gh(base+`/security-advisories?state=published&per_page=100&page=${page}`);
-     if(!Array.isArray(rows))throw Error('Invalid advisory response');all.push(...rows);
-     if(rows.length<100){complete=true;break;}
-    }
+    // Repository advisories use cursors in Link headers. Let gh follow them.
+    const all=mergeAdvisoryPages(await gh(base+'/security-advisories?state=published&per_page=100',['--paginate','--slurp']));
     let live=[],files={};const review=advisoryReviews[id];
-    if(review)try{
-     const names=Object.keys(review.containers||{});
-     if(names.length){const {stdout}=await exec('docker',['inspect','--format',runtimeEvidenceFormat,...names.map(x=>x.slice(1))],{timeout:10000,maxBuffer:1024**2});live=stdout.trim().split('\n').map(line=>JSON.parse(line));}
+    if(review){
+     const bindings=[review,...(review.additionalReviews||[])];
+     const names=[...new Set(bindings.flatMap(x=>Object.keys(x.containers||{})))];
+     if(names.length)try{
+      const {stdout}=await exec('docker',['inspect','--format',runtimeEvidenceFormat,...names.map(x=>x.slice(1))],{timeout:10000,maxBuffer:1024**2});
+      live=stdout.trim().split('\n').map(line=>JSON.parse(line));
+     }catch{/* Read remaining roles individually if a retained role no longer exists. */
+      for(const name of names)try{
+       const {stdout}=await exec('docker',['inspect','--format',runtimeEvidenceFormat,name.slice(1)],{timeout:10000,maxBuffer:1024**2});
+       live.push(JSON.parse(stdout));
+      }catch{/* Missing runtime evidence leaves this binding open. */}
+     }
      // Reviewed host executables or mounted code only; never persist their bytes.
-     for(const file of Object.keys(review.files||{}))files[file]=createHash('sha256').update(readFileSync(file)).digest('hex');
-    }catch{/* No runtime evidence: retain every review alert. */}
+     for(const file of new Set(bindings.flatMap(x=>Object.keys(x.files||{}))))try{
+      files[file]=await hashFile(file);
+     }catch{/* Missing file evidence leaves this binding open. */}
+    }
     // A catalogue content-review date is not an advisory disposition. Older
     // notices require the same exact-version evidence as newly edited notices.
     const history=recentAdvisories(all,'1970-01-01');
-    result.advisories={coverage:complete?'repository-published':'partial-300-limit',examined:all.length,...partitionReviewed(history,review,live,files),publishedHistory:history};
+    result.advisories={coverage:'repository-published',examined:all.length,...partitionReviewed(history,review,live,files),publishedHistory:history};
    }catch{result.advisories={coverage:'unavailable',needsReview:[]};}
   }else{
    const {stdout}=await exec('git',['ls-remote',r.clone,'HEAD'],{timeout:25000,maxBuffer:4096,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});

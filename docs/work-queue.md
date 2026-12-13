@@ -1,3 +1,23 @@
+## Security maintenance — 28 November 2026
+
+The verified rescan leaves **0 critical, 30 high, and 5,716 medium** open
+package and target records. The 48 image releases are live across 102
+containers. The Mumble and Docker Engine updates are staged, and all open
+high records concern the ACL caller migration. [Maintenance record](records/security-2026-11-28.md)
+
+## Critical/high security maintenance — 26 November 2026
+
+The host OpenSSL and all 32 image/38 container releases are complete, including
+Bookworm Zstandard and 4get's font library. The 17 HTTP ingress gaps are filtered
+and narrow kernel exposure mitigations are active. Explicit running-kernel
+coverage leaves **0 unresolved critical / 49 high records before reboot**:
+30 ACL caller records and 19 kernel matches fixed by the installed 6.12.118
+update. The signed-kernel attribution gap is corrected. Consult the
+[postboot result](records/security-2026-11-26-postboot.md) before claiming those
+kernel fixes are active.
+See the [dated evidence and limits](records/security-2026-11-26.md).
+Earlier counts below are historical.
+
 ## All-severity security maintenance — 22 November 2026
 
 The complete 08:11 UTC frozen assessment and exact repair reviews leave
@@ -278,6 +298,26 @@ Echo regression, unchanged frontends and release idempotence. Coverage is 109
 images, 175 containers, 58 source inventories and the VM's host packages. Separate
 Caddy/Proxmox hosts and the documented extraction gaps are not newly assessed.
 This checkpoint supersedes earlier security counts, not unrelated queue items.
+
+## Repository-only maintenance checkpoint, 14 October 2026
+
+The new [repeatable-maintenance guide](maintenance-replay.md) is the current
+record for the owner's audit/preparation assignment. It does not supersede the
+last deployed-service or security-triage records below. All 113 tracked patches
+have dispositions: 112 reconstruct and one old candidate is superseded. Grist's
+stale source companion is corrected and checked against the existing API change;
+no new runtime repair was deployed. Fourteen isolated regression adapters and
+four retained-image checks pass, including a two-account Wallabag private-read
+and export check with 26 assertions. All 35 maintenance tests pass. Separate scoped scans retain findings;
+they are not new fleet totals or deployment approval. Full application behavior
+and release-specific security gates remain incomplete. No live configuration,
+timer, service or production data was changed. The source/behavior/assessment
+coverage matrix and precise remaining gates are linked from that guide.
+
+The bounded [indexing recheck](seo-growth.md#search-console-indexing-alerts--14-october-2026)
+did not reproduce the supplied historical 403s from this VM. Search noindex is
+intentional; genuine Google inspection and the exact robots-blocked example
+still need external evidence. No indexing submission or WAF edit was made.
 
 ## Current queue disposition, 12 October 2026
 

@@ -28,13 +28,27 @@ Prefer native configuration and the application's own account, invitation,
 encryption and export features. The portal presents these features; it does not
 implement another identity store or permission system.
 
-[`deployment/source-patches.json`](../deployment/source-patches.json) records all
-70 patch files, their exact source revision, ordered prerequisites, purpose and
-removal condition. `python3 scripts/audit-source-patches.py` applied each patch
-to its pinned upstream tree in a disposable Git index, reversed it, and verified
-the exact original tree. All 70 passed. Existing source worktrees and their
-indexes were preserved. This verifies reconstruction, not every runtime path,
-dependency advisory or upstream license decision.
+[`deployment/source-patches.json`](../deployment/source-patches.json) is the
+historical source-patch ledger. Its dated checkpoints below are not the current
+count. On 14 October it contains 89 entries, after reconciling six already
+documented fixes missing from the old ledger. The offline audit verifies all 89
+against locked baseline/output trees and file hashes in disposable Git object
+stores, with source worktrees and indexes untouched. See [repeatable repair maintenance](maintenance-replay.md)
+for the stricter approved-recipe coverage, behavioral gates, and remaining gaps.
+Patch reconstruction does not verify every runtime path, dependency advisory,
+or upstream license decision.
+
+The companion `deployment/maintenance/source-replay-extra.v1.json` now accounts
+for all 24 other tracked patches against exact archives/vendor sources: 23
+replay successfully across 18 recipes, and a superseded Whisper experiment is
+not replayed. Grist's stale source companion was explicitly corrected against
+the same pinned source; it now has full-context application, exact compiler
+correspondence and separate native API regression evidence.
+All 113 tracked patch files therefore have a disposition; this is not blanket
+approval of 113 fixes. Source replay and native image tests remain separate
+evidence. The replay guide documents portable artifact caching,
+namespace isolation, 14 regression adapters, four native-image checks and the
+separate assessment interface. No historical host release is auto-executed.
 
 Later October 9, `whisper-repair.patch` became record 71. Its focused disposable-
 index apply/reverse check passed after `whisper-source.patch`, without rerunning

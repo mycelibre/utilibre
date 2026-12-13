@@ -1,15 +1,24 @@
 # Firewall and network exposure
 
-Application ports must be reachable only from the separate Caddy edge VM over
-the private network. The repository includes an opt-in Docker-aware helper and
-systemd unit. They are deliberately not enabled by a normal deployment: an
-operator must first verify the active firewall and keep an edge-side test
-session available so a bad source address cannot silently cut off every public
-service.
+Application HTTP ports should be reachable only from the separate Caddy edge
+VM over the private network. As of 26 November 2026 the helper below is installed
+and enabled for the five core listeners and twelve additional HTTP origins
+that lacked a per-service ingress DROP. Other listeners retain their existing
+per-service policies; mail and voice use separate policies.
+
+The added ports are explicitly listed in
+[`extra-http-origin-ports`](../deployment/utilibre/extra-http-origin-ports),
+installed at `/etc/utilibre/extra-http-origin-ports`. The helper never derives
+an allowlist from all Docker bindings. Its isolated packet test verified DNAT,
+the exact edge address, a rejected second source, unaffected mail ports,
+idempotence and scoped rollback. Public responses were unchanged after live
+activation with an automatic rollback timer. Search returned HTTP 429 before
+and after; this is not a successful search-workflow check. Reboot persistence
+and denial from a separate physical host remain untested.
 
 ## Required exposure
 
-The only host-published application ports are:
+The original deployment's host-published application ports were:
 
 - `PORTAL_PORT`;
 - `SEARXNG_PORT`;
@@ -17,7 +26,8 @@ The only host-published application ports are:
 - `FRESHRSS_PORT`; and
 - `PRIVATEBIN_PORT`.
 
-Never permit or publish PostgreSQL `5432`, Valkey `6379`, RSSHub `1200`,
+The expanded deployment adds many more listeners. Do not treat this list as
+the current firewall allowlist. Never permit or publish PostgreSQL `5432`, Valkey `6379`, RSSHub `1200`,
 Anubis metrics, direct Redlib, the Docker API, or application debug/admin
 listeners. Bind every published port to the exact private application address,
 not `0.0.0.0` or `::`.
@@ -74,13 +84,14 @@ forwarding accept rules. Destination NAT has already changed the visible
 tuple, so the supplied helper matches the original destination and port with
 conntrack. It derives the one interface that owns `PRIVATE_BIND_IP`, permits
 the exact `EDGE_PROXY_IP` to continue through any pre-existing `DOCKER-USER`
-rules, and drops every other source for each of the five retained ports.
+rules, and drops every other source for each explicitly selected HTTP port.
 
 ```sh
 sudo deployment/utilibre/scripts/utilibre-edge-firewall validate
 ```
 
-Validation reads only the five port values, `PRIVATE_BIND_IP`, and
+Validation reads only the five core port values, the optional additional HTTP
+port file, `PRIVATE_BIND_IP`, and
 `EDGE_PROXY_IP` from the root-owned `.env`; it never sources the file or prints
 its contents. It refuses symlinks, permissive modes, public addresses,
 ambiguous interfaces, duplicate ports, and an inconsistent route. The helper
@@ -110,6 +121,9 @@ sudo install -m 0755 deployment/utilibre/scripts/utilibre-edge-firewall \
   /usr/local/sbin/utilibre-edge-firewall
 sudo install -m 0644 deployment/utilibre/systemd/utilibre-edge-firewall.service \
   /etc/systemd/system/utilibre-edge-firewall.service
+sudo install -d -m 0755 /etc/utilibre
+sudo install -m 0644 deployment/utilibre/extra-http-origin-ports \
+  /etc/utilibre/extra-http-origin-ports
 sudo systemctl daemon-reload
 sudo /usr/local/sbin/utilibre-edge-firewall validate
 ```

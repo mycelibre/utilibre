@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-04T00:04:00Z",
+  "generatedAt": "2026-10-10T18:08:19Z",
   "title": "Design System: Utilibre",
   "extensions": {
     "breakpoints": [
@@ -119,7 +119,7 @@
       },
       {
         "name": "The Literal Interface Rule",
-        "body": "The closer text sits to an action, risk, or repeated state, the less personality it carries; personality belongs in page-level explanation, never in uncertainty.",
+        "body": "The closer text sits to an action, risk, or repeated state, the less personality it carries; personality belongs in page-level explanation, never in uncertainty.\n\nOwner-approved 404 exception (10 October 2026): one separate, dry aside about our tool collection may follow the literal explanation. The heading, metadata, recovery directions and action labels remain literal. Reuse the existing page header, factual 404 guideword, ruled layout and buttons; no new illustration, palette, motion or typography scale is needed.",
         "section": "copy"
       },
       {

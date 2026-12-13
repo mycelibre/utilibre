@@ -123,6 +123,15 @@ network. Intended operator-approved route URLs belong in private/user guidance,
 not in a public generic route browser. The stock runtime does not enforce that
 route set, so edge privacy alone is not an account-level control.
 
+## LiveCodes HTML editor
+
+The [LiveCodes site block](../deployment/livecodes/Caddyfile.livecodes) routes
+`html.utilibre.org` and `html-preview.utilibre.org` to the same edge-restricted
+private static listener on port 3250. They have distinct browser origins and
+different route and CSP policies. The preview origin is restricted to fixed v9
+documents. Both origins accept GET and HEAD and carry `X-Robots-Tag: noindex, nofollow`.
+See [the activation and rollback procedure](../deployment/livecodes/README.md).
+
 ## Verification
 
 After every edge change, test through public DNS:

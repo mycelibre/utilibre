@@ -3,21 +3,22 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
-import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync,mkdtempSync,rmSync,statSync,lstatSync,chownSync,statfsSync,openSync,closeSync,copyFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync,mkdtempSync,rmSync,statSync,lstatSync,chownSync,chmodSync,statfsSync,openSync,closeSync,copyFileSync} from 'node:fs';
 import {dirname,resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {checkExistingGroup,recreateExistingGroup,releaseGroup} from '../deployment/maintenance/language-final/release.mjs';
 export const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export const STATE='/var/lib/utilibre-maintenance/redlib-update';
 const NAME='public-utility-redlib-1',SOURCE='/opt/utilibre/toolbox-public';
+const PUBLIC_STATUS='/opt/utilibre/update-public/redlib/browsing.json';
 const SCANNER='/opt/utilibre/maintenance/bin/trivy',DB='/var/cache/utilibre-security/db';
 const REV=/^[a-f0-9]{40}$/,HASH=/^[a-f0-9]{64}$/,ID=/^sha256:[a-f0-9]{64}$/;
 const REF=/^utilibre-redlib:[a-zA-Z0-9_.-]+$/;
 export const sha=value=>createHash('sha256').update(value).digest('hex');
 const json=file=>JSON.parse(readFileSync(file,'utf8'));
-export function atomic(file,value){
+export function atomic(file,value,mode=0o600){
  const temporary=file+'.'+randomUUID()+'.tmp';
- try{writeFileSync(temporary,value,{mode:0o600,flag:'wx'});renameSync(temporary,file);}finally{rmSync(temporary,{force:true});}
+ try{writeFileSync(temporary,value,{mode,flag:'wx'});if(mode!==0o600)chmodSync(temporary,mode);renameSync(temporary,file);}finally{rmSync(temporary,{force:true});}
 }
 const save=(file,value)=>atomic(file,JSON.stringify(value,null,2)+'\n');
 export function command(args,{cwd=ROOT,timeout=120000,log}={}){
@@ -65,9 +66,18 @@ export function retainedRuntimeIdentity(recipe,live,s,b,release){
  assert.equal(row.service,'redlib');assert.equal(row.oldImage,s.base);assert.equal(row.newImage,live);
  return recipe.candidate.imageId;
 }
+export function verifyOsOverlay(parent,image,release){
+ assert.equal(release.status,'deployed');
+ assert.equal(release.nativePassed,true);
+ assert.deepEqual(release.roles,[NAME]);
+ assert.equal(release.baseline,parent.Id);
+ assert.equal(release.live,image.Id);
+ assert.deepEqual(image.Config,parent.Config,'Redlib image configuration changed');
+ assert.deepEqual(image.RootFS.Layers.slice(0,-1),parent.RootFS.Layers,'Unexpected Redlib OS layer ancestry');
+}
 export async function reviewedRuntimeIdentity(recipe,live){
  if([recipe.runtime.imageId,recipe.candidate.imageId].includes(live))return live;
- // One reviewed OS-only overlay, not permission for arbitrary descendants.
+ // Bind each reviewed OS release to its exact predecessor and running application.
  // Current advisory assessment is separate from this archived repair proof.
  const batch=ROOT+'/deployment/maintenance/security-20261109',evidence='/var/lib/utilibre-maintenance/security-20261109';
  const inputs=json(batch+'/vendor-debian-inputs.json'),s=inputs.rows.find(r=>r.key==='apt-redlib');
@@ -75,9 +85,28 @@ export async function reviewedRuntimeIdentity(recipe,live){
  const dir=evidence+'/vendor-debian/'+s.key,b=json(dir+'/build.json');
  const {proveVendorDebian}=await import('../deployment/maintenance/security-20261109/vendor-debian-policy.mjs');
  proveVendorDebian(inputs,s,b,json(dir+'/consumer.json'),json(dir+'/scan-gate.json'),json(evidence+'/ubuntu-acquisition/authenticated.json'),evidence,{recordedRevision:'f5c2e09f812e920a3b1c95e8c6673227abf1ca6d'});
- assert.equal(inspect(s.candidate).Id,live,'Reviewed overlay tag drift');
+ const first=inspect(s.candidate);
  const release=json(evidence+'/vendor-debian/release.json').groups.find(g=>g.key===s.key);
- return retainedRuntimeIdentity(recipe,live,s,b,release);
+ const identity=retainedRuntimeIdentity(recipe,first.Id,s,b,release);
+ if(live===first.Id)return identity;
+ const overlays=json(ROOT+'/config/redlib/reviewed-os-overlays.json');
+ let parent=first;
+ for(const overlay of overlays){
+  const bytes=readFileSync(overlay.receipt);
+  assert.equal(sha(bytes),overlay.sha256,'OS release receipt changed');
+  const image=inspect(overlay.image),record=JSON.parse(bytes);
+  verifyOsOverlay(parent,image,record);
+  assert.equal(inspect(record.tag).Id,image.Id,'OS overlay tag changed');
+  if(live===image.Id){
+   const current=inspect(NAME);
+   assert.equal(current.Image,live);
+   assert.equal(sha(readFileSync('/proc/'+current.State.Pid+'/root/usr/local/bin/redlib')),recipe.candidate.binarySha256);
+   assert.equal(inspect(NAME).Id,current.Id,'Redlib changed during verification');
+   return identity;
+  }
+  parent=image;
+ }
+ throw Error('Unreviewed Redlib image; preserve local repairs');
 }
 export function normalizedFindings(reports){
  return reports.flatMap(report=>{
@@ -157,7 +186,22 @@ async function upstream(){
 }
 async function readBounded(response,max){let out='';for await(const chunk of response.body){out+=Buffer.from(chunk).toString();assert(Buffer.byteLength(out)<=max,'Response exceeded limit');}return out;}
 function origin(live){const networks=Object.values(live.NetworkSettings.Networks);assert.equal(networks.length,1);const ip=networks[0].IPAddress;assert(/^\d+\.\d+\.\d+\.\d+$/.test(ip));return `http://${ip}:8080/`;}
-function workflow(base,file){command([process.execPath,ROOT+'/config/redlib/check-instance.mjs',base,file],{timeout:360000,log:file+'.log'});const report=json(file);assert.equal(report.passed,true,'Native browsing failed');return report;}
+function workflow(base,file){
+ const started=Date.now();
+ try{
+  command([process.execPath,ROOT+'/config/redlib/check-instance.mjs',base,file],{timeout:360000,log:file+'.log'});
+ }catch(error){
+  let report;
+  try{report=json(file);}catch{throw error;}
+  if(Date.parse(report.checkedAt)>=started&&report.passed===false&&report.upstreamStatus===403){
+   throw Object.assign(Error('Reddit denied browsing requests (HTTP 403)'),{upstreamStatus:403});
+  }
+  throw error;
+ }
+ const report=json(file);
+ assert.equal(report.passed,true,'Native browsing failed');
+ return report;
+}
 async function sourceAvailable(policy){
  const response=await fetch('https://tools.utilibre.org/utilibre-source/'+policy.sourceOffer.name,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(25000)});
  assert.equal(response.status,200,'Matching source not publicly accessible');assert.equal(Number(response.headers.get('content-length')),statSync(join(SOURCE,policy.sourceOffer.name)).size);
@@ -246,7 +290,7 @@ export async function main(args=process.argv.slice(2)){
   if(existsSync(STATE+'/pending.json')){assert.equal(mode,'--apply','Interrupted release requires --apply recovery');await recover();report.status='recovered';save(reportFile,report);return;}
   const recipeBytes=readFileSync(ROOT+'/config/redlib/recipe.json'),recipe=JSON.parse(recipeBytes),policy=json(ROOT+'/config/redlib/update-policy.json');validateApproval(recipe,policy,recipeBytes,p=>readFileSync(ROOT+'/config/redlib/'+p));
   const {config,live}=current(),identity=await reviewedRuntimeIdentity(recipe,live.Image);report.installedImage=live.Image;report.head=await upstream();report.approvedRevision=recipe.source.revision;report.status=decide(report.head,identity,recipe);
-  if(identity!==live.Image)report.retainedRuntimeOverlay='Exact approved APT overlay verified; archived proof is not current security clearance';
+  if(identity!==live.Image)report.retainedRuntimeOverlay='Reviewed OS overlay and application identity verified';
   if(mode==='--check')return;
   if(mode==='--stage'&&identity!==live.Image)return;
   if(mode==='--apply'&&['up-to-date','review-required'].includes(report.status)){
@@ -264,7 +308,16 @@ export async function main(args=process.argv.slice(2)){
   const j={schemaVersion:1,group:group(live,recipe),oldValues,newValues,beforeEnvSha256:sha(before),afterEnvSha256:sha(after),redlibConfigHash:serviceHash(config.redlib),otherConfigHashes:Object.fromEntries(Object.entries(config).filter(([n])=>n!=='redlib').map(([n,c])=>[n,sha(JSON.stringify(c))]))};
   try{await activate(j,journalOps(j,run));report.status='updated';}
   finally{if(j.group.status==='passed'||j.group.rollback==='verified')rmSync(STATE+'/pending.json',{force:true});save(run+'/release.json',j);}
- }catch(error){report.status='failed';report.error=String(error).slice(0,500);process.exitCode=1;}
- finally{report.completedAt=new Date().toISOString();save(reportFile,report);console.log(JSON.stringify({status:report.status,report:reportFile}));}
+ }catch(error){report.status='failed';report.error=String(error).slice(0,500);if(error?.upstreamStatus===403)report.upstreamStatus=403;process.exitCode=1;}
+ finally{
+  report.completedAt=new Date().toISOString();
+  if(mode==='--apply'){
+   const status=report.browsing?.passed===true||report.status==='updated'?'operational':report.upstreamStatus===403?'unavailable':'unknown';
+   try{atomic(PUBLIC_STATUS,JSON.stringify({checkedAt:report.completedAt,status})+'\n',0o644);}
+   catch{report.publicStatusPublished=false;process.exitCode=1;console.error('Redlib browsing status could not be published');}
+  }
+  save(reportFile,report);
+  console.log(JSON.stringify({status:report.status,report:reportFile}));
+ }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();

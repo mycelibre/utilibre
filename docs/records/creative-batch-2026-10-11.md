@@ -1,5 +1,7 @@
 # Creative and personal-record tools — 11 October 2026
 
+The Graphite hold recorded here was resolved on 6 December 2026. See the [Utilibre Vector build and release notes](../../deployment/creative-batch/graphite/README.md).
+
 Release scope: eleven usable applications; two explicit holds. This extends the existing portal, identity service, status monitoring and encrypted Storage Box backups. No new analytics, shared public account, server video renderer or public website-upload backend was introduced. Existing SearXNG/Redlib URLs and submissions are unchanged.
 
 ## Inventory and acceptance

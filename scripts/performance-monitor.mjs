@@ -24,28 +24,59 @@ export function hostSnapshot() {
     diskFreeGiB: round(disk.bavail * disk.bsize / 1024 ** 3) };
 }
 
-export function inventoryRows(run = execFileSync) {
+export function inventoryRows(run = execFileSync, listDirectory = readdirSync) {
   const options = { encoding: 'utf8', timeout: 10000, maxBuffer: 2 * 1024 ** 2, stdio: ['ignore', 'pipe', 'pipe'] };
-  const format = '{"id":{{json .Id}},"name":{{json .Name}},"pid":{{.State.Pid}},"startedAt":{{json .State.StartedAt}},"restarts":{{.RestartCount}},"health":{{with index .State "Health"}}{{json .Status}}{{else}}null{{end}}}';
+  const format = '{"running":{{.State.Running}},"id":{{json .Id}},"name":{{json .Name}},"pid":{{.State.Pid}},"startedAt":{{json .State.StartedAt}},"restarts":{{.RestartCount}},"health":{{with index .State "Health"}}{{json .Status}}{{else}}null{{end}}}';
+  let useLocalIndex = false;
+  function candidateIds() {
+    if (!useLocalIndex) {
+      try { return run('docker', ['ps', '-q', '--no-trunc'], {...options, timeout: 6000}).trim().split('\n').filter(Boolean); }
+      catch (error) {
+        if (error.code !== 'ETIMEDOUT') throw error;
+        useLocalIndex = true;
+      }
+    }
+    // Docker's list API also resolves image metadata. During image builds, enumerate
+    // IDs from the local engine's directory, then ask Docker for each actual state.
+    const root = run('docker', ['info', '--format', '{{.DockerRootDir}}'], options).trim();
+    if (!root.startsWith('/')) throw Error('Invalid local engine root');
+    return listDirectory(root + '/containers').filter(id => /^[a-f0-9]{64}$/.test(id));
+  }
   // A release can replace a container after ps but before inspect. Retry once
   // with a fresh list, never use a partial inventory or log child-process output.
   for (let attempt = 0; attempt < 2; attempt++) {
     let ids;
-    try { ids = run('docker', ['ps', '-q'], options).trim().split('\n').filter(Boolean); }
+    try { ids = candidateIds(); }
     catch { throw Error('Cannot list running containers'); }
     if (!ids.length) throw Error('No running containers found');
+    if (new Set(ids).size !== ids.length || ids.some(id => !/^[a-f0-9]{64}$/.test(id))) throw Error('Invalid container inventory');
     let output;
-    try { output = run('docker', ['inspect', '--format', format, ...ids], options); }
+    try {
+      output = run('docker', ['inspect', '--type', 'container', '--format', format, ...ids], options);
+    }
     catch (error) {
-      const missingOnly = error.status === 1 && !error.signal
-        && String(error.stderr || '').trim().split('\n').every(line => /^error: no such object: [a-f0-9]{12,64}$/i.test(line));
-      if (attempt === 0 && missingOnly) continue;
-      throw Error('Cannot inspect running containers');
+      const missing = String(error.stderr || '').trim().split('\n').filter(Boolean)
+        .map(line => /^error(?: response from daemon)?: no such (?:object|container): ([a-f0-9]{12,64})$/i.exec(line)?.[1]);
+      if (error.status !== 1 || error.signal || !missing.length || missing.some(id => !ids.includes(id)))
+        throw Error('Cannot inspect running containers');
+      if (attempt === 0) continue;
+      // A regular listing can race a second removal too. Require the exact full ID
+      // to be absent from containerd and verify every surviving Docker record.
+      let tasks;
+      try { tasks = run('ctr', ['--namespace', 'moby', 'tasks', 'list', '--quiet'], options).trim().split('\n'); }
+      catch { throw Error('Cannot verify removed container IDs'); }
+      if (!tasks.length || tasks.some(id => !/^[a-f0-9]{64}$/.test(id)) || missing.some(id => tasks.includes(id)))
+        throw Error('Cannot verify removed container IDs');
+      ids = ids.filter(id => !missing.includes(id));
+      output = String(error.stdout || '');
     }
     try {
       const rows = output.trim().split('\n').map(line => JSON.parse(line));
       if (rows.length !== ids.length) throw Error('Incomplete inventory');
-      return rows;
+      if (rows.some((row, i) => row.id !== ids[i] || typeof row.running !== 'boolean')) throw Error('Mismatched engine inventory');
+      const running = rows.filter(row => row.running).map(({running: _, ...row}) => row);
+      if (!running.length) throw Error('No running containers found');
+      return running;
     } catch { throw Error('Invalid container inventory'); }
   }
 }
