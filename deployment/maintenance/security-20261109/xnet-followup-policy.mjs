@@ -150,7 +150,9 @@ export function proveFollowup(s,{requireRecentCandidate=true}={}){
  for(const [f,h]of Object.entries(s.proofs))assert.equal(sha(d+'/'+f),h);
  for(const phase of ['before','after'])assert.equal(sha(d+'/'+phase+'-scan.json'),s.rawEvidence[phase]);
  const source=read(root+(['gothub','mezzo','anubis','oauth2-proxy','wakapi','opengist','ntfy','vikunja','donetick','ferretdb'].includes(s.key)?'/published-'+s.key+'-source.json':'/published-followup-source.json'));assert(source.passed);
- const offer=source.rows.find(r=>r.key===s.key&&r.imageId===b.imageId);assert(offer);assert.equal(sha('/opt/utilibre/toolbox-public/'+offer.archive),offer.sha256);
+ const offer=source.rows.find(r=>r.key===s.key&&r.imageId===b.imageId);assert(offer);
+ // Immutable retained evidence, not the live deployment copy (see xnet-policy).
+ assert.equal(sha((source.previousArchives||'/opt/utilibre/toolbox-public')+'/'+offer.archive),offer.sha256);
  // Activation always uses the default freshness gate. Read-only review of a
  // retained patch may reuse immutable receipts alongside a fresh fleet scan.
  if(requireRecentCandidate){

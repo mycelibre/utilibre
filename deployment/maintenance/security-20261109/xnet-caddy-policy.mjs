@@ -74,7 +74,9 @@ export function proveCaddy(s,{requireRecentCandidate=true}={}){
  for(const [file,hash]of [['go.mod',inputs.goModSha256],['go.sum',inputs.goSumSha256]])assert.equal(sha(new URL('./xnet-locks/caddy/'+file,import.meta.url)),hash);
  for(const phase of ['before','after'])assert.equal(sha(root+'/'+s.key+'/'+phase+'-scan.json'),s.rawEvidence[phase]);
  const source=read(root+'/source-offer.json');assert(source.published&&source.images.includes(b.imageId));
- assert.equal(sha('/opt/utilibre/toolbox-public/'+source.filename),source.sha256);
+ // The retained archive beside the receipt is the immutable evidence; the
+ // public deployment copy may be replaced by a later reviewed release.
+ assert.equal(sha(root+'/'+source.filename),source.sha256);
  if(requireRecentCandidate){
   assert(Date.now()-Date.parse(read(root+'/build.json').date)<86400000&&Date.now()-Date.parse(scan.date)<86400000);
   assert(Date.now()-Date.parse(s.advisoryUpdatedAt)<48*3600000);

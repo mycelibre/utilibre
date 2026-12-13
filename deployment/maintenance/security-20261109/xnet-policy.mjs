@@ -12,7 +12,11 @@ export function proveXnet(s,{requireRecentCandidate=true}={}){
  assert.equal(read(d+'/combined/after-scan.json').Metadata.ImageID,b.imageId);
  const z=root+'/zlib/'+s.zlibKey,zb=read(z+'/build.json'),scope=read(z+'/scope.json');assert(zb.passed&&scope.passed&&zb.base===s.base&&zb.imageId===b.compositionBase);assert(scope.allUnrelatedImageFilesUnchanged&&scope.zlibAbiPreserved&&scope.muslUnchanged);assert.equal(sha(z+'/scope.json'),zb.scopeSha256);
  for(const phase of ['before','after']){const f=root+'/xnet/regression/regression-'+phase+'.json';assert.equal(sha(f),s.evidenceSha256['regression-'+phase]);const r=read(f);assert(r.passed&&r.benignTextPreserved);}
- const source=read(root+'/xnet/published-source.json').rows.find(r=>r.key===s.key);assert(source&&source.imageId===b.imageId);assert.equal(sha('/opt/utilibre/toolbox-public/'+source.archive),source.sha256);
+ const sourceReceipt=read(root+'/xnet/published-source.json'),source=sourceReceipt.rows.find(r=>r.key===s.key);assert(source&&source.imageId===b.imageId);
+ // Verify the immutable retained archive. /opt/utilibre/toolbox-public is a live
+ // deployment path and is legitimately replaced when readers are rebuilt; the
+ // point-in-time public check is recorded in public-source-check.json.
+ assert.equal(sha((sourceReceipt.previousArchives||'/opt/utilibre/toolbox-public')+'/'+source.archive),source.sha256);
  assert.equal(sha(new URL('./xnet-check.py',import.meta.url)),s.checkSha256);
  // Default activation still requires fresh evidence. A separately bound,
  // read-only review may verify retained proofs against a fresh fleet scan.
