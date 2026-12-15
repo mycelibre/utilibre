@@ -1138,7 +1138,7 @@ index bd93b99..e8d44bb 100644
 +	return c.Send(body)
  }
 diff --git a/views/header.html b/views/header.html
-index e53f8ce..0c708b2 100644
+index e53f8ce..1789895 100644
 --- a/views/header.html
 +++ b/views/header.html
 @@ -6,9 +6,9 @@
@@ -1167,7 +1167,7 @@ index e53f8ce..0c708b2 100644
            <a href="/explore">Explore</a>
            <a href="/about">About</a>
 -          <a href="https://codeberg.org/gothub/gothub">Source code</a>
-+          <a href="/utilibre-source/gothub-utilibre-proxy-status-20261103.tar.gz">Source code (modified)</a>
++          <a href="/utilibre-source/gothub-utilibre.tar.gz?revision=20261215-camo2">Source code (modified)</a>
          </div>
        </div>
      </nav>
