@@ -8,5 +8,15 @@
     "receipt": "/var/lib/utilibre-maintenance/continuous-backlog-20261207-nBjAZD/redlib-followup/public-utility-redlib-1/release.json",
     "sha256": "891a7dcafb12a910c1196a53357023c18c1edc1ca071504e43a81f11f322760e",
     "image": "sha256:cd74f8aeb265fe0ae5fb0377fcff11c03cd55ca8c26bf090bc670a1b537f6bef"
+  },
+  {
+    "receipt": "/var/lib/utilibre-maintenance/redlib-overlay-review-20261215/2ca146bb-release.json",
+    "sha256": "80e1cd3846ef262ee10b4ee9eb417f724970163b9c021093f8b71a0877d2a36c",
+    "image": "sha256:2ca146bb0f8aa33efa62d1e29cf49696ad6867843ca677a42bf9c7884b633257"
+  },
+  {
+    "receipt": "/var/lib/utilibre-maintenance/redlib-overlay-review-20261215/c4ae28d9-release.json",
+    "sha256": "146d1987843667f8ae85c4b000692e4c2d9b2b4fa4f52a1f52c95c21073e8429",
+    "image": "sha256:c4ae28d96456e6c7951d37c6db132a8772e410aa33252aa3205348bdfe5998c5"
   }
 ]

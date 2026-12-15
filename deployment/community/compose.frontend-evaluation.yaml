@@ -85,8 +85,9 @@ services:
     depends_on: [anonymousoverflow]
   gothub:
     <<: *runtime
-    image: utilibre-go-dec11-gothub:go1.26.12-xnet0.64.0-3d837d33cfd8
+    image: utilibre-go-dec11-gothub:go1.26.12-xnet0.64.0-camo1
     restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
     environment:
       DOCKER: "true"
       GOTHUB_SETUP_COMPLETE: "true"

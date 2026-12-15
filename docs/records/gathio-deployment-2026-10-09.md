@@ -35,3 +35,13 @@ Reproducible checks: `check-gathio-native.mjs`, `check-gathio-flows.mjs`, `check
 Back up first, rebuild the pinned source with the documented patch, validate on an isolated restore, then recreate only affected Gathio services. Rollback requires both the previous image and a compatible state snapshot if a database migration occurs. Do not substitute an unreviewed database image or enable federation/email without updating the data notes. Native events can still be abused; use the existing private abuse process and identify an event without publishing its edit key.
 
 Portal apps4 published the EN/ES catalog entry and native guide on9October. Public search, mobile layout, no-JS catalog and configured status probe passed.
+
+## 2026-12-15 security update
+
+Backported the three published Gathio advisories fixed in 1.7.1 onto the pinned 1.6.7 base:
+
+- `GHSA-2843-35jf-gff8` (token generation): the deployed base already used `crypto.randomBytes`; no `Math.random` token path remained.
+- `GHSA-jqxh-6f63-q76g` (one-click unattend): the old route now 302-redirects to `/<eventID>`, generated links use `/event/:eventID/unattend/:removalPasswordHash`, and the secure route verifies the removal hash, rejects Mastodon/Pleroma link-preview user agents and requires `status === "attending"`.
+- `GHSA-p8fq-wq84-9g4x` (JSON XSS): the Handlebars `json` helper escapes `<`, `>`, `&`, U+2028 and U+2029 before inline-script interpolation.
+
+The patch is `deployment/calendar/gathio/security-20261215.patch`, built by `Dockerfile.security-20261215` from `utilibre-gathio:mongodb-srv-20261211-r2` into `utilibre-gathio:mongodb-srv-20261215-security`. `pnpm run build` and all 17 unit tests passed. The live event page returned 200, `/oneclickunattendevent/testevent/testattendee` returned 302 to `/testevent`, and the recreated container is healthy with MongoDB connected. The previous source files are retained under `/var/tmp/codex/fixall-20261215/gathio-backup` until the next backup cycle.

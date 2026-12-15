@@ -1,0 +1,177 @@
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -121,8 +121,15 @@
+         const translation = i18next.t(key, { count: count });
+         return translation;
+       },
++      // Embedded in inline <script> blocks: escape markup and line separators
++      // so stored event text cannot close the script element (GHSA-p8fq-wq84-9g4x).
+       json: function (context: object) {
+-        return JSON.stringify(context);
++        return JSON.stringify(context)
++          .replace(/</g, "\\u003c")
++          .replace(/>/g, "\\u003e")
++          .replace(/&/g, "\\u0026")
++          .replace(/\u2028/g, "\\u2028")
++          .replace(/\u2029/g, "\\u2029");
+       },
+       firstLetter: function (name: string) {
+         // Get the first letter of a name for avatar display
+--- a/src/routes.js
++++ b/src/routes.js
+@@ -532,67 +532,12 @@
+   return res.json({ removalPassword, freeSpots });
+ });
+ 
+-// this is a one-click unattend that requires a secret URL that only the person who RSVPed over
+-// activitypub knows
+-router.get("/oneclickunattendevent/:eventID/:attendeeID", async (req, res) => {
+-  // Mastodon and Pleroma will "click" links that sent to its users, presumably as a prefetch?
+-  // Anyway, this ignores the automated clicks that are done without the user's knowledge
+-  if (
+-    req.headers["user-agent"] &&
+-    (req.headers["user-agent"].toLowerCase().includes("mastodon") ||
+-      req.headers["user-agent"].toLowerCase().includes("pleroma"))
+-  ) {
+-    return res.sendStatus(200);
+-  }
+-
+-  try {
+-    const event = await Event.findOneAndUpdate(
+-      { id: req.params.eventID },
+-      { $pull: { attendees: { _id: req.params.attendeeID } } },
+-    );
+-
+-    if (!event) {
+-      return res.sendStatus(404);
+-    }
+-    addToLog(
+-      "oneClickUnattend",
+-      "success",
+-      "Attendee removed via one click unattend " + req.params.eventID,
+-    );
+-    // currently this is never called because we don't have the email address
+-    if (req.body.attendeeEmail) {
+-      try {
+-        await req.emailService.sendEmailFromTemplate({
+-          to: req.body.attendeeEmail,
+-          subject: i18next.t("routes.removeeventattendeesubject"),
+-          templateName: "removeEventAttendee",
+-          templateData: {
+-            eventName: event.name,
+-          },
+-        });
+-      } catch (e) {
+-        console.error(
+-          "error sending removeEventAttendeeHtml email",
+-          e.toString(),
+-        );
+-        res.status(500).end();
+-      }
+-    }
+-    res.writeHead(302, {
+-      Location: "/" + req.params.eventID,
+-    });
+-    res.end();
+-  } catch (err) {
+-    res.send("Database error, please try again :(");
+-    addToLog(
+-      "removeEventAttendee",
+-      "error",
+-      "Attempt to remove attendee by admin from event " +
+-        req.params.eventID +
+-        " failed with error: " +
+-        err,
+-    );
+-  }
++// One-click unattend links sent to fediverse attendees used to be keyed on the
++// attendee's database id, which is not a secret. They now use
++// /event/:eventID/unattend/:removalPasswordHash; the old links no longer
++// remove anyone and just lead to the event page (GHSA-jqxh-6f63-q76g).
++router.get("/oneclickunattendevent/:eventID/:attendeeID", (req, res) => {
++  res.redirect("/" + encodeURIComponent(req.params.eventID));
+ });
+ 
+ /*
+--- a/src/routes/event.ts
++++ b/src/routes/event.ts
+@@ -825,14 +825,22 @@
+ router.get(
+   "/event/:eventID/unattend/:removalPasswordHash",
+   async (req: Request, res: Response) => {
+-    // Find the attendee by the unattendPasswordHash
++    // Mastodon and Pleroma fetch links sent to their users to build previews.
++    // Ignore those automated requests, or the link would remove the attendee
++    // before they ever see it.
++    const userAgent = req.headers["user-agent"]?.toLowerCase() ?? "";
++    if (userAgent.includes("mastodon") || userAgent.includes("pleroma")) {
++      return res.sendStatus(200);
++    }
+     const event = await Event.findOne({ id: req.params.eventID });
+     if (!event) {
+       return res.redirect("/404");
+     }
+     const attendee = event.attendees?.find(
+       (o) =>
+-        hashString(o.removalPassword || "") === req.params.removalPasswordHash,
++        o.removalPassword &&
++        o.status === "attending" &&
++        hashString(o.removalPassword) === req.params.removalPasswordHash,
+     );
+     if (!attendee) {
+       return res.redirect(`/${req.params.eventID}`);
+@@ -1055,7 +1063,7 @@
+           const fullAttendee = event.attendees?.find(
+             (a) => a._id?.toString() === req.params.attendeeID,
+           );
+-          const unattendLink = `https://${res.locals.config?.general.domain}/oneclickunattendevent/${req.params.eventID}/${fullAttendee?._id}`;
++          const unattendLink = `https://${res.locals.config?.general.domain}/event/${req.params.eventID}/unattend/${hashString(fullAttendee?.removalPassword || "")}`;
+           const jsonObject = {
+             "@context": "https://www.w3.org/ns/activitystreams",
+             name: `Approved for ${event.name}`,
+--- a/src/activitypub.ts
++++ b/src/activitypub.ts
+@@ -6,6 +6,7 @@
+ import i18next from "i18next";
+ import { convert } from "html-to-text";
+ import { getConfig, getMaxCommentLength } from "./lib/config.js";
++import { hashString } from "./util/generator.js";
+ const config = getConfig();
+ const domain = config.general.domain;
+ const siteName = config.general.site_name;
+@@ -720,7 +721,7 @@
+             "@context": "https://www.w3.org/ns/activitystreams",
+             name: `RSVP to ${event.name}`,
+             type: "Note",
+-            content: `<span class="h-card"><a href="${newAttendee.id}" class="u-url mention">@<span>${newAttendee.name}</span></a></span> Thanks for RSVPing! You can remove yourself from the RSVP list by clicking here: <a href="https://${domain}/oneclickunattendevent/${event.id}/${fullAttendee?._id}">https://${domain}/oneclickunattendevent/${event.id}/${fullAttendee?._id}</a>`,
++            content: `<span class="h-card"><a href="${newAttendee.id}" class="u-url mention">@<span>${newAttendee.name}</span></a></span> Thanks for RSVPing! You can remove yourself from the RSVP list by clicking here: <a href="https://${domain}/event/${event.id}/unattend/${hashString(fullAttendee?.removalPassword || "")}">https://${domain}/event/${event.id}/unattend/${hashString(fullAttendee?.removalPassword || "")}</a>`,
+             tag: [
+               {
+                 type: "Mention",
+--- a/src/lib/activitypub.ts
++++ b/src/lib/activitypub.ts
+@@ -301,7 +301,7 @@
+           content: successfulRSVPResponse({
+             event,
+             newAttendee,
+-            fullAttendee,
++            removalPasswordHash: hashString(fullAttendee.removalPassword || ""),
+           }),
+           tag: [
+             {
+--- a/src/lib/activitypub/templates.ts
++++ b/src/lib/activitypub/templates.ts
+@@ -16,10 +16,10 @@
+ export const successfulRSVPResponse = ({
+   event,
+   newAttendee,
+-  fullAttendee,
++  removalPasswordHash,
+ }: {
+   event: IEvent;
+   newAttendee: { id?: string; name: string };
+-  fullAttendee: { _id: string };
++  removalPasswordHash: string;
+ }) =>
+-  `<span class="h-card"><a href="${newAttendee.id}" class="u-url mention">@<span>${newAttendee.name}</span></a></span> Thanks for RSVPing! You can remove yourself from the RSVP list by clicking <a href="https://${config.general.domain}/oneclickunattendevent/${event.id}/${fullAttendee._id}">here</a>.`;
++  `<span class="h-card"><a href="${newAttendee.id}" class="u-url mention">@<span>${newAttendee.name}</span></a></span> Thanks for RSVPing! You can remove yourself from the RSVP list by clicking <a href="https://${config.general.domain}/event/${event.id}/unattend/${removalPasswordHash}">here</a>.`;

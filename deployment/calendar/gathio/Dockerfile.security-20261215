@@ -1,0 +1,7 @@
+# Backport of the Gathio 1.7.1 fixes for GHSA-jqxh-6f63-q76g (one-click
+# unattend authorization) and GHSA-p8fq-wq84-9g4x (unescaped JSON in an
+# inline script). The token generator fix is already present in the base.
+FROM utilibre-gathio:mongodb-srv-20261211-r2
+USER 0:0
+COPY dist /srv/gathio/dist
+USER 1000:1000

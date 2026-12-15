@@ -448,7 +448,7 @@
   {
     "patch": "deployment/chitchatter/source.patch",
     "source": "/opt/utilibre/src/chitchatter",
-    "revision": "23b62a8d95be003e490e5a050335e1dea4b79cc7",
+    "revision": "7fe1aa18cd7dab19a883b6a0947598bd9b56868e",
     "prerequisites": [],
     "purpose": "Reproducible privacy, local asset and security corrections; see dated deployment record.",
     "removeWhen": "Remove when upstream native settings and security fixes provide the same verified behavior."

@@ -50,7 +50,7 @@ services:
       postgres: {condition: service_healthy}
   gathio:
     <<: *bounded
-    image: utilibre-gathio:mongodb-srv-20261211-r2
+    image: utilibre-gathio:mongodb-srv-20261215-security
     user: '1000:1000'
     cpus: 1.0
     mem_limit: 512m
