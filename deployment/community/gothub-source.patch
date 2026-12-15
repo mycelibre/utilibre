@@ -901,10 +901,10 @@ index 0000000..764ba8e
 +	}
 +}
 diff --git a/utils/proxyrequest.go b/utils/proxyrequest.go
-index bd93b99..4d0f7ff 100644
+index bd93b99..e8d44bb 100644
 --- a/utils/proxyrequest.go
 +++ b/utils/proxyrequest.go
-@@ -1,17 +1,108 @@
+@@ -1,17 +1,223 @@
  package utils
  
  import (
@@ -914,6 +914,8 @@ index bd93b99..4d0f7ff 100644
 +	"log"
 +	"net/http"
 +	"net/url"
++	"strings"
++	"sync"
 +	"time"
 +
  	"github.com/gofiber/fiber/v2"
@@ -929,9 +931,28 @@ index bd93b99..4d0f7ff 100644
 +	proxyAttempts    = 2
 +	proxyRetryBudget = 2 * time.Second
 +	proxyRetryDelay  = 250 * time.Millisecond
++
++	imageCacheFresh      = 2 * time.Minute
++	imageCacheStale      = 6 * time.Hour
++	imageCacheBytes      = 8 << 20
++	imageCacheEntries    = 1024
++	imageCacheMaxBody    = 512 << 10
 +)
 +
 +var proxyCacheHeaders = []string{"Cache-Control", "ETag", "Last-Modified", "Expires"}
++
++type imageCacheEntry struct {
++	body        []byte
++	contentType string
++	headers     http.Header
++	stored      time.Time
++}
++
++var imageCache = struct {
++	sync.Mutex
++	entries map[string]*imageCacheEntry
++	bytes   int
++}{entries: make(map[string]*imageCacheEntry)}
 +
 +func proxyHost(target string) string {
 +	parsed, err := url.Parse(target)
@@ -971,6 +992,84 @@ index bd93b99..4d0f7ff 100644
 +	return nil, "error=retry-exhausted"
 +}
 +
++func imageCacheable(response *http.Response, body []byte) bool {
++	return strings.HasPrefix(response.Header.Get("Content-Type"), "image/") && len(body) <= imageCacheMaxBody
++}
++
++func imageCacheStore(target string, response *http.Response, body []byte) {
++	if !imageCacheable(response, body) {
++		return
++	}
++	entry := &imageCacheEntry{
++		body:        body,
++		contentType: response.Header.Get("Content-Type"),
++		headers:     make(http.Header),
++		stored:      time.Now(),
++	}
++	for _, header := range proxyCacheHeaders {
++		if value := response.Header.Get(header); value != "" {
++			entry.headers.Set(header, value)
++		}
++	}
++	imageCache.Lock()
++	defer imageCache.Unlock()
++	if previous, ok := imageCache.entries[target]; ok {
++		imageCache.bytes -= len(previous.body)
++	}
++	imageCache.entries[target] = entry
++	imageCache.bytes += len(body)
++	now := time.Now()
++	for key, cached := range imageCache.entries {
++		if now.Sub(cached.stored) > imageCacheStale {
++			imageCache.bytes -= len(cached.body)
++			delete(imageCache.entries, key)
++		}
++	}
++	for imageCache.bytes > imageCacheBytes || len(imageCache.entries) > imageCacheEntries {
++		var oldestKey string
++		var oldest time.Time
++		for key, cached := range imageCache.entries {
++			if oldestKey == "" || cached.stored.Before(oldest) {
++				oldestKey, oldest = key, cached.stored
++			}
++		}
++		if oldestKey == "" {
++			break
++		}
++		imageCache.bytes -= len(imageCache.entries[oldestKey].body)
++		delete(imageCache.entries, oldestKey)
++	}
++}
++
++func imageCacheLoad(target string) (*imageCacheEntry, bool) {
++	imageCache.Lock()
++	defer imageCache.Unlock()
++	entry, ok := imageCache.entries[target]
++	if !ok {
++		return nil, false
++	}
++	if time.Since(entry.stored) > imageCacheStale {
++		imageCache.bytes -= len(entry.body)
++		delete(imageCache.entries, target)
++		return nil, false
++	}
++	return entry, true
++}
++
++func serveImageCache(c *fiber.Ctx, entry *imageCacheEntry, stale bool) error {
++	for _, header := range proxyCacheHeaders {
++		if value := entry.headers.Get(header); value != "" {
++			c.Set(header, value)
++		}
++	}
++	if stale {
++		c.Set("Warning", `110 - "Response is Stale"`)
++		c.Set("Cache-Control", "max-age=30")
++	}
++	c.Set("Content-Type", entry.contentType)
++	return c.Send(entry.body)
++}
++
 +// proxyFailure records the upstream host and failure class only. Request
 +// paths and query strings stay out of logs, matching Gothub's privacy settings.
 +func proxyFailure(target, detail string, started time.Time) {
@@ -980,9 +1079,16 @@ index bd93b99..4d0f7ff 100644
 +// ProxyRequest proxies requests to GitHub media.
 +func ProxyRequest(c *fiber.Ctx, target string) error {
 +	started := time.Now()
++	if entry, ok := imageCacheLoad(target); ok && time.Since(entry.stored) <= imageCacheFresh {
++		return serveImageCache(c, entry, false)
++	}
 +	response, failure := proxyGet(target)
 +	if failure != "" {
 +		proxyFailure(target, failure, started)
++		if entry, ok := imageCacheLoad(target); ok {
++			log.Printf("proxy stale image served host=%s age=%s", proxyHost(target), time.Since(entry.stored).Round(time.Second))
++			return serveImageCache(c, entry, true)
++		}
 +		c.Set("Cache-Control", "no-store")
 +		return c.Status(http.StatusBadGateway).SendString("Upstream unavailable")
 +	}
@@ -1002,15 +1108,24 @@ index bd93b99..4d0f7ff 100644
 +	}
 +	if response.StatusCode != http.StatusOK {
 +		proxyFailure(target, fmt.Sprintf("status=%d", response.StatusCode), started)
++		if entry, ok := imageCacheLoad(target); ok {
++			log.Printf("proxy stale image served host=%s age=%s", proxyHost(target), time.Since(entry.stored).Round(time.Second))
++			return serveImageCache(c, entry, true)
++		}
 +		c.Set("Cache-Control", "no-store")
 +		return c.Status(http.StatusBadGateway).SendString("Upstream unavailable")
 +	}
 +	body, err := io.ReadAll(response.Body)
 +	if err != nil {
 +		proxyFailure(target, "error=response-read", started)
++		if entry, ok := imageCacheLoad(target); ok {
++			log.Printf("proxy stale image served host=%s age=%s", proxyHost(target), time.Since(entry.stored).Round(time.Second))
++			return serveImageCache(c, entry, true)
++		}
 +		c.Set("Cache-Control", "no-store")
 +		return c.Status(http.StatusBadGateway).SendString("Upstream response unavailable or too large")
 +	}
++	imageCacheStore(target, response, body)
 +	for _, header := range proxyCacheHeaders {
 +		if value := response.Header.Get(header); value != "" {
 +			c.Set(header, value)
