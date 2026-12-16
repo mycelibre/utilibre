@@ -2,7 +2,7 @@ import type { CatalogEntry, LocalizedText } from './catalog';
 import type { Language } from '../i18n';
 
 // Presentation of catalogue facts, not another service registry.
-export const startHereIds = ['bentopdf', 'vert', 'omni-compress-image', 'pairdrop', 'qr-offline', 'pollaris', 'drawio', 'excalidraw'] as const;
+export const startHereIds = ['bentopdf', 'vert', 'omni-compress-image', 'pairdrop', 'qr-offline', 'pollaris', 'drawio', 'excalidraw', 'opentimestamps', 'c2pa'] as const;
 export const pilotIds = new Set(['whisper-web']);
 export type AccessMode = 'anonymous' | 'open-registration' | 'approved' | 'existing' | 'password';
 export function accessMode(entry: CatalogEntry): AccessMode {
@@ -294,6 +294,12 @@ const october9TaskChecks: Partial<Record<string, LocalizedText>> = {
 };
 export function verificationText(entry: CatalogEntry, language: Language): string {
   const es = language === 'es';
+  if (entry.id === 'opentimestamps') return es
+    ? '16 de diciembre de 2026. Probamos archivos originales y modificados, pruebas por lotes y un encabezado de Bitcoin. Simulamos las respuestas de los calendarios para crear y actualizar pruebas.'
+    : '16 December 2026. We checked original and altered files, batch proofs and a Bitcoin header. Creation and updates used simulated calendar responses.';
+  if (entry.id === 'c2pa') return es
+    ? '16 de diciembre de 2026. Probamos imágenes firmadas, modificadas, sin credenciales y con referencias externas. El navegador no hizo solicitudes externas durante la revisión.'
+    : '16 December 2026. We tested signed, altered and unsigned images and images with remote references. The browser made no external requests during inspection.';
   const datedCheck = october9TaskChecks[entry.id];
   if (datedCheck) return datedCheck[language];
   if (entry.id === 'degoog') return es ? 'El 9 de noviembre de 2026, Brave y Mwmbl devolvieron resultados en pruebas sintéticas. Se comprobó la corrección del lector de resultados y el aviso de fallos de proveedores en un navegador aislado. Google CSE seguía limitado. Las pruebas anteriores de libros, tecnología y guardado de ajustes datan del 9 de octubre; no establecen disponibilidad continua ni compatibilidad con todos los dispositivos.' : 'On 9 November 2026, Brave and Mwmbl returned results for synthetic searches. Isolated browser checks covered the repaired result parser and provider-failure notice. Google CSE remained rate-limited. Earlier books, technology and saved-settings checks date from 9 October; they do not establish continuous availability or support for every device.';

@@ -217,11 +217,11 @@ describe('config-gated catalog discovery', () => {
   it('lists explicitly requested pending services without enabling their launch', () => {
     const listedServices = ['whisper-web', 'jupyterlite', 'reactive-resume', 'penpot', 'actual', 'rallly', 'breezewiki', 'wakapi', 'priviblur', 'mezzo', 'fmd'];
     const pending = config({ listedServices });
-    expect(featuredEntries(pending)).toEqual([]);
+    expect(featuredEntries(pending).map(e => e.id)).toEqual(['opentimestamps', 'c2pa']);
     expect(allEntries(pending, 'en').map((entry) => entry.id).sort()).toEqual([...listedServices, 'opentimestamps', 'c2pa'].sort());
     for (const id of listedServices) expect(entryLaunch(catalogEntry(id)!, 'es', pending)).toBeNull();
     expect(searchEntries(pending, 'en', 'résumé').map((entry) => entry.id)).toContain('reactive-resume');
-    expect(featuredEntries(config({ listedServices: ['cobalt', 'not-a-tool'] }))).toEqual([]);
+    expect(featuredEntries(config({ listedServices: ['cobalt', 'not-a-tool'] }))).toEqual(featuredEntries(baseConfig));
   });
 
   it('requires an explicit URL for every invitation-only service', () => {
@@ -271,11 +271,11 @@ describe('config-gated catalog discovery', () => {
     expect(entryLaunch({ ...entry, operationalStatus: 'maintenance' }, 'en', baseConfig)).toBeNull();
   });
 
-  it('returns retained hosted applications in explicit order and no unconfigured defaults', () => {
+  it('features bundled clients without exposing unconfigured services', () => {
     expect(featuredEntries(hostedConfig).map((entry) => entry.id))
-      .toEqual([]); // None of these services is in the deliberately small starter set.
+      .toEqual(['opentimestamps', 'c2pa']);
     expect(discoverEntries(hostedConfig, 'en', { view: 'public' }).map(e => e.id)).not.toContain('freshrss');
-    expect(featuredEntries(baseConfig)).toEqual([]);
+    expect(featuredEntries(baseConfig).map(e => e.id)).toEqual(['opentimestamps', 'c2pa']);
   });
 
   it('resolves only the Redlib URL router internally', () => {
@@ -343,7 +343,7 @@ describe('localized catalog filtering', () => {
 
   it('combines access, category and query without exposing account services by default', () => {
     expect(discoverEntries(hostedConfig, 'en').map((entry) => entry.id))
-      .toEqual([]);
+      .toEqual(['opentimestamps', 'c2pa']);
     expect(discoverEntries(hostedConfig, 'en', { view: 'all', group: 'text-data' }))
       .toEqual(groupEntries(hostedConfig, 'en', 'text-data'));
     expect(discoverEntries(hostedConfig, 'en', { query: 'encrypted' }).map((entry) => entry.id))

@@ -68,7 +68,9 @@ test('account and full catalog views remain explicit, searchable and bookmarkabl
     publicRssUrl: 'https://rss.example/', publicPollarisUrl: 'https://pollaris.example/', publicStatusUrl: 'https://status.example/', publicMeetUrl: 'https://meet.example/',
     enabledServices: ['addy', 'fmd', 'galene', 'rallly', 'freshrss', 'pollaris', 'uptime-kuma'], listedServices: ['breezewiki'],
   } }));
-  await page.goto('/en/'); await expect(page.locator('[data-catalog-id]')).toHaveCount(1);
+  await page.goto('/en/');
+  await expect(page.locator('[data-catalog-id]')).toHaveCount(3);
+  for (const id of ['pollaris', 'opentimestamps', 'c2pa']) await expect(page.locator(`[data-catalog-id="${id}"]`)).toBeVisible();
   await page.locator('.catalog-views').getByRole('link', { name: 'Accounts & sign-in', exact: true }).click();
   await expect(page.locator('[data-catalog-id="rallly"]')).toContainText('Vote: no account');
   const addy = page.locator('[data-catalog-id="addy"]');

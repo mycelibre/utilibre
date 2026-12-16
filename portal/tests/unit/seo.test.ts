@@ -66,6 +66,32 @@ describe('public SEO without tracking or private-content indexing', () => {
     }
   });
 
+  it('links both verification clients from the default catalog and uses the portal icons', async () => {
+    for (const language of ['en', 'es']) {
+      const home = parseHTML(await (await fetch(`${base}/${language}/`)).text()).document;
+      const path = `/ots/${language}.html`;
+      expect(home.querySelector('[data-catalog-id="opentimestamps"] .catalog-ledger-launch')?.getAttribute('href')).toBe(path);
+      expect(home.querySelector('[data-catalog-id="c2pa"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/credentials/?lang=${language}`);
+      const ots = parseHTML(await (await fetch(base + path)).text()).document;
+      const icons = (doc: typeof home) => Array.from(doc.head.querySelectorAll('link[rel*="icon"]'), el => el.getAttribute('href'));
+      expect(icons(ots)).toEqual(icons(home));
+      expect(ots.querySelector('header .brand img')?.getAttribute('src')).toBe('/brand/favicon/utilibre-appicon-simple.svg');
+    }
+  });
+
+  it('distinguishes direct search, offsite monitoring and the two browser clients', async () => {
+    for (const path of ['/en/transparency', '/es/transparencia']) {
+      const { document } = parseHTML(await (await fetch(base + path)).text());
+      expect(document.querySelector('.architecture-diagram')?.textContent).toContain('Uptime Kuma');
+      expect(document.querySelector('#privacy-searxng')?.textContent).toContain('search.utilibre.org');
+      expect(document.querySelector('#privacy-searxng')?.textContent).not.toContain('Cloudflare');
+      expect(document.querySelector('#privacy-uptime-kuma')?.textContent).toContain('status.utilibre.org');
+      for (const client of ['opentimestamps', 'c2pa']) {
+        expect(document.querySelector('#privacy-' + client)?.textContent).toMatch(/16 (December|de diciembre de) 2026/);
+      }
+    }
+  });
+
   it('renders real bilingual content, privacy details and launch links before JavaScript', async () => {
     for (const language of ['en', 'es']) {
       const response = await fetch(`${base}/${language}/?view=all`);

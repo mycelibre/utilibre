@@ -672,6 +672,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .architecture-diagram {
   max-width: 42rem;
   padding: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   overflow: auto;
   border: 1px solid var(--rule);
   color: var(--ink);

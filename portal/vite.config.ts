@@ -77,6 +77,11 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.{ts,js}'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts', 'ots-assets/integration.js'],
+      reporter: ['text-summary', 'json-summary'],
+    },
   },
 });
 

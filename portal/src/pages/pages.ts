@@ -363,36 +363,36 @@ function renderTransparency(language: Language, config: PublicConfig, t: Transla
   const main = pageHeader(t('transparency.title'), '');
   main.append(infoSection(t('transparency.why.title'), t('transparency.why.body')));
   if (config.supportUrl) main.append(infoSection(t('transparency.model.title'), t('transparency.model.body')));
-  main.append(infoSection(t('transparency.development.title'), t('transparency.development.body')));
+  main.append(infoSection(t('transparency.development.title'), t('transparency.development.body'),
+    externalLink('https://github.com/mycelibre/utilibre/releases', t('transparency.release'))));
   const infrastructure = infoSection(t('transparency.infrastructure.title'), t('transparency.infrastructure.body'));
   const diagram = element('pre', 'architecture-diagram', t('transparency.infrastructure.diagram'));
   infrastructure.append(diagram);
+  if (config.publicStatusUrl) infrastructure.append(externalLink(config.publicStatusUrl, t('transparency.monitor')));
   main.append(infrastructure, policySection(t('hosting.title'), t('hosting.body')));
   const reliability = policySection(t('frontends.title'), `${t('frontends.body')}\n\n${t('frontends.cache')}`);
   const statusLink = element('a', 'text-link', t('nav.status')); statusLink.href = routePath('status', language); reliability.append(statusLink);
   main.append(reliability);
   const inventory = element('section', 'section');
   inventory.append(element('h2', '', t('transparency.catalog.title')));
-  inventory.append(element('p', '', language === 'es'
-    ? 'La conservación exacta de los registros del borde y de terceros no se ha verificado; no prometemos su eliminación. Las notas siguientes explican los registros propios de cada herramienta.'
-    : 'Exact edge and third-party log retention has not been verified; we do not promise its deletion. The notes below describe each tool’s own logs.'));
+  inventory.append(element('p', '', t('transparency.inventoryNote')), element('p', '', t('transparency.logNote')));
   for (const entry of catalog.filter((entry) => !entry.id.startsWith('omni-') && entry.id !== 'whisper-web')) {
     const details = element('details', 'inventory-entry');
     details.id = `privacy-${entry.id}`;
     const summary = element('summary');
     append(summary, element('span', '', localized(entry.name, language)), privacyLabels(entry.labels, t));
+    let version = entry.installedVersion;
+    if (entry.id === 'searxng' && config.searxngDeployedVersion) version = `${config.searxngDeployedVersion} + ${t('transparency.logRedaction')}`;
+    if (entry.id === 'privatebin' && config.privatebinDeployedVersion) version = config.privatebinDeployedVersion;
+    if (entry.id === 'uptime-kuma') version = `${t('transparency.monitorVersion')} (${version})`;
     const list = element('dl', 'result-list result-list-wide');
     append(list,
       ...privacyAnswers(entry, language).map(([question, answer]) => dataRow(question, answer)),
-      dataRow(t('transparency.field.flow'), localized(entry.dataFlow, language)),
       dataRow(t('transparency.field.upload'), entry.filesUploaded ? t('transparency.yes') : t('transparency.no')),
-      dataRow(t('transparency.field.temporary'), localized(entry.temporaryStorage, language)),
-      dataRow(t('transparency.field.retention'), localized(entry.retention, language)),
-      dataRow(t('transparency.field.logging'), localized(entry.logging, language)),
       dataRow(t('transparency.field.upstream'), entry.upstreamServices.join(', ') || t('transparency.noUpstream')),
       dataRow(t('transparency.field.project'), entry.upstreamProject || t('transparency.portalProject')),
       dataRow(t('transparency.field.license'), licenseText(entry.license, language)),
-      dataRow(t('transparency.field.version'), entry.id === 'searxng' && config.searxngDeployedVersion ? `${config.searxngDeployedVersion} + ${t('transparency.logRedaction')}` : entry.id === 'privatebin' && config.privatebinDeployedVersion ? config.privatebinDeployedVersion : entry.installedVersion),
+      dataRow(t('transparency.field.version'), version),
       dataRow(t('transparency.field.modified'), entry.modified ? t('transparency.yes') : t('transparency.no')),
     );
     details.append(summary, list);

@@ -46,4 +46,4 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
       - name: Build and unit checks
-        run: npm test
+        run: npm test -- --coverage

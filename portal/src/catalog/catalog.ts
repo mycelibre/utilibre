@@ -287,8 +287,8 @@ const entries: CatalogEntry[] = [
     description: { en: 'Search the web, images, news and research with SearXNG. Utilibre sends your query to selected search engines.', es: 'Buscá en la web, imágenes, noticias e investigaciones con SearXNG. Utilibre envía la consulta a buscadores seleccionados.' },
     launchLabel: { en: 'Search the web', es: 'Buscar en la web' },
     labels: ['server', 'proxy'],
-    dataFlow: { en: 'Browser → Cloudflare HTTPS proxy → Caddy edge VM → application VM/SearXNG → selected search engines. Cloudflare and Utilibre can read the query and ordinary HTTP content.', es: 'Navegador → intermediario HTTPS de Cloudflare → VM perimetral con Caddy → VM de aplicaciones/SearXNG → motores de búsqueda seleccionados. Cloudflare y Utilibre pueden leer la consulta y el contenido HTTP común.' },
-    upstreamServices: ['Cloudflare HTTPS proxy', 'Bing', 'Google Custom Search web/images (Blackle partner identifier)', 'Fynd', 'Wiby', 'Mwmbl', 'Wikipedia', 'DuckDuckGo currency endpoint', 'Bing Images/News/Videos', 'Wikimedia Commons', 'Wikinews', 'Wiktionary', 'GitHub', 'MDN', 'Stack Overflow', 'Ask Ubuntu', 'Super User', 'ManKier', 'arXiv', 'PubMed', 'Semantic Scholar', 'Reuters', 'YouTube', 'Dailymotion', 'Photon'], filesUploaded: false,
+    dataFlow: { en: 'Your browser connects directly to Utilibre’s HTTPS server at search.utilibre.org. SearXNG sends your query to the selected search engines. Utilibre and those engines can read the query.', es: 'Tu navegador se conecta directamente al servidor HTTPS de Utilibre en search.utilibre.org. SearXNG envía tu consulta a los buscadores seleccionados. Utilibre y esos buscadores pueden leerla.' },
+    upstreamServices: ['Bing', 'Google Custom Search web/images (Blackle partner identifier)', 'Fynd', 'Wiby', 'Mwmbl', 'Wikipedia', 'DuckDuckGo currency endpoint', 'Bing Images/News/Videos', 'Wikimedia Commons', 'Wikinews', 'Wiktionary', 'GitHub', 'MDN', 'Stack Overflow', 'Ask Ubuntu', 'Super User', 'ManKier', 'arXiv', 'PubMed', 'Semantic Scholar', 'Reuters', 'YouTube', 'Dailymotion', 'Photon'], filesUploaded: false,
     temporaryStorage: { en: 'Short-lived limiter counters and application caches; no search-result database.', es: 'Contadores temporales del limitador y cachés de la aplicación; no hay una base de datos de resultados.' },
     retention: { en: 'Hashed limiter identifiers expire according to limiter windows; suspicious-client counters can last up to 30 days. Preferences may be stored in a first-party SearXNG cookie.', es: 'Los identificadores derivados del limitador vencen según sus ventanas; los contadores de clientes sospechosos pueden durar hasta 30 días. SearXNG puede guardar preferencias en una cookie propia.' },
     logging: { en: 'Access logging is disabled by default. Operational errors remain; exceptional abuse events may include a network address.', es: 'El registro de accesos está desactivado de forma predeterminada. Se conservan errores operativos; eventos excepcionales de abuso pueden incluir una dirección de red.' },
@@ -355,7 +355,7 @@ const entries: CatalogEntry[] = [
       en: 'Check a file against its .ots proof on this device. You can also create or update a proof online.',
       es: 'Comprobá en tu dispositivo si un archivo coincide con su prueba .ots. También podés crear o actualizar una prueba en línea.',
     },
-    launchLabel: { en: 'Open the verifier', es: 'Abrir el verificador' },
+    launchLabel: { en: 'Use OpenTimestamps', es: 'Usar OpenTimestamps' },
     limitation: {
       en: 'A matching proof alone cannot identify the author or confirm when the file was created.',
       es: 'La coincidencia por sí sola no identifica al autor ni confirma cuándo se creó el archivo.',
@@ -673,10 +673,10 @@ function communityTools(): CatalogEntry[] {
       id: 'uptime-kuma', providerId: 'uptime-kuma', discoveryGroup: 'feeds-monitoring', configUrlKey: 'publicStatusUrl',
       name: { en: 'Service uptime', es: 'Disponibilidad de los servicios' },
       description: { en: 'Check which Utilibre services respond and see their recent availability history.', es: 'Consultá qué servicios de Utilibre responden y su historial reciente de disponibilidad.' },
-      help: { en: 'Checks run every five minutes and test HTTP responses, not every feature. This monitor is on the application VM: it cannot independently report a complete VM outage. History starts with this deployment; no uptime guarantee is offered.', es: 'Las comprobaciones ocurren cada cinco minutos y revisan respuestas HTTP, no todas las funciones. El monitor está en la VM de aplicaciones: no puede informar de manera independiente si esa VM deja de funcionar. El historial comienza con este despliegue; no hay garantía de disponibilidad.' },
+      help: { en: 'The public status page runs on a separate server. It can report outages even if the portal is down. A successful check means the endpoint responded. Some features can still fail.', es: 'La página pública de estado funciona en otro servidor. Puede informar de una caída aunque el portal no responda. Una comprobación correcta indica que el servicio respondió. Algunas funciones podrían fallar.' },
       labels: ['server'], upstreamServices: ['Public Utilibre service endpoints'],
-      dataFlow: { en: 'Uptime Kuma checks Utilibre endpoints and publishes availability results. Public visitors cannot access the administration interface.', es: 'Uptime Kuma consulta los servicios de Utilibre y publica los resultados. Las visitas públicas no pueden acceder a la administración.' },
-      retention: { en: 'Monitor history is retained for 30 days. No visitor account is needed; connection metadata may appear in operational edge logs.', es: 'El historial se conserva durante 30 días. No necesitás una cuenta; los metadatos de conexión pueden aparecer en los registros operativos del borde.' },
+      dataFlow: { en: 'A separate server checks public web pages and the Mumble TCP listener. When you visit status.utilibre.org, your browser connects to that server. The administration interface stays private.', es: 'Otro servidor comprueba páginas públicas y la conexión TCP a Mumble. Cuando visitás status.utilibre.org, tu navegador se conecta a ese servidor. La administración es privada.' },
+      retention: { en: 'The public page shows recent availability. The external monitor’s exact history and log retention have not been verified.', es: 'La página pública muestra la disponibilidad reciente. No hemos verificado cuánto tiempo conserva el monitor externo el historial y los registros.' },
     },
   ];
   return specs.map((spec, index) => ({

@@ -208,7 +208,9 @@ test('expanded toolbox is gated, bilingual, and launches within the first mobile
   }
   await mockConfig(page, { ...config, enabledServices: featuredConfig.enabledServices, listedServices: [] });
   await page.goto('/en/');
-  await expect(catalogRows(page)).toHaveCount(0);
+  await expect(catalogRows(page)).toHaveCount(2);
+  await expect(catalogRows(page).nth(0)).toHaveAttribute('data-catalog-id', 'opentimestamps');
+  await expect(catalogRows(page).nth(1)).toHaveAttribute('data-catalog-id', 'c2pa');
   await expect(page.locator('[data-catalog-id="yopass"]')).toHaveCount(0);
 });
 
@@ -640,6 +642,8 @@ test('transparency page discloses AI assistance equally in English and Spanish',
   await page.goto('/es/transparencia');
   await expect(page.getByRole('heading', { level: 2, name: 'Cómo se desarrolló esta versión' })).toBeVisible();
   await expect(page.getByText(/se desarrolló con amplia asistencia de OpenAI Codex/)).toBeVisible();
+  await expect(page.locator('.architecture-diagram')).toBeVisible();
+  expect(await page.locator('.architecture-diagram').evaluate((diagram) => diagram.scrollWidth <= diagram.clientWidth)).toBe(true);
 });
 
 test('every portal integration route is bilingual, labelled, and mobile-safe', async ({ page }) => {

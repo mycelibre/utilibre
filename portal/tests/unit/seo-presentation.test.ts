@@ -16,6 +16,41 @@ const config = {
 } as unknown as PublicConfig;
 
 describe('search presentation follows real bilingual content', () => {
+  it('renders current service disclosures without assuming every provider is available', () => {
+    const current = {
+      ...config, publicStatusUrl: 'https://status.example/', publicSearchUrl: 'https://search.example/',
+      publicPasteUrl: 'https://paste.example/', publicPdfUrl: 'https://pdf.example/',
+      privatebinDeployedVersion: '2.1.1-local', searxngDeployedVersion: '2026.12-test',
+      supportUrl: 'https://support.example/', enabledServices: ['searxng', 'privatebin', 'bentopdf'],
+    };
+    for (const language of ['en', 'es'] as const) {
+      const render = (page: Parameters<typeof routePath>[0], query = '') => {
+        const route = parseRoute(routePath(page, language))!;
+        return parseHTML(renderPublicShell(route, current, query)).document;
+      };
+      const disclosure = render('transparency');
+      expect(disclosure.querySelector('main a[href="https://status.example/"]')).toBeTruthy();
+      expect(disclosure.querySelector('#privacy-privatebin')?.textContent).toContain(current.privatebinDeployedVersion);
+      expect(disclosure.querySelector('#privacy-searxng')?.textContent).toContain(current.searxngDeployedVersion);
+      const catalog = render('home', '?view=public');
+      const cards = catalog.querySelectorAll('main [data-catalog-id]');
+      expect(cards.length).toBeGreaterThan(3);
+      for (const card of cards) {
+        const id = card.getAttribute('data-catalog-id');
+        expect(disclosure.querySelector('#privacy-' + id), id ?? '').toBeTruthy();
+      }
+      const search = render('home', '?q=OpenTimestamps&view=all');
+      expect(search.querySelectorAll('[data-catalog-id]')).toHaveLength(1);
+      expect(search.querySelector('a[href="/ots/' + language + '.html"]')).toBeTruthy();
+      for (const page of ['software', 'privacy', 'security', 'abuse', 'your-data', 'offline', 'about', 'support', 'my', 'acceptable', 'labels', 'pdf', 'qr'] as const) {
+        const doc = render(page);
+        expect(doc.querySelectorAll('main h1'), page).toHaveLength(1);
+        expect(doc.querySelector('main')?.textContent, page).not.toContain('undefined');
+        expect(doc.querySelector('main a[href^="javascript:"]'), page).toBeNull();
+      }
+    }
+  });
+
   it('uses the visible guide/collection hierarchy and canonical URLs in breadcrumbs', () => {
     for (const language of ['en', 'es'] as const) {
       const paths = [
