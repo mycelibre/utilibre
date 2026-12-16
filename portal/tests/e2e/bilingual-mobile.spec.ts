@@ -729,3 +729,21 @@ test('skip-link activation is retained while public configuration is still loadi
   await navigation;
   await expect(page.locator('#main-content')).toBeFocused();
 });
+
+test('both verification shortcuts appear in the opening viewport and leave room for filtered results', async ({ page }) => {
+  for (const language of ['en', 'es']) {
+    await page.goto('/' + language + '/');
+    const actions = page.locator('#verify-files a');
+    await expect(actions).toHaveCount(2);
+    for (const [index, path] of [`/ots/${language}.html`, `/credentials/?lang=${language}`].entries()) {
+      const shortcut = actions.nth(index);
+      await expect(shortcut).toBeInViewport({ ratio: 1 });
+      await expect(shortcut).toHaveAttribute('href', path);
+      await expect(shortcut).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(shortcut).toHaveAttribute('target', '_blank');
+    }
+    await page.locator('#catalog-query').fill('OpenTimestamps');
+    await expect(actions).toHaveCount(0);
+    await expect(page.locator('[data-catalog-id="opentimestamps"] a.catalog-ledger-launch')).toBeVisible();
+  }
+});

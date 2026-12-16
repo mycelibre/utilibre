@@ -34,7 +34,8 @@ describe('portal after initial rendering', () => {
     location.pathname = '/es/';
     window.dispatchEvent(new Event('popstate'));
     await vi.waitFor(() => expect(document.documentElement.lang).toBe('es'));
-    expect(document.querySelector('a[href="/ots/es.html"]')?.textContent).toContain('Usar OpenTimestamps');
+    expect(document.querySelector('[data-catalog-id="opentimestamps"] a[href="/ots/es.html"]')?.textContent).toContain('Revisar archivo');
+    expect(document.querySelector('#verify-files a[href="/ots/es.html"]')?.textContent).toContain('sello de tiempo');
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(fetch).not.toHaveBeenCalled();
   });

@@ -70,6 +70,10 @@ describe('public SEO without tracking or private-content indexing', () => {
     for (const language of ['en', 'es']) {
       const home = parseHTML(await (await fetch(`${base}/${language}/`)).text()).document;
       const path = `/ots/${language}.html`;
+      const shortcuts = [...home.querySelectorAll('.ledger-finder #verify-files a')];
+      expect(shortcuts.map(link => link.getAttribute('href'))).toEqual([path, `/credentials/?lang=${language}`]);
+      expect(shortcuts[0]?.textContent).toContain('OpenTimestamps');
+      expect(shortcuts[1]?.textContent).toContain('C2PA');
       expect(home.querySelector('[data-catalog-id="opentimestamps"] .catalog-ledger-launch')?.getAttribute('href')).toBe(path);
       expect(home.querySelector('[data-catalog-id="c2pa"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/credentials/?lang=${language}`);
       const ots = parseHTML(await (await fetch(base + path)).text()).document;

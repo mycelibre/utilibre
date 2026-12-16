@@ -410,13 +410,24 @@ p { max-width: 75ch; }
   padding-block-end: 1.55rem;
   display: grid;
   grid-template-columns: minmax(18rem, 1fr) minmax(20rem, 29.5rem);
-  gap: 2rem;
+  gap: 1rem 2rem;
   align-items: end;
   border-block-end: 3px double var(--ink);
 }
 
 .ledger-finder h1 { margin: 0 0 0.6rem; font-size: var(--type-finder); }
 .ledger-finder-copy p { margin: 0; color: var(--ink-soft); font-size: var(--type-body-compact); }
+
+.file-verification {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  font-size: var(--type-body-compact);
+  font-weight: 700;
+}
+.file-verification a { padding-block: 0.35rem; }
+.file-verification span { white-space: pre; color: var(--rust); }
 
 .catalog-search label {
   display: block;

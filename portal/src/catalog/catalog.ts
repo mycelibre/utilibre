@@ -352,10 +352,10 @@ const entries: CatalogEntry[] = [
     implementation: 'upstream-application', category: 'service', discoveryGroup: 'documents',
     name: { en: 'Verify a file timestamp', es: 'Verificar un sello de tiempo' },
     description: {
-      en: 'Check a file against its .ots proof on this device. You can also create or update a proof online.',
-      es: 'Comprobá en tu dispositivo si un archivo coincide con su prueba .ots. También podés crear o actualizar una prueba en línea.',
+      en: 'OpenTimestamps checks a file against its .ots proof on this device. You can also create or update a proof online.',
+      es: 'OpenTimestamps comprueba en tu dispositivo si un archivo coincide con su prueba .ots. También podés crear o actualizar una prueba en línea.',
     },
-    launchLabel: { en: 'Use OpenTimestamps', es: 'Usar OpenTimestamps' },
+    launchLabel: { en: 'Check a file', es: 'Revisar archivo' },
     limitation: {
       en: 'A matching proof alone cannot identify the author or confirm when the file was created.',
       es: 'La coincidencia por sí sola no identifica al autor ni confirma cuándo se creó el archivo.',

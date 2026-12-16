@@ -1,7 +1,7 @@
 import { licenseText, reviewedFossProviders } from '../catalog/upstreams';
 import { renderSecurity, policySection, abuseSection } from './policy-pages';
 import { catalog, catalogEntry, localized, reviewedServices, type CatalogEntry, type DiscoveryGroup, type OperationalStatus } from '../catalog/catalog';
-import { discoveryGroups, discoverEntries, entryGroup, entryLaunchable, serviceConfigured, normalizeGroup, catalogViews, type CatalogView, type CatalogDiscoveryState } from '../catalog/discovery';
+import { discoveryGroups, discoverEntries, entryGroup, entryLaunch, entryLaunchable, serviceConfigured, normalizeGroup, catalogViews, type CatalogView, type CatalogDiscoveryState } from '../catalog/discovery';
 import { localizedSupportUrl } from '../catalog/locale-links';
 import { renderCatalogList } from '../components/catalog-ledger';
 import { privacyLabels } from '../components/privacy-labels';
@@ -130,6 +130,21 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
   form.append(searchView);
   append(finder, finderCopy, form);
 
+  const verification = element('nav', 'file-verification');
+  verification.id = 'verify-files';
+  verification.setAttribute('aria-label', t('home.verify'));
+  for (const [id, label] of [['opentimestamps', 'home.verify.timestamp'], ['c2pa', 'home.verify.credentials']] as const) {
+    const entry = entries.find(item => item.id === id);
+    const launch = entry && entryLaunch(entry, language, config);
+    if (!launch) continue;
+    const link = externalLink(launch.href, t(label));
+    link.setAttribute('aria-label', `${t(label)} (${t('a11y.opensNewTab')})`);
+    const arrow = element('span', '', ' ↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    link.append(arrow);
+    verification.append(link);
+  }
+
   const views = element('nav', 'catalog-views');
   views.setAttribute('aria-label', t('a11y.toolAccess'));
   const visibleViews = catalogViews.filter(view => view !== 'pilots');
@@ -176,6 +191,7 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
   workspace.append(finder);
   const collections = renderCollectionLinks(language);
   collections.hidden = Boolean(state.query || state.group || state.view !== 'featured');
+  if (!collections.hidden && verification.childElementCount) finder.append(verification);
   workspace.append(collections);
   append(workspace, views, accessNote, catalogSection);
 
@@ -227,6 +243,7 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
       resultCount.textContent = `${matches.length} ${matches.length === 1 ? t('home.catalog.oneResult') : t('home.catalog.results')}`;
       accessNote.textContent = t('home.catalog.allNote');
       clear.hidden = false; collections.hidden = true;
+      verification.remove();
       taskList.querySelectorAll<HTMLAnchorElement>('a').forEach((link, index) => {
         link.href = catalogUrl(language, { ...next, group: discoveryGroups[index] });
         link.removeAttribute('aria-current');
