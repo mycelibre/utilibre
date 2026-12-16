@@ -13,6 +13,7 @@ x-limits: &limits
 services:
   app:
     <<: *limits
+    init: true
     image: utilibre-keyoxide:5.1.0-eval
     networks: [private]
     environment:
@@ -22,14 +23,27 @@ services:
       PROXY_SCHEME: http
     mem_limit: 256m
     cpus: 0.60
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(async r=>process.exit(r.ok && (await r.text()).includes('Huella pública') ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
   gateway:
     <<: *limits
-    depends_on: [app]
+    depends_on:
+      app: {condition: service_healthy}
     image: utilibre-keyoxide-gateway:5.1.0-eval
     networks: [private, outbound]
     ports: ['127.0.0.1:13264:8080']
     mem_limit: 64m
     cpus: 0.25
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ | grep -q 'Huella pública'"]
+      interval: 60s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
     tmpfs: ["/run/nginx:rw,noexec,nosuid,nodev,uid=101,gid=101,mode=0700,size=8m"]
 networks:
   private: {internal: true}

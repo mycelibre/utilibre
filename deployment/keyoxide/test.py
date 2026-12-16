@@ -16,9 +16,10 @@ import time
 
 if not __debug__ or os.getuid() == 0 or [name for _, name in socket.if_nameindex()] != ["lo"]:
     raise SystemExit("Require unprivileged, unoptimized Python and loopback only")
-if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--browser"):
-    raise SystemExit("Usage: test.py OUT [--browser]")
-browser = len(sys.argv) == 3
+if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in ("--browser", "--attached")):
+    raise SystemExit("Usage: test.py OUT [--browser | --attached]")
+browser = sys.argv[2:] == ["--browser"]
+attached = sys.argv[2:] == ["--attached"]
 assert socket.gethostbyname("gateway") == "127.0.0.1"
 out = Path(sys.argv[1]).resolve()
 assert out.is_relative_to("/var/tmp/codex")
@@ -59,7 +60,12 @@ class Provider(BaseHTTPRequestHandler):
         if self.path.startswith("/gists/"):
             self.send_header("Content-Type", "application/json")
             match = browser_fpr if browser and self.path == "/gists/" + "a"*32 else fpr
-            body = json.dumps({"files": {"proof.md": {"content": "openpgp4fpr:" + match}}}).encode()
+            body = json.dumps({"files": {"proof.md": {"content": "openpgp4fpr:" + match},
+                                         "openpgp.md": {"content": "partial", "truncated": True},
+                                         "other.txt": {"content": "omitted"}},
+                               "owner": "omitted"}).encode()
+            if self.path == "/gists/" + "f"*32:
+                body += b" " * (262145 - len(body))
         else:
             body = browser_key if browser else armored
         self.end_headers()
@@ -100,6 +106,8 @@ def verify_source():
             assert sha256(file) == sha256(out / "app" / file.relative_to(out / "runtime")), file
     for file in ("Dockerfile", "nginx.conf"):
         assert sha256(out / file) == sha256(integration / file)
+    for copied in (source, out / "nginx.conf"):
+        assert copied.stat().st_mode & 0o777 == 0o644, copied
     with gzip.open(source, "rb") as stream:
         packed = hashlib.file_digest(stream, "sha256").digest()
     # Compare every member and its metadata without extracting another copy.
@@ -128,6 +136,8 @@ def run():
     assert b"PLACEHOLDER__PROXY_HOSTNAME" not in script and b"127.0.0.1:8080" in script
     get("/sig", 405, "POST")
     get("/api/3/get/dns", 404)
+    get("/utilibre-gist/" + "a"*32, 404)
+    get("/gist/" + "a"*32, 404)
     get("/hkp/short", 404)
     get("/api/3/get/http?url=other", 400)
     assert not requests
@@ -148,9 +158,10 @@ def run():
           assert.equal(claim.status >= 200 && claim.status < 300, valid)
         }
     """, fpr], check=True, timeout=12, cwd=out / "app", env={"PATH": os.environ["PATH"]})
-    for _ in range(2):
-        assert json.loads(get(gist))["files"]["proof.md"]["content"] == "openpgp4fpr:" + fpr
-        assert requests[-1] == "/gists/" + "a"*32
+    assert json.loads(get(gist)) == {"files": {"proof.md": {"content": "openpgp4fpr:" + fpr}}}
+    assert requests[-1] == "/gists/" + "a"*32
+    get(gist.replace("a"*32, "f"*32), 502)
+    assert requests[-1] == "/gists/" + "f"*32
     get(gist, 429)
     assert len(requests) == 6
     print("PASS · source, bilingual disclosure, real public-key parsing, mismatched key, scoped mock Gist and rate limit")
@@ -160,6 +171,17 @@ with tempfile.TemporaryDirectory(dir=out) as folder, HTTPServer(("127.0.0.1", 88
     threading.Thread(target=provider.serve_forever, daemon=True).start()
     conf = (out / "nginx.conf").read_text()
     assert conf.count("proxy_pass https://") == 2 and "proxy_ssl_verify on" in conf
+    if attached:
+        # A fresh pair of containers already shares this loopback-only namespace.
+        # The gateway must direct both provider routes to the local HTTP fixture.
+        try:
+            verify_source()
+            run()
+            assert hashlib.sha256(get("/utilibre-source.tar.gz")).hexdigest() == sha256(source)
+            print("PASS · attached container pair and simulated providers")
+        finally:
+            provider.shutdown()
+        raise SystemExit(0)
     conf = conf.replace("/run/nginx", folder).replace("/srv/utilibre-source.tar.gz", str(source))
     conf = conf.replace("http://app:3000", "http://127.0.0.1:3000")
     for host in ("keys.openpgp.org", "api.github.com"):

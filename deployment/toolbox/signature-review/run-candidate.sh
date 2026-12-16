@@ -2,7 +2,7 @@
 # No package acquisition or deployment. Use a disposable worker, prepared as documented.
 set -euo pipefail
 umask 022
-[[ $EUID == 0 && $# == 2 && $2 =~ ^(install|build|airgap|browser)$ ]] || exit 2
+[[ $EUID == 0 && $# == 2 && $2 =~ ^(install|build|airgap|browser|trial-stage|trial-airgap|trial-browser|trial-workflows)$ ]] || exit 2
 d=$(realpath -e "$1")
 [[ $d =~ ^/var/tmp/codex/bento-[a-zA-Z0-9-]+(/candidate)?$ && ! -S "$d/work/docker.sock" ]] || exit 2
 chrome=$(realpath -e "${BENTO_HEADLESS_SHELL_DIR:?Supply reviewed browser folder}")
@@ -20,7 +20,7 @@ timeout -k 10 760 taskset --cpu-list "$cpus" unshare -nm --propagation private -
     ip link set lo up
     [[ $(ip -o link |wc -l) == 1 ]]
     work_mount=--bind
-    if [[ $4 == browser ]]; then work_mount=--ro-bind; fi
+    if [[ $4 == browser || $4 == trial-browser || $4 == trial-workflows ]]; then work_mount=--ro-bind; fi
     exec "$3" --clearenv --die-with-parent --new-session --unshare-pid --unshare-ipc --unshare-uts --hostname bento-candidate \
       --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
       --dev /dev --proc /proc --dir /etc --ro-bind "$1/hosts" /etc/hosts --ro-bind "$1/group" /etc/group --ro-bind "$1/passwd" /etc/passwd \
@@ -34,6 +34,12 @@ timeout -k 10 760 taskset --cpu-list "$cpus" unshare -nm --propagation private -
       /usr/bin/setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs --bounding-set=-all /bin/bash -ec "
         if [[ \$1 == browser ]]; then
             exec timeout 120 node /sandbox/check-page.mjs site /chrome/chrome-headless-shell
+        fi
+        if [[ \$1 == trial-browser ]]; then
+            exec timeout 120 node /sandbox/check-page.mjs trial-site /chrome/chrome-headless-shell
+        fi
+        if [[ \$1 == trial-workflows ]]; then
+            exec timeout 340 node /sandbox/check-page.mjs trial-site /chrome/chrome-headless-shell --workflows
         fi
         exec node /sandbox/prepare-candidate.mjs \"\$1\"
       " sh "$4"

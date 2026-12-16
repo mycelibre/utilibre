@@ -112,6 +112,11 @@ The [contribution guide](../../CONTRIBUTING.md) requires tests for major changes
 Examples include [timestamp proofs](../../portal/tests/unit/ots-integration.test.js)
 and [navigation recovery](../../portal/tests/unit/navigation-recovery.test.ts).
 
+The public issue tracker was enabled and returned zero issues in all
+states on 16 December. There is no public sample for measuring the share
+of bug reports acknowledged. Review other channels privately. Do not
+turn a zero denominator into a 100% response rate.
+
 The operator still needs to check the reporting history, including initial
 response times for private reports in the last six months, outstanding
 confirmed issues and applicable release checks. Record the responsible
@@ -162,6 +167,29 @@ the same-environment rebuild and the staged image. The test-only follow-up
 also produced the same file set. This comparison excludes image metadata,
 other applications and builds on other hosts.
 
+### Homepage release at 15:53 UTC
+
+[Change f848ba7](https://github.com/mycelibre/utilibre/commit/f848ba7156cb4723343c52a8b71da73157ae9f25)
+places both verification shortcuts below search on the [English](https://utilibre.org/en/#verify-files)
+and [Spanish](https://utilibre.org/es/#verify-files) homepages. Both links fit
+in the first viewport during the desktop and phone checks. Filtering removes
+the shortcuts and keeps search results visible. In the first preview the
+name OpenTimestamps broke across lines in a narrow button. The final card
+uses a shorter action and names the application in the description.
+
+The operator requested discoverability on the public homepage. Codex
+checked localization, links, layout and the portal-only release path.
+This was an assisted review. No independent human review is recorded.
+The [portal checks](https://github.com/mycelibre/utilibre/actions/runs/49838201447),
+[repository checks](https://github.com/mycelibre/utilibre/actions/runs/49838201411)
+and [licensing comparison](https://github.com/mycelibre/utilibre/actions/runs/49838200994)
+passed. The isolated run passed 179 unit tests and 114 browser checks.
+Statement coverage reached 3,153/3,221 (97.88%) and branches reached
+2,258/2,353 (95.96%) in the same scope as above. All 227 files matched
+between builds and in the image. Sixteen release checks passed. The other
+180 container IDs stayed unchanged. Both public homepages returned 200,
+with both localized destinations present in the initial HTML.
+
 ### Public verification services
 
 The [timestamp client](opentimestamps-2026-12-16.md) and
@@ -172,10 +200,12 @@ Utilibre operates a client and uses external calendars. It does not qualify
 as a calendar operator on this basis. CAI membership requires a separate
 decision by an authorized representative. Neither listing is confirmed.
 
-[Keyoxide](keyoxide-2026-12-16.md) and
-[BentoPDF signature checks](../../deployment/toolbox/signature-review/README.md)
-have isolated candidate evidence. Neither change was enabled publicly.
-The original production safeguards remain in effect.
+[Keyoxide](keyoxide-readiness-2026-12-16.md) passed private container
+tests with synthetic providers. Public provider behavior, edge access
+and redistribution review remain open. The [BentoPDF signature trial](../../deployment/toolbox/signature-review/trial-2026-12-16.md)
+passed the isolated application, image and rollback checks. The production
+feature stays disabled pending the release assessment and approval. The
+operator deferred new VMs. Witness and RIPE Atlas remain unprovisioned.
 
 ### REUSE work and remaining rights review
 
@@ -183,7 +213,7 @@ The [developer guide](https://reuse.software/dev/) and [REUSE 3.3](https://reuse
 inform our file-level review. [REUSE.toml](../../REUSE.toml) scopes original
 work under the [existing grant](../licenses.md) and records reviewed
 third-party inputs separately. The [license directory](../../LICENSES/) now
-covers all 19 identifiers detected in this review. Keep the upstream
+covers the 30 license and exception identifiers used in the latest check. Keep the upstream
 notices alongside distributed files.
 
 FSFE REUSE 6.3.0 ran without network access on clean trees. Counts are for
@@ -194,14 +224,18 @@ last column.
 | --- | ---: | ---: | ---: | ---: |
 | `f53c2f0` | 4,895 | 3,420 | 3,369 | 1,527 |
 | v1.0.0 | 4,898 | 4,425 | 4,389 | 510 |
-| 16 December review after `5b84124` | 4,916 | 4,768 | 4,735 | 182 |
+| `a4e1dd8` | 4,916 | 4,768 | 4,735 | 182 |
+| Follow-up after `f848ba7` | 4,926 | 4,839 | 4,835 | 92 |
 
-**Full compliance remains open.** This review resolved 328 files, leaving
-4,734 of 4,916 with both fields (96.30%). The 182 remaining files include
-56 patches and 26 Go module and checksum files. Others include mixed bundles, lockfiles,
-notices and identity assets. Verify the precise revision and upstream terms
-before extending any declaration. Brand rights remain reserved. Where bytes
-differ from the original, record both the original and the local contribution.
+**Full compliance remains open.** The follow-up resolved 90 more files
+and added no new missing fields. Both fields are present for 4,834 of
+4,926 files (98.13%). The 92 unresolved files include 33 patches, 24 Go
+module and checksum files, 12 JSON files and 23 other inputs. Ambiguous
+GNU version grants, conflicting package declarations and mixed bundles
+still require a file-specific review. A container license label alone did
+not settle the Freetar source patch. The identity assets retain their
+[reserved terms](../../LICENSES/LicenseRef-Utilibre-Identity.txt). An
+attribution percentage does not represent legal clearance or a badge.
 
 For a clean checkout on Linux x86-64 with Python 3.12 or 3.13, Git and
 libmagic, install the pinned tool in an isolated environment outside the

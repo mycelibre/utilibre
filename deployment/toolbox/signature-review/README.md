@@ -6,7 +6,87 @@ disables `validate-signature-pdf`. The [November release](../../../docs/records/
 retains that restriction. This rehearsal runs the actual page on loopback.
 It does not change the service, release scripts, public routes or source offer.
 
-## Result on 16 December 2026
+## Alpine trial 2.8.11-p2
+
+The [advisory referenced in the original review](https://github.com/advisories/GHSA-86w9-cpqp-85rv)
+was withdrawn as a duplicate. The [canonical record](https://github.com/advisories/GHSA-2g46-22mc-6gwp)
+identifies version 1.4.1 as the corrected version for that particular issue.
+The [upstream changelog](https://github.com/digitalbazaar/forge/blob/v1.4.5/CHANGELOG.md)
+includes additional certificate-related corrections through 1.4.5. This
+trial applies a [lockfile delta](forge-1.4.5.patch) from npm and
+[English and Spanish explanations](trust-copy.patch) on top of the approved
+November source inputs. It keeps the original signature engine, all PDF
+workers, the toolbox offline policy and the November production switches.
+Only the separately built trial has the native page available. The trial's
+browser reads its actual configuration with no mocked feature setting.
+
+Use a disposable amd64 Linux worker with the requirements under *Rehearse
+the full candidate* below. Set BENTO_HEADLESS_SHELL_DIR as shown there.
+Use the exact upstream Git clone or the provided source.tar archive. The
+optional source archive for Hyper Compress is [pinned to its 1.0.3
+commit](https://github.com/alam00000/bentopdf-hyper-compress/tree/148f20f3f4cd11035fdd53dd1c20fb5a5d21cf3b).
+It is required for the source offer.
+
+```bash
+cd deployment/toolbox/signature-review
+src=/path/to/source.tar
+hyper=/path/to/hyper-source.tar.gz
+work=/var/tmp/codex/bento-trial-$(date -u +%Y%m%d)
+export BENTO_HEADLESS_SHELL_DIR=/path/to/chrome-headless-shell-linux64
+./collect-candidate.sh --trial-fetch "$src" "$work" &&
+./run-candidate.sh "$work" trial-stage &&
+./run-alpine.sh "$work" trial-install
+```
+
+The trial acquisition also uses the public mirror.gcr.io Node repository.
+The collector verifies the OCI index, linux/amd64 manifest and all four
+individual layers, then extracts this exact builder without starting a
+container. For a cached run replace the acquisition line with
+`./collect-candidate.sh --trial-cached "$src" "$work" "$prior"`.
+The two independent checkouts get Node 24.21.0 and npm 11.19.0 from the
+verified Alpine image. The lock has SHA-256
+`af2cd0cd7120feaac6abedcef8e9e7a33917668cb867eb8457f8b6eb299b13c2`.
+There is no dependency resolution during either build.
+
+Reserve the heavy build slot before each build. The example uses the
+operator's existing lock. On another worker use its equivalent lock file.
+The wrapper requires at least 15 GiB available before either compilation.
+VitePress reads many translations concurrently, so its worker has an
+8,192-file descriptor limit. Run the steps in order, stopping on failure.
+
+```bash
+lock=/var/lib/utilibre-maintenance/large-build.lock
+free -g
+flock -n "$lock" ./run-alpine.sh "$work" trial-build &&
+flock -n "$lock" ./run-alpine.sh "$work" trial-docs &&
+./run-candidate.sh "$work" trial-airgap &&
+./run-candidate.sh "$work" trial-browser &&
+./run-candidate.sh "$work" trial-workflows &&
+./stage-source.sh "$work" "$hyper"
+```
+
+The packaged files remain under `$work/work/trial-site`. The real-page
+checks use synthetic documents and verify the localized trust wording.
+The workflow check reuses the pinned merge, compression, Markdown and
+English/Spanish OCR tests. A throwaway copy of the checker maps its normal
+hostname to a loopback HTTPS fixture server on a random port. Its receipt
+identifies the static tree by content and explicitly distinguishes this
+mode from an image or production result. Verify the digest from the web
+root with the following command.
+
+```bash
+(cd "$work/work/trial-site" && LC_ALL=C find . -type f -printf '%P\0' |
+  LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+```
+
+The source stage writes the proposed shared index, license, and versioned
+archive under `$work/work/offer`. It copies the clean source, matching
+Hyper Compress source, changed files, patches, scripts, manifests,
+licenses and synthetic workflow inputs. Nothing is published. Preserve
+the prior source and index for rollback. Review the shared index against
+the actual deployment before any separately approved publication.
+
+## Earlier restricted rehearsal on 16 December 2026
 
 [Recorded inputs and output hashes](evidence-2026-12-16.json) cover the
 application build, 16 passing upstream extraction and trust tests, five verified
@@ -125,7 +205,7 @@ export BENTO_HEADLESS_SHELL_DIR=/path/to/chrome-headless-shell-linux64
 
 ## Remaining release decisions
 
-The [service policy](../../../docs/service-pack.md) and asset preparation
+The [service policy](../../../docs/service-pack.md) and production asset preparation
 record a dependency-related restriction. A designated reviewer must resolve
 that restriction against the exact candidate inputs before activation.
 The tests above do not establish that the dependency review has passed.
@@ -139,6 +219,6 @@ and other browser engines remain untested.
 Production would require a separately approved [release rehearsal](../../maintenance/releases-20261111/README.md#bentopdf-inputs-and-build)
 with the pinned release builder, matching application and documentation
 outputs, current source offer, full existing workflows, rollback rehearsal
-and explicit service authorization. This local build used Debian and Node
-24.22.3. The November recipe specifies an Alpine image with Node 24.21.0.
+and explicit service authorization. The earlier restricted build used Debian and Node 24.22.3.
+The later trial uses the November Alpine builder with Node 24.21.0.
 No image was built, pushed or started.

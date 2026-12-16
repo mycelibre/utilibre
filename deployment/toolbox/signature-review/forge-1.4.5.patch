@@ -1,0 +1,44 @@
+--- a/package.json
++++ b/package.json
+@@ -126,7 +126,7 @@
+     "markdown-it-table-of-contents": "^1.2.0",
+     "mermaid": "^12.2.0",
+     "microdiff": "^1.5.0",
+-    "node-forge": "1.4.1",
++    "node-forge": "1.4.5",
+     "papaparse": "^5.5.3",
+     "pdf-lib": "^1.17.1",
+     "pdfjs-dist": "^5.4.624",
+@@ -160,7 +160,7 @@
+   },
+   "overrides": {
+     "uuid": "^14",
+-    "node-forge": "1.4.1",
++    "node-forge": "1.4.5",
+     "flatted": "^3.4.2",
+     "react": "^18.3.1",
+     "react-dom": "^18.3.1",
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -62,7 +62,7 @@
+         "markdown-it-table-of-contents": "^1.2.0",
+         "mermaid": "^12.2.0",
+         "microdiff": "^1.5.0",
+-        "node-forge": "1.4.1",
++        "node-forge": "1.4.5",
+         "papaparse": "^5.5.3",
+         "pdf-lib": "^1.17.1",
+         "pdfjs-dist": "^5.4.624",
+@@ -9023,9 +9023,9 @@
+       }
+     },
+     "node_modules/node-forge": {
+-      "version": "1.4.1",
+-      "resolved": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.1.tgz",
+-      "integrity": "sha512-w5/MfWaeMrpR/5ba6fZyAUTLSuE6aYz7H/3cYrqwZEmf5eQS3IaaLgJt4MBv7HglGFWmV22K8h4U18RJQmw/ow==",
++      "version": "1.4.5",
++      "resolved": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.5.tgz",
++      "integrity": "sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==",
+       "license": "(BSD-3-Clause OR GPL-2.0)",
+       "engines": {
+         "node": ">= 6.13.0"

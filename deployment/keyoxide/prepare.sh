@@ -12,7 +12,7 @@ case "$out" in /*) ;; *) exit 2 ;; esac
 test "$(node --version)" = v24.22.3
 test "$(npm --version)" = 12.2.3
 echo "51e73826f242da485d831fd99ed94207038dd81b7c916071175ff6ba75d8aad5  $archive" | sha256sum -c -
-echo "06902e13205714f8fea38f9b650bcabd10e510464f08d7c836d02a578b219bd4  $here/limited-providers.patch" | sha256sum -c -
+echo "38c8484abfd19e14e78b729e7797537070c2fbddb4643ca099a8763f00696c8e  $here/limited-providers.patch" | sha256sum -c -
 mkdir "$out"
 cd "$out"
 mkdir app source
@@ -42,4 +42,6 @@ cp -R app/dist app/static app/views app/content app/package.json app/LICENSE run
 chmod -R u=rwX,go=rX runtime
 chmod 0644 utilibre-source.tar.gz
 cp "$here"/Dockerfile "$here"/nginx.conf .
+# Docker COPY preserves these modes. The gateway runs as UID 101.
+chmod 0644 nginx.conf
 find Dockerfile nginx.conf utilibre-source.tar.gz runtime -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS

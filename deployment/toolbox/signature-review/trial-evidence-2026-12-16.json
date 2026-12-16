@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-16",
+  "release": "2.8.11-p2",
+  "reviewOnly": true,
+  "activationApproved": false,
+  "revision": "f638f8e4db66cb69dec35ca061ad89034dd62445",
+  "builder": {
+    "ociIndex": "ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1",
+    "linuxAmd64Manifest": "83f1c388c31fb2e51f7cbd4dea949b96260798c98f206e8e4696bc93bd964e3a",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "libc": "musl",
+    "network": "loopback only"
+  },
+  "sha256": {
+    "source/package.json": "b3b957335b4450ea5958124cb629dd35dadb0b7fafdcd6d040099081744df2b5",
+    "source/package-lock.json": "af2cd0cd7120feaac6abedcef8e9e7a33917668cb867eb8457f8b6eb299b13c2",
+    "source/src/js/logic/validate-signature-pdf.ts": "1ebea7e18c64237ccaf132bd3b53da312ae74aea8b88c4b6d0ace840705e3b14",
+    "source/src/js/logic/validate-signature-pdf-page.ts": "597b34250a976a7be4ab2335d2053b7b90fcc9fa30144c9b62fb4693a87468ee",
+    "trial-site/config.json": "44de0d5b6974e89844c3f3aeaec40689e268c708f86974c81b2afb7356f18fc1",
+    "trial-site/asset-manifest.json": "42fb48477d4265165d9c9483997ce45bc49ec4bc468734192748ac89ec0ebe06",
+    "trial-site/validate-signature-pdf.html": "424770ba2b67e377ece5fe06e8e03d2295af9e17fa14f6e58dd722eccbf31dce",
+    "trial-site/es/validate-signature-pdf.html": "567d23a0cc011e16e189fcb25bb9b6dfe5c8bcfce1c388dc6a54ef5108c5c2ae"
+  },
+  "patches": {
+    "forge-1.4.5.patch": "77bc45c51d40c25dfb6fa63b1a66f6a2ffce9e6e02ae1c27b214b33cc1353c56",
+    "trust-copy.patch": "11e7425b0de25fcc323d2ea97945e3120810526874d84b6e8cb3bb5f84ba9a71"
+  },
+  "forge": {
+    "source": "https://github.com/digitalbazaar/forge/tree/v1.4.5",
+    "revision": "714763a1215bf36413ce87088fbae0d2824fcc1b",
+    "sha256": "ffd1a5bb495774d88599c229b8d8b535f52a37cf432b0d54993d97c3c1ad3fc7"
+  },
+  "status": {
+    "nativeAssertionsPassed": 16,
+    "nativeSuites": 2,
+    "applicationAuditHtml": 3341,
+    "docsHtml": 3121,
+    "localAssetPins": 5
+  },
+  "browser": {
+    "version": "151.0.7922.34",
+    "localeAndMobileEmulation": [
+      [
+        "en",
+        false
+      ],
+      [
+        "es",
+        true
+      ],
+      [
+        "es",
+        false
+      ],
+      [
+        "en",
+        true
+      ]
+    ],
+    "checksPerVariant": [
+      "unsigned",
+      "unanchored",
+      "matching PEM",
+      "unrelated anchor",
+      "matching DER",
+      "anchor removed",
+      "changed bytes",
+      "later bytes",
+      "expired",
+      "unsupported digest",
+      "two revisions"
+    ],
+    "totalPassed": 44,
+    "errors": [],
+    "configuration": "read from candidate site"
+  },
+  "workflows": {
+    "mode": "isolated-static-tree-local-dns",
+    "testArtifact": "tree-sha256:b05a1864133a145bbc57e05bc44df73990118d2bb9c562efd17dd916754e45d3",
+    "result": "passed",
+    "externalAssetOrigins": [],
+    "unexpectedWrites": [],
+    "failedRequests": [],
+    "checks": [
+      {
+        "task": "merge",
+        "result": "passed",
+        "filename": "merged.pdf",
+        "pageCount": 2,
+        "pages": [
+          "UTILIBRE SAMPLE A  Synthetic document. No personal data.",
+          "UTILIBRE SAMPLE B  Synthetic document. No personal data."
+        ]
+      },
+      {
+        "task": "compress",
+        "result": "passed",
+        "inputBytes": 68472,
+        "outputBytes": 37189,
+        "pageCount": 1,
+        "filename": "fictional-scan.pdf"
+      },
+      {
+        "task": "markdown-print",
+        "result": "passed-headless",
+        "pageCount": 1,
+        "limitation": "Print handler and Chromium PDF output verified; OS Save as PDF dialog not automated."
+      },
+      {
+        "task": "ocr",
+        "language": "en",
+        "languageLabel": "English",
+        "result": "passed-with-manual-review",
+        "recognized": "FICTIONAL NOTICE — PRACTICE\nReading workshop\n\nFictional name: Maria Example\nFictional date: 12 May 2030\nQuantity: 24 books\n\nCheck accents, names and numbers.",
+        "manualCorrections": [
+          "María Example"
+        ],
+        "searchablePageCount": 1
+      },
+      {
+        "task": "ocr",
+        "language": "es",
+        "languageLabel": "Spanish; Castilian",
+        "result": "passed-with-manual-review",
+        "recognized": "AVISO FICTICIO — PRÁCTICA\nTaller de lectura\n\nNombre ficticio: María Ejemplo\nFecha ficticia: 12 de mayo de 2030\nCantidad: 24 libros\n\nRevisá tildes, nombres y números.",
+        "manualCorrections": [],
+        "searchablePageCount": 1
+      }
+    ]
+  },
+  "sourceOffer": {
+    "stagedOnly": true,
+    "filename": "bentopdf-utilibre-2.8.11-p2.tar.gz",
+    "archiveSha256": "4b2f9559eef13a9e0e56072e77aa425334788a91fe69da8af5e7ce7b2960c287",
+    "indexSha256": "5432be11bc156aabaf8cd0b08bfedb7f23dee9ccbd64bd23a120521d6366c215",
+    "patchContextReview": {
+      "buildPatchSha256": "4846cf83f38b8aec1bf511da55b48d65ce9bd1eb02ce32e774fb1264feddf954",
+      "buildArchiveSha256": "4add6042de25e8fb96e06a14d9074ecfbbee447107bdbbf5e154da0e1020b45f",
+      "finalPatchAppliedOnPristineSource": true,
+      "identicalApplicationFiles": 3,
+      "changedArchiveMembers": [
+        "deployment/toolbox/signature-review/trust-copy.patch",
+        "deployment/toolbox/signature-review/prepare-candidate.mjs"
+      ]
+    }
+  },
+  "limitations": [
+    "Standalone static-tree check using isolated loopback HTTPS and synthetic local files",
+    "Mobile emulation in Chromium only",
+    "Isolated image startup and rollback only. No production activation, fresh assessment or external provider checks.",
+    "Human review needed for OCR, public trust, revocation and release policy"
+  ],
+  "imageRehearsal": {
+    "base": "sha256:ff7402d5fcfd169705a1d33b39192f63d021fc8b6b8817df0ef9d5f8251c0321",
+    "candidate": "sha256:67a84d19545983a4edb665559127135385f85eb37707ccd322f3e8f79ff4fb51",
+    "passed": true,
+    "changedOutsideApplication": [],
+    "comparedPaths": 2127,
+    "configurationUnchanged": true,
+    "runtimeSha256": "7c3b64c9616f53c12c25f585c73830ca67e5acda64a851b4fedf98eec1d226f9",
+    "scope": "Stopped image exports; only static web application may change; no production access",
+    "staticFileCount": 4791,
+    "nginxConfigurationSha256": "392d4e043d8ef31914b4a29fff3d5aec752e43a67b42c38d360048d6a87de247",
+    "browserPolicySha256": "86677fbf1da77783315158c67c2c4047a35aba8810965c44203102f5fb220636",
+    "network": "none",
+    "httpChecksPerImage": [
+      "/",
+      "/es/",
+      "/validate-signature-pdf.html",
+      "/es/validate-signature-pdf.html",
+      "/config.json",
+      "/utilibre-source/"
+    ],
+    "sequence": [
+      "previous",
+      "candidate",
+      "previous"
+    ],
+    "sourceArchiveDownloadMatched": true,
+    "publicActivation": false,
+    "assessment": "not performed"
+  }
+}

@@ -1,0 +1,1 @@
+SQLite and this fixture are public domain.

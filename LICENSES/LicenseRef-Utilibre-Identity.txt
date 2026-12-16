@@ -1,0 +1,9 @@
+The Utilibre logo kit under `portal/public/brand/` was supplied by the user for
+this project. The files were copied unchanged from the supplied kit. Its
+included README identifies the official coral as `#D85A30`, the neutral dark
+as `#2C2C2A`, and says the horizontal wordmark was converted to vector
+outlines. These identity assets are explicitly excluded from the
+AGPL-3.0-or-later grant covering this repository's original software and
+documentation. All rights in the identity assets remain reserved by their
+respective owner or owners; their presence here does not grant a trademark
+license or rights to use the Utilibre identity outside this project.

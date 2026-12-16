@@ -2591,3 +2591,379 @@ path = [
 ]
 SPDX-FileCopyrightText = ["FMD Server contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "GPL-3.0-or-later AND AGPL-3.0-or-later"
+
+# Additional upstream notices checked against the exact affected files,
+# not a blanket grant for the enclosing source distribution or packages.
+# Local adaptations follow docs/licenses.md. Unchanged upstream backports
+# retain their own terms. See the cited headers and revision notes.
+
+# FMD Server 0.17.0 README License covers the Go and React application. No separate grant in web/. See the fmd-server 224b60c0 record.
+# Recorded upstream 224b60c075.
+[[annotations]]
+path = [
+  "deployment/community/fmd-export-zero-source.patch",
+  "deployment/community/fmd-map-policy-source.patch",
+  "deployment/community/fmd-privacy-source.patch",
+]
+SPDX-FileCopyrightText = ["FMD Server contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND AGPL-3.0-or-later"
+
+# eSpeak NG README License Information and src/include/compat/wctype.h explicit grant. The BSD getopt_long exception is not touched.
+# Recorded upstream 4870adfa25.
+[[annotations]]
+path = [
+  "deployment/kokoro-web/phonemizer-source.patch",
+]
+SPDX-FileCopyrightText = ["2017 Reece H. Dunn", "eSpeak NG contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND AGPL-3.0-or-later"
+
+# curl 8.22 and 8.23 Debian copyright Files: debian/* expressly grants curl. Only debian/rules is changed, outside the test exception.
+[[annotations]]
+path = [
+  "deployment/maintenance/closure-followup/curl-preserve-features.patch",
+]
+SPDX-FileCopyrightText = ["1999 Leon Breedt", "2005 Luk Claes", "2005 LaMont Jones", "2004-2005 Matthias Klose", "2005-2006 Martin Pitt", "2008 Andreas Schuldei", "1999-2010 Domenico Andreoli", "2010-2011 Ramakrishnan Muthukrishnan", "2007, 2011, 2018 Steve Langasek", "2011-2020 Alessandro Ghedini", "2021 Bruno Kleinert", "2021 Jeremy Bicha", "Helmut Grohne", "2022 Paul Gevers", "2013, 2022 Salvatore Bonaccorso", "2023 John Scott", "2023-2026 Carlos Henrique Lima Melara", "2022-2024 Sergio Durigan Junior", "2021-2024 Samuel Henrique", "2025 Aquila Macedo Costa", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "curl AND AGPL-3.0-or-later"
+
+# SQLite ext/fts5/test/fts5corruptA.test header, with the local test adjustments in closure-followup/README.md.
+[[annotations]]
+path = [
+  "deployment/maintenance/closure-followup/sqlite-fts-test-compat.patch",
+]
+SPDX-FileCopyrightText = ["D. Richard Hipp and SQLite authors (copyright disclaimed in upstream source)", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "blessing AND AGPL-3.0-or-later"
+
+# SQLite ext/fts5/fts5_index.c and ext/fts5/test/fts5prefix2.test headers. See security-20261103/sqlite-source.json, commit e1c9934f.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261103/sqlite-rowid-bookworm.patch",
+  "deployment/maintenance/security-20261103/sqlite-rowid.patch",
+]
+SPDX-FileCopyrightText = ["D. Richard Hipp and SQLite authors (copyright disclaimed in upstream source)"]
+SPDX-License-Identifier = "blessing"
+
+# SQLite b8ab0b5d, author and FTS5 test blessing preserved in the patch. Same grant in fts5_index.c.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261103/sqlite-trixie-prerequisite.patch",
+]
+SPDX-FileCopyrightText = ["Dan Kennedy and SQLite authors (copyright disclaimed in upstream source)"]
+SPDX-License-Identifier = "blessing"
+
+# SQLite 3.40.1 and 3.46.1 LICENSE.md both contain the blessing. SQLite 64459c87 LICENSE.md expressly covers ext/. Local version-specific backports per security-20261109/sqlite-source.json.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/sqlite-secure-delete-trixie.patch",
+  "deployment/maintenance/security-20261109/sqlite-session-bookworm.patch",
+  "deployment/maintenance/security-20261109/sqlite-session-trixie.patch",
+]
+SPDX-FileCopyrightText = ["D. Richard Hipp and SQLite authors (copyright disclaimed in upstream source)", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "blessing AND AGPL-3.0-or-later"
+
+# OpenSSH 10.0p1 ssh.c and sshconnect.c Ylonen notices, ssh.c, sshconnect.h and sshconnect2.c two-clause headers. Exact upstream client backport per closure-review/README.md.
+[[annotations]]
+path = [
+  "deployment/maintenance/closure-review/openssh-client-lifetime.patch",
+]
+SPDX-FileCopyrightText = ["1995 Tatu Ylonen", "1999 Niels Provos", "2000-2003 Markus Friedl", "2008 Damien Miller"]
+SPDX-License-Identifier = "SSH-short AND BSD-2-Clause"
+
+# OpenSSH 10.3p1 and 10.6 headers in gss-serv.c, ssh-gss.h, auth2.c and monitor.c. Debian extension adaptation per ssh-server-followup/README.md.
+[[annotations]]
+path = [
+  "deployment/maintenance/ssh-server-followup/gssapi-106553-106555.patch",
+]
+SPDX-FileCopyrightText = ["2001-2009 Simon Wilkinson", "2000, 2002 Markus Friedl", "2002 Niels Provos", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "BSD-2-Clause AND AGPL-3.0-or-later"
+
+# OpenSSH 10.0p1 serverloop.c Ylonen and two-clause notices, auth2-gss.c two-clause header. Upstream changes with context adjustment per ssh-server-followup/README.md.
+[[annotations]]
+path = [
+  "deployment/maintenance/ssh-server-followup/openssh-server-backport.patch",
+]
+SPDX-FileCopyrightText = ["1995 Tatu Ylonen", "2000-2001 Markus Friedl", "2001-2007 Simon Wilkinson"]
+SPDX-License-Identifier = "SSH-short AND BSD-2-Clause"
+
+# OpenSSH 10.0p1 readconf.c short Ylonen notice. Unmodified functional change from upstream 0c4c9a7b.
+[[annotations]]
+path = [
+  "deployment/maintenance/ssh-server-followup/username-106583.patch",
+]
+SPDX-FileCopyrightText = ["1995 Tatu Ylonen"]
+SPDX-License-Identifier = "SSH-short"
+
+# Python 3.11.2 LICENSE section B and Modules/_elementtree.c PSF contributor agreement header. The additional documentation-example grant does not apply here. CPython cbaecf9f.
+[[annotations]]
+path = [
+  "deployment/maintenance/python-bookworm-followup/entropy.patch",
+]
+SPDX-FileCopyrightText = ["2001-2023 Python Software Foundation", "1999-2009 Secret Labs AB", "1999-2009 Fredrik Lundh"]
+SPDX-License-Identifier = "PSF-2.0"
+
+# CFITSIO 4.2.0 License.txt and Debian copyright. Only getcols.c is affected, outside the special hcompress files. Upstream 579792e0.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261028/cfitsio-bounds.patch",
+]
+SPDX-FileCopyrightText = ["U.S. Government as represented by the Administrator of the National Aeronautics and Space Administration"]
+SPDX-License-Identifier = "CFITSIO"
+
+# X.Org 21.1.16-1.3+deb13u4+dhi1 glamor/glamor_xv.c MIT header including the next paragraph. Source hash 72e281fa per security-20261114/xserver-inputs.json.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261114/xserver-dhi-glamor-overflow.patch",
+]
+SPDX-FileCopyrightText = ["2013 Red Hat", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
+
+# Restic 0.20.0 exact upstream LICENSE at 9c88ff768f10c192dc6a87619a65a16374080e33. See host-tools/restic-current/README.md and build.sh for both module inputs.
+[[annotations]]
+path = [
+  "deployment/maintenance/host-tools/restic-current/go.mod",
+  "deployment/maintenance/host-tools/restic-current/go.sum",
+]
+SPDX-FileCopyrightText = ["2014 Alexander Neumann", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "BSD-2-Clause AND AGPL-3.0-or-later"
+
+# debian/imp.py lines 17–21 in python3.13_3.13.15-1.debian.tar.xz match CPython 3.11.2 Lib/imp.py verbatim. PSF grant in LICENSE section B. Local shim per python-system-inner.sh.
+[[annotations]]
+path = [
+  "deployment/maintenance/closure-followup/python-build-imp.patch",
+]
+SPDX-FileCopyrightText = ["2001-2023 Python Software Foundation", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "PSF-2.0 AND AGPL-3.0-or-later"
+
+# Debian python3.13_3.13.15-1 copyright and test-freeze-strip-libdir.diff author. Context lines from CPython Lib/turtle.py (Zlib header) and Tools/freeze/test/freeze.py (PSF grant).
+[[annotations]]
+path = [
+  "deployment/maintenance/closure-followup/python-tk-packaging-context.patch",
+]
+SPDX-FileCopyrightText = ["2006-2010 Gregor Lingl", "2001-2024 Python Software Foundation", "2024 Stefano Rivera", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "Zlib AND PSF-2.0 AND AGPL-3.0-or-later"
+
+# util-linux 2.38.1 libmount file headers, lib/fileutils.c public-domain notice, and README.licensing default GPL-2.0-or-later on unmarked include/fileutils.h. Adapted from 2c773f33.
+[[annotations]]
+path = [
+  "deployment/maintenance/mount-acl-final/legacy-target-pinning.patch",
+]
+SPDX-FileCopyrightText = ["2008-2018, 2012-2024 Karel Zak", "2012 Sami Kerola", "util-linux contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "LGPL-2.1-or-later AND GPL-2.0-or-later AND LicenseRef-util-linux-fileutils AND AGPL-3.0-or-later"
+
+# util-linux 2.39.3 libmount file headers and include/fileutils.h, lib/fileutils.c public-domain notices, also in upstream 2c773f33.
+[[annotations]]
+path = [
+  "deployment/maintenance/mount-acl-final/ubuntu-target-pinning.patch",
+]
+SPDX-FileCopyrightText = ["2010-2018, 2012-2024 Karel Zak", "2012 Sami Kerola", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "LGPL-2.1-or-later AND LicenseRef-util-linux-fileutils AND AGPL-3.0-or-later"
+
+# December 16 follow-up. File-specific declarations supplement the grants above.
+
+# The project identity notice is reproduced verbatim. PrivateBin copies match the kit by SHA-256.
+[[annotations]]
+path = [
+  "portal/public/brand/README.txt",
+  "portal/public/brand/favicon/favicon-16.png",
+  "portal/public/brand/favicon/favicon-32.png",
+  "portal/public/brand/favicon/favicon-48.png",
+  "portal/public/brand/favicon/favicon.ico",
+  "portal/public/brand/favicon/utilibre-appicon-simple.svg",
+  "portal/public/brand/png/apple-touch-icon-180.png",
+  "portal/public/brand/png/icon-512.png",
+  "portal/public/brand/png/utilibre-icon-coral-512.png",
+  "portal/public/brand/png/utilibre-logo-coral-1200.png",
+  "portal/public/brand/png/utilibre-logo-white-1200.png",
+  "portal/public/brand/svg/utilibre-appicon.svg",
+  "portal/public/brand/svg/utilibre-icon-coral.svg",
+  "portal/public/brand/svg/utilibre-logo-coral.svg",
+  "portal/public/brand/svg/utilibre-logo-white.svg",
+  "deployment/utilibre/config/privatebin/brand/apple-touch-icon-180.png",
+  "deployment/utilibre/config/privatebin/brand/favicon-48.png",
+  "deployment/utilibre/config/privatebin/brand/favicon.ico",
+  "deployment/utilibre/config/privatebin/brand/icon-512.png",
+]
+SPDX-FileCopyrightText = "All rights in the identity assets remain reserved by their respective owner or owners"
+SPDX-License-Identifier = "LicenseRef-Utilibre-Identity"
+
+# build-collection-previews.mjs renders original collection artwork with the reserved coral wordmark.
+[[annotations]]
+path = [
+  "portal/public/previews/collection-documents-en.png",
+  "portal/public/previews/collection-documents-es.png",
+  "portal/public/previews/collection-study-en.png",
+  "portal/public/previews/collection-study-es.png",
+  "portal/public/previews/collection-workshop-en.png",
+  "portal/public/previews/collection-workshop-es.png",
+]
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "All rights in the identity assets remain reserved by their respective owner or owners"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND LicenseRef-Utilibre-Identity"
+
+# Identical notice documents. Original commentary, font terms, Anubis permission and Apache text. Embedded grants retain their scope.
+[[annotations]]
+path = [
+  "THIRD_PARTY_NOTICES.md",
+  "portal/public/legal/THIRD_PARTY_NOTICES.txt",
+]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND OFL-1.1 AND MIT AND Apache-2.0"
+
+# Original geometric icons and the local package evidence record. No upstream dependency grant implied.
+[[annotations]]
+path = [
+  "deployment/community/openresume/ResumePDFIcon.tsx",
+  "deployment/maintenance/security-20261103/qemu-vendor-fixed.json",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# SQLite sessioncorrupt.test at 64459c87 and fts5corruptB.test case 4.0 at d9de6eed. Both carry the blessing.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/sqlite-session-corrupt.bin",
+  "deployment/maintenance/security-20261109/sqlite-secure-delete-corrupt.db",
+]
+SPDX-FileCopyrightText = "SQLite authors (copyright disclaimed)"
+SPDX-License-Identifier = "blessing"
+
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/sqlite-session-native.c",
+]
+SPDX-FileCopyrightText = "Mycelibre contributors (public domain dedication in file header)"
+SPDX-License-Identifier = "LicenseRef-SQLite-Session-Fixture"
+
+# Original harnesses with upstream test inputs. See individual source comments.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261103/sqlite-rowid.c",
+  "deployment/maintenance/security-20261109/sqlite-secure-delete-native.c",
+]
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "SQLite authors (copyright disclaimed)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND blessing"
+
+# FSF license texts themselves carry the verbatim copying permission. This describes the texts alone.
+[[annotations]]
+path = [
+  "deployment/kokoro-web/notices/espeak-ng-GPL-3.0-or-later.txt",
+  "deployment/toolbox/sketchforge-notices/occt-LGPL-2.1.txt",
+]
+SPDX-License-Identifier = "LicenseRef-FSF-Verbatim"
+
+# Upstream client grant followed by the FSF license document.
+[[annotations]]
+path = [
+  "portal/public/ots/ots-license.txt",
+]
+SPDX-License-Identifier = "LGPL-3.0-or-later AND LicenseRef-FSF-Verbatim"
+
+# Transcribed from each notice. Keep the original in-file copyright statements.
+[[annotations]]
+path = [
+  "deployment/kokoro-web/notices/@sveltejs-kit-LICENSE",
+  "deployment/kokoro-web/notices/daisyui-LICENSE",
+  "deployment/kokoro-web/notices/kokoro-web-MIT.txt",
+  "deployment/kokoro-web/notices/notyf-LICENSE.md",
+  "deployment/kokoro-web/notices/onnxruntime-MIT.txt",
+  "deployment/kokoro-web/notices/svelte-LICENSE.md",
+  "deployment/kokoro-web/notices/wavefile-LICENSE",
+  "deployment/newton/licenses/qrcode-generator-MIT.txt",
+  "deployment/maintenance/security-20261028/multer-upstream-LICENSE",
+  "deployment/toolbox/excalidraw-LICENSE.txt",
+  "deployment/toolbox/sketchforge-notices/occt-tooling-MIT.txt",
+  "deployment/toolbox/sketchforge-notices/three-LICENSE.txt",
+]
+SPDX-License-Identifier = "MIT"
+
+# Lucide explicitly distinguishes the Feather portions under MIT.
+[[annotations]]
+path = [
+  "deployment/kokoro-web/notices/lucide-svelte-LICENSE",
+]
+SPDX-License-Identifier = "ISC AND MIT"
+
+[[annotations]]
+path = [
+  "deployment/kokoro-web/notices/wavesurfer.js-LICENSE",
+  "deployment/maintenance/security-20261028/drf-LICENSE.md",
+  "deployment/maintenance/security-20261109/xnet-LICENSE.txt",
+]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Includes Go, Apache, Klaus Post, Snappy-Go and filepathx notices.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261028/codec-LICENSE.txt",
+]
+SPDX-License-Identifier = "BSD-3-Clause AND Apache-2.0 AND MIT"
+
+[[annotations]]
+path = [
+  "deployment/toolbox/sketchforge-notices/occt-tooling-Apache.txt",
+]
+SPDX-License-Identifier = "Apache-2.0"
+
+# Emscripten grants the choice and references its own AUTHORS. Excludes separately licensed components.
+[[annotations]]
+path = [
+  "deployment/kokoro-web/notices/emscripten-LICENSE.txt",
+  "deployment/kokoro-web/notices/emscripten-AUTHORS.txt",
+]
+SPDX-License-Identifier = "MIT OR NCSA"
+
+# Blue Oak declarations in both glob-cli tarball licenses and the authored package manifest.
+[[annotations]]
+path = "deployment/projects/glob-cli-14.0.9.tgz"
+SPDX-FileCopyrightText = ["Isaac Z. Schlueter and Contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "BlueOak-1.0.0 AND AGPL-3.0-or-later"
+
+# node-tar Debian copyright paragraphs, fs-minipass and bundled minizlib notices.
+[[annotations]]
+path = [
+  "deployment/maintenance/npm-tar/THIRD-PARTY-NOTICES.txt",
+  "deployment/maintenance/npm-tar/notices-140231/THIRD-PARTY-NOTICES.txt",
+]
+SPDX-License-Identifier = "BlueOak-1.0.0 AND ISC AND MIT"
+
+# These archives include the companion notices, npm-tar patches or their outputs.
+# Preserve individual credits in THIRD-PARTY-NOTICES.txt within the archives.
+[[annotations]]
+path = [
+  "deployment/maintenance/npm-tar/history/producer-7.5.21+utilibre.20261212.2.tar.gz",
+  "deployment/maintenance/npm-tar/source/tar-7.5.21+utilibre.20261212.4-source.tar.gz",
+  "deployment/maintenance/npm-tar/vendor/tar-7.5.21+utilibre.20261212.2.tgz",
+  "deployment/maintenance/npm-tar/vendor/tar-7.5.21+utilibre.20261212.4.tgz",
+]
+SPDX-FileCopyrightText = ["Isaac Z. Schlueter and Contributors", "2017-2023 Node.js contributors", "2012 Jérémy Lal", "2015 Bas Couwenberg", "2019-2026 Yadd", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "BlueOak-1.0.0 AND ISC AND MIT AND AGPL-3.0-or-later"
+
+# BentoPDF 2.8.11, commit f638f8e4db, and the same grant as the earlier lock patch.
+[[annotations]]
+path = [
+  "deployment/toolbox/signature-review/forge-1.4.5.patch",
+  "deployment/toolbox/signature-review/trust-copy.patch",
+]
+SPDX-FileCopyrightText = ["BentoPDF contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# New local build adapters, offline checks and release receipts.
+[[annotations]]
+path = [
+  "deployment/toolbox/signature-review/collect-alpine.mjs",
+  "deployment/toolbox/signature-review/run-alpine.sh",
+  "deployment/toolbox/signature-review/trial-evidence-2026-12-16.json",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Current LLVM grant and distinct legacy compiler-rt terms in this composite notice.
+[[annotations]]
+path = "deployment/kokoro-web/notices/compiler-rt-LICENSE.txt"
+SPDX-License-Identifier = "(Apache-2.0 WITH LLVM-exception) AND (NCSA OR MIT)"
+
+[[annotations]]
+path = [
+  "deployment/toolbox/signature-review/stage-source.mjs",
+  "deployment/toolbox/signature-review/stage-source.sh",
+  "deployment/toolbox/signature-review/trial-2026-12-16.md",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

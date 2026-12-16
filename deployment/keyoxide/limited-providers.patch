@@ -1,9 +1,8 @@
 diff --git a/src/index.js b/src/index.js
-index 67df0a1..673a5e8 100644
+index 67df0a1..2b4f440 100644
 --- a/src/index.js
 +++ b/src/index.js
-@@ -80,17 +80,4 @@ app.set('onion_url', process.env.ONION_URL)
- 
+@@ -81,15 +81,2 @@ app.set('onion_url', process.env.ONION_URL)
  // Middlewares
 -app.use(httpContext.middleware)
 -app.use((req, res, next) => {
@@ -19,7 +18,41 @@ index 67df0a1..673a5e8 100644
 -})
 -
  if (app.get('onion_url')) {
-   app.get('/*', (req, res, next) => {
+@@ -109,2 +96,34 @@ app.use(stringReplace({
+ // Routes
++// Only the two fields used by doipjs cross the public gateway.
++app.get('/utilibre-gist/:id', async (req, res) => {
++  const { id } = req.params
++  if (!/^[a-f0-9]{32}$/i.test(id)) return res.sendStatus(400)
++  try {
++    const response = await fetch('http://gateway:8081/gist/' + id, {
++      redirect: 'error', signal: AbortSignal.timeout(8000)
++    })
++    if (!response.ok) {
++      await response.body?.cancel()
++      return res.sendStatus(502)
++    }
++    const chunks = []
++    let total = 0
++    for await (const chunk of response.body) {
++      total += chunk.byteLength
++      if (total > 262144) throw new Error('Gist too large')
++      chunks.push(chunk)
++    }
++    const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
++    const files = {}
++    for (const name of ['proof.md', 'openpgp.md']) {
++      const file = data.files?.[name]
++      if (typeof file?.content === 'string' && !file.truncated) {
++        files[name] = { content: file.content }
++      }
++    }
++    return res.json({ files })
++  } catch {
++    return res.sendStatus(502)
++  }
++})
+ app.use('/api', apiRoute)
 diff --git a/src/log.js b/src/log.js
 index 1206314..45a579f 100644
 --- a/src/log.js

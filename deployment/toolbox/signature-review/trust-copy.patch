@@ -1,0 +1,28 @@
+--- a/public/locales/en/tools.json
++++ b/public/locales/en/tools.json
+@@ -1098,5 +1098,5 @@
+     "name": "Validate PDF Signature",
+     "pageTitle": "Validate PDF Signature - Verify Digital Signatures | BentoPDF",
+-    "subtitle": "Verify digital signatures in your PDF files. Check certificate validity, view signer details, and confirm document integrity. All processing happens in your browser."
++    "subtitle": "Your browser checks which bytes the signature covers and when the certificate expires. Trust depends on the public certificate you select. This check cannot establish identity, revocation status or legal validity."
+   },
+   "timestampPdf": {
+--- a/public/locales/es/tools.json
++++ b/public/locales/es/tools.json
+@@ -1098,5 +1098,5 @@
+     "name": "Validar firma PDF",
+     "pageTitle": "Validar Firma PDF - Verificar Firmas Digitales | BentoPDF",
+-    "subtitle": "Verifica firmas digitales en tus archivos PDF. Comprueba la validez del certificado, ve los detalles del firmante y confirma la integridad del documento."
++    "subtitle": "Tu navegador comprueba qué parte del archivo cubre la firma y cuándo vence el certificado. La confianza depende del certificado público que elijás. Esta revisión no acredita identidad, revocación ni validez legal."
+   },
+   "timestampPdf": {
+--- a/src/pages/validate-signature-pdf.html
++++ b/src/pages/validate-signature-pdf.html
+@@ -128,6 +128,4 @@
+           data-i18n="tools:validateSignaturePdf.subtitle"
+         >
+-          Verify digital signatures in your PDF files. Check certificate
+-          validity, view signer details, and confirm document integrity. All
+-          processing happens in your browser.
++          Your browser checks which bytes the signature covers and when the certificate expires. Trust depends on the public certificate you select. This check cannot establish identity, revocation status or legal validity.
+         </p>

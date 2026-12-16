@@ -11,9 +11,12 @@ import { cert, der, expired, key, pdf, unrelated } from './fixtures.mjs';
 assert.deepEqual(Object.keys(networkInterfaces()), ['lo']);
 const [folder, executablePath] = process.argv.slice(2);
 const root = fs.realpathSync(folder);
-const restricted = () => assert.deepEqual(JSON.parse(fs.readFileSync(root + '/config.json')),
-  { disabledTools: ['validate-signature-pdf'] });
-restricted();
+const runWorkflows = process.argv[4] === '--workflows';
+const trial = folder === 'trial-site';
+assert.ok(trial || folder === 'site');
+const checkPolicy = () => assert.deepEqual(JSON.parse(fs.readFileSync(root + '/config.json')),
+  { disabledTools: trial ? [] : ['validate-signature-pdf'] });
+checkPolicy();
 const rules = fs.readFileSync('/inputs/security-offline.conf', 'utf8');
 assert.equal(createHash('sha256').update(rules).digest('hex'),
   '86677fbf1da77783315158c67c2c4047a35aba8810965c44203102f5fb220636');
@@ -22,14 +25,22 @@ const policy = Object.fromEntries([...rules.matchAll(/^add_header ([\w-]+) "([^"
 assert.ok(policy['Content-Security-Policy'] && policy['Permissions-Policy']);
 const mime = {
   '.html':'text/html;charset=utf-8', '.js':'application/javascript', '.css':'text/css',
-  '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.woff2':'font/woff2',
+  '.mjs':'application/javascript', '.wasm':'application/wasm', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.woff2':'font/woff2',
 };
 const errors = [];
+if (trial) {
+  const nginx = fs.readFileSync('/inputs/nginx.conf', 'utf8');
+  assert.equal(createHash('sha256').update(nginx).digest('hex'),
+    '392d4e043d8ef31914b4a29fff3d5aec752e43a67b42c38d360048d6a87de247');
+  for (const [, name, value] of nginx.matchAll(/^    add_header ([\w-]+) (.+?) always;$/gm)) {
+    policy[name] = value.replace(/^"|"$/g, '');
+  }
+}
 let configs = 0;
 const server = createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (req, res) => {
   const pathname = new URL(req.url, 'https://localhost').pathname;
   const filename = path.resolve(root, '.' + pathname);
-  if (req.method !== 'GET' || !filename.startsWith(root + '/') ||
+  if (!['GET', 'HEAD'].includes(req.method) || !filename.startsWith(root + '/') ||
       !fs.existsSync(filename) || !fs.realpathSync(filename).startsWith(root + '/') ||
       !fs.statSync(filename).isFile()) {
     errors.push('Missing or unexpected local request ' + pathname.slice(0, 100));
@@ -40,7 +51,7 @@ const server = createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(c
   if (pathname === '/config.json') {
     // This response exists on the loopback test server only. Never edit the generated runtime policy.
     configs++;
-    res.end(JSON.stringify({ disabledTools: [] }));
+    res.end(trial ? fs.readFileSync(filename) : JSON.stringify({ disabledTools: [] }));
   } else fs.createReadStream(filename).pipe(res);
 });
 const signed = pdf(true);
@@ -66,89 +77,100 @@ const origin = 'https://127.0.0.1:' + server.address().port;
 const reports = [];
 let browser;
 try {
-  browser = await chromium.launch({ executablePath, args: ['--disable-dev-shm-usage'] });
-  for (const [locale, mobile] of [['en', false], ['es', true], ['es', false], ['en', true]]) {
-    const index = Number(locale === 'es');
-    const context = await browser.newContext({ locale, ignoreHTTPSErrors: true, serviceWorkers: 'block',
-      isMobile: mobile, hasTouch: mobile, viewport: mobile ? { width:390, height:844 } : { width:1280, height:854 } });
-    let offline = false;
-    const cases = [];
-    await context.route('**/*', route => {
-      const request = route.request();
-      if (!offline && request.url().startsWith(origin + '/') && request.method() === 'GET' && !request.postData()) {
-        return route.continue();
-      }
-      errors.push(offline ? 'Request during file handling' : 'External or non-GET request');
-      return route.abort();
-    });
-    const page = await context.newPage();
-    page.setDefaultTimeout(5000);
-    page.on('pageerror', () => errors.push('Browser error'));
-    page.on('websocket', () => errors.push('WebSocket attempted'));
-    const response = await page.goto(origin + (index ? '/es' : '') + '/validate-signature-pdf.html',
-      { waitUntil: 'networkidle', timeout: 15000 });
-    assert.equal(response.status(), 200);
-    assert.equal(configs, reports.length + 1, 'Expected one native runtime-policy request per page');
+  if (runWorkflows) {
+    assert.ok(trial);
+    const { workflows } = await import('./check-workflows.mjs');
+    await workflows(root, server.address().port);
     assert.deepEqual(errors, []);
-    assert.equal((await page.locator('html').getAttribute('lang')).split('-')[0], locale);
-    offline = true;
-    await context.setOffline(true);
-    const results = page.locator('#results-container');
-    const load = async name => {
-      if (await page.locator('#file-display-area button').count()) {
-        await page.locator('#file-display-area button').click();
-        assert.equal(await results.innerText(), '');
+  } else {
+    browser = await chromium.launch({ executablePath, args: ['--disable-dev-shm-usage'] });
+    for (const [locale, mobile] of [['en', false], ['es', true], ['es', false], ['en', true]]) {
+      const index = Number(locale === 'es');
+      const context = await browser.newContext({ locale, ignoreHTTPSErrors: true, serviceWorkers: 'block',
+        isMobile: mobile, hasTouch: mobile, viewport: mobile ? { width:390, height:844 } : { width:1280, height:854 } });
+      let offline = false;
+      const cases = [];
+      await context.route('**/*', route => {
+        const request = route.request();
+        if (!offline && request.url().startsWith(origin + '/') && request.method() === 'GET' && !request.postData()) {
+          return route.continue();
+        }
+        errors.push(offline ? 'Request during file handling' : 'External or non-GET request');
+        return route.abort();
+      });
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      page.on('pageerror', () => errors.push('Browser error'));
+      page.on('websocket', () => errors.push('WebSocket attempted'));
+      const response = await page.goto(origin + (index ? '/es' : '') + '/validate-signature-pdf.html',
+        { waitUntil: 'networkidle', timeout: 15000 });
+      assert.equal(response.status(), 200);
+      assert.equal(configs, reports.length + 1, 'Expected one native runtime-policy request per page');
+      assert.deepEqual(errors, []);
+      assert.equal((await page.locator('html').getAttribute('lang')).split('-')[0], locale);
+      if (trial) {
+        const text = await page.locator('[data-i18n="tools:validateSignaturePdf.subtitle"]').first().innerText();
+        assert.match(text, index ? /revocación ni validez legal/ : /revocation status or legal validity/);
       }
-      const chooser = page.waitForEvent('filechooser');
-      await page.locator('#drop-zone').click();
-      await (await chooser).setFiles({ name: 'synthetic-document.pdf', mimeType:'application/pdf',
-        buffer: Buffer.from(samples[name]) });
-    };
-    const anchor = async (buffer, extension = 'pem') => {
-      await page.locator('#cert-input').setInputFiles({ name:'synthetic-anchor.' + extension,
-        mimeType:'application/octet-stream', buffer });
-    };
-    async function expect(name, ...keys) {
-      const expected = keys.map(k => labels[k][index]);
-      try {
-        for (const word of expected) await results.getByText(word, { exact:true }).first().waitFor();
-        cases.push(name);
-      } catch {
-        assert.fail(JSON.stringify({ locale, mobile, name, expected, actual: (await results.innerText()).slice(0, 380), errors }));
+      offline = true;
+      await context.setOffline(true);
+      const results = page.locator('#results-container');
+      const load = async name => {
+        if (await page.locator('#file-display-area button').count()) {
+          await page.locator('#file-display-area button').click();
+          assert.equal(await results.innerText(), '');
+        }
+        const chooser = page.waitForEvent('filechooser');
+        await page.locator('#drop-zone').click();
+        await (await chooser).setFiles({ name: 'synthetic-document.pdf', mimeType:'application/pdf',
+          buffer: Buffer.from(samples[name]) });
+      };
+      const anchor = async (buffer, extension = 'pem') => {
+        await page.locator('#cert-input').setInputFiles({ name:'synthetic-anchor.' + extension,
+          mimeType:'application/octet-stream', buffer });
+      };
+      async function expect(name, ...keys) {
+        const expected = keys.map(k => labels[k][index]);
+        try {
+          for (const word of expected) await results.getByText(word, { exact:true }).first().waitFor();
+          cases.push(name);
+        } catch {
+          assert.fail(JSON.stringify({ locale, mobile, name, expected, actual: (await results.innerText()).slice(0, 380), errors }));
+        }
       }
+      await load('unsigned');
+      await expect('unsigned', 'unsigned');
+      await load('signed');
+      await expect('unanchored', 'unknown', 'full');
+      await anchor(pem);
+      await expect('matching PEM', 'verified', 'full', 'trusted');
+      await anchor(other);
+      await expect('unrelated anchor', 'unknown', 'unrelated');
+      await anchor(der(), 'der');
+      await expect('matching DER', 'verified', 'trusted');
+      await page.locator('#cert-display-area button').click();
+      await expect('anchor removed', 'unknown');
+      assert.equal(await results.getByText(labels.trusted[index], { exact:true }).count(), 0);
+      await load('changed');
+      await expect('changed bytes', 'failed');
+      await load('appended');
+      await expect('later bytes', 'appended', 'partial');
+      await load('expired');
+      await expect('expired', 'expired');
+      await load('unsupported');
+      await expect('unsupported digest', 'unsupported');
+      await load('two');
+      await anchor(pem);
+      await expect('two revisions', 'appended', 'partial', 'verified', 'full');
+      assert.deepEqual(await results.locator('h3 + p').allTextContents(), [labels.appended[index], labels.verified[index]]);
+      assert.equal(cases.length, 11);
+      await context.close();
+      assert.deepEqual(errors, []);
+      reports.push({ locale, mobile, cases });
     }
-    await load('unsigned');
-    await expect('unsigned', 'unsigned');
-    await load('signed');
-    await expect('unanchored', 'unknown', 'full');
-    await anchor(pem);
-    await expect('matching PEM', 'verified', 'full', 'trusted');
-    await anchor(other);
-    await expect('unrelated anchor', 'unknown', 'unrelated');
-    await anchor(der(), 'der');
-    await expect('matching DER', 'verified', 'trusted');
-    await page.locator('#cert-display-area button').click();
-    await expect('anchor removed', 'unknown');
-    assert.equal(await results.getByText(labels.trusted[index], { exact:true }).count(), 0);
-    await load('changed');
-    await expect('changed bytes', 'failed');
-    await load('appended');
-    await expect('later bytes', 'appended', 'partial');
-    await load('expired');
-    await expect('expired', 'expired');
-    await load('unsupported');
-    await expect('unsupported digest', 'unsupported');
-    await load('two');
-    await anchor(pem);
-    await expect('two revisions', 'appended', 'partial', 'verified', 'full');
-    assert.deepEqual(await results.locator('h3 + p').allTextContents(), [labels.appended[index], labels.verified[index]]);
-    assert.equal(cases.length, 11);
-    await context.close();
-    assert.deepEqual(errors, []);
-    reports.push({ locale, mobile, cases });
+    checkPolicy();
+    console.log(JSON.stringify({ reports, configs, browser: browser.version(), activated: false, errors }));
   }
-  restricted();
-  console.log(JSON.stringify({ reports, configs, browser: browser.version(), activated: false, errors }));
 } finally {
   await browser?.close();
   server.close();
