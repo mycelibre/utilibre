@@ -44,3 +44,15 @@ describe('bounded catalogue preferences', () => {
     expect(resetToolkit({ removeItem: key => { data.delete(key); } })).toBe(true); expect([...data.keys()]).toEqual(['document', 'portal.theme']);
   });
 });
+
+it('accepts a full collection but rejects oversized, mislabeled and incompatible imports', () => {
+  const valid = { version: 1, language: 'es', collection: { label: 'Archivos', tools: Array.from({ length: 64 }, (_, n) => 'tool-' + n) } };
+  expect(parseShared(JSON.stringify(valid)).collection.tools).toHaveLength(64);
+  for (const invalid of [
+    { ...valid, collection: { ...valid.collection, tools: [...valid.collection.tools, 'one-too-many'] } },
+    { ...valid, language: 'unsupported' }, { ...valid, version: 2 },
+    { ...valid, collection: { ...valid.collection, label: '   ' } },
+  ]) expect(() => parseShared(JSON.stringify(invalid))).toThrow();
+  const storage = { getItem: () => null, setItem: () => { throw new Error('invalid tool written'); } };
+  expect(pinToStartingCollection(storage, 'en', 'bad id')).toEqual({ status: 'unavailable' });
+});

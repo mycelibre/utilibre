@@ -81,6 +81,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts', 'ots-assets/integration.js'],
       reporter: ['text-summary', 'json-summary'],
+      thresholds: { statements: 95, branches: 95 },
     },
   },
 });

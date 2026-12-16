@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PublicConfig } from '../../src/config';
 import { pageSeo, serializeStructuredData } from '../../src/seo';
 import { renderPublicShell } from '../../src/server-render';
@@ -105,4 +105,25 @@ describe('search presentation follows real bilingual content', () => {
     expect(pageSeo({ language: 'en', page: 'not-found' }, config).structuredData).toBeNull();
     expect(pageSeo({ language: 'en', page: 'status' }, config).structuredData).toBeNull();
   });
+});
+
+it('renders script-free status and integration fallbacks without replacing the calling document', () => {
+  const previous = parseHTML('<html><body>existing document</body></html>').document;
+  vi.stubGlobal('document', previous);
+  try {
+    for (const language of ['en', 'es'] as const) {
+      for (const route of [
+        { language, page: 'tool', toolId: 'private-router' },
+        { language, page: 'tool', toolId: 'retired' },
+        { language, page: 'status' },
+      ] as const) {
+        const doc = parseHTML(renderPublicShell(route, config)).document;
+        expect(doc.querySelectorAll('main h1')).toHaveLength(1);
+        expect(doc.querySelector('main p')?.textContent).toContain('JavaScript');
+        expect(doc.querySelector('main form')).toBeNull();
+        expect(globalThis.document).toBe(previous);
+        expect(previous.body.textContent).toBe('existing document');
+      }
+    }
+  } finally { vi.unstubAllGlobals(); }
 });

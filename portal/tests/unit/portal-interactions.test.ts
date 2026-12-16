@@ -1,0 +1,256 @@
+import { disableActionButton, labelledInput } from '../../src/utilities/dom';
+import { portalDom, property } from './portal-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { loadPublicConfig } from '../../src/config';
+import { translate } from '../../src/i18n';
+import { renderPage } from '../../src/pages/pages';
+import { emptyToolkit, parseToolkit, shareFragment, toolkitKey, toolkitLimit } from '../../src/utilities/toolkits';
+
+const config = {
+  projectName: 'Utilibre', publicPortalOrigin: 'https://portal.example',
+  defaultLanguage: 'en', publicSearchUrl: 'https://search.example/',
+  enabledServices: ['searxng'], listedServices: [],
+};
+
+const setup = (path = '/en/') => portalDom(config, path);
+
+describe('portal after initial rendering', () => {
+  it('uses the embedded catalog and preserves a new-tab launch across navigation', async () => {
+    const { document, location, values, scroll } = setup();
+    await import('../../src/main');
+    const launch = document.querySelector<HTMLAnchorElement>('[data-catalog-id="opentimestamps"] a.catalog-ledger-launch')!;
+    expect(launch.getAttribute('href')).toBe('/ots/en.html');
+    expect(launch.target).toBe('_blank');
+    launch.click();
+    expect(location.pathname).toBe('/en/');
+    document.querySelector<HTMLButtonElement>('.theme-toggle')!.click();
+    expect(values.get('portal.theme')).toBe('light');
+    const disclosure = document.querySelector<HTMLAnchorElement>('a[href="/en/transparency"]')!;
+    disclosure.click();
+    await vi.waitFor(() => expect(document.querySelector('#privacy-opentimestamps')).toBeTruthy());
+    expect(location.pathname).toBe('/en/transparency');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(location.href);
+    expect(scroll).toHaveBeenCalled();
+    location.pathname = '/es/';
+    window.dispatchEvent(new Event('popstate'));
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('es'));
+    expect(document.querySelector('a[href="/ots/es.html"]')?.textContent).toContain('Usar OpenTimestamps');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps an unavailable search distinct from missing observations and a failed poll', async () => {
+    setup();
+    const data = await loadPublicConfig();
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(Response.json({
+        checkedAt: '2026-12-16T01:02:00Z',
+        services: [null, { id: 'searxng', status: 'unavailable' }, { id: 'other', status: 'operational' }],
+      }))
+      .mockResolvedValueOnce(Response.json({ checkedAt: 'invalid', services: [{ id: 'searxng', status: 'invalid' }] }))
+      .mockResolvedValueOnce(new Response('', { status: 503 }));
+    const main = await renderPage({ page: 'status', language: 'en' }, data, key => translate('en', key));
+    const refresh = main.querySelector('button')!;
+    const message = main.querySelector('.status-message')!;
+    const list = main.querySelector('.status-list')!;
+    await vi.waitFor(() => expect(list.textContent).toContain('Unavailable'));
+    expect(list.childElementCount).toBe(1);
+    expect(message.textContent).toContain('Last checked:');
+    refresh.click();
+    await vi.waitFor(() => expect(list.textContent).toContain('Not checked'));
+    expect(message.textContent).toBe('Last checked');
+    refresh.click();
+    await vi.waitFor(() => expect(message.textContent).toBe(translate('en', 'status.error')));
+    expect(refresh.disabled).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    for (const call of vi.mocked(fetch).mock.calls) {
+      expect(call).toEqual(['/_portal/status', { credentials: 'omit', cache: 'no-store' }]);
+    }
+  });
+
+  it('previews a shared verifier, saves only on request, and resets only the toolkit', async () => {
+    const shared = shareFragment({ id: 'group', label: 'Verification', tools: ['opentimestamps'] }, 'en');
+    const { document, values } = setup('/en/my-utilibre' + shared);
+    values.set('portal.theme', 'dark');
+    const confirm = vi.fn().mockReturnValue(false);
+    vi.stubGlobal('confirm', confirm);
+    const main = await renderPage({ page: 'my', language: 'en' }, await loadPublicConfig(), key => translate('en', key));
+    const button = (text: string) => [...main.querySelectorAll('button')].find(item => item.textContent === text)!;
+    const saved = () => parseToolkit(values.get(toolkitKey)!);
+    expect(main.querySelector('.toolkit-shared a')?.getAttribute('href')).toBe('/ots/en.html');
+    expect(values.has(toolkitKey)).toBe(false);
+    button('Save a copy to my collections').click();
+    expect(saved().collections[1]?.tools).toEqual(['opentimestamps']);
+    button('Use as starting collection').click();
+    expect(saved().start).toBe(saved().collections[1]?.id);
+
+    const search = main.querySelector<HTMLInputElement>('.toolkit-add input')!;
+    search.value = 'C2PA';
+    search.dispatchEvent(new document.defaultView!.Event('input'));
+    main.querySelector<HTMLSelectElement>('#toolkit-add')!.value = 'c2pa';
+    button('Pin tool').click();
+    expect(saved().collections[1]?.tools).toEqual(['opentimestamps', 'c2pa']);
+    main.querySelector<HTMLButtonElement>('[data-tool-id="c2pa"] button[data-direction="-1"]')!.click();
+    expect(saved().collections[1]?.tools).toEqual(['c2pa', 'opentimestamps']);
+    button('Unpin').click();
+    expect(saved().collections[1]?.tools).toEqual(['opentimestamps']);
+
+    button('Reset only toolkit preferences').click();
+    expect(values.has(toolkitKey)).toBe(true);
+    confirm.mockReturnValue(true);
+    button('Reset only toolkit preferences').click();
+    expect(values.has(toolkitKey)).toBe(false);
+    expect(values.get('portal.theme')).toBe('dark');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('discards the last Redlib destination immediately on edit and routes only when enabled', async () => {
+    const { document } = setup();
+    const base = await loadPublicConfig();
+    const route = { page: 'tool', language: 'en', toolId: 'private-router' } as const;
+    for (const enabled of [false, true]) {
+      const main = await renderPage(route, {
+        ...base, enabledServices: enabled ? ['redlib'] : [], publicRedditUrl: 'https://reader.example/',
+      }, key => translate('en', key));
+      const form = main.querySelector('form')!;
+      const field = form.querySelector('input')!;
+      const submit = () => form.dispatchEvent(new document.defaultView!.Event('submit', { cancelable: true }));
+      field.value = 'https://www.reddit.com/r/opensource/';
+      submit();
+      const result = main.querySelector('.router-result')!;
+      if (!enabled) {
+        expect(main.textContent).toContain(translate('en', 'router.notDeployed'));
+        expect(result.childElementCount).toBe(0);
+        continue;
+      }
+      const link = result.querySelector('a')!;
+      expect(link.getAttribute('href')).toBe('https://reader.example/r/opensource/');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      field.value = 'https://example.org/';
+      field.dispatchEvent(new document.defaultView!.Event('input'));
+      expect(result.childElementCount).toBe(0);
+      submit();
+      expect(main.textContent).toContain(translate('en', 'router.unsupported'));
+      field.value = '';
+      submit();
+      expect(main.textContent).toContain(translate('en', 'router.invalid'));
+      expect(result.querySelector('a')).toBeNull();
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('recovers from incomplete embedded configuration using only the public endpoint', async () => {
+    const { document } = setup();
+    document.querySelector('#public-page-config')!.textContent = '{';
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...config, enabledServices: [null, 'searxng'] }));
+    expect((await loadPublicConfig()).enabledServices).toEqual(['searxng']);
+    expect(fetch).toHaveBeenCalledWith('/_portal/config', expect.objectContaining({ credentials: 'omit', cache: 'no-store' }));
+    vi.mocked(fetch).mockResolvedValueOnce(new Response('<p>Maintenance</p>'));
+    const fallback = await loadPublicConfig();
+    expect(fallback.publicSearchUrl).not.toBe(config.publicSearchUrl);
+    expect(await loadPublicConfig()).toEqual(fallback);
+  });
+
+  it('preserves local collections on invalid or canceled imports and restores a confirmed backup', async () => {
+    const { values } = setup('/en/my-utilibre');
+    const before = JSON.stringify(emptyToolkit('en'));
+    values.set(toolkitKey, before);
+    const main = await renderPage({ page: 'my', language: 'en' }, await loadPublicConfig(), key => translate('en', key));
+    const input = main.querySelector('input[type="file"]')!;
+    const submit = [...main.querySelectorAll('button')].find(item => item.textContent === 'Import and replace collections')!;
+    const confirm = vi.fn().mockReturnValue(false);
+    vi.stubGlobal('confirm', confirm);
+    submit.click();
+    expect(main.textContent).toContain('Choose a JSON export first');
+    const upload = (data: string) => {
+      property(input, 'files', { value: [new File([data], 'selection.json')] });
+      submit.click();
+    };
+    upload('x'.repeat(toolkitLimit + 1));
+    expect(main.textContent).toContain('Import rejected');
+    const backup = emptyToolkit('en');
+    backup.collections[0]!.tools = ['opentimestamps', 'retired-example'];
+    const valid = JSON.stringify(backup);
+    upload(valid);
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    expect(values.get(toolkitKey)).toBe(before);
+    confirm.mockReturnValue(true);
+    upload(valid);
+    await vi.waitFor(() => expect(values.get(toolkitKey)).toBe(valid));
+    const retired = main.querySelector('[data-tool-id="retired-example"]')!;
+    expect(retired.textContent).toContain('Retired or unknown tool');
+    expect(retired.querySelector('a')).toBeNull();
+    upload('invalid export');
+    await vi.waitFor(() => expect(main.textContent).toContain('Import rejected'));
+    expect(values.get(toolkitKey)).toBe(valid);
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('validates collection names and selects a surviving collection after deletion', async () => {
+    const { values, document } = setup('/en/my-utilibre');
+    const confirm = vi.fn().mockReturnValue(false);
+    vi.stubGlobal('confirm', confirm);
+    const main = await renderPage({ page: 'my', language: 'en' }, await loadPublicConfig(), key => translate('en', key));
+    const click = (text: string) => [...main.querySelectorAll('button')].find(item => item.textContent === text)!.click();
+    const saved = () => parseToolkit(values.get(toolkitKey)!);
+    click('Create another collection');
+    click('Create another collection');
+    expect(saved().collections).toHaveLength(3);
+    const name = main.querySelector<HTMLInputElement>('.toolkit-settings input')!;
+    for (const invalid of [' ', 'Line\nbreak', 'DEL\u007f']) {
+      name.value = invalid;
+      click('Rename');
+      expect(main.textContent).toContain('Enter a name using ordinary text');
+      expect(saved().collections[2]?.label).toBe('New collection');
+    }
+    name.value = '  Work  ';
+    click('Rename');
+    click('Use as starting collection');
+    click('Delete this collection');
+    expect(saved().collections[2]?.label).toBe('Work');
+    confirm.mockReturnValue(true);
+    click('Delete this collection');
+    expect(saved().start).toBe('default');
+    const picker = main.querySelector<HTMLSelectElement>('#toolkit-collection')!;
+    picker.value = saved().collections[1]!.id;
+    picker.dispatchEvent(new document.defaultView!.Event('change'));
+    click('Delete this collection');
+    expect(saved().collections).toHaveLength(1);
+    expect(saved().start).toBe('default');
+  });
+});
+
+describe('accessible form controls', () => {
+  it('associates distinct labels and preserves numeric and multi-file constraints', () => {
+    setup();
+    const files = labelledInput('Files', 'file', { multiple: true, accept: '.pdf' });
+    const pages = labelledInput('Page range', 'number', { min: '1', max: '50', step: '1' });
+    for (const field of [files, pages]) {
+      expect(field.wrapper.querySelector('label')?.htmlFor).toBe(field.input.id);
+    }
+    expect(files.input.id).not.toBe(pages.input.id);
+    expect(files.input).toMatchObject({ multiple: true, accept: '.pdf' });
+    expect(pages.input).toMatchObject({ min: '1', max: '50', step: '1' });
+  });
+
+  it('restores focus once after completion without stealing it from another control', () => {
+    const { document, focus } = setup();
+    const action = document.createElement('button');
+    const other = document.createElement('input');
+    document.body.append(action, other);
+    let active: Element | null = action;
+    property(document, 'activeElement', { get: () => active });
+    for (const next of [document.body, document.documentElement, null, other]) {
+      active = action;
+      const done = disableActionButton(action);
+      expect(action.disabled).toBe(true);
+      active = next;
+      done();
+      done();
+      expect(action.disabled).toBe(false);
+      expect(focus).toHaveBeenCalledTimes(next === other ? 0 : 1);
+      focus.mockClear();
+    }
+  });
+});

@@ -43,6 +43,22 @@ edge peer:
 node scripts/validate-config.mjs --launch
 ```
 
+## Portal statement coverage
+
+In an isolated checkout with Node 24, install the locked portal dependencies
+with `npm ci --ignore-scripts`. Run `npm run test:coverage` from `portal/`
+for the full build, policy checks and measured Vitest suite. This is the
+same command used in portal CI. The run fails if either aggregate statement
+or branch coverage falls below 95%. The terminal prints totals and
+`coverage/coverage-summary.json` reports per-file results.
+
+The scope includes all TypeScript under `src/` and the OpenTimestamps
+integration JavaScript, even files with zero hits. The server process,
+Playwright browser processes, upstream bundles and deployment scripts are
+outside these totals. Run the separate browser suite for device layouts,
+native controls and JavaScript-disabled navigation. The coverage report
+cannot establish project-wide coverage or production availability.
+
 ## Catalog and policy assertions
 
 Tests must prove that:

@@ -114,3 +114,31 @@ function walkFiles(directory: URL, prefix = ''): string[] {
     return entry.isFile() ? [relative] : [];
   });
 }
+
+describe('review gates for new catalog entries', () => {
+  it('rejects a service relabeled as custom code and an integration claiming an upstream UI', () => {
+    const service = catalog.find(entry => entry.id === 'opentimestamps')!;
+    const integration = catalog.find(entry => entry.id === 'private-router')!;
+    expect(() => assertFossCatalogPolicy([{ ...service, implementation: 'integration-glue' }])).toThrow('upstream application');
+    expect(() => assertFossCatalogPolicy([{ ...integration, portalSurface: 'upstream-interface' }])).toThrow('glue only');
+    expect(() => assertFossCatalogPolicy([{ ...service, installedVersion: 'unreviewed' }])).toThrow('disagrees');
+  });
+
+  it('requires complete license, revision and source evidence for a new provider', () => {
+    const entry = catalog.find(item => item.id === 'opentimestamps')!;
+    const provider = reviewedFossProviders[entry.providerId];
+    try {
+      for (const [changes, error] of [
+        [{ licenseEvidenceUrls: [] }, 'license evidence'],
+        [{ maintenanceEvidenceUrl: '' }, 'incomplete HTTPS'],
+        [{ artifactReference: 'example:latest' }, 'immutable'],
+      ] as const) {
+        reviewedFossProviders[entry.providerId] = { ...provider, ...changes };
+        expect(() => assertFossCatalogPolicy([entry])).toThrow(error);
+      }
+      Reflect.deleteProperty(reviewedFossProviders, entry.providerId);
+      expect(() => assertFossCatalogPolicy([entry])).toThrow('no reviewed independent');
+    } finally { reviewedFossProviders[entry.providerId] = provider; }
+    expect(() => assertFossCatalogPolicy([entry])).not.toThrow();
+  });
+});
