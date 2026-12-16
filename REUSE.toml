@@ -11,7 +11,7 @@ path = [
   "SECURITY-REMEDIATION.md", "TRANSPARENCY.md", "DESIGN.md", "PRODUCT.md",
   "docs/*.md", "docs/records/*.md",
   "package.json", "compose.yaml", "scripts/*.mjs", "scripts/*.py", "scripts/*.sh",
-  "scripts/environment-tests.json", "scripts/tests/*.mjs", "scripts/tests/*.py",
+  "scripts/reuse-requirements.txt", "scripts/environment-tests.json", "scripts/tests/*.mjs", "scripts/tests/*.py",
   "scripts/tests/fixtures/caddy-privacy.Caddyfile",
 ]
 SPDX-FileCopyrightText = "2026 Mycelibre contributors"
@@ -111,3 +111,1092 @@ SPDX-License-Identifier = "Apache-2.0"
 path = "deployment/pack/liberaforms-logging.py"
 SPDX-FileCopyrightText = "2026 Mycelibre contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Original operator notes, release metadata and configuration under the
+# repository grant in README.md and docs/licenses.md. The npm lockfile
+# describes dependencies, each of which keeps its own terms.
+[[annotations]]
+path = [
+  "AGENTS.md", "config/redlib/Dockerfile", "config/redlib/Dockerfile.runtime",
+  "portal/package-lock.json", "portal/credentials-assets.tar.gz.sha256",
+  "portal/public/ots/site.css",
+  "portal/public/previews/collection-documents-en.png.json",
+  "portal/public/previews/collection-documents-es.png.json",
+  "portal/public/previews/collection-study-en.png.json",
+  "portal/public/previews/collection-study-es.png.json",
+  "portal/public/previews/collection-workshop-en.png.json",
+  "portal/public/previews/collection-workshop-es.png.json",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Original fictional guide materials. See portal/scripts/build-guide-examples.mjs,
+# build-practice-examples.mjs, the AutoRedact and OpenResume deployment records
+# and docs/toolbox-review.md. Excludes rendered CV documents with embedded
+# fonts and the brand-bearing collection graphics.
+[[annotations]]
+path = [
+  "portal/public/examples/autoredact-fictional.png",
+  "portal/public/examples/booklet-eight-pages.pdf",
+  "portal/public/examples/fictional-image.jpg",
+  "portal/public/examples/fictional-library.sql",
+  "portal/public/examples/livecodes/sample-en.html",
+  "portal/public/examples/livecodes/sample-es.html",
+  "portal/public/examples/outline-en.md", "portal/public/examples/outline-es.md",
+  "portal/public/examples/scan-en.pdf", "portal/public/examples/scan-es.pdf",
+  "portal/public/examples/study-en.csv", "portal/public/examples/study-es.csv",
+  "portal/public/examples/transfer-example.txt",
+  "portal/public/examples/cv/apoyo-administrativo-en.txt",
+  "portal/public/examples/cv/apoyo-administrativo-es.txt",
+  "portal/public/examples/cv/atencion-cliente-en.txt",
+  "portal/public/examples/cv/atencion-cliente-es.txt",
+  "portal/public/examples/cv/primer-empleo-en.txt",
+  "portal/public/examples/cv/primer-empleo-es.txt",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Only the explicitly dedicated files in portal/public/examples/LICENSE.txt,
+# plus the LaTeX source and OPML selections with their own CC0 notices.
+# The selection grant excludes linked articles and upstream applications.
+[[annotations]]
+path = [
+  "portal/public/examples/process-en.drawio", "portal/public/examples/process-es.drawio",
+  "portal/public/examples/workshop-en.excalidraw", "portal/public/examples/workshop-es.excalidraw",
+  "portal/public/examples/survey-en.csv", "portal/public/examples/survey-es.csv",
+  "portal/public/examples/records-practice.csv", "portal/public/examples/floorplan-practice.json",
+  "portal/public/examples/blockbench-practice.bbmodel", "portal/public/examples/fossflow-practice.json",
+  "portal/public/examples/glyphr-practice.gs2", "portal/public/examples/practice-cube.stl",
+  "portal/public/examples/jscad/package.json", "portal/public/examples/jscad/practice-cube.js",
+  "portal/public/examples/budget-en.xlsx", "portal/public/examples/budget-es.xlsx",
+  "portal/public/examples/document-en.docx", "portal/public/examples/document-es.docx",
+  "portal/public/examples/document-en.md", "portal/public/examples/document-es.md",
+  "portal/public/examples/community-en.json", "portal/public/examples/community-es.json",
+  "portal/public/examples/community-en.ics", "portal/public/examples/community-es.ics",
+  "portal/public/examples/slides-en.md", "portal/public/examples/slides-es.md",
+  "portal/public/examples/cryptpad-outline-en.md", "portal/public/examples/cryptpad-outline-es.md",
+  "portal/public/examples/week-plan-en.txt", "portal/public/examples/week-plan-es.txt",
+  "portal/public/examples/calculations-en.nbt", "portal/public/examples/calculations-es.nbt",
+  "portal/public/examples/form-questions-en.txt", "portal/public/examples/form-questions-es.txt",
+  "portal/public/examples/map-fictional.csv", "portal/public/examples/map-fictional.geojson",
+  "portal/public/examples/map-fictional.zip", "portal/public/examples/latex-practice.tex",
+  "portal/public/examples/feeds-arts.opml", "portal/public/examples/feeds-foss-privacy.opml",
+  "portal/public/examples/feeds-guatemala.opml", "portal/public/examples/feeds-science.opml",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Anubis default rules in data/botPolicies.yaml (TecharoHQ/anubis v1.27.0,
+# MIT) and the original Utilibre ingress exceptions.
+[[annotations]]
+path = "config/anubis/botPolicy.yaml"
+SPDX-FileCopyrightText = ["2025 Xe Iaso", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
+
+# Redlib code context and Utilibre changes. Both pinned Cargo.toml files
+# specify AGPL-3.0-only (polak14/redlib 29f1835, xevxx/redlib 47b5554).
+# See config/redlib/recipe.json and docs/records/redlib-threads-2026-10-20.md.
+[[annotations]]
+path = [
+  "config/redlib/candidates/47b5554-comment-media.patch",
+  "config/redlib/patches/0001-reject-scheme-relative-settings-redirects.patch",
+  "config/redlib/patches/0002-archive-build-revision.patch",
+  "config/redlib/patches/0003-graphql-privacy-and-bounds.patch",
+  "config/redlib/patches/0004-tokio-1.54.1-lock.patch",
+  "config/redlib/patches/0005-matching-source-link.patch",
+]
+SPDX-FileCopyrightText = ["Redlib contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# OpenTimestamps source hashes are in portal/ots-assets/inputs.json.
+# Site grant from opentimestamps.org package.json at aca83f59.
+[[annotations]]
+path = "portal/ots-assets/index.js.gz"
+SPDX-FileCopyrightText = "OpenTimestamps.org contributors"
+SPDX-License-Identifier = "ISC"
+
+[[annotations]]
+path = ["portal/public/ots/en.html", "portal/public/ots/es.html"]
+SPDX-FileCopyrightText = ["OpenTimestamps.org contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "ISC AND AGPL-3.0-or-later"
+
+# Distribution credits per portal/public/ots/*-license.txt and
+# THIRD_PARTY_NOTICES.md. Dependencies retain their original grants.
+[[annotations]]
+path = "portal/ots-assets/jquery.min.js.gz"
+SPDX-FileCopyrightText = "OpenJS Foundation and other contributors, https://openjsf.org/"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "portal/ots-assets/crypto-js.js.gz"
+SPDX-FileCopyrightText = ["2009-2013 Jeff Mott", "2013-2016 Evan Vosberg"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["portal/public/ots/crypto-js-license.txt", "portal/public/ots/jquery-license.txt"]
+SPDX-License-Identifier = "MIT"
+
+# OpenTimestamps Client pyproject.toml and LICENSE at f3a9e92e.
+[[annotations]]
+path = ["portal/public/examples/ots/hello.txt", "portal/public/examples/ots/hello.txt.ots"]
+SPDX-FileCopyrightText = "The OpenTimestamps developers"
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+# Original synthetic regtest fixtures, documented in
+# docs/records/opentimestamps-calendar-2026-12-16.md.
+[[annotations]]
+path = [
+  "portal/tests/fixtures/ots/sample.txt", "portal/tests/fixtures/ots/sample.pending",
+  "portal/tests/fixtures/ots/sample.txt.ots", "portal/tests/fixtures/ots/header.bin",
+  "portal/tests/fixtures/ots/get.request", "portal/tests/fixtures/ots/get.response",
+  "portal/tests/fixtures/ots/post.response",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+
+# Additional operator-owned files under the grant documented in docs/licenses.md.
+
+# Site-specific image builds and package overlays. The images, downloaded
+# sources, binary packages and separate patch files retain their own terms.
+[[annotations]]
+path = [
+  "deployment/13ft/Dockerfile", "deployment/13ft/Dockerfile.proxy",
+  "deployment/addy/Dockerfile.db-mount-retention", "deployment/addy/Dockerfile.db-ubuntu-security",
+  "deployment/beaverhabits/Dockerfile", "deployment/calendar/Dockerfile.calino",
+  "deployment/calendar/Dockerfile.gathio-app-runtime",
+  "deployment/calendar/Dockerfile.gathio-postgres-runtime",
+  "deployment/calendar/Dockerfile.radicale", "deployment/calendar/gathio/Dockerfile",
+  "deployment/calendar/gathio/Dockerfile.dockerignore",
+  "deployment/calendar/gathio/Dockerfile.security-20261215",
+  "deployment/calendar/gathio/Postgres.Dockerfile",
+  "deployment/calendar/gathio/Postgres.security.Dockerfile",
+  "deployment/candlr/2.4.0-p1-dependencies/Dockerfile.candlr-dom-overlay",
+  "deployment/candlr/Dockerfile", "deployment/chhoto/Dockerfile",
+  "deployment/chitchatter/Dockerfile.tracker", "deployment/community/Dockerfile.4get",
+  "deployment/community/Dockerfile.anonymousoverflow",
+  "deployment/community/Dockerfile.biblioreads", "deployment/community/Dockerfile.binternet",
+  "deployment/community/Dockerfile.gothub", "deployment/community/Dockerfile.kittygram",
+  "deployment/community/Dockerfile.kuma-2513", "deployment/community/Dockerfile.kuma-security",
+  "deployment/community/Dockerfile.libremdb-private", "deployment/community/Dockerfile.lrclib",
+  "deployment/community/Dockerfile.mumble-noble-security",
+  "deployment/community/Dockerfile.pairdrop-security", "deployment/community/Dockerfile.pollaris",
+  "deployment/community/Dockerfile.priviblur", "deployment/community/Dockerfile.qr-offline",
+  "deployment/community/Dockerfile.rimgo", "deployment/community/Dockerfile.rssbridge-security",
+  "deployment/community/Dockerfile.safetwitch",
+  "deployment/community/Dockerfile.safetwitch-backend",
+  "deployment/community/Dockerfile.safetwitch-evaluation", "deployment/community/Dockerfile.tor",
+  "deployment/community/Dockerfile.translite", "deployment/community/bytestash/Dockerfile",
+  "deployment/community/dumb/Dockerfile", "deployment/community/linkding/Dockerfile.runtime",
+  "deployment/community/openresume/Dockerfile",
+  "deployment/community/openresume/Dockerfile.localized", "deployment/community/turn/Dockerfile",
+  "deployment/community/wbo/Dockerfile", "deployment/community/wbo/runtime-2.18.33/Dockerfile",
+  "deployment/community/yopass/Dockerfile",
+  "deployment/community/yopass/openssl-20261211/Dockerfile",
+  "deployment/creative-batch/Dockerfile.glyphr", "deployment/donetick/Dockerfile",
+  "deployment/evaluation/13ft/Dockerfile", "deployment/evaluation/projects/Dockerfile",
+  "deployment/expanded/Dockerfile.breezewiki", "deployment/expanded/Dockerfile.breezewiki-source",
+  "deployment/expanded/Dockerfile.breezewiki-tabs", "deployment/expanded/Dockerfile.jupyter",
+  "deployment/expanded/Dockerfile.penpot-backend-runtime",
+  "deployment/expanded/Dockerfile.penpot-exporter-pcre",
+  "deployment/expanded/Dockerfile.penpot-exporter-runtime",
+  "deployment/expanded/Dockerfile.penpot-libc-crypto", "deployment/expanded/Dockerfile.resume",
+  "deployment/expanded/Dockerfile.wakapi", "deployment/expanded/Dockerfile.whisper",
+  "deployment/expanded/penpot-dbus-20261211/Dockerfile",
+  "deployment/expanded/penpot-native-20261207/backend/.dockerignore",
+  "deployment/expanded/penpot-native-20261207/backend/Dockerfile",
+  "deployment/expanded/penpot-native-20261207/exporter/.dockerignore",
+  "deployment/expanded/penpot-native-20261207/exporter/Dockerfile",
+  "deployment/expanded/penpot-native-20261207/frontend/.dockerignore",
+  "deployment/expanded/penpot-native-20261207/frontend/Dockerfile",
+  "deployment/family-chess/Dockerfile", "deployment/freetar/Dockerfile",
+  "deployment/grist/cross-spawn/Dockerfile", "deployment/grist/js-dependencies/Dockerfile",
+  "deployment/grist/tar-runtime/Dockerfile", "deployment/grist/unzipper/Dockerfile",
+  "deployment/keyoxide/Dockerfile", "deployment/kitchenowl/Dockerfile",
+  "deployment/kitchenowl/runtime-patched.Dockerfile",
+  "deployment/kitchenowl/runtime-slim.Dockerfile", "deployment/kitchenowl/tar-20261212/Dockerfile",
+  "deployment/kokoro-web/Dockerfile.phonemizer", "deployment/librespeed/Dockerfile",
+  "deployment/microstudio/Dockerfile", "deployment/newsletters/Dockerfile",
+  "deployment/newsletters/Dockerfile.smtp-transport-errors", "deployment/pack/Dockerfile.galene",
+  "deployment/pack/Dockerfile.liberaforms", "deployment/pack/Dockerfile.numbat",
+  "deployment/pack/wallabag/Dockerfile", "deployment/pack/wallabag/Dockerfile.article-content",
+  "deployment/pack/wallabag/Dockerfile.review",
+  "deployment/pack/wallabag/Dockerfile.upstream-security",
+  "deployment/projects/realtime-dependencies/Dockerfile", "deployment/razzia/Dockerfile",
+  "deployment/rustpad/Builder.Dockerfile", "deployment/rustpad/Dockerfile",
+  "deployment/simplelogin/Dockerfile",
+  "deployment/simplelogin/security/compatible-leaves.Dockerfile",
+  "deployment/simplelogin/security/framework-candidate.Dockerfile",
+  "deployment/simplelogin/security/modern-candidate.Dockerfile",
+  "deployment/simplelogin/security/production-runtime.Dockerfile",
+  "deployment/simplelogin/security/runtime-slim.Dockerfile", "deployment/structables/Dockerfile",
+  "deployment/toolbox/Dockerfile.artifact", "deployment/toolbox/Dockerfile.audiomass",
+  "deployment/toolbox/Dockerfile.bentopdf", "deployment/toolbox/Dockerfile.browser",
+  "deployment/toolbox/Dockerfile.cyberchef", "deployment/toolbox/Dockerfile.drawdb",
+  "deployment/toolbox/Dockerfile.drawio", "deployment/toolbox/Dockerfile.excalidraw",
+  "deployment/toolbox/Dockerfile.hatsh", "deployment/toolbox/Dockerfile.image-scrubber",
+  "deployment/toolbox/Dockerfile.ittools", "deployment/toolbox/Dockerfile.markmap",
+  "deployment/toolbox/Dockerfile.miniqr", "deployment/toolbox/Dockerfile.omnitools",
+  "deployment/toolbox/Dockerfile.openssl-runtime", "deployment/toolbox/Dockerfile.rawgraphs",
+  "deployment/toolbox/Dockerfile.vert", "deployment/trip/Dockerfile",
+  "deployment/unfurl/Dockerfile", "deployment/unfurl/Dockerfile.20261207",
+  "deployment/utilibre/privatebin-security/Dockerfile",
+  "deployment/utilibre/privatebin-updater/Dockerfile", "deployment/wikimore/Dockerfile",
+  "deployment/wishlist/Dockerfile.runtime", "deployment/wishlist/Dockerfile.security",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Operator settings for exposed routes, service limits, mail, test environments
+# and storage. No upstream template or bundled theme receives this grant.
+[[annotations]]
+path = [
+  "deployment/13ft/squid.conf", "deployment/addy/logrotate.conf", "deployment/addy/relay.env",
+  "deployment/addy/rspamd/override.d/actions.conf",
+  "deployment/addy/rspamd/override.d/classifier-bayes.conf",
+  "deployment/addy/rspamd/override.d/dkim.conf", "deployment/addy/rspamd/override.d/dmarc.conf",
+  "deployment/addy/rspamd/override.d/force_actions.conf",
+  "deployment/addy/rspamd/override.d/logging.inc", "deployment/addy/rspamd/override.d/options.inc",
+  "deployment/addy/rspamd/override.d/spf.conf",
+  "deployment/addy/rspamd/override.d/worker-controller.inc",
+  "deployment/addy/rspamd/override.d/worker-normal.inc",
+  "deployment/addy/rspamd/override.d/worker-proxy.inc", "deployment/beaverhabits/proxy-native.conf",
+  "deployment/calendar/gathio/config.toml", "deployment/calendar/radicale.conf",
+  "deployment/chitchatter/Caddyfile.snippet", "deployment/community/Caddyfile.collaboration-pilot",
+  "deployment/community/Caddyfile.community", "deployment/community/anonymousoverflow-gateway.conf",
+  "deployment/community/biblioreads-gateway.conf", "deployment/community/binternet-fpm.conf",
+  "deployment/community/binternet-gateway.conf", "deployment/community/binternet-onion-fpm.conf",
+  "deployment/community/binternet-onion-gateway.conf", "deployment/community/degoog-gateway.conf",
+  "deployment/community/dumb-gateway.conf", "deployment/community/fmd-gateway.conf",
+  "deployment/community/fourget-gateway.conf", "deployment/community/gateway.conf",
+  "deployment/community/gothub-gateway.conf", "deployment/community/kittygram-gateway.conf",
+  "deployment/community/mezzo-gateway.conf", "deployment/community/ntfy.yml",
+  "deployment/community/opengist/config.yml", "deployment/community/pollaris-fpm.conf",
+  "deployment/community/pollaris-gateway.conf", "deployment/community/pollaris-monolog.yaml",
+  "deployment/community/pollaris.ini", "deployment/community/priviblur-gateway.conf",
+  "deployment/community/priviblur.toml", "deployment/community/rallly-gateway.conf",
+  "deployment/community/rimgo-gateway.conf", "deployment/community/rssbridge-fpm.conf",
+  "deployment/community/safetwitch-evaluation.conf", "deployment/community/translite-fpm.conf",
+  "deployment/community/translite-gateway.conf", "deployment/community/turn/auction.env",
+  "deployment/community/turn/docker-firewall.conf", "deployment/community/turn/firewall.conf",
+  "deployment/community/vikunja/config.yml", "deployment/community/wbo/firewall-systemd.conf",
+  "deployment/donetick/config.yaml", "deployment/evaluation/projects/oidc.env.example",
+  "deployment/expanded/Caddyfile.expanded", "deployment/expanded/security-jupyter.conf",
+  "deployment/expanded/security-whisper.conf", "deployment/expanded/wiki-gateway.conf",
+  "deployment/identity/Caddyfile.identity", "deployment/keyoxide/Caddyfile.snippet",
+  "deployment/kokoro-web/security.conf", "deployment/librespeed/Caddyfile.protocol-check",
+  "deployment/librespeed/settings.toml", "deployment/livecodes/Caddyfile.livecodes",
+  "deployment/livecodes/ingress.nft", "deployment/microstudio/Caddyfile.microstudio",
+  "deployment/microstudio/egress.nft", "deployment/pack/Caddyfile.pack",
+  "deployment/pack/Caddyfile.restore", "deployment/pack/Caddyfile.test",
+  "deployment/pack/freshrss-privacy.conf", "deployment/pack/static-security.conf",
+  "deployment/pack/turn/Caddyfile.challenge", "deployment/pack/turn/firewall.conf",
+  "deployment/pack/wallabag/config.review.yml", "deployment/pack/wallabag/php-fpm.conf",
+  "deployment/pack/wallabag/squid.conf", "deployment/projects/Caddyfile.snippet",
+  "deployment/records/headers.conf", "deployment/records/oauth2.cfg",
+  "deployment/records/proxy.conf", "deployment/records/squid.conf",
+  "deployment/rustpad/omnitools-location.conf", "deployment/simplelogin/relay.env",
+  "deployment/toolbox/Caddyfile.tools", "deployment/toolbox/autoredact/security.conf",
+  "deployment/toolbox/security-assets.conf", "deployment/toolbox/security-audio.conf",
+  "deployment/toolbox/security-browser.conf", "deployment/toolbox/security-local.conf",
+  "deployment/toolbox/security-markmap.conf", "deployment/toolbox/security-offline.conf",
+  "deployment/trip/Caddyfile.pending", "deployment/trip/opt-utilibre-trip-data.mount",
+  "deployment/trip/squid.conf", "deployment/unfurl/Caddyfile.snippet",
+  "deployment/unfurl/squid.conf", "deployment/utilibre/.env.example",
+  "deployment/utilibre/config/postgres/01-create-databases.sh",
+  "deployment/utilibre/config/privatebin/conf.php",
+  "deployment/utilibre/config/privatebin/discovery-location.conf",
+  "deployment/utilibre/config/privatebin/discovery-server.conf",
+  "deployment/utilibre/config/privatebin/robots.txt",
+  "deployment/utilibre/config/privatebin/upload-guard.php",
+  "deployment/utilibre/config/privatebin/upload-limit.js",
+  "deployment/utilibre/config/privatebin/uploads-pool.conf",
+  "deployment/utilibre/config/privatebin/uploads.ini",
+  "deployment/utilibre/edge/Caddyfile.everyday-additions",
+  "deployment/utilibre/edge/Caddyfile.new-services",
+  "deployment/utilibre/edge/Caddyfile.october9-pilots",
+  "deployment/utilibre/edge/Caddyfile.privatebin-security",
+  "deployment/utilibre/edge/Caddyfile.recent-services",
+  "deployment/utilibre/edge/Caddyfile.searxng-direct",
+  "deployment/utilibre/edge/Caddyfile.security-contact",
+  "deployment/utilibre/edge/Caddyfile.utilibre-apps", "deployment/utilibre/ipv6-guard.nft",
+  "deployment/utilibre/netplan-ipv6.yaml", "deployment/utilibre/ssh/00-utilibre-hardening.conf",
+  "deployment/utilibre/system/99-utilibre-memory.conf",
+  "deployment/utilibre/system/privatebin-temporary.fstab",
+  "deployment/utilibre/systemd/apt-daily-upgrade.service.d/utilibre-protected-packages.conf",
+  "deployment/utilibre/systemd/networkd-ipv6-guard.conf",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Utilibre deployment adapters, lifecycle scripts and test harnesses.
+# The scripts and the applications they configure are distinct works.
+[[annotations]]
+path = [
+  "deployment/13ft/start-boundary.sh", "deployment/abuse-reporting/render-forms-fixtures.py",
+  "deployment/abuse-reporting/render-pollaris.php", "deployment/addy/90-utilibre-relay-config",
+  "deployment/addy/qa-fixture.php", "deployment/addy/reply-header-checks",
+  "deployment/addy/rspamd/91-utilibre-reply-auth", "deployment/addy/rspamd/install.sh",
+  "deployment/addy/rspamd/setup-fixture-postfix.sh", "deployment/addy/smtp-entrypoint.sh",
+  "deployment/addy/start-smtp.sh", "deployment/beaverhabits/bootstrap-admin.py",
+  "deployment/chitchatter/tracker.mjs", "deployment/community/binternet-onion-start.sh",
+  "deployment/community/binternet-torrc", "deployment/community/degoog-search-repair/activate.mjs",
+  "deployment/community/degoog-search-repair/configure.py",
+  "deployment/community/degoog-search-repair/fixture-server.ts",
+  "deployment/community/degoog-search-repair/native.test.ts",
+  "deployment/community/degoog-search-repair/parser-test.py",
+  "deployment/community/editor-journey-result.mjs", "deployment/community/linkding/custom.py",
+  "deployment/community/pairdrop-stats.mjs", "deployment/community/priviblur-recovery.mjs",
+  "deployment/community/rallly-footer-fixture.py", "deployment/community/rssbridge.ini.php",
+  "deployment/community/service-recovery.mjs", "deployment/community/status-page-copy.mjs",
+  "deployment/community/turn/certbot-deploy.sh", "deployment/community/turn/deploy-certificate.py",
+  "deployment/community/update-kuma-copy.mjs", "deployment/community/update-kuma-monitors.mjs",
+  "deployment/community/wbo/ram_history.py", "deployment/community/wbo/utilibre-notice.js",
+  "deployment/creative-batch/graphite/replace-icons.py", "deployment/creative-batch/inspect-ui.mjs",
+  "deployment/creative-batch/static-config.mjs", "deployment/donetick/asset-boundary-test.go",
+  "deployment/evaluation/13ft/fixture.py", "deployment/evaluation/projects/boundary.sh",
+  "deployment/evaluation/projects/initialize.py", "deployment/expanded/fetch-whisper-models.mjs",
+  "deployment/expanded/link-wakapi-owner.mjs", "deployment/expanded/penpot-nginx-start.sh",
+  "deployment/expanded/resume-start.mjs", "deployment/family-chess/proxy_params",
+  "deployment/family-chess/settings.py", "deployment/freetar/test_policy.py",
+  "deployment/freetar/wsgi.py", "deployment/grist/js-dependencies/replace.cjs",
+  "deployment/grist/tar-runtime/install.cjs", "deployment/identity/capacity-users.py",
+  "deployment/identity/configure.py", "deployment/identity/export-app-env.mjs",
+  "deployment/identity/invite-user.py", "deployment/keyoxide/test.py",
+  "deployment/kokoro-web/assets.py", "deployment/librespeed/probe-path.mjs",
+  "deployment/newsletters/apply-smtp-transport-errors.mjs",
+  "deployment/newsletters/configuration.mjs", "deployment/newsletters/smtp-entrypoint.sh",
+  "deployment/newsletters/start-smtp.sh", "deployment/pack/acl-tar.mjs",
+  "deployment/pack/cryptpad-diagnostic.mjs", "deployment/pack/cryptpad/application_config.js",
+  "deployment/pack/cryptpad/config.js", "deployment/pack/cryptpad/infra.js",
+  "deployment/pack/freshrss-start.sh", "deployment/pack/galene-load-media.mjs",
+  "deployment/pack/liberaforms-privacy.py", "deployment/pack/liberaforms-semantics.py",
+  "deployment/pack/maintain-forms.mjs", "deployment/pack/set-feedback-intro.mjs",
+  "deployment/pack/turn/certbot-deploy.sh", "deployment/pack/turn/challenge-server.py",
+  "deployment/pack/turn/deploy-certificate.py", "deployment/pack/wallabag/MfaRepairTest.php",
+  "deployment/pack/wallabag/apply-otphp-backport.mjs", "deployment/pack/wallabag/bootstrap.php",
+  "deployment/pack/wallabag/check-boundary.php", "deployment/pack/wallabag/check-fetch-limit.php",
+  "deployment/pack/wallabag/check-otphp.php", "deployment/pack/wallabag/check-private-library.php",
+  "deployment/pack/wallabag/check-restored.php", "deployment/pack/wallabag/seed-browser-review.php",
+  "deployment/pack/wallabag/smoke-fixture.php", "deployment/pack/wallabag/snapshot.php",
+  "deployment/projects/initialize.py", "deployment/projects/retire-native.cjs",
+  "deployment/records/finalize-private.mjs",
+  "deployment/reference-readers/fetch-alpine-packages.sh", "deployment/rustpad/apply-patches.py",
+  "deployment/rustpad/bounds-integration.rs", "deployment/rustpad/bounds-unit.rs",
+  "deployment/simplelogin/qa-fixture.py", "deployment/simplelogin/security/apply-runtime-pins.py",
+  "deployment/simplelogin/security/deduplicate-audit.py",
+  "deployment/simplelogin/security/framework-sitecustomize.py",
+  "deployment/simplelogin/security/native-regression.py",
+  "deployment/simplelogin/security/runtime-regression.py",
+  "deployment/storagebox/activate-subaccount.mjs", "deployment/storagebox/authorize.sh",
+  "deployment/storagebox/backup-native.mjs", "deployment/storagebox/restic.sh",
+  "deployment/storagebox/restrict-backup-account.mjs", "deployment/storagebox/retention.mjs",
+  "deployment/storagebox/ssh_config", "deployment/storagebox/test-restic.mjs",
+  "deployment/storagebox/verify-download.mjs", "deployment/structables/safe_http.py",
+  "deployment/structables/test_policy.py", "deployment/structables/wsgi.py",
+  "deployment/texlyre/capture-candidate.mjs", "deployment/texlyre/instance-config.ts",
+  "deployment/toolbox/cyberchef-local.js", "deployment/toolbox/drawio-PreConfig.js",
+  "deployment/toolbox/harden-creative-deps.mjs",
+  "deployment/toolbox/install-moodist-recordings.mjs",
+  "deployment/toolbox/install-pdf-parser-input.mjs", "deployment/toolbox/pdf-parser-input.mjs",
+  "deployment/toolbox/secure-random.mjs", "deployment/toolbox/signature-review/review.sh",
+  "deployment/toolbox/version-drawio-config.mjs", "deployment/trip/seed-admin.py",
+  "deployment/trip/start-boundary.sh", "deployment/unfurl/gunicorn.conf.py",
+  "deployment/unfurl/start-boundary.sh", "deployment/utilibre/extra-http-origin-ports",
+  "deployment/utilibre/scripts/backup.sh", "deployment/utilibre/scripts/bootstrap-freshrss.sh",
+  "deployment/utilibre/scripts/freshrss-bootstrap-container.sh",
+  "deployment/utilibre/scripts/init-secrets.sh", "deployment/utilibre/scripts/privatebin-purge.sh",
+  "deployment/utilibre/scripts/restore.sh", "deployment/utilibre/scripts/rollback.sh",
+  "deployment/utilibre/scripts/status.sh", "deployment/utilibre/scripts/update-apply.sh",
+  "deployment/utilibre/scripts/utilibre-edge-firewall",
+  "deployment/utilibre/scripts/utilibre-ipv6-guard", "deployment/utilibre/tests/account-login.mjs",
+  "deployment/utilibre/tests/freshrss-ordinary.php", "deployment/wikimore/media.py",
+  "deployment/wikimore/test_policy.py", "deployment/wikimore/wsgi.py",
+  "deployment/wishlist/entrypoint.sh", "deployment/wishlist/vendor-icons.py",
+  "deployment/witness/state.py", "deployment/witness/test.py",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Utilibre input selections, build provenance, operator copy and test data.
+# These annotations do not cover the third-party works referenced by a record.
+[[annotations]]
+path = [
+  "deployment/13ft/fixtures/reader-fictional.html", "deployment/abuse-reporting/inputs.json",
+  "deployment/abuse-reporting/late-inputs.json", "deployment/abuse-reporting/native-hooks.json",
+  "deployment/addy/ubuntu-noble-security-pins.json",
+  "deployment/candlr/2.4.0-p1-dependencies/december-runtime.json",
+  "deployment/community/capacity-fixtures/followup-2026-10-07.json",
+  "deployment/community/capacity-fixtures/results-2026-10-07.json",
+  "deployment/community/degoog-search-repair/build-toolchain.json",
+  "deployment/community/degoog-search-repair/engine-source.json",
+  "deployment/community/degoog-search-repair/privacy.txt",
+  "deployment/community/external-kuma/release-targets.json",
+  "deployment/community/mumble-udp-requirements.txt", "deployment/community/pairdrop-rtc.json",
+  "deployment/community/pairdrop-security/lock-replay.json",
+  "deployment/community/pairdrop-security/review.json", "deployment/community/priviblur-SOURCE.txt",
+  "deployment/community/wbo/head.html", "deployment/community/wbo/utilibre.css",
+  "deployment/expanded/jupyter/es/jupyter-lite.json",
+  "deployment/expanded/jupyter/es/overrides.json", "deployment/expanded/jupyter/jupyter-lite.json",
+  "deployment/expanded/jupyter/overrides.json",
+  "deployment/expanded/penpot-native-20261207/pins.json", "deployment/grist/custom.css",
+  "deployment/grist/js-dependencies/inputs.json", "deployment/grist/js-dependencies/plan.json",
+  "deployment/grist/unzipper/inputs.json",
+  "deployment/identity/email-templates/email/utilibre-account-confirmation.html",
+  "deployment/identity/email-templates/email/utilibre-password-reset.html",
+  "deployment/microstudio/config.json", "deployment/pack/feedback-fields.json",
+  "deployment/pack/feedback-intro.md", "deployment/pack/wallabag/custom.css",
+  "deployment/texlyre/inputs.json", "deployment/utilibre/privatebin-discovery/README.md",
+  "deployment/utilibre/privatebin-security/README.md",
+  "deployment/utilibre/privatebin-updater/README.md",
+  "deployment/utilibre/privatebin-updater/policy.json",
+  "deployment/utilibre/tests/freshrss-test.opml",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# The packaging script prints third-party attributions in the generated notices.
+# Retain those notices alongside the integration metadata.
+[[annotations]]
+path = [
+  "deployment/c2pa/assemble.py",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Both local programs explicitly declare MIT in their opening comments.
+# This does not apply to generated audio or to the LRCLIB web client.
+[[annotations]]
+path = [
+  "deployment/community/lrclib-server.mjs", "deployment/toolbox/generate-moodist-audio.py",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "MIT"
+
+
+# Utilibre image build and overlay instructions only.
+# Components copied into an image retain their separate terms.
+[[annotations]]
+path = [
+  "deployment/maintenance/Dockerfile.auth-python-security",
+  "deployment/maintenance/Dockerfile.auth-vendor-security",
+  "deployment/maintenance/Dockerfile.debian-runtime",
+  "deployment/maintenance/Dockerfile.debian-runtime-refresh",
+  "deployment/maintenance/Dockerfile.ferretdb-libraries",
+  "deployment/maintenance/Dockerfile.grist-libraries",
+  "deployment/maintenance/Dockerfile.jupyter-browser-only",
+  "deployment/maintenance/Dockerfile.kuma-256-security",
+  "deployment/maintenance/Dockerfile.kuma-libraries",
+  "deployment/maintenance/Dockerfile.kuma-runtime",
+  "deployment/maintenance/Dockerfile.liberaforms-cairosvg-security",
+  "deployment/maintenance/Dockerfile.liberaforms-pcre-security",
+  "deployment/maintenance/Dockerfile.mariadb-openssl-security",
+  "deployment/maintenance/Dockerfile.nginx-1306-security",
+  "deployment/maintenance/Dockerfile.nginx-curl-brotli-security",
+  "deployment/maintenance/Dockerfile.nginx-expat-x11-security",
+  "deployment/maintenance/Dockerfile.nginx-tiff-security",
+  "deployment/maintenance/Dockerfile.npm-tar",
+  "deployment/maintenance/Dockerfile.opengist-vendor-security",
+  "deployment/maintenance/Dockerfile.penpot-2.18.3",
+  "deployment/maintenance/Dockerfile.penpot-exporter-vendor",
+  "deployment/maintenance/Dockerfile.penpot-libraries",
+  "deployment/maintenance/Dockerfile.portal-runtime",
+  "deployment/maintenance/Dockerfile.postgres-vendor-security",
+  "deployment/maintenance/Dockerfile.proxyaddr-security",
+  "deployment/maintenance/Dockerfile.rallly-libraries",
+  "deployment/maintenance/Dockerfile.seroval-library",
+  "deployment/maintenance/Dockerfile.wishlist-esbuild",
+  "deployment/maintenance/alpine-final/Dockerfile.degoog",
+  "deployment/maintenance/alpine-final/Dockerfile.kittygram",
+  "deployment/maintenance/alpine-final/Dockerfile.ntfy",
+  "deployment/maintenance/alpine-final/Dockerfile.privatebin",
+  "deployment/maintenance/alpine-final/Dockerfile.valkey",
+  "deployment/maintenance/aom-final/Dockerfile",
+  "deployment/maintenance/bookworm-curl-followup/Dockerfile.rssbridge",
+  "deployment/maintenance/caddy-security/Dockerfile",
+  "deployment/maintenance/closure-followup/Dockerfile.apache",
+  "deployment/maintenance/closure-followup/Dockerfile.curl",
+  "deployment/maintenance/closure-followup/Dockerfile.curl-builder",
+  "deployment/maintenance/closure-followup/Dockerfile.expat",
+  "deployment/maintenance/closure-followup/Dockerfile.util-linux",
+  "deployment/maintenance/closure-review/Dockerfile.fips",
+  "deployment/maintenance/css-what-20261211/Dockerfile.legacy",
+  "deployment/maintenance/css-what-20261211/Dockerfile.rsshub-8",
+  "deployment/maintenance/css-what-20261211/Dockerfile.wishlist",
+  "deployment/maintenance/gathio-js-20261207/Dockerfile",
+  "deployment/maintenance/geospatial-followup/Dockerfile",
+  "deployment/maintenance/geospatial-followup/Gdal.Dockerfile",
+  "deployment/maintenance/go-final/Dockerfile",
+  "deployment/maintenance/go-leaf-final/Dockerfile",
+  "deployment/maintenance/go-leaf-final/Dockerfile.wakapi",
+  "deployment/maintenance/go-runtime-20261011/Dockerfile.fmd",
+  "deployment/maintenance/go-runtime-20261011/Dockerfile.yopass",
+  "deployment/maintenance/go-runtime-20261011/Dockerfile.yopass-openssl",
+  "deployment/maintenance/gosu-security/Dockerfile",
+  "deployment/maintenance/hdf5-bookworm-20261207/Dockerfile",
+  "deployment/maintenance/hdf5-bookworm-20261207/Dockerfile.compiler",
+  "deployment/maintenance/language-final/Dockerfile.npm",
+  "deployment/maintenance/language-final/Dockerfile.python",
+  "deployment/maintenance/language-final/app-leaves/Dockerfile",
+  "deployment/maintenance/language-final/grist/Dockerfile",
+  "deployment/maintenance/linkding-final/Dockerfile",
+  "deployment/maintenance/mariadb-client-final/Dockerfile",
+  "deployment/maintenance/native-final/Dockerfile.coturn-minimal",
+  "deployment/maintenance/native-final/Dockerfile.penpot-libxml",
+  "deployment/maintenance/native-final/Dockerfile.penpot-no-exr",
+  "deployment/maintenance/next-leaves-final/Dockerfile.bookplate",
+  "deployment/maintenance/node-runtime-20261207/bytestash/Dockerfile",
+  "deployment/maintenance/node-runtime-20261207/rallly/Dockerfile",
+  "deployment/maintenance/node-runtime-20261207/resume/Dockerfile",
+  "deployment/maintenance/node-runtime-20261207/spliit/Dockerfile",
+  "deployment/maintenance/npm-leaves/Dockerfile.actual",
+  "deployment/maintenance/npm-leaves/Dockerfile.actual-rollback",
+  "deployment/maintenance/npm-leaves/Dockerfile.kuma",
+  "deployment/maintenance/penpot-2.18.3/Dockerfile.exr-policy",
+  "deployment/maintenance/penpot-2.18.3/Dockerfile.frontend-minimal",
+  "deployment/maintenance/penpot-heif-alignment/Dockerfile",
+  "deployment/maintenance/projects-redis-final/Dockerfile",
+  "deployment/maintenance/python-closure/Dockerfile.grist",
+  "deployment/maintenance/python-closure/Dockerfile.simplelogin",
+  "deployment/maintenance/release-refresh-20261106/Dockerfile.drawio",
+  "deployment/maintenance/release-refresh-20261106/Dockerfile.freshrss",
+  "deployment/maintenance/release-refresh-20261106/Dockerfile.freshrss.dockerignore",
+  "deployment/maintenance/release-refresh-20261106/Dockerfile.glyphr",
+  "deployment/maintenance/release-refresh-20261106/Dockerfile.glyphr.dockerignore",
+  "deployment/maintenance/release-refresh-20261106/Dockerfile.radicale",
+  "deployment/maintenance/releases-20261111/Dockerfile.bytestash-build",
+  "deployment/maintenance/releases-20261111/Dockerfile.bytestash-fetch",
+  "deployment/maintenance/releases-20261111/Dockerfile.candlr-build",
+  "deployment/maintenance/releases-20261111/Dockerfile.candlr-fetch",
+  "deployment/maintenance/releases-20261111/Dockerfile.candlr-runtime",
+  "deployment/maintenance/releases-20261111/Dockerfile.chhoto-build",
+  "deployment/maintenance/releases-20261111/Dockerfile.chhoto-fetch",
+  "deployment/maintenance/releases-20261111/Dockerfile.cryptpad-fetch",
+  "deployment/maintenance/releases-20261111/Dockerfile.kitchenowl-compiler",
+  "deployment/maintenance/releases-20261111/Dockerfile.kitchenowl-driver",
+  "deployment/maintenance/releases-20261111/Dockerfile.kitchenowl-upstream",
+  "deployment/maintenance/releases-20261111/Dockerfile.kitchenowl-web",
+  "deployment/maintenance/releases-20261111/Dockerfile.portal",
+  "deployment/maintenance/releases-20261111/Dockerfile.wbo-build",
+  "deployment/maintenance/releases-20261111/Dockerfile.wbo-fetch",
+  "deployment/maintenance/releases-20261112/vikunja/Dockerfile.portal",
+  "deployment/maintenance/resume-slim/Dockerfile",
+  "deployment/maintenance/rsshub-cross-spawn-20261211/Dockerfile",
+  "deployment/maintenance/runtime-gnutls-minimization/Dockerfile",
+  "deployment/maintenance/rust-auditable/Dockerfile.overlay",
+  "deployment/maintenance/sandbox-final/Dockerfile.grist-pyodide",
+  "deployment/maintenance/security-20261028/blkid-builder.Dockerfile",
+  "deployment/maintenance/security-20261109/Dockerfile.glib",
+  "deployment/maintenance/security-20261109/Dockerfile.glib-builder",
+  "deployment/maintenance/security-20261109/Dockerfile.rsync-builder",
+  "deployment/maintenance/security-20261109/mongoc-compiler.Dockerfile",
+  "deployment/maintenance/security-20261110/kuma-without-apprise/Dockerfile",
+  "deployment/maintenance/security-20261115/Dockerfile.portal",
+  "deployment/maintenance/security-20261122/Dockerfile.fontenc-builder",
+  "deployment/maintenance/security-20261122/Dockerfile.penpot-fontenc",
+  "deployment/maintenance/security-20261207/Dockerfile.node-tar-next",
+  "deployment/maintenance/security-20261207/Dockerfile.rallly-prisma",
+  "deployment/maintenance/security-20261207/Dockerfile.remove-unused-npm",
+  "deployment/maintenance/security-20261207/Dockerfile.without-unused-npm",
+  "deployment/maintenance/security-20261207/kuma-app-deps/Dockerfile",
+  "deployment/maintenance/sqlite-final/Dockerfile",
+  "deployment/maintenance/vendor-leaves-final/Dockerfile",
+  "deployment/maintenance/vendor-leaves-final/Dockerfile.admin",
+  "deployment/maintenance/vendor-leaves-final/Dockerfile.openssl",
+  "deployment/maintenance/xlib-followup/Dockerfile",
+  "deployment/maintenance/xml-final/Dockerfile",
+  "deployment/maintenance/xserver-followup/Dockerfile",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Utilibre repair inputs, local packaging manifests and release records.
+# These annotations do not cover the software named by a recipe.
+[[annotations]]
+path = [
+  "deployment/maintenance/caddy-security/review.json",
+  "deployment/maintenance/component-followup/reviewed-inventories.json",
+  "deployment/maintenance/css-what-20261211/pins.json",
+  "deployment/maintenance/gathio-js-20261207/plan.json",
+  "deployment/maintenance/geospatial-followup/gdal-base.json",
+  "deployment/maintenance/geospatial-followup/gdal-source.json",
+  "deployment/maintenance/gnutls-assessment/fixtures.json",
+  "deployment/maintenance/go-final/result.json",
+  "deployment/maintenance/go-leaf-final/locks/anubis/manifest.json",
+  "deployment/maintenance/go-leaf-final/locks/mezzo/manifest.json",
+  "deployment/maintenance/go-leaf-final/locks/ntfy/manifest.json",
+  "deployment/maintenance/go-leaf-final/locks/oauth2-proxy/manifest.json",
+  "deployment/maintenance/go-leaf-final/locks/opengist/manifest.json",
+  "deployment/maintenance/go-leaf-final/locks/vikunja/manifest.json",
+  "deployment/maintenance/go-leaf-final/locks/wakapi/manifest.json",
+  "deployment/maintenance/go-source-updates/ferretdb-locks/UTILIBRE-SOURCES.json",
+  "deployment/maintenance/gosu-security/review.json",
+  "deployment/maintenance/grub-assessment/vendor-boot-packages.json",
+  "deployment/maintenance/grub-assessment/vendor-boot.json",
+  "deployment/maintenance/grub-assessment/vendor-candidate.json",
+  "deployment/maintenance/hdf5-bookworm-20261207/patches.json",
+  "deployment/maintenance/host-tools/runtime-artifacts.json",
+  "deployment/maintenance/host-tools/versions.json",
+  "deployment/maintenance/kuma-256-20261011.json",
+  "deployment/maintenance/kuma-256-libraries/package.json",
+  "deployment/maintenance/kuma-libraries/package.json",
+  "deployment/maintenance/language-final/app-leaves/package.json",
+  "deployment/maintenance/language-final/grist/package.json",
+  "deployment/maintenance/nginx-artifacts-20261011.json",
+  "deployment/maintenance/npm-leaves/actual/package.json",
+  "deployment/maintenance/npm-leaves/kuma/package.json",
+  "deployment/maintenance/npm-tar/history/producer-7.5.21+utilibre.20261212.2.json",
+  "deployment/maintenance/npm-tar/package.json",
+  "deployment/maintenance/npm-tar/provenance-140231.json",
+  "deployment/maintenance/npm-tar/provenance-20261212.json",
+  "deployment/maintenance/npm-tar/provenance.json",
+  "deployment/maintenance/openldap-followup/bases.json",
+  "deployment/maintenance/pairdrop-ws-rtc.json",
+  "deployment/maintenance/php-20261022/inputs.v1.json",
+  "deployment/maintenance/php-20261022/status.v1.json",
+  "deployment/maintenance/python-bookworm-followup/repair.json",
+  "deployment/maintenance/python-bookworm-followup/sdk-packages.json",
+  "deployment/maintenance/python-bookworm-followup/sdk-sources.json",
+  "deployment/maintenance/python-closure/patches.json",
+  "deployment/maintenance/python-closure/sources.json",
+  "deployment/maintenance/rallly-libraries/package.json",
+  "deployment/maintenance/release-refresh-20261106/assessment.json",
+  "deployment/maintenance/releases-20261111/bentopdf-release.json",
+  "deployment/maintenance/releases-20261111/cryptpad-upgrade.json",
+  "deployment/maintenance/releases-20261111/grid-upgrade.json",
+  "deployment/maintenance/releases-20261111/held-portal.json",
+  "deployment/maintenance/releases-20261111/kitchenowl-portal.json",
+  "deployment/maintenance/releases-20261111/recorded-checkers.json",
+  "deployment/maintenance/releases-20261111/stabilization-portal.json",
+  "deployment/maintenance/releases-20261111/upgrade-portal.json",
+  "deployment/maintenance/releases-20261112/git/release-policy.json",
+  "deployment/maintenance/releases-20261112/vikunja/activation-approval.json",
+  "deployment/maintenance/releases-20261112/vikunja/pending-copy.json",
+  "deployment/maintenance/releases-20261112/vikunja/recipe.json",
+  "deployment/maintenance/rsshub-cross-spawn-20261211/pins.json",
+  "deployment/maintenance/runtime-release-20261011.json",
+  "deployment/maintenance/sandbox-inventory/deno/provenance.json",
+  "deployment/maintenance/security-20261022/release-summary.json",
+  "deployment/maintenance/security-20261028/blkid-source.json",
+  "deployment/maintenance/security-20261028/body-locks.json",
+  "deployment/maintenance/security-20261028/cfitsio-source.json",
+  "deployment/maintenance/security-20261028/expat-fixture.json",
+  "deployment/maintenance/security-20261028/go-functions.json",
+  "deployment/maintenance/security-20261028/locks/body1/package.json",
+  "deployment/maintenance/security-20261028/locks/body2/package.json",
+  "deployment/maintenance/security-20261028/locks/jose-leaf/oauth2-proxy/manifest.json",
+  "deployment/maintenance/security-20261028/locks/jose-leaf/wakapi/manifest.json",
+  "deployment/maintenance/security-20261028/locks/jose/donetick/manifest.json",
+  "deployment/maintenance/security-20261028/locks/jose/ntfy/manifest.json",
+  "deployment/maintenance/security-20261028/locks/jose/vikunja/manifest.json",
+  "deployment/maintenance/security-20261028/locks/jose/yopass/manifest.json",
+  "deployment/maintenance/security-20261028/locks/markdown15/package.json",
+  "deployment/maintenance/security-20261028/markdown-locks.json",
+  "deployment/maintenance/security-20261028/node-artifacts.json",
+  "deployment/maintenance/security-20261028/pcre-fixture.json",
+  "deployment/maintenance/security-20261028/x11-fixture.json",
+  "deployment/maintenance/security-20261103/expat-bookworm-source.json",
+  "deployment/maintenance/security-20261103/expat-debian-fixture.json",
+  "deployment/maintenance/security-20261103/expat-fixture.json",
+  "deployment/maintenance/security-20261103/libxi-source.json",
+  "deployment/maintenance/security-20261103/qemu-components.json",
+  "deployment/maintenance/security-20261103/sqlite-source.json",
+  "deployment/maintenance/security-20261103/xi-fixture.json",
+  "deployment/maintenance/security-20261109/rsync-source.json",
+  "deployment/maintenance/security-20261109/sqlite-source.json",
+  "deployment/maintenance/security-20261109/superseded-go.json",
+  "deployment/maintenance/security-20261109/xnet-coverage.json",
+  "deployment/maintenance/security-20261109/zlib-bookworm-source.json",
+  "deployment/maintenance/security-20261110/freshrss-permissions.json",
+  "deployment/maintenance/security-20261114/qemu-qmp-input.json",
+  "deployment/maintenance/security-20261122/bookworm-successor-wanted.json",
+  "deployment/maintenance/security-20261122/checkpoint.json",
+  "deployment/maintenance/security-20261122/debian-followup-wanted.json",
+  "deployment/maintenance/security-20261122/debian-leaf-wanted.json",
+  "deployment/maintenance/security-20261122/debian-library-wanted.json",
+  "deployment/maintenance/security-20261122/debian-wanted.json",
+  "deployment/maintenance/security-20261122/successor-wanted.json",
+  "deployment/maintenance/security-20261122/vendor-inputs.draft.json",
+  "deployment/maintenance/security-20261207/kuma-app-deps/packages.json",
+  "deployment/maintenance/seroval-library/package.json",
+  "deployment/maintenance/stabilization-20261111.json",
+  "deployment/maintenance/xlib-followup/roles.json",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Utilibre maintenance adapters, policy and synthetic tests.
+# External libraries exercised by a test retain their own licenses.
+[[annotations]]
+path = [
+  "deployment/maintenance/application-leaves-final/braces-native.cjs",
+  "deployment/maintenance/application-leaves-final/braces-retained-native.cjs",
+  "deployment/maintenance/archive-tar-final/native.pl",
+  "deployment/maintenance/bookworm-curl-followup/impersonate-feed.php",
+  "deployment/maintenance/bookworm-curl-followup/impersonate-native.php",
+  "deployment/maintenance/bookworm-curl-followup/native.c",
+  "deployment/maintenance/caddy-security/native.cjs",
+  "deployment/maintenance/closure-followup/cache-native.cjs",
+  "deployment/maintenance/closure-followup/check-inherited-fd.c",
+  "deployment/maintenance/closure-followup/curl-native.c",
+  "deployment/maintenance/closure-followup/expat-native.c",
+  "deployment/maintenance/closure-followup/mount-helper-regression.c",
+  "deployment/maintenance/closure-followup/mount.utilibrefixture",
+  "deployment/maintenance/closure-followup/nsenter-fd-regression.c",
+  "deployment/maintenance/coturn-bson-final/native.c",
+  "deployment/maintenance/gathio-js-20261207/replace.cjs",
+  "deployment/maintenance/geospatial-followup/fictional.geojson",
+  "deployment/maintenance/geospatial-followup/gdal-probe.c",
+  "deployment/maintenance/gnutls-assessment/native-check.c",
+  "deployment/maintenance/gosu-security/dependency-review/security_test.go",
+  "deployment/maintenance/hdf5-native-followup/native.c",
+  "deployment/maintenance/heif-bookworm-followup/gdal-heif.cc",
+  "deployment/maintenance/heif-bookworm-followup/native.cc",
+  "deployment/maintenance/heif-bookworm-followup/overlay.cc",
+  "deployment/maintenance/heif-bookworm-followup/reader-probe.cc",
+  "deployment/maintenance/inspect-grist-runsc.go",
+  "deployment/maintenance/js-closure/library.cjs",
+  "deployment/maintenance/language-final/app-leaves/mysql-native.cjs",
+  "deployment/maintenance/language-final/app-leaves/replace.cjs",
+  "deployment/maintenance/language-final/app-leaves/zip-native.cjs",
+  "deployment/maintenance/language-final/grist/native.cjs",
+  "deployment/maintenance/language-final/grist/replace.cjs",
+  "deployment/maintenance/language-final/replace-npm.cjs",
+  "deployment/maintenance/mount-acl-final/acl-cli-race.c",
+  "deployment/maintenance/mount-acl-final/acl-legacy-tripwire.c",
+  "deployment/maintenance/mount-acl-final/acl-regression.c",
+  "deployment/maintenance/mount-acl-final/mount-regression.c",
+  "deployment/maintenance/native-final/libxml-rsvg.c",
+  "deployment/maintenance/native-final/libxml2-old-abi.c",
+  "deployment/maintenance/npm-leaves/replace.cjs",
+  "deployment/maintenance/openldap-followup/native.c",
+  "deployment/maintenance/patch-grist-libraries.cjs",
+  "deployment/maintenance/patch-leaves-final/candlr-native.cjs",
+  "deployment/maintenance/patch-leaves-final/libraries.cjs",
+  "deployment/maintenance/patch-proxyaddr.cjs",
+  "deployment/maintenance/penpot-2.18.3/check-svg.clj",
+  "deployment/maintenance/penpot-libraries/patch.clj",
+  "deployment/maintenance/penpot-native-followup/entity-audit.c",
+  "deployment/maintenance/penpot-native-followup/fixtures/duplicate.svg",
+  "deployment/maintenance/penpot-native-followup/fixtures/included.svg",
+  "deployment/maintenance/penpot-native-followup/fixtures/plain.svg",
+  "deployment/maintenance/penpot-native-followup/rsvg-native.c",
+  "deployment/maintenance/penpot-native-followup/tiff-native.c",
+  "deployment/maintenance/perl-ubuntu-followup/native.pl",
+  "deployment/maintenance/php-20261022/addy.php",
+  "deployment/maintenance/projects-redis-final/native.cjs",
+  "deployment/maintenance/python-bookworm-followup/entropy-probe.c",
+  "deployment/maintenance/releases-20261111/xpm-native.c",
+  "deployment/maintenance/releases-20261111/xslt-native.c",
+  "deployment/maintenance/resume-slim/update-cross-spawn.cjs",
+  "deployment/maintenance/runtime-gnutls-minimization/linkage.cjs",
+  "deployment/maintenance/sandbox-final/grist-api.cjs",
+  "deployment/maintenance/security-20261022/dom-regression.cjs",
+  "deployment/maintenance/security-20261022/pin-next-app.cjs",
+  "deployment/maintenance/security-20261022/redirect-regression.cjs",
+  "deployment/maintenance/security-20261028/brotli-native.c",
+  "deployment/maintenance/security-20261028/bson-native.c",
+  "deployment/maintenance/security-20261028/cfitsio-native.c",
+  "deployment/maintenance/security-20261028/check-blkid.c",
+  "deployment/maintenance/security-20261028/curl-consumer.php",
+  "deployment/maintenance/security-20261028/expat-native.c",
+  "deployment/maintenance/security-20261028/go-functions.go",
+  "deployment/maintenance/security-20261028/msal-consumer.cjs",
+  "deployment/maintenance/security-20261028/node-native.cjs",
+  "deployment/maintenance/security-20261028/pcre-native.c",
+  "deployment/maintenance/security-20261028/postal-native.cjs",
+  "deployment/maintenance/security-20261028/symfony-check.php",
+  "deployment/maintenance/security-20261028/text-native.go",
+  "deployment/maintenance/security-20261028/trust-native.go",
+  "deployment/maintenance/security-20261028/undici-encoding.cjs",
+  "deployment/maintenance/security-20261028/undici-native.cjs",
+  "deployment/maintenance/security-20261028/x11-native.c",
+  "deployment/maintenance/security-20261028/zod-legacy-native.cjs",
+  "deployment/maintenance/security-20261028/zod-native.cjs",
+  "deployment/maintenance/security-20261103/GuavaSerializationCheck.java",
+  "deployment/maintenance/security-20261103/expat-wide.c",
+  "deployment/maintenance/security-20261103/js-nov-native.cjs",
+  "deployment/maintenance/security-20261103/xi-native.c",
+  "deployment/maintenance/security-20261104/heif-metadata.cc",
+  "deployment/maintenance/security-20261109/expression-check.php",
+  "deployment/maintenance/security-20261109/glib-native.c",
+  "deployment/maintenance/security-20261109/musl-native.c",
+  "deployment/maintenance/security-20261109/zlib-native.c",
+  "deployment/maintenance/security-20261110/http-client-check.php",
+  "deployment/maintenance/security-20261110/kerberos-native.c",
+  "deployment/maintenance/security-20261110/kuma-without-apprise/native.cjs",
+  "deployment/maintenance/security-20261114/libpq-connection.c",
+  "deployment/maintenance/security-20261114/libpq-native.c",
+  "deployment/maintenance/security-20261122/effect-native.cjs",
+  "deployment/maintenance/security-20261122/fontenc-native.c",
+  "deployment/maintenance/security-20261122/libc-distroless-native.c",
+  "deployment/maintenance/security-20261122/libc-native.c",
+  "deployment/maintenance/security-20261122/lzma-native.c",
+  "deployment/maintenance/security-20261122/sasl-native.c",
+  "deployment/maintenance/security-20261126/zstd-native.c",
+  "deployment/maintenance/security-20261207/kuma-app-deps/install.cjs",
+  "deployment/maintenance/sqlite-final/kuma-native.cjs",
+  "deployment/maintenance/xml-final/freshrss.php",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Operator documentation and local configuration for the reviewed maintenance work.
+[[annotations]]
+path = [
+  "deployment/maintenance/aom-final/debian-review.sources",
+  "deployment/maintenance/auth-python-requirements.txt",
+  "deployment/maintenance/closure-followup/review.sources",
+  "deployment/maintenance/closure-review/debian-source.sources",
+  "deployment/maintenance/dhi-binary-attribution/README.md",
+  "deployment/maintenance/disable-unused-ksmbd.conf",
+  "deployment/maintenance/ferretdb-libraries/branch.txt",
+  "deployment/maintenance/ferretdb-libraries/commit.txt",
+  "deployment/maintenance/ferretdb-libraries/package.txt",
+  "deployment/maintenance/ferretdb-libraries/source.sha256",
+  "deployment/maintenance/ferretdb-libraries/version.txt",
+  "deployment/maintenance/go-leaf-final/anubis-asset-policy.yaml",
+  "deployment/maintenance/go-leaf-final/anubis-native-policy.yaml",
+  "deployment/maintenance/go-source-updates/caddy-locks/input.sha256",
+  "deployment/maintenance/go-source-updates/ferretdb-locks/input.sha256",
+  "deployment/maintenance/grub-assessment/vendor-grub.cfg",
+  "deployment/maintenance/host-cryptography-followup/review.sources",
+  "deployment/maintenance/host-extra-followup/review.sources",
+  "deployment/maintenance/host-final/99-utilibre-inotify.conf",
+  "deployment/maintenance/host-final/debian-review.sources",
+  "deployment/maintenance/host-final/disable-unused-ksmbd.conf",
+  "deployment/maintenance/host-python-vendor-followup/review.sources",
+  "deployment/maintenance/linkding-final/linkding-python-requirements.txt",
+  "deployment/maintenance/linkding-python-requirements.txt",
+  "deployment/maintenance/native-final/libxml-dhi-patches.sha256",
+  "deployment/maintenance/opengist-stage.yml",
+  "deployment/maintenance/openldap-followup/NEXT-NATIVE-ASSESSMENT.md",
+  "deployment/maintenance/openssl-bookworm-followup/bookworm-review.list",
+  "deployment/maintenance/openssl-bookworm-followup/ubuntu-review.list",
+  "deployment/maintenance/penpot-2.18.3/README.md",
+  "deployment/maintenance/penpot-2.18.3/RUNTIME.md",
+  "deployment/maintenance/penpot-heif-alignment/README.md",
+  "deployment/maintenance/perl-ubuntu-followup/ubuntu.sources",
+  "deployment/maintenance/python-bookworm-followup/review.sources",
+  "deployment/maintenance/releases-20261111/KITCHENOWL.md",
+  "deployment/maintenance/releases-20261112/gathio/README.md",
+  "deployment/maintenance/releases-20261112/git/README.md",
+  "deployment/maintenance/releases-20261112/vikunja/README.md",
+  "deployment/maintenance/resume-slim/BUILD.md",
+  "deployment/maintenance/runtime-gnutls-minimization/README.md",
+  "deployment/maintenance/security-20261110/kuma-without-apprise/README.md",
+  "deployment/maintenance/security-20261122/80-utilibre-journald.conf",
+  "deployment/maintenance/security-20261207/ipv6-fragment-guard.nft",
+  "deployment/maintenance/sudo-followup/review.sources",
+  "deployment/maintenance/xserver-followup/review.sources",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Unmodified Chhoto 7.8.3 lock. See the adjacent README and MIT notice.
+[[annotations]]
+path = [
+  "deployment/maintenance/chhoto-source/Cargo.lock",
+]
+SPDX-FileCopyrightText = "2023-2026 Sayantan Santra"
+SPDX-License-Identifier = "MIT"
+
+# Deno 2.9.7 lock. Its hash and the adjacent MIT notice match provenance.json.
+[[annotations]]
+path = [
+  "deployment/maintenance/sandbox-inventory/deno/Cargo.lock",
+]
+SPDX-FileCopyrightText = "2018-2026 the Deno authors"
+SPDX-License-Identifier = "MIT"
+
+# These modules contain Vikunja’s own copyright and AGPL version grant.
+[[annotations]]
+path = [
+  "deployment/maintenance/go-leaf-final/locks/vikunja/go.mod",
+  "deployment/maintenance/security-20261028/locks/jose/vikunja/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/vikunja/go.mod",
+]
+SPDX-FileCopyrightText = "2018-present Vikunja and contributors. All rights reserved."
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Utilibre harness with upstream FSE regression bytes.
+# Keep both notices in the accompanying codec-LICENSE.txt.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261028/codec-native.go",
+]
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "2012 The Go Authors. All rights reserved.", "2019 Klaus Post. All rights reserved."]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND BSD-3-Clause"
+
+# Utilibre harness with an upstream MIT test adaptation identified in the header.
+# The original Multer notice accompanies the harness in multer-upstream-LICENSE.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261028/multer-native.cjs",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "2014 Hage Yaapa <[http://www.hacksparrow.com](http://www.hacksparrow.com)>"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND MIT"
+
+# Pinned Keyoxide 5.1.0 and Verify Site a09c33de source context, plus
+# Utilibre provider restrictions and local processing changes.
+[[annotations]]
+path = "deployment/keyoxide/limited-providers.patch"
+SPDX-FileCopyrightText = ["2021, 2023 Yarmo Mackenbach", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = "deployment/c2pa/local.patch"
+SPDX-FileCopyrightText = ["2021-2024 Adobe", "2025 The C2PA Contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "Apache-2.0 AND AGPL-3.0-or-later"
+
+# Utilibre design documentation, portal language and source pages, tutorial
+# notebooks, TiddlyWiki settings and the Markmap integration. The lock
+# identifies dependencies, which retain their own licenses.
+[[annotations]]
+path = [
+  ".impeccable/design.json", ".impeccable/surfaces/everyday-collections.md",
+  ".impeccable/surfaces/mindmap.md", ".impeccable/surfaces/portal-src-pages-pages-ts.md",
+  ".impeccable/surfaces/toolkits.md", "secrets/README.md",
+  "deployment/community/qr-offline-controls.js",
+  "deployment/expanded/jupyter/contents/Empeza-aqui.ipynb",
+  "deployment/expanded/jupyter/contents/Start-here.ipynb",
+  "deployment/tiddlywiki/edition/tiddlers/Utilibre.tid",
+  "deployment/tiddlywiki/edition/tiddlers/default.tid",
+  "deployment/tiddlywiki/edition/tiddlers/subtitle.tid",
+  "deployment/tiddlywiki/edition/tiddlers/title.tid",
+  "deployment/tiddlywiki/edition/tiddlers/utilibre-policy.tid",
+  "deployment/tiddlywiki/edition/tiddlywiki.info",
+  "deployment/tiddlywiki/language-en.tid", "deployment/tiddlywiki/language-es.tid",
+  "deployment/toolbox/language.html", "deployment/toolbox/language.js",
+  "deployment/toolbox/source-index.html", "deployment/toolbox/markmap/.dockerignore",
+  "deployment/toolbox/markmap/.gitignore", "deployment/toolbox/markmap/index.html",
+  "deployment/toolbox/markmap/main.js", "deployment/toolbox/markmap/notices.mjs",
+  "deployment/toolbox/markmap/package.json", "deployment/toolbox/markmap/package-lock.json",
+  "deployment/toolbox/markmap/style.css",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Operator selections of build inputs and their hashes. Separate grants
+# cover the referenced packages, fonts, model weights and other binaries.
+[[annotations]]
+path = [
+  "deployment/bookplate/fonts.json", "deployment/chhoto/vendor/SOURCES.json",
+  "deployment/community/yopass/openssl-20261211/inputs.sha256",
+  "deployment/expanded/penpot-dbus-20261211/SHA256SUMS",
+  "deployment/expanded/penpot-native-20261207/backend/packages/SHA256SUMS",
+  "deployment/expanded/penpot-native-20261207/exporter/packages/SHA256SUMS",
+  "deployment/expanded/penpot-native-20261207/frontend/packages/SHA256SUMS",
+  "deployment/freetar/inputs.sha256", "deployment/kokoro-web/model-manifest.json",
+  "deployment/kokoro-web/notices/notice-sources.json", "deployment/kokoro-web/phonemizer-manifest.json",
+  "deployment/newton/licenses/SOURCES.json",
+  "deployment/pack/wallabag/upstream-security-input.sha256",
+  "deployment/pack/wallabag/upstream-security-output.sha256",
+  "deployment/reference-readers/alpine-3.24-amd64.sha256",
+  "deployment/simplelogin/security/build-constraints.txt",
+  "deployment/simplelogin/security/compatible-leaves.txt",
+  "deployment/simplelogin/security/transport-requirements.txt",
+  "deployment/structables/inputs.sha256", "deployment/texlyre/assets.sha256",
+  "deployment/trip/runtime-wheels.txt", "deployment/unfurl/vendor.sha256",
+  "deployment/wikimore/inputs.sha256", "deployment/wishlist/security-packages.sha256",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Chhoto browser dependencies. See vendor/SOURCES.json and adjacent notices.
+[[annotations]]
+path = ["deployment/chhoto/vendor/qrcode.min.js", "deployment/chhoto/vendor/qrcode-LICENSE"]
+SPDX-FileCopyrightText = "2012 davidshimjs"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["deployment/chhoto/vendor/punycode.min.js", "deployment/chhoto/vendor/punycode-LICENSE"]
+SPDX-FileCopyrightText = "Mathias Bynens <https://mathiasbynens.be/>"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "deployment/chhoto/vendor/pure-LICENSE"
+SPDX-FileCopyrightText = "2013 Yahoo! Inc."
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Pure also embeds normalize.css.
+[[annotations]]
+path = "deployment/chhoto/vendor/pure-min.css"
+SPDX-FileCopyrightText = ["2013 Yahoo! Inc.", "Nicolas Gallagher and Jonathan Neal"]
+SPDX-License-Identifier = "BSD-3-Clause AND MIT"
+
+# The Rallly and Bookplate copies ship distinct Inter notices.
+[[annotations]]
+path = ["deployment/community/rallly-inter-latin.woff2", "deployment/community/rallly-inter-OFL.txt"]
+SPDX-FileCopyrightText = "2016 The Inter Project Authors (https://github.com/rsms/inter)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = [
+  "deployment/bookplate/fonts/1bffadaabf893a1e-s.3-6t-g6q0vh0a.woff2",
+  "deployment/bookplate/fonts/2bbe8d2671613f1f-s.0k62hbripvv8p.woff2",
+  "deployment/bookplate/fonts/2c55a0e60120577a-s.0-dom-5bn10r2.woff2",
+  "deployment/bookplate/fonts/5476f68d60460930-s.2uwcyprjm3xu3.woff2",
+  "deployment/bookplate/fonts/83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2",
+  "deployment/bookplate/fonts/9c72aa0f40e4eef8-s.1y4-pdgsjb-pw.woff2",
+  "deployment/bookplate/fonts/ad66f9afd8947f86-s.3lvt2whj97whp.woff2",
+  "deployment/bookplate/fonts/inter-OFL.txt",
+]
+SPDX-FileCopyrightText = "2020 The Inter Project Authors (https://github.com/rsms/inter)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = [
+  "deployment/bookplate/fonts/03bda585a99c6450-s.p.32sris142tqlb.woff2",
+  "deployment/bookplate/fonts/1e219c03c996efbd-s.2qo5md4hn_gum.woff2",
+  "deployment/bookplate/fonts/b35b0dbffda7f2c4-s.1d9rlgtqyj_-l.woff2",
+  "deployment/bookplate/fonts/fraunces-OFL.txt",
+]
+SPDX-FileCopyrightText = "2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)"
+SPDX-License-Identifier = "OFL-1.1"
+
+
+# These xnet module files match the retained source copy byte for byte.
+# Each source-proof.json pins the corresponding license and README hashes.
+# The notices apply to the project’s module metadata, not dependency source.
+
+# anubis d39e26cedcc96bea5e4915297c756e7eec74aaf7
+# LICENSE and the Anubis MIT notice in THIRD_PARTY_NOTICES.md
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/xnet-locks/anubis/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/anubis/go.sum",
+]
+SPDX-FileCopyrightText = "2025 Xe Iaso <me@xeiaso.net>"
+SPDX-License-Identifier = "MIT"
+
+# vikunja a16be96aa454671fdf213b0fbe411dd38a098418
+# The paired go.mod carries the Vikunja notice and version grant.
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/xnet-locks/vikunja/go.sum",
+]
+SPDX-FileCopyrightText = "2018-present Vikunja and contributors. All rights reserved."
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# mezzo 9cb99bd6a8570bb104021a094b1e598c8dda49db
+# README.md, License section, and LICENSE
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/xnet-locks/mezzo/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/mezzo/go.sum",
+]
+SPDX-FileCopyrightText = "2026-present FSKY"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# ntfy 10cb6506f836dbb00bb77e3b52669f6ace37f555
+# README.md, License section, LICENSE and LICENSE.GPLv2 lines 293–299
+[[annotations]]
+path = [
+  "deployment/maintenance/security-20261109/xnet-locks/ntfy/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/ntfy/go.sum",
+]
+SPDX-FileCopyrightText = "2021 Philipp C. Heckel"
+SPDX-License-Identifier = "Apache-2.0 OR GPL-2.0-or-later"

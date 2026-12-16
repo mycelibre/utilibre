@@ -16,7 +16,7 @@ at 13:14:37 UTC on 16 December also listed it and reported HTTP 200. This
 supersedes the October pending note for this request. A directory observation
 does not establish the health of every engine. Avoid a duplicate request.
 
-### Librehosters metadata is prepared
+### Librehosters metadata is live
 
 The static [librehost.json](../../portal/public/librehost.json) describes the
 project, available languages, contact, logo and policies. It uses the fields
@@ -27,8 +27,8 @@ without claiming a registered legal form. The dates describe this document.
 Update `dateModified` when revising it.
 
 The [public route test](../../portal/tests/unit/seo.test.ts) checks JSON delivery
-and fetches the local policy and logo paths on the test server. Before requesting
-inclusion, verify the production URL from an external browser and recheck the
+and fetches the local policy and logo paths on the test server. The [public metadata](https://utilibre.org/librehost.json) was served over HTTPS.
+Before requesting inclusion, recheck the
 [current format](https://lab.libreho.st/librehosters/librehost-api), especially
 the contact URL format. The forge timed out from this environment, so current
 schema validation, directory state and access remain unverified. If absent, the
@@ -102,39 +102,79 @@ or certifications to Utilibre.
 | Build and tests | [Portal workflow](../../.github/workflows/portal-checks.yml), [repository workflow](../../.github/workflows/repo-checks.yml), [test instructions](../testing.md) | Attach the actual candidate check results and examples of recent features with regression tests. The workflows define checks. Their existence alone cannot establish that a release passed. |
 | Analysis and security | [Maintenance process](../maintenance-replay.md), [TypeScript settings](../../portal/tsconfig.json), [ESLint configuration](../../portal/eslint.config.js) | Review tool coverage, unresolved warnings and fixes for the release. Developer knowledge, cryptographic practices and other attestations need owner evidence. |
 
+### OpenSSF assessment on 16 December
+
+Aim for [Passing](https://www.bestpractices.dev/en/criteria/0) first. The portal
+and repository checks passed on the last runtime change, `f53c2f0`
+([portal](https://github.com/mycelibre/utilibre/actions/runs/49816327173),
+[repository](https://github.com/mycelibre/utilibre/actions/runs/49816327343)).
+The two new integrations have browser tests and the contribution guide
+describes pull requests and test expectations. Check private report history,
+maintainer knowledge and the remaining project-specific requirements before
+attesting. The public tracker alone cannot establish response times for private
+reports.
+
+- [Silver](https://www.bestpractices.dev/en/criteria/1) requires Passing.
+  Missing evidence includes a published governance model, code of conduct,
+  one-year roadmap, a documented assurance case and a way to restore issue
+  management, change acceptance and releases within one week of losing any
+  one maintainer. A solo project can plan for continuity. A backup of the VM
+  alone does not grant another person authority to run the project. Verify
+  repeatable builds, release signing where applicable, at least 80% statement
+  coverage where measurable and regression tests for at least half the bugs
+  fixed in the preceding six months.
+- [Gold](https://www.bestpractices.dev/en/criteria/2) requires Silver, at least
+  two independent significant contributors, a bus factor of two or more and
+  independent human review of at least half of proposed changes before release.
+  The public repository had no pull requests at review time. Multiple author
+  labels do not establish independent contributors or reviews. Other open
+  evidence includes reproducible builds, per-source-file notices, 90%
+  statement and 80% branch coverage where measurable. A check on one browser
+  bundle cannot establish reproducibility of the full project.
+
+The FSFE licensing check and OpenSSF Baseline controls have separate criteria.
+No project badge, owner attestation or external membership is claimed.
+
 ### REUSE work and remaining rights review
 
-[REUSE 3.3](https://reuse.software/spec-3.3/) requires file-level information.
-[REUSE.toml](../../REUSE.toml) scopes declarations to original integration work
-under the [existing grant](../licenses.md), with file notices taking priority.
-The [Apache SDK test](../../deployment/maintenance/go-closure/mcp_contract_test.go)
-keeps its own license. [License texts](../../LICENSES/) cover the declared grants.
-The only parser boundary added wraps a synthetic Linux header string in the
-[fixture test](../../deployment/maintenance/closure-followup/headers-overlap.test.mjs).
-The tested header and its assertions are unchanged.
+The [developer guide](https://reuse.software/dev/) and [REUSE 3.3](https://reuse.software/spec-3.3/)
+inform our file-level review. [REUSE.toml](../../REUSE.toml) scopes original
+work under the [existing grant](../licenses.md) and records reviewed
+third-party inputs separately. The [license directory](../../LICENSES/) now
+covers the ten identifiers detected in the candidate. Keep the upstream
+notices alongside distributed files.
 
-The comparison used FSFE REUSE 5.0.2 on an isolated Git archive of
-`2ef3d29516a0afd46eb346ca2d2842bfde7fecae`. The second pass added these
-declarations, license texts, fixture comments, SECURITY.md, librehost.json and
-the two new guide sources. This is a bounded comparison before the rest of the
-release is assembled.
+FSFE REUSE 6.3.0 ran without network access on clean trees. Counts are for
+files examined by the tool. A file missing both fields counts once in the
+last column.
 
-| Snapshot | Files checked | Copyright information | License information |
-| --- | ---: | ---: | ---: |
-| Initial | 4,837 | 45 | 2 |
-| Scoped changes | 4,841 | 3,386 | 3,343 |
+| Tree | Files checked | Copyright present | License present | Unresolved files |
+| --- | ---: | ---: | ---: | ---: |
+| `f53c2f0` | 4,895 | 3,420 | 3,369 | 1,527 |
+| v1.0.0 candidate | 4,898 | 4,425 | 4,389 | 510 |
 
-The second pass reports **1,498 files still missing information**. It finds no
-missing license texts for detected SPDX grants. It still fails compliance.
-The remaining review includes 213 patches, dependency locks and third-party
-sources and notices. For each, identify the exact upstream file and grant,
-retain original notices and distinguish local contributions. Resolve identity
-asset rights with the owner. Applying the integration license across all files
-would contradict the repository's exclusions.
+**Full compliance remains open.** Of the 510 files, 207 are patches and 86
+are Go module and checksum files. Others include mixed bundles, lockfiles,
+notices and identity assets. Verify the precise revision and upstream terms
+before extending any declaration. Brand rights remain reserved. Where bytes
+differ from the original, record both the original and the local contribution.
 
-Run the complete check again in a clean checkout of the intended release.
-Its exit status remains nonzero while there are unresolved files.
+For a clean checkout on Linux x86-64 with Python 3.12 or 3.13, Git and
+libmagic, install the pinned tool in an isolated environment outside the
+checkout. Only installation needs package access. Run from the repository root.
 
 ```sh
-reuse --no-multiprocessing lint --json
+python3 -m venv "$HOME/.venvs/utilibre-reuse"
+. "$HOME/.venvs/utilibre-reuse/bin/activate"
+python3 -m pip install --only-binary=:all: --require-hashes -r scripts/reuse-requirements.txt
+python3 scripts/check-reuse.py
 ```
+
+The strict command exits nonzero while there are missing fields. Use
+`reuse --no-multiprocessing lint --json` for the detailed inventory.
+The [comparison check](../../scripts/check-reuse.py) takes
+`--base /path/to/clean-prior-tree`. It fails for new missing fields by path
+or lint errors in the candidate, including missing license texts. It reports
+outstanding files even when the comparison passes. In an isolated test adding
+a file without either field, the comparison detected both omissions. CI runs
+the comparison on pushes to main and pull requests without activating services.

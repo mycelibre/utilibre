@@ -5,6 +5,26 @@ accessibility, bilingual parity, operational clarity, or upstream attribution.
 Utilibre is a hosting and integration project, not a venue for original
 end-user tool implementations.
 
+## Sending a change
+
+Open a [pull request](https://github.com/mycelibre/utilibre/compare) from
+your branch or fork against `main`. Describe the problem, the expected
+behavior, how you tested it and any deployment or data handling impact.
+Link the relevant public issue if there is one. Follow [SECURITY.md](SECURITY.md)
+for private reports.
+
+Include new or updated automated tests for major functionality. For fixes,
+exercise the broken case as well as a normal successful path where feasible.
+Mention any checks that still need a separate environment. Use the existing
+test suites and synthetic inputs wherever possible.
+
+For new files, follow the [REUSE developer guide](https://reuse.software/dev/).
+Check for an applicable entry in [REUSE.toml](REUSE.toml) or add accurate SPDX
+headers or a scoped annotation and the applicable text under `LICENSES/`.
+Preserve upstream credits and grants. Document the source of vendored assets
+and patches so reviewers can verify their terms. The [REUSE check](scripts/check-reuse.py)
+reports the full inventory and can compare a change against a clean base tree.
+
 ## Non-negotiable service rule
 
 Every visitor-facing capability must be provided by a complete,
