@@ -1,0 +1,30 @@
+name: REUSE attribution changes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install pinned FSFE REUSE
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reuse"
+          "$RUNNER_TEMP/reuse/bin/pip" install --only-binary=:all: --require-hashes -r scripts/reuse-requirements.txt
+          echo "$RUNNER_TEMP/reuse/bin" >> "$GITHUB_PATH"
+      - name: Reject new attribution gaps and report full compliance separately
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/prior" "$BASE"
+          python3 scripts/check-reuse.py --base "$RUNNER_TEMP/prior"
