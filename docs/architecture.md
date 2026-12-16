@@ -12,11 +12,14 @@ general-purpose public reverse proxy.
 
 ```text
 Visitor browser
-   | public HTTPS
-   v
-Cloudflare
-   | public HTTPS
-   v
+   +--> status --> independent Nginx and Uptime Kuma server
+   +--> search and speed test --------+
+   +--> portal and proxied tools      |
+            |                         |
+        Cloudflare                    |
+            +-------------------------+
+                     |
+                     v
 Caddy edge VM
    | private-network HTTP
    +--> portal
@@ -34,7 +37,8 @@ Application VM / Docker
        +-- internal RSSHub + private Valkey
 ```
 
-Public DNS resolves to the edge VM, never directly to the application VM.
+Web traffic reaches the application VM through the separately managed edge.
+The public monitor can remain available when this application VM is offline.
 Host-published application listeners bind to one exact private address and
 must be filtered so only the edge can reach them.
 
@@ -42,7 +46,7 @@ The principal trust zones are:
 
 1. **Browser.** Untrusted input, application JavaScript, cookies, extensions,
    and local storage live here.
-2. **Cloudflare.** Current public ingress. It processes connection and request
+2. **Cloudflare.** For proxied hosts it processes connection and request
    metadata under the operator's Cloudflare configuration.
 3. **Caddy edge VM.** TLS endpoint and source of trusted forwarded-client
    headers. Its configuration and logs are outside the application Compose
@@ -147,10 +151,15 @@ URL fragment containing decryption key stays in the browser
 
 The server can see request metadata, ciphertext size, expiry metadata, and
 traffic timing. It does not receive the URL-fragment decryption key during
-ordinary use. File uploads and discussions are disabled; the configured paste
-size and expiry choices bound individual records.
+ordinary use. The browser encrypts text and attachments. A paste can contain
+up to 25 MB in total and expires after one day by default, at most one week.
+Discussions are disabled.
 
 ### Status
+
+[Public uptime history](https://status.utilibre.org/) comes from a second
+server running Uptime Kuma. Its service checks run outside the application
+network. Several catalog entries can share one monitored endpoint.
 
 The portal checks a fixed list of internal health URLs with redirects disabled
 and a short timeout. Concurrent callers share an in-flight check and a short

@@ -1,12 +1,20 @@
 # SearXNG public-instance migration
 
-## Current routing gate, 12 October 2026
+## Listed and direct as of 16 December 2026
+
+The public registry includes `search.utilibre.org`. Request 941 closed on
+26 October. Search uses the operator's HTTPS edge directly. See the
+[registry evidence](records/standards-2026-12-16.md#searxng-is-already-listed).
+The October notes below preserve the migration history. Do not repeat the
+cutover or submit another request based on those observations.
+
+## Historical routing gate, 12 October 2026
 
 The 19:11 UTC read-only Cloudflare DNS-configuration check found both the A and
 AAAA records for `search.utilibre.org` set to `proxied=true`. Public search
 HTTPS therefore passes through Cloudflare before the Caddy edge. The earlier
-DNS-only/direct-TLS observation is historical. **The listing's final-webserver
-control requirement is currently unmet**; working searches or a prior waitlist
+DNS-only/direct-TLS observation is historical. The listing's final-webserver
+control requirement was unmet at that time; working searches or a prior waitlist
 entry do not establish present eligibility. This check changed no DNS or edge
 configuration and sent no message to the maintainers.
 
@@ -51,7 +59,7 @@ ranking, and ongoing maintenance. There is a two-week wait after approval.
 Confirm domain ownership and those commitments before submitting the issue;
 a successful upgrade alone does not satisfy them. The checklist was re-read on
 12 October; its restriction on Cloudflare HTTP proxying remains explicit. The
-current DNS flags above do not meet it.
+12 October DNS flags above did not meet it.
 
 The application keeps `server.public_instance`, the limiter, CSS link tokens,
 HTML-only output, POST search forms, image proxying, query-log redaction,

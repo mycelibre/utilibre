@@ -106,8 +106,14 @@ For account deletion or lost MFA, contact
 | PrivateBin | Ciphertext, expiry/deletion metadata, request size, and ordinary connection metadata | No content recipient is required beyond the public ingress path | Ciphertext and metadata until expiry or deletion |
 | Internal RSSHub | Route requests made from FreshRSS | Source sites used by the requested route | Re-creatable Valkey cache; no public account data store |
 
+As of 16 December, search and the speed test use the operator's HTTPS edge
+directly. The independent public monitor serves uptime history from a
+different server. See [current routing](edge-routing.md). Search queries
+reach the operator and selected engines. The historical search proxy
+observation below no longer applies.
+
 The 12 October 19:11:16 UTC authenticated, read-only DNS configuration check
-confirmed proxied apex/wildcard records. `search` now has explicit proxied A and
+confirmed proxied apex/wildcard records. `search` then had explicit proxied A and
 AAAA records; `binternet`, `newsletters` and `aliases` have explicit proxied A
 records. This supersedes the 9 October DNS-only classification of those four
 web hosts: their configured HTTPS path includes Cloudflare, where ordinary HTTP

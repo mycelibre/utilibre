@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-16",
+  "scope": "Isolated Linux application build and local HTTPS browser rehearsal",
+  "releaseApproved": false,
+  "revision": "f638f8e4db66cb69dec35ca061ad89034dd62445",
+  "environment": {
+    "node": "24.22.3",
+    "npm": "12.2.3",
+    "git": "2.54.1",
+    "openssl": "3.5.10",
+    "vitest": "4.1.12",
+    "playwright": "1.62.1",
+    "bubblewrap": "0.12.0"
+  },
+  "sha256": {
+    "in/source.tar": "23f879dd35051a84809287642d93bb19f3b0a595c8a39aab98570d3dba7a20c4",
+    "in/bentopdf-release.json": "e3bc07f055f16b97ab4565491d99d5e92fcfdc0579c108c001235d6d8e417a70",
+    "in/bentopdf-dependencies.patch": "96918c467a6457568cf0ed293b9fa645b6cd2daa1dd6249d3b099352c891b0bf",
+    "in/security-offline.conf": "86677fbf1da77783315158c67c2c4047a35aba8810965c44203102f5fb220636",
+    "work/source/package-lock.json": "59590098e450c2197d3b9b170a45b82b2adddc267a7755036cc609a84dab4f19",
+    "work/source/src/js/logic/validate-signature-pdf.ts": "1ebea7e18c64237ccaf132bd3b53da312ae74aea8b88c4b6d0ace840705e3b14",
+    "work/source/src/js/logic/validate-signature-pdf-page.ts": "597b34250a976a7be4ab2335d2053b7b90fcc9fa30144c9b62fb4693a87468ee",
+    "work/site/config.json": "a0117a0267004e636281c2bf1d86d5dd1ec73eecf96476909948846a4075928d",
+    "work/site/asset-manifest.json": "42fb48477d4265165d9c9483997ce45bc49ec4bc468734192748ac89ec0ebe06",
+    "work/site/validate-signature-pdf.html": "9a2f091e6618ea8b04797c80d80e466c81b58e74efc60111b3aeae13dbecd922",
+    "work/site/es/validate-signature-pdf.html": "23daa87fde3928061b0f1f16666bc6ade2bd4cee2812c2377e4639fae9272d7a"
+  },
+  "moduleTestsPassed": 5,
+  "vitestTestsPassed": 16,
+  "assetsVerified": 5,
+  "browserChecks": {
+    "configs": 4,
+    "browser": "151.0.7922.34",
+    "activated": false,
+    "errors": [],
+    "variants": [
+      {
+        "locale": "en",
+        "mobileEmulation": false
+      },
+      {
+        "locale": "es",
+        "mobileEmulation": true
+      },
+      {
+        "locale": "es",
+        "mobileEmulation": false
+      },
+      {
+        "locale": "en",
+        "mobileEmulation": true
+      }
+    ],
+    "passedPerVariant": [
+      "unsigned",
+      "unanchored",
+      "matching PEM",
+      "unrelated anchor",
+      "matching DER",
+      "anchor removed",
+      "changed bytes",
+      "later bytes",
+      "expired",
+      "unsupported digest",
+      "two revisions"
+    ],
+    "totalPassed": 44
+  },
+  "limitations": [
+    "Generated sitemap used upstream filesystem mtime fallback",
+    "Chromium only, mobile emulation",
+    "No live deployment or public certificate trust assessment"
+  ]
+}

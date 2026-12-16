@@ -47,7 +47,7 @@ mkdir "$d/node_modules" "$d/chrome" "$d/bin"
 install -d -o nobody -g nogroup -m 0700 "$d/home" "$d/tmp"
 install -m 0755 "$(command -v node)" "$d/bin/node"
 cp -a "$portal/node_modules/"{playwright,playwright-core,typescript} "$d/node_modules/"
-cp "$here/check.mjs" "$d/"
+cp "$here/"{check,fixtures}.mjs "$d/"
 tar -xOzf "$d/inputs/forge.tgz" package/dist/forge.min.js >"$d/inputs/forge.min.js"
 unshare -nm --propagation private -- sh -ec '
     ip link set lo up

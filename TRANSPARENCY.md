@@ -43,9 +43,11 @@ deploying it.
 
 The portal reports specific, implementation-backed facts rather than claiming
 absolute privacy, anonymity, security, retention, or uptime. Some upstream
-applications perform work in the browser; others necessarily reach Utilibre's
-servers or outside providers. Cloudflare is the current public proxy and
-processes ordinary connection and request metadata. Details and unresolved
+applications perform work in the browser. Others reach Utilibre's servers or
+outside providers. Cloudflare terminates HTTPS for the portal and many tools.
+Search and the speed test use the operator's edge directly. The public status
+page runs on a separate server. See the [bilingual inventory](https://utilibre.org/en/transparency).
+Details and unresolved
 verification duties are documented in [`docs/privacy.md`](docs/privacy.md),
 [`docs/security.md`](docs/security.md), and
 [`docs/services.md`](docs/services.md).

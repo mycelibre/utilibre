@@ -1,16 +1,18 @@
 # Edge routing
 
-Cloudflare proxies the portal and wildcard HTTPS hosts. The read-only
-DNS-configuration check at 19:11 UTC on 12 October 2026 also confirms HTTP proxying
-for `search` (A and AAAA), `binternet`, `newsletters` and `aliases` (A records).
-The 9 October DNS-only observations for those web names are historical and no
-longer describe their public HTTPS path. Cloudflare handles their ordinary
-HTTPS content before the separate Caddy edge; it is not only their DNS provider.
-Native TURN and Mumble retain DNS-only A records. A separate Caddy VM terminates
-the next operator-controlled web TLS connection and forwards only approved hostnames to exact
-private application-VM listeners. The application VM must never be a public DNS
-destination. See [the provider review](privacy.md#provider-policy-and-endpoint-review-9-october-2026)
-for the separate unresolved HTTP/log-retention settings.
+## Public paths reviewed on 16 December 2026
+
+Cloudflare proxies the portal and many web tools. Search and LibreSpeed use
+DNS-only routing to the operator's HTTPS edge. The public status site has its
+own Nginx endpoint on the external monitor VM. See the
+[monitor setup](../deployment/community/external-kuma/README.md) and
+[listing review](records/standards-2026-12-16.md). The 12 October
+observation of proxied search records is historical.
+
+Native TURN and Mumble use direct transport. The separate Caddy VM forwards
+approved web hosts to specific private listeners. Never point public web DNS
+at the application VM. Review [provider and log retention limits](privacy.md)
+separately. The following table covers the original projects only.
 
 ## Route inventory
 
@@ -20,7 +22,7 @@ for the separate unresolved HTTP/log-retention settings.
 | Search | `APP_VM_PRIVATE_IP:SEARXNG_PORT` | GET/HEAD pages and POST search | Keep diagnostics, metrics, and unsupported output formats private |
 | Reddit | `APP_VM_PRIVATE_IP:REDLIB_PORT` | GET, HEAD | Target is Anubis; direct Redlib has no host port |
 | FreshRSS | `APP_VM_PRIVATE_IP:FRESHRSS_PORT` | Application-required methods | Account and API endpoints belong to FreshRSS; registration remains closed |
-| PrivateBin | `APP_VM_PRIVATE_IP:PRIVATEBIN_PORT` | Application-required methods | Bound request bodies; file uploads are disabled in application configuration |
+| PrivateBin | `APP_VM_PRIVATE_IP:PRIVATEBIN_PORT` | Application-required methods | Bound request bodies and allow for encrypted attachment overhead |
 
 RSSHub, PostgreSQL, both Valkey instances, Anubis metrics, and direct Redlib
 have no public route. Removed application hostnames should return no service
@@ -112,7 +114,8 @@ to cover protocol overhead. Preserve URL fragments in the browser: fragments
 are never sent in HTTP requests and must not be transformed into query
 parameters.
 
-File uploads and discussions remain disabled. Avoid logging paste paths or
+The public paste limit is 25 MB including attachments, with expiry up to
+one week. Discussions remain disabled. Avoid logging paste paths or
 deletion links. A ciphertext store is still sensitive operational data.
 
 ## Internal RSSHub

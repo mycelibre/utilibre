@@ -25,6 +25,28 @@ Preserve upstream credits and grants. Document the source of vendored assets
 and patches so reviewers can verify their terms. The [REUSE check](scripts/check-reuse.py)
 reports the full inventory and can compare a change against a clean base tree.
 
+## Review and coding standards
+
+Follow the [code of conduct](CODE_OF_CONDUCT.md) and [decision process](GOVERNANCE.md).
+For TypeScript and JavaScript use the [project ESLint rules](portal/eslint.config.js)
+and [strict TypeScript settings](portal/tsconfig.json). Use type-only imports
+for types, avoid explicit `any`, respect the existing two-space indentation
+and run lint and type checking before review. Use PEP 8 for new Python
+code and the declared shell dialect for scripts. Preserve upstream style
+and attribution when changing a vendored file.
+
+Review the diff, the reason for the change and its scope. Check user-visible
+behavior in both languages, keyboard and small-screen use, data destinations,
+resource limits, error handling and rollback. Verify dependency and license
+changes against the source. Require passing applicable automated tests,
+resolve warnings and record any checks that still need operator access.
+For a significant feature, include the automated tests in the same proposal.
+Record the reviewer and any outstanding objections before release.
+
+Small contributions include adding a regression case for a bilingual label,
+checking a guide against its synthetic sample, or tracing a missing REUSE
+notice back to the exact upstream file. Use fictional data and local tests.
+
 ## Non-negotiable service rule
 
 Every visitor-facing capability must be provided by a complete,

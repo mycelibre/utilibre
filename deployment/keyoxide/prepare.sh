@@ -12,7 +12,7 @@ case "$out" in /*) ;; *) exit 2 ;; esac
 test "$(node --version)" = v24.22.3
 test "$(npm --version)" = 12.2.3
 echo "51e73826f242da485d831fd99ed94207038dd81b7c916071175ff6ba75d8aad5  $archive" | sha256sum -c -
-echo "2688778756aa25242b2dd04ae9cbb03a8be4095046f04ae278ccd1645cfb2fc8  $here/limited-providers.patch" | sha256sum -c -
+echo "06902e13205714f8fea38f9b650bcabd10e510464f08d7c836d02a578b219bd4  $here/limited-providers.patch" | sha256sum -c -
 mkdir "$out"
 cd "$out"
 mkdir app source
@@ -27,7 +27,11 @@ timeout 90 npm ci --offline --ignore-scripts --no-progress
 timeout 120 npm run build
 cd ..
 mkdir source/integration
-cp "$here/"*.patch "$here/"*.sh "$here/"*.md "$here/"*.yaml "$here/"*.py "$here/"*.snippet "$here/"nginx.conf "$here/"Dockerfile source/integration/
+# Include the reviewed recipe and tests only, never local notes or overrides.
+for file in limited-providers.patch prepare.sh README.md compose.yaml test.py browser.cjs Caddyfile.snippet nginx.conf Dockerfile; do
+    test -f "$here/$file" && test ! -L "$here/$file" || exit 2
+    cp "$here/$file" source/integration/
+done
 cp "$archive" source/upstream.tar.gz
 # Ship source, exact dependencies (including build tools), licenses and integration.
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf source.tar source app

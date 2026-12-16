@@ -37,6 +37,8 @@ respective open-source communities.
 - [Deployment](docs/deployment.md) and [architecture](docs/architecture.md)
 - [Expanded ports and operations](docs/expanded-operations.md), [delivery checklist](deployment/community/delivery-checklist.json), and [instance submissions](docs/public-instance-submissions.md)
 - [Project purpose](PRODUCT.md), [software policy](FOSS_POLICY.md), and [contributing](CONTRIBUTING.md)
+- [Governance and continuity](GOVERNANCE.md), [community conduct](CODE_OF_CONDUCT.md) and [roadmap](ROADMAP.md)
+- [Portal security requirements and evidence](docs/portal-assurance.md) and [standards review](docs/records/standards-2026-12-16.md)
 - [All technical documentation](docs/)
 
 Developed with extensive assistance from OpenAI Codex. See

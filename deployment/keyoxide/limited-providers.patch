@@ -137,6 +137,17 @@ index 8137aa0..cf59c0f 100644
 -
          try {
              if (claim.status >= 200) {
+diff --git a/static-src/kx-key.js b/static-src/kx-key.js
+index 442fbcc..976f7a3 100644
+--- a/static-src/kx-key.js
++++ b/static-src/kx-key.js
+@@ -79,5 +79,5 @@ export class Key extends HTMLElement {
+             const button_fingerprintQR = subsection_qr_text.appendChild(document.createElement('button'));
+             button_fingerprintQR.innerText = `Show OpenPGP fingerprint QR`;
+-            button_fingerprintQR.setAttribute('onClick', `window.showQR('${data.fingerprint}', 'fingerprint')`);
++            button_fingerprintQR.addEventListener('click', () => window.showQR(data.fingerprint, 'fingerprint'));
+             button_fingerprintQR.setAttribute('aria-label', `Show QR code for cryptographic fingerprint`);
+         }
 diff --git a/static-src/ui.js b/static-src/ui.js
 index dda2fee..dd0d3e5 100644
 --- a/static-src/ui.js
@@ -216,18 +227,38 @@ index 3ff6dd2..31aa657 100644
          a.text(href='https://docs.keyoxide.org') Docs
          a.text(href='https://blog.keyoxide.org') Blog
 diff --git a/views/profile.pug b/views/profile.pug
-index d894673..76d9a6d 100644
+index d894673..30de350 100644
 --- a/views/profile.pug
 +++ b/views/profile.pug
-@@ -22,5 +22,5 @@ mixin generatePersona(persona, isPrimary)
-             summary
+@@ -17,3 +17,7 @@ mixin generatePersona(persona, isPrimary)
+         |  #{persona.description}
+-    each claim in persona.claims
++    - const supported = persona.claims.filter(c => /^https:\/\/gist\.github\.com\/[A-Za-z0-9-]{1,39}\/[a-fA-F0-9]{32}$/.test(c.uri))
++    if supported.length !== persona.claims.length
++      p Some claims are outside the scope of this instance and were skipped.
++      p(lang='es') Esta instancia no admite algunas pruebas. Las omitimos sin verificarlas.
++    each claim in supported
+       if claim.matches.length > 0
+@@ -23,3 +27,3 @@ mixin generatePersona(persona, isPrimary)
                .info
 -                img(src=`https://design.keyoxide.org/brands/service-providers/_/icon.svg` onerror="this.src='https://design.keyoxide.org/brands/service-providers/_/icon.svg'")
 +                img(src='/favicon.svg' alt='')
                  p
-                   span.title= claim.display.profileName
-@@ -141,9 +141,4 @@ block content
-             unless index == data.primaryPersonaIndex
+@@ -41,3 +45,3 @@ mixin generatePersona(persona, isPrimary)
+               .subsection
+-                img(src='/static/img/link.png')
++                img(src='/static/img/link.svg' alt='')
+                 div
+@@ -47,8 +51,2 @@ mixin generatePersona(persona, isPrimary)
+ block content
+-  if (data && 'publicKey' in data)
+-    script.
+-      kx = {
+-        publicKey: !{JSON.stringify(data.publicKey)}
+-      }
+-
+   if (data && 'errors' in data && data.errors.length > 0)
+@@ -142,7 +140,2 @@ block content
                +generatePersona(persona, false)
 -          h2 Profile
 -          if data.verifiers.length > 0
@@ -235,7 +266,11 @@ index d894673..76d9a6d 100644
 -          button.themed(onClick=`showQR('${data.identifier}', 'profile_identifier')` aria-label='Show profile ID QR') Profile ID QR
 -
      section
-       h2 Profile information
+@@ -163,3 +156,3 @@ block content
+               .subsection
+-                img(src='/static/img/link.png')
++                img(src='/static/img/link.svg' alt='')
+                 div
 diff --git a/views/templates/base.pug b/views/templates/base.pug
 index 19e16a5..b86a040 100644
 --- a/views/templates/base.pug

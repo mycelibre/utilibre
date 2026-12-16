@@ -32,5 +32,20 @@ We aim to acknowledge reports within a few days. This is a volunteer
 project and response times vary. Please allow time to investigate and
 coordinate disclosure.
 
+## Coordinating a response
+
+The maintainer records receipt and initial reply dates privately, acknowledges
+the reporter and identifies the affected release and component. Reproduce
+the reported behavior with synthetic data in isolation. Coordinate upstream
+fixes privately when a dependency is involved. Keep the reporter updated on
+the correction, temporary workarounds and the proposed disclosure date.
+
+Verify the fix and regression tests before release. Confirm which deployed
+versions received it. Publish affected and fixed versions, impact, available
+mitigations and assigned identifiers in the release notes or advisory when
+safe to disclose. Offer credit to each reporter and ask how they wish to be
+named. Respect requests for anonymity and never publish private contact
+details. Retain the dates and disclosure decision for later review.
+
 To report harmful content or misuse, use the [abuse contact](https://utilibre.org/en/abuse).
 The machine-readable security contacts are in [security.txt](https://utilibre.org/.well-known/security.txt).

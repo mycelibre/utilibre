@@ -73,11 +73,9 @@ for a website is a separate lookup.
 
 The [contribution rules](https://github.com/awesome-selfhosted/awesome-selfhosted-data/blob/master/CONTRIBUTING.md)
 require a first release **more than four months old**. The first commit on
-2 September does not start this period. Neither the [public tags](https://github.com/mycelibre/utilibre/tags)
-nor the [releases](https://github.com/mycelibre/utilibre/releases) contained an
-entry at the initial check. If the first release is published on 16 December
-2026, revisit on 17 April 2027 or later. Recalculate from the publication date
-if it changes.
+2 September does not start this period. The first [release v1.0.0](https://github.com/mycelibre/utilibre/releases/tag/v1.0.0)
+was published on 16 December 2026 at 14:28 UTC. Revisit eligibility on
+17 April 2027 or later. A release date alone cannot establish eligibility.
 
 A human must independently assess the installable project, confirm current
 maintenance and installation instructions, check for duplicates and write and
@@ -97,32 +95,40 @@ or certifications to Utilibre.
 | Area | Evidence to bring to the application | Still to verify |
 | --- | --- | --- |
 | Purpose and development | [Contribution workflow](../../CONTRIBUTING.md), [architecture](../architecture.md), [deployment](../deployment.md), [license scope](../licenses.md) | Confirm working installation on a clean environment and that a newcomer can submit and search reports. |
-| Release history | [Git history](https://github.com/mycelibre/utilibre/commits/main/) | Supply the exact published tag and human-readable release notes covering upgrade impact and any applicable runtime vulnerability identifiers. |
+| Release history | [v1.0.0 and release notes](https://github.com/mycelibre/utilibre/releases/tag/v1.0.0) at `814387c` | Unsigned. Include upgrade impact and applicable vulnerability identifiers in subsequent releases. |
 | Reporting | [Security policy](../../SECURITY.md), [security.txt](../../portal/public/.well-known/security.txt), [public issues](https://github.com/mycelibre/utilibre/issues) | The operator needs to verify response history, including initial responses within 14 days for security reports over six months. Keep correspondence private. |
 | Build and tests | [Portal workflow](../../.github/workflows/portal-checks.yml), [repository workflow](../../.github/workflows/repo-checks.yml), [test instructions](../testing.md) | Attach the actual candidate check results and examples of recent features with regression tests. The workflows define checks. Their existence alone cannot establish that a release passed. |
 | Analysis and security | [Maintenance process](../maintenance-replay.md), [TypeScript settings](../../portal/tsconfig.json), [ESLint configuration](../../portal/eslint.config.js) | Review tool coverage, unresolved warnings and fixes for the release. Developer knowledge, cryptographic practices and other attestations need owner evidence. |
 
 ### OpenSSF assessment on 16 December
 
-Aim for [Passing](https://www.bestpractices.dev/en/criteria/0) first. The portal
-and repository checks passed on the last runtime change, `f53c2f0`
-([portal](https://github.com/mycelibre/utilibre/actions/runs/49816327173),
-[repository](https://github.com/mycelibre/utilibre/actions/runs/49816327343)).
-The two new integrations have browser tests and the contribution guide
-describes pull requests and test expectations. Check private report history,
-maintainer knowledge and the remaining project-specific requirements before
-attesting. The public tracker alone cannot establish response times for private
-reports.
+The [Passing](https://www.bestpractices.dev/en/criteria/0) application
+is open work. The portal and repository checks passed on deployed commit
+`4ad0d27` ([portal](https://github.com/mycelibre/utilibre/actions/runs/49827290951),
+[repository](https://github.com/mycelibre/utilibre/actions/runs/49827291176)).
+The [testing follow-up](https://github.com/mycelibre/utilibre/actions/runs/49830979905)
+at `5b84124` adds a 95% minimum for aggregate portal statements and branches.
+The [contribution guide](../../CONTRIBUTING.md) requires tests for major changes.
+Examples include [timestamp proofs](../../portal/tests/unit/ots-integration.test.js)
+and [navigation recovery](../../portal/tests/unit/navigation-recovery.test.ts).
+
+The operator still needs to check the reporting history, including initial
+response times for private reports in the last six months, outstanding
+confirmed issues and applicable release checks. Record the responsible
+developer's secure design knowledge and assess cryptographic practices
+against the criteria. Public checks cannot establish personal qualifications
+or responses to private mail. Review the [reporting procedure](../../SECURITY.md)
+and any required attribution to reporters before submitting.
 
 - [Silver](https://www.bestpractices.dev/en/criteria/1) requires Passing.
-  Missing evidence includes a published governance model, code of conduct,
-  one-year roadmap, a documented assurance case and a way to restore issue
-  management, change acceptance and releases within one week of losing any
-  one maintainer. A solo project can plan for continuity. A backup of the VM
-  alone does not grant another person authority to run the project. Verify
-  repeatable builds, release signing where applicable, at least 80% statement
-  coverage where measurable and regression tests for at least half the bugs
-  fixed in the preceding six months.
+  The [governance record](../../GOVERNANCE.md), [code of conduct](../../CODE_OF_CONDUCT.md),
+  [roadmap](../../ROADMAP.md) and [portal assurance case](../portal-assurance.md)
+  now describe roles, expectations and limits. Continuity within one week
+  remains untested. Other open evidence includes release signing where
+  applicable, repeatable builds for the full scope, coverage beyond the
+  browser code and regression tests for at least half the bugs fixed in the
+  preceding six months. Review the project scope and remaining criteria
+  with the operator before any attestation.
 - [Gold](https://www.bestpractices.dev/en/criteria/2) requires Silver, at least
   two independent significant contributors, a bus factor of two or more and
   independent human review of at least half of proposed changes before release.
@@ -135,13 +141,49 @@ reports.
 The FSFE licensing check and OpenSSF Baseline controls have separate criteria.
 No project badge, owner attestation or external membership is claimed.
 
+### What the portal measurements establish
+
+Node 24.22.3, the committed npm lock and Vitest 4.1.11 with V8 coverage
+produced these results in a network-isolated working copy. See the
+[measurement procedure](../testing.md#portal-statement-coverage).
+
+| Measurement | Covered | Total | Percentage |
+| --- | ---: | ---: | ---: |
+| Statements | 3,135 | 3,203 | 97.87% |
+| Branches | 2,250 | 2,345 | 95.94% |
+| Functions | 399 | 405 | 98.51% |
+| Lines | 2,292 | 2,297 | 99.78% |
+
+All 179 unit tests passed. A separate intentionally partial run of one
+suite failed both thresholds as expected. The browser suite for `4ad0d27`
+passed 112 checks across desktop and phone emulation. The 227 files under
+`dist`, `server-built` and `server` matched by path and SHA-256 across
+the same-environment rebuild and the staged image. The test-only follow-up
+also produced the same file set. This comparison excludes image metadata,
+other applications and builds on other hosts.
+
+### Public verification services
+
+The [timestamp client](opentimestamps-2026-12-16.md) and
+[image inspector](c2pa-2026-12-16.md) are live in both languages.
+The OpenTimestamps branch is ready for operator review as a
+[Members proposal](https://github.com/opentimestamps/opentimestamps.org/compare/master...mycelibre:add-utilibre-member?expand=1).
+Utilibre operates a client and uses external calendars. It does not qualify
+as a calendar operator on this basis. CAI membership requires a separate
+decision by an authorized representative. Neither listing is confirmed.
+
+[Keyoxide](keyoxide-2026-12-16.md) and
+[BentoPDF signature checks](../../deployment/toolbox/signature-review/README.md)
+have isolated candidate evidence. Neither change was enabled publicly.
+The original production safeguards remain in effect.
+
 ### REUSE work and remaining rights review
 
 The [developer guide](https://reuse.software/dev/) and [REUSE 3.3](https://reuse.software/spec-3.3/)
 inform our file-level review. [REUSE.toml](../../REUSE.toml) scopes original
 work under the [existing grant](../licenses.md) and records reviewed
 third-party inputs separately. The [license directory](../../LICENSES/) now
-covers the ten identifiers detected in the candidate. Keep the upstream
+covers all 19 identifiers detected in this review. Keep the upstream
 notices alongside distributed files.
 
 FSFE REUSE 6.3.0 ran without network access on clean trees. Counts are for
@@ -151,10 +193,12 @@ last column.
 | Tree | Files checked | Copyright present | License present | Unresolved files |
 | --- | ---: | ---: | ---: | ---: |
 | `f53c2f0` | 4,895 | 3,420 | 3,369 | 1,527 |
-| v1.0.0 candidate | 4,898 | 4,425 | 4,389 | 510 |
+| v1.0.0 | 4,898 | 4,425 | 4,389 | 510 |
+| 16 December review after `5b84124` | 4,916 | 4,768 | 4,735 | 182 |
 
-**Full compliance remains open.** Of the 510 files, 207 are patches and 86
-are Go module and checksum files. Others include mixed bundles, lockfiles,
+**Full compliance remains open.** This review resolved 328 files, leaving
+4,734 of 4,916 with both fields (96.30%). The 182 remaining files include
+56 patches and 26 Go module and checksum files. Others include mixed bundles, lockfiles,
 notices and identity assets. Verify the precise revision and upstream terms
 before extending any declaration. Brand rights remain reserved. Where bytes
 differ from the original, record both the original and the local contribution.
