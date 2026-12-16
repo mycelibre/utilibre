@@ -1,0 +1,113 @@
+version = 1
+
+# These are Utilibre's original works as described in README.md and
+# docs/licenses.md. Keep the default "closest" precedence so that file
+# notices take priority. No default grant for vendor trees, patches,
+# media, bundled third-party notices, fonts, identity or example assets.
+[[annotations]]
+path = [
+  ".editorconfig", ".env.example", ".gitignore", ".github/workflows/*.yml",
+  "README.md", "CONTRIBUTING.md", "FOSS_POLICY.md", "SECURITY.md",
+  "SECURITY-REMEDIATION.md", "TRANSPARENCY.md", "DESIGN.md", "PRODUCT.md",
+  "docs/*.md", "docs/records/*.md",
+  "package.json", "compose.yaml", "scripts/*.mjs", "scripts/*.py", "scripts/*.sh",
+  "scripts/environment-tests.json", "scripts/tests/*.mjs", "scripts/tests/*.py",
+  "scripts/tests/fixtures/caddy-privacy.Caddyfile",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Portal code and published operator metadata. The upstream clients have
+# their own terms, as do the files in portal/public/brand and public/vendor.
+[[annotations]]
+path = [
+  "portal/.dockerignore", "portal/Dockerfile", "portal/eslint.config.js",
+  "portal/index.html", "portal/package.json", "portal/playwright.config.ts",
+  "portal/tsconfig.json", "portal/vite.config.ts", "portal/vite.ssr.config.ts",
+  "portal/scripts/*.mjs", "portal/scripts/*.ts", "portal/server/*.mjs",
+  "portal/src/**/*.ts", "portal/src/**/*.css", "portal/src/pages/guide-index.generated.json",
+  "portal/tests/**/*.ts", "portal/tests/**/*.js",
+  "portal/public/librehost.json", "portal/public/robots.txt", "portal/public/.well-known/security.txt",
+  "portal/ots-assets/inputs.json", "portal/ots-assets/integration.js",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Utilibre maintenance coordinators, deployment adapters, local policy,
+# tests and service definitions. This does not cover the code they install.
+[[annotations]]
+path = [
+  "deployment/maintenance/**/*.mjs", "deployment/maintenance/**/*.py",
+  "deployment/maintenance/**/*.sh", "deployment/maintenance/*.md",
+  "deployment/maintenance/approved-repairs.v1.json",
+  "deployment/maintenance/assessment-policy.v1.json",
+  "deployment/maintenance/offline-checks.v1.json",
+  "deployment/maintenance/operational-providers.json",
+  "deployment/maintenance/protected-host-packages.json",
+  "deployment/maintenance/source-replay.v1.json",
+  "deployment/maintenance/source-replay-extra.v1.json",
+  "deployment/maintenance/**/spec.json", "deployment/maintenance/**/specs.json",
+  "deployment/maintenance/**/*-specs.json", "deployment/maintenance/**/images.json",
+  "deployment/maintenance/**/inputs.json", "deployment/maintenance/**/*-inputs.json",
+  "deployment/maintenance/**/released-*.json", "deployment/maintenance/**/status.json",
+  "deployment/maintenance/**/*-status.json",
+  "deployment/**/utilibre-*.service", "deployment/**/utilibre-*.timer",
+  "deployment/**/nginx*.conf", "deployment/**/Caddyfile", "deployment/**/compose.*.yaml",
+  "deployment/**/check*.mjs", "deployment/**/check*.py", "deployment/**/check*.sh",
+  "deployment/**/check*.cjs", "deployment/**/cleanup*.py", "deployment/**/cleanup*.mjs",
+  "deployment/**/bootstrap*.mjs", "deployment/**/init-*.mjs", "deployment/**/*.test.mjs",
+  "deployment/**/backup.mjs", "deployment/**/*-qa.py", "deployment/**/release-*.mjs",
+  "deployment/**/publish*.mjs", "deployment/**/publish*.py", "deployment/**/publish*.sh",
+  "deployment/**/backup.py", "deployment/**/*-backup.py", "deployment/**/*-backup.mjs",
+  "deployment/**/configure-*.mjs", "deployment/**/configure-*.py",
+  "deployment/**/firewall.sh", "deployment/**/*-firewall.sh",
+  "deployment/**/prepare*.mjs", "deployment/**/prepare*.py", "deployment/**/prepare*.sh",
+  "deployment/**/build*.mjs", "deployment/**/build*.py", "deployment/**/build*.sh",
+  "deployment/**/rebuild.sh", "deployment/**/compose.yaml",
+  "deployment/community/external-kuma/*.py", "deployment/community/external-kuma/*.mjs",
+  "deployment/community/external-kuma/targets.json", "deployment/community/external-kuma/certbot-nginx-deploy-hook.sh",
+  "deployment/community/proxmox-mumble-forward.sh", "deployment/community/monitor-alerts.mjs",
+  "deployment/community/delivery-checklist.json", "deployment/source-patches.json",
+  "deployment/opentimestamps/inputs.json", "deployment/livecodes/inputs.json",
+  "config/*/README.md", "config/redlib/SOURCE-BUILD.md", "config/redlib/*.mjs",
+  "config/redlib/recipe.json", "config/redlib/reviewed-os-overlays.json", "config/redlib/update-policy.json",
+  "config/searxng/sitecustomize.py", "config/searxng/settings.yml",
+  "config/searxng/limiter.toml.template", "config/anubis/rollback.compose.yaml",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Deployment notes authored for these integrations. Excludes copies of
+# upstream READMEs (e.g. chhoto-source), third-party notices and licenses.
+[[annotations]]
+path = [
+  "deployment/*/README.md", "deployment/addy/rspamd/README.md",
+  "deployment/community/**/README.md", "deployment/community/MUMBLE-FORWARD.md",
+  "deployment/creative-batch/graphite/README.md", "deployment/evaluation/*/README.md",
+  "deployment/grist/unzipper/README.md", "deployment/grist/js-dependencies/BUILD.md",
+  "deployment/calendar/gathio/data-notes.md", "deployment/mail-routing/proxmox-transports.md",
+  "deployment/maintenance/*-final/**/README.md", "deployment/maintenance/*-followup/README.md",
+  "deployment/maintenance/*-assessment/README.md", "deployment/maintenance/security-*/README.md",
+  "deployment/maintenance/*-2026*/README.md", "deployment/maintenance/releases-*/README.md",
+  "deployment/maintenance/closure-review/README.md", "deployment/maintenance/host-tools/**/README.md",
+  "deployment/maintenance/go-source-updates/README.md", "deployment/maintenance/gosu-security/README.md",
+  "deployment/maintenance/npm-leaves/README.md", "deployment/maintenance/vendor-fixed-review/README.md",
+  "deployment/maintenance/rust-auditable/README.md", "deployment/maintenance/sandbox-inventory/README.md",
+  "deployment/pack/*/README.md", "deployment/simplelogin/security/README.md",
+  "deployment/structables/privacy.md", "deployment/texlyre/SOURCE-BUILD.md",
+  "deployment/toolbox/*/README.md", "deployment/utilibre/docs/*.md",
+  "deployment/utilibre/SOURCE_MANIFEST.md", "deployment/utilibre/edge/DNS-RECORDS.md",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Preserve the Apache grant declared by the standalone SDK test itself.
+[[annotations]]
+path = "deployment/maintenance/go-closure/mcp_contract_test.go"
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "deployment/pack/liberaforms-logging.py"
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

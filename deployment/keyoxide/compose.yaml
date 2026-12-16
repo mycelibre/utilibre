@@ -1,0 +1,36 @@
+name: utilibre-keyoxide-evaluation
+x-limits: &limits
+  profiles: [private-evaluation]
+  restart: "no"
+  read_only: true
+  pids_limit: 40
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging: {driver: none}
+  pull_policy: never
+  ulimits:
+    core: {soft: 0, hard: 0}
+services:
+  app:
+    <<: *limits
+    image: utilibre-keyoxide:5.1.0-eval
+    networks: [private]
+    environment:
+      DOMAIN: "127.0.0.1:13264"
+      SCHEME: http
+      PROXY_HOSTNAME: "127.0.0.1:13264"
+      PROXY_SCHEME: http
+    mem_limit: 256m
+    cpus: 0.60
+  gateway:
+    <<: *limits
+    depends_on: [app]
+    image: utilibre-keyoxide-gateway:5.1.0-eval
+    networks: [private, outbound]
+    ports: ['127.0.0.1:13264:8080']
+    mem_limit: 64m
+    cpus: 0.25
+    tmpfs: ["/run/nginx:rw,noexec,nosuid,nodev,uid=101,gid=101,mode=0700,size=8m"]
+networks:
+  private: {internal: true}
+  outbound: {}

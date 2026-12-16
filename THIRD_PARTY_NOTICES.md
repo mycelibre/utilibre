@@ -587,3 +587,29 @@ Source: https://git.private.coffee/PrivateCoffee/structables
 Pinned revision: 4f10ce078543685db88d8ed57606aaa14fae84d9.
 Utilibre integration: deployment/structables; includes MIT-licensed nh3 HTML sanitization.
 Review and availability: docs/records/structables-2026-10-27.md.
+
+## OpenTimestamps browser client
+
+The portal packages the stamp and verify section of [opentimestamps.org](https://github.com/opentimestamps/opentimestamps.org/tree/aca83f5954b1846f27373cb0db62665433acf1b0)
+(ISC per package.json), adapted for bilingual use, local verification and explicit calendar access.
+The original client files and adaptation are in portal/ots-assets and portal/scripts/build-ots.mjs.
+The separate [javascript-opentimestamps 0.4.9](https://github.com/opentimestamps/javascript-opentimestamps/tree/v0.4.9)
+bundle is replaceable and licensed under LGPL-3.0-or-later. See /ots/ots-license.txt.
+The hello-world practice files come from [opentimestamps-client](https://github.com/opentimestamps/opentimestamps-client/tree/f3a9e92e4dcb89ed93396d71ec808b3290a438c4/examples).
+CryptoJS 3.1.9 and jQuery 3.7.1 retain their MIT notices at /ots/crypto-js-license.txt
+and /ots/jquery-license.txt. Font licenses are listed above.
+
+## Verify for Content Credentials
+
+[Verify](https://github.com/contentauth/verify-site/tree/a09c33de417c4ed8f6ab4c621f0f802168dc910f)
+is distributed under [Apache-2.0](https://github.com/contentauth/verify-site/blob/a09c33de417c4ed8f6ab4c621f0f802168dc910f/LICENSE-APACHE).
+Copyright 2021–2024 Adobe and 2025–2026 The C2PA Contributors.
+Utilibre adapted the local file workflow, locale handling, asset URLs,
+trust lists and worker network restrictions. See deployment/c2pa/local.patch.
+The browser uses @contentauth/c2pa-web 0.11.0 (MIT), including its worker and
+WebAssembly module with [c2pa-rs](https://github.com/contentauth/c2pa-rs)
+0.85.2 (Apache-2.0 OR MIT). The public trust lists come from
+[c2pa-org/conformance-public](https://github.com/c2pa-org/conformance-public/tree/6a62ad7e16296be02d5700aa63a2dc155e973b4e/trust-list).
+The portal includes the application and bundled dependency notices at
+/credentials/LICENSES.txt. This independently hosted adaptation implies
+no endorsement, membership or conformance certification.

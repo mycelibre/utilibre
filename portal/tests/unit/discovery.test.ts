@@ -120,7 +120,7 @@ describe('catalog discovery metadata', () => {
       'zip-manager', 'rawgraphs', 'audiomass', 'minipaint',
       'omni-background', 'omni-image-editor', 'omni-compress-image', 'omni-trim-audio', 'omni-csv-json', 'omni-deduplicate',
       'bentopdf', 'vert', 'omnitools', 'hatsh', 'drawio', 'miniqr', 'qr-offline', 'ittools',
-      'searxng', 'freshrss', 'redlib', 'privatebin', 'private-router',
+      'searxng', 'freshrss', 'redlib', 'privatebin', 'private-router', 'opentimestamps', 'c2pa',
     ]);
     expect(catalog.every((entry) => discoveryGroups.includes(entryGroup(entry)))).toBe(true);
     expect(discoveryGroups).toHaveLength(5);
@@ -218,8 +218,8 @@ describe('config-gated catalog discovery', () => {
     const listedServices = ['whisper-web', 'jupyterlite', 'reactive-resume', 'penpot', 'actual', 'rallly', 'breezewiki', 'wakapi', 'priviblur', 'mezzo', 'fmd'];
     const pending = config({ listedServices });
     expect(featuredEntries(pending)).toEqual([]);
-    expect(allEntries(pending, 'en').map((entry) => entry.id).sort()).toEqual([...listedServices].sort());
-    for (const entry of allEntries(pending, 'en')) expect(entryLaunch(entry, 'es', pending)).toBeNull();
+    expect(allEntries(pending, 'en').map((entry) => entry.id).sort()).toEqual([...listedServices, 'opentimestamps', 'c2pa'].sort());
+    for (const id of listedServices) expect(entryLaunch(catalogEntry(id)!, 'es', pending)).toBeNull();
     expect(searchEntries(pending, 'en', 'résumé').map((entry) => entry.id)).toContain('reactive-resume');
     expect(featuredEntries(config({ listedServices: ['cobalt', 'not-a-tool'] }))).toEqual([]);
   });
@@ -235,13 +235,40 @@ describe('config-gated catalog discovery', () => {
       expect(catalogEntry(id)!.accountAccess).toBe('invite-required');
     }
   });
-  it('exposes only retained, enabled, configured services', () => {
+  it('exposes configured services and the bundled verification clients', () => {
     const entries = launchableEntries(config({
       enabledServices: ['searxng', 'redlib', 'cobalt', 'rsshub'],
       publicSearchUrl: 'https://search.example.test/',
       publicRedditUrl: 'https://reddit.example.test/',
     }));
-    expect(entries.map((entry) => entry.id)).toEqual(['searxng', 'redlib', 'private-router']);
+    expect(entries.map((entry) => entry.id)).toEqual(['searxng', 'redlib', 'private-router', 'opentimestamps', 'c2pa']);
+  });
+
+  it('opens the embedded-only C2PA inspector in both languages', () => {
+    const entry = catalogEntry('c2pa')!;
+    expect(immediatelyUsable(entry, baseConfig)).toBe(true);
+    expect(entry.labels).toEqual(['local']);
+    expect(entry.filesUploaded).toBe(false);
+    expect(entry.upstreamServices).toEqual([]);
+    for (const language of ['en', 'es'] as const) {
+      expect(entryLaunch(entry, language, baseConfig)).toEqual({ href: `/credentials/?lang=${language}`, external: true });
+      const query = language === 'es' ? 'firma foto' : 'photo signature';
+      expect(discoverEntries(baseConfig, language, { query, view: 'public' })).toContain(entry);
+    }
+  });
+
+  it('opens the bilingual OpenTimestamps client without a configured backend', () => {
+    const entry = catalogEntry('opentimestamps')!;
+    expect(immediatelyUsable(entry, baseConfig)).toBe(true);
+    expect(entry.labels).toEqual(['local', 'external']);
+    expect(entry.filesUploaded).toBe(false);
+    for (const language of ['en', 'es'] as const) {
+      expect(entryLaunch(entry, language, baseConfig)).toEqual({ href: `/ots/${language}.html`, external: true });
+      for (const query of ['.ots', 'OpenTimestamps', language === 'es' ? 'sello de tiempo' : 'verify timestamp']) {
+        expect(discoverEntries(baseConfig, language, { query, view: 'public' })).toContain(entry);
+      }
+    }
+    expect(entryLaunch({ ...entry, operationalStatus: 'maintenance' }, 'en', baseConfig)).toBeNull();
   });
 
   it('returns retained hosted applications in explicit order and no unconfigured defaults', () => {

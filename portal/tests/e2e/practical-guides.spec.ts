@@ -25,7 +25,8 @@ test('all practical guides preserve language, real launch paths and downloadable
     publicRedditUrl: 'https://redlib.example/', publicLatexUrl: 'https://latex.example/', publicSpeedUrl: 'https://speed.example/', publicWallabagUrl: 'https://wallabag.example/',
     publicDrawUrl: 'https://draw.example/', publicWhiteboardUrl: 'https://whiteboard.example/', publicCollabUrl: 'https://collab.example/',
     publicPasteUrl: 'https://paste.example/', publicEncryptUrl: 'https://encrypt.example/', publicPollarisUrl: 'https://pollaris.example/', publicPollUrl: 'https://poll.example/',
-    enabledServices: [...creativeAdditions.map(entry => entry.serviceId || entry.id), 'wikimore', 'freetar', 'structables', 'texlyre', 'librespeed', 'wallabag', 'trip', 'donetick', 'beaverhabits', 'projects', 'kokoro-web', 'family-chess', 'knit', 'newton', 'rustpad', 'autoredact', 'gravity', 'one-file-core', 'tiddlywiki', 'moocup', 'newsletters', 'addy', 'unfurl', '13ft', 'razzia', 'chhoto', 'calino', 'radicale', 'chitchatter', 'gathio', 'link-cleaner', 'drawdb', 'bookbinder', 'moodist', 'chartdb', 'sketchforge', 'spliit', 'wishlist', 'kitchenowl', 'opengist', 'linkding', 'vikunja', 'bytestash', 'openresume', 'ittools', 'cyberchef', 'cryptpad', 'liberaforms', 'galene', 'super-productivity', 'freshrss', 'mapshaper', 'numbat', 'wbo', 'redlib', 'drawio', 'excalidraw', 'markmap', 'bentopdf', 'omnitools', 'minipaint', 'rawgraphs', 'image-scrubber', 'pairdrop', 'privatebin', 'hatsh', 'pollaris', 'rallly'], listedServices: [],
+    publicLivecodesUrl: 'https://html.example/',
+    enabledServices: [...creativeAdditions.map(entry => entry.serviceId || entry.id), 'livecodes', 'wikimore', 'freetar', 'structables', 'texlyre', 'librespeed', 'wallabag', 'trip', 'donetick', 'beaverhabits', 'projects', 'kokoro-web', 'family-chess', 'knit', 'newton', 'rustpad', 'autoredact', 'gravity', 'one-file-core', 'tiddlywiki', 'moocup', 'newsletters', 'addy', 'unfurl', '13ft', 'razzia', 'chhoto', 'calino', 'radicale', 'chitchatter', 'gathio', 'link-cleaner', 'drawdb', 'bookbinder', 'moodist', 'chartdb', 'sketchforge', 'spliit', 'wishlist', 'kitchenowl', 'opengist', 'linkding', 'vikunja', 'bytestash', 'openresume', 'ittools', 'cyberchef', 'cryptpad', 'liberaforms', 'galene', 'super-productivity', 'freshrss', 'mapshaper', 'numbat', 'wbo', 'redlib', 'drawio', 'excalidraw', 'markmap', 'bentopdf', 'omnitools', 'minipaint', 'rawgraphs', 'image-scrubber', 'pairdrop', 'privatebin', 'hatsh', 'pollaris', 'rallly'], listedServices: [],
   } }));
   for (const guide of practicalGuides) {
     await page.goto(practicalGuidePath(guide.id, 'en'));
@@ -34,7 +35,12 @@ test('all practical guides preserve language, real launch paths and downloadable
     await expect(page.locator('.guide-actions a')).toHaveCount(guide.tools.length - unavailable.length + (guide.portalLinks?.length || 0));
     await expect(page.locator('.guide-actions .notice')).toHaveCount(unavailable.length);
     if (guide.id === 'small-meeting') await expect(page.locator('.guide-actions a[target=_blank]')).toHaveAttribute('href', 'https://meet.example/group/community/');
-    for (const a of await page.locator('.guide-actions a[target=_blank]').all()) { await expect(a).toHaveAttribute('rel', 'noopener noreferrer'); expect(await a.getAttribute('href')).toMatch(/^(https:\/\/[^/]+\.example\/|\/en\/tools\/)/); }
+    for (const a of await page.locator('.guide-actions a[target=_blank]').all()) {
+      await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+      if (guide.id === 'opentimestamps') await expect(a).toHaveAttribute('href', '/ots/en.html');
+      else if (guide.id === 'c2pa') await expect(a).toHaveAttribute('href', '/credentials/?lang=en');
+      else expect(await a.getAttribute('href')).toMatch(/^(https:\/\/[^/]+\.example\/|\/en\/tools\/)/);
+    }
     await page.getByRole('navigation', { name: 'Choose language' }).getByRole('link', { name: 'ES', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(practicalGuidePath(guide.id, 'es') + '$'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
@@ -81,18 +87,23 @@ test('account and full catalog views remain explicit, searchable and bookmarkabl
   expect(request.searchParams.get('subject')).toContain('FMD');
   expect(request.searchParams.get('body')).toContain('Do I already have a Utilibre account?');
   await page.locator('[data-catalog-id="fmd"] .catalog-help summary').click();
-  await expect(page.locator('[data-catalog-id="fmd"]')).toContainText('Real Android and push delivery were not tested');
+  const privacy = page.locator('[data-catalog-id="fmd"] a[href$="#privacy-fmd"]');
+  await expect(privacy).toBeVisible();
+  const privacyUrl = await privacy.evaluate((link: HTMLAnchorElement) => link.href);
   await expect(page.locator('[data-catalog-id="fmd"] .catalog-help')).toContainText('separate from Utilibre login');
   await expect(page.locator('.catalog-views').getByRole('link', { name: 'Pilots & unavailable', exact: true })).toHaveCount(0);
   await page.locator('.catalog-views').getByRole('link', { name: 'All tasks', exact: true }).click();
   for (const id of ['fmd', 'galene']) await expect(page.locator(`[data-catalog-id="${id}"]`)).toBeVisible();
   await expect(page.locator('[data-catalog-id="breezewiki"]')).toBeVisible();
-  await page.reload(); await expect(page.locator('[data-catalog-id]')).toHaveCount(7);
+  await page.reload(); await expect(page.locator('[data-catalog-id]')).toHaveCount(9);
+  for (const id of ['opentimestamps', 'c2pa']) await expect(page.locator(`[data-catalog-id="${id}"]`)).toBeVisible();
   await expect(page.locator('[data-catalog-id="uptime-kuma"]')).toHaveCount(0);
   await page.getByLabel('Search tools').fill('nothingmatches'); await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.locator('.catalog-result-count')).toContainText('0');
   await expect(page.locator('.catalog-ledger-empty')).toBeVisible();
   expect(new URL(page.url()).searchParams.get('view')).toBe('all');
+  await page.goto(privacyUrl);
+  await expect(page.locator('#privacy-fmd')).toContainText('Real Android and push delivery were not tested');
 });
 
 test('Collab belongs to Use now and keeps its storage and privacy limits', async ({ page }) => {

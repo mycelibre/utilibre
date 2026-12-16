@@ -99,10 +99,16 @@ test('public discovery separates existing-account access from anonymous tools', 
   await page.goto('/en/?view=public');
   await expect(page.locator('.task-navigation a[aria-current="page"]')).toHaveCount(0);
   await expect(page.locator('.catalog-views a[aria-current="page"]')).toHaveText('Use now');
-  await expect(catalogRows(page)).toHaveCount(4);
+  const bundled = [['opentimestamps', '/ots/en.html'], ['c2pa', '/credentials/?lang=en']] as const;
+  await expect(catalogRows(page)).toHaveCount(4 + bundled.length);
+  for (const [id, href] of bundled) {
+    const row = page.locator(`[data-catalog-id="${id}"]`);
+    await expect(row.locator('.catalog-ledger-launch')).toHaveAttribute('href', href);
+    await expect(row.locator('a[href="https://github.com/mycelibre/utilibre"]')).toHaveCount(1);
+  }
   expect(await catalogRows(page).evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.catalogId))).not.toContain('freshrss');
   const launchLinks = page.locator('.catalog-ledger-launch');
-  await expect(launchLinks).toHaveCount(featuredIds.length);
+  await expect(launchLinks).toHaveCount(4 + bundled.length);
   for (const link of await launchLinks.all()) {
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');

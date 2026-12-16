@@ -1,0 +1,35 @@
+[Unit]
+Description=Utilibre transparency witness staging via a single approved bastion
+ConditionPathExists=/run/utilibre-witness-approved.env
+BindsTo=utilibre-witness-agent.service
+After=network-online.target utilibre-witness-agent.service
+Wants=utilibre-witness-refresh.timer
+
+[Service]
+User=utilibre-witness
+EnvironmentFile=/run/utilibre-witness-approved.env
+ExecStartPre=/usr/bin/python3 -IB /opt/utilibre-witness/state.py approve
+ExecStartPre=/usr/bin/test -S /run/utilibre-witness-agent/key.sock
+ExecStart=/opt/utilibre-witness/litewitness -name utilibre.org/witness -db /var/lib/utilibre-witness/state.db -ssh-agent /run/utilibre-witness-agent/key.sock -key ${WITNESS_KEY} -bastion-key ${BASTION_KEY} -no-listen -obscurity
+ReadWritePaths=/var/lib/utilibre-witness
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SocketBindDeny=any
+MemoryMax=192M
+KillSignal=SIGINT
+UMask=0077
+Restart=no
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+LockPersonality=yes
+TasksMax=32
+CPUQuota=50%
+LimitCORE=0
+StandardOutput=null
+StandardError=null

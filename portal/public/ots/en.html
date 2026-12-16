@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify a timestamp · OpenTimestamps · Utilibre</title>
+  <meta name="description" content="Check an OpenTimestamps proof in your browser or create a timestamp without uploading the file.">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/ots/site.css">
+  <link rel="alternate" hreflang="es" href="/ots/es.html">
+  <script defer src="/vendor/ots/jquery.min.js"></script>
+  <script defer src="/vendor/ots/crypto-js.js"></script>
+  <script defer src="/vendor/ots/opentimestamps.min.js"></script>
+  <script type="module" src="/vendor/ots/index.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/en/"><img src="/favicon.svg" width="32" height="32" alt="">Utilibre</a>
+    <a href="/en/guides/verify-timestamp">Guide and sample files</a>
+    <a href="/ots/es.html" lang="es" hreflang="es">Español</a>
+  </header>
+  <main>
+    <h1>OpenTimestamps</h1>
+    <p class="lead">Start with a <b>.ots</b> proof to check a file. To create a timestamp, choose the original file first.</p>
+    <section id="stamp-and-verify" aria-label="OpenTimestamps">
+      <button type="button" class="stamp-and-verify-drop-zone" id="document_holder" aria-label="Choose a proof or a file">
+        <span class="filename"></span>
+        <span class="filesize"></span>
+        <span class="hash"><strong>Choose a proof or a file</strong> or drop it here</span>
+      </button>
+      <input id="document_input" type="file" hidden>
+      <button type="button" class="stamp-and-verify-drop-zone" id="stamped_holder" aria-label="Choose the original file">
+        <span class="filename"></span>
+        <span class="filesize"></span>
+        <span class="hash"><strong>Choose the original file</strong></span>
+      </button>
+      <input id="stamped_input" type="file" hidden>
+      <p class="limits">Original up to 64 MiB · SHA-256 proof up to 32 KiB</p>
+      <details id="extras" hidden>
+        <summary>Optional batch manifest and Bitcoin header</summary>
+        <label>Batch manifest (utilibre-merkle-v1)<input id="manifest" type="file" accept=".json"></label>
+        <label>Trusted block header (80 bytes or 160 hex digits)<input id="header" type="file"></label>
+        <p>Use a header from your own node for the indicated height. This tool cannot check chain membership.</p>
+      </details>
+      <noscript>Enable JavaScript to process files locally.</noscript>
+      <p id="statuses" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="create" hidden>Create timestamp</button>
+        <button id="update" hidden>Update proof</button>
+        <a id="download" hidden>Download proof again</a>
+        <a href="/ots/en.html">Start over</a>
+      </div>
+    </section>
+    <aside>
+      <h2>What leaves your device?</h2>
+      <p>Verification stays in your browser. Creating or updating a proof contacts the public Alice and Bob calendars. They see your IP address, the time and a randomized commitment or lookup value. Your file and its name stay here.</p>
+      <p>A timestamp cannot identify the author, certify a source or establish the exact creation time.</p>
+    </aside>
+  </main>
+  <footer>
+    <a href="https://opentimestamps.org/" rel="noreferrer">OpenTimestamps</a>
+    <a href="https://github.com/mycelibre/utilibre/tree/main/portal/ots-assets" rel="noreferrer">Source code</a>
+    <a href="/legal/THIRD_PARTY_NOTICES.txt">Licenses</a>
+  </footer>
+</body>
+</html>

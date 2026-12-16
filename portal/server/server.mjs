@@ -92,7 +92,8 @@ const server = createServer(async (request, response) => {
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
       return response.end(request.method === 'HEAD' ? undefined : 'Not found');
     }
-    const redirect = canonicalRouteRedirect(requestUrl.pathname);
+    const redirect = ['/credentials', '/credentials/index.html'].includes(requestUrl.pathname)
+      ? '/credentials/' : canonicalRouteRedirect(requestUrl.pathname);
     if (redirect) {
       response.writeHead(308, { Location: `${redirect}${requestUrl.search}`, 'Cache-Control': 'no-store' });
       return response.end();
@@ -174,7 +175,7 @@ function setCrawlerHeaders(response, pathname) {
 function serveStatic(requestUrl, request, response) {
   const decoded = safeDecode(requestUrl.pathname);
   const headOnly = request.method === 'HEAD';
-  const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
+  const relative = decoded === '/credentials/' ? 'credentials/index.html' : decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const candidate = normalize(join(DIST, relative));
   const safeCandidate = candidate.startsWith(`${DIST}/`) || candidate === join(DIST, 'index.html');
   const requestedFile = safeCandidate && existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
@@ -212,6 +213,16 @@ function serveStatic(requestUrl, request, response) {
       ...(gzip ? { 'Content-Encoding': 'gzip' } : {}),
     });
     return response.end(headOnly ? undefined : body);
+  }
+  if (file === join(DIST, 'ots/en.html') || file === join(DIST, 'ots/es.html')) {
+    response.setHeader('Content-Security-Policy', response.getHeader('Content-Security-Policy')
+      .replace("connect-src 'self'", 'connect-src https://alice.btc.calendar.opentimestamps.org https://bob.btc.calendar.opentimestamps.org'));
+  }
+  if (file === join(DIST, 'credentials/index.html')) {
+    response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' data: blob:; media-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+  }
+  if (file === join(DIST, 'credentials/c2pa-worker.js')) {
+    response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'wasm-unsafe-eval'; connect-src 'none'");
   }
   const extension = extname(file);
   const immutable = file.includes(`${join(DIST, 'assets')}/`);

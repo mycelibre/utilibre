@@ -81,6 +81,17 @@ A public application must also have:
 A source-available repository, package, browser API, reusable library, or
 container image is not by itself a qualifying public application.
 
+## Public-interest infrastructure
+
+The operator may separately approve an independently maintained FOSS daemon
+that contributes a public protocol service, such as a transparency witness.
+Document the public benefit, exact upstream source and license, permissions,
+resource limits, network contacts, privacy audit, state recovery and tests
+before activation. The same zero-tracking and minimal-glue requirements apply.
+List active infrastructure with attribution and operating details in the
+public transparency record. Keep pilots out of the public inventory and
+exclude infrastructure daemons from the count of visitor tools.
+
 ## What Utilibre may write
 
 Original Utilibre code is limited to integration glue:

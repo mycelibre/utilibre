@@ -1,5 +1,5 @@
 import { creativeProviders } from './creative-providers.ts';
-export type FossProviderId = keyof typeof creativeProviders | 'livecodes' | 'wikimore' | 'freetar' | 'structables' | 'texlyre' | 'librespeed' | 'wallabag' | 'addy' | 'trip' | 'donetick' | 'beaverhabits' | 'projects' | 'kokoro-web' | 'family-chess' | 'newton' | 'knit' | 'gravity' | 'autoredact' | 'rustpad' | 'moocup' | 'one-file-core' | 'tiddlywiki' | 'newsletters' | 'unfurl' | '13ft' | 'razzia' | 'chhoto' | 'chitchatter' | 'gathio' | 'link-cleaner' | 'calino' | 'radicale' | 'spliit' | 'wishlist' | 'kitchenowl' | 'opengist' | 'linkding' | 'vikunja' | 'bytestash' | 'openresume' | 'moodist' | 'sketchforge' | 'chartdb' | 'drawdb' | 'bookbinder' | 'cryptpad' | 'liberaforms' | 'galene' | 'super-productivity' | 'mapshaper' | 'numbat' | 'wbo' | 'markmap' | 'excalidraw' | 'svgedit' | 'cyberchef' | 'image-scrubber' | 'zip-manager' | 'rawgraphs' | 'audiomass' | 'minipaint' | 'searxng' | 'redlib' | 'freshrss' | 'privatebin' | 'bentopdf' | 'vert' | 'hatsh' | 'omnitools' | 'ittools' | 'drawio' | 'miniqr' | 'rssbridge' | 'ntfy' | 'yopass' | 'pairdrop' | 'uptime-kuma' | 'jupyterlite' | 'whisper-web' | 'reactive-resume' | 'penpot' | 'actual' | 'rallly' | 'breezewiki' | 'wakapi' | 'priviblur' | 'mezzo' | 'fmd' | 'lrclib' | 'libremdb' | 'degoog' | 'fourget' | 'safetwitch' | 'anonymousoverflow' | 'gothub' | 'pollaris' | 'binternet' | 'translite' | 'biblioreads' | 'qr-offline' | 'kittygram' | 'rimgo' | 'mumble';
+export type FossProviderId = keyof typeof creativeProviders | 'c2pa' | 'opentimestamps' | 'livecodes' | 'wikimore' | 'freetar' | 'structables' | 'texlyre' | 'librespeed' | 'wallabag' | 'addy' | 'trip' | 'donetick' | 'beaverhabits' | 'projects' | 'kokoro-web' | 'family-chess' | 'newton' | 'knit' | 'gravity' | 'autoredact' | 'rustpad' | 'moocup' | 'one-file-core' | 'tiddlywiki' | 'newsletters' | 'unfurl' | '13ft' | 'razzia' | 'chhoto' | 'chitchatter' | 'gathio' | 'link-cleaner' | 'calino' | 'radicale' | 'spliit' | 'wishlist' | 'kitchenowl' | 'opengist' | 'linkding' | 'vikunja' | 'bytestash' | 'openresume' | 'moodist' | 'sketchforge' | 'chartdb' | 'drawdb' | 'bookbinder' | 'cryptpad' | 'liberaforms' | 'galene' | 'super-productivity' | 'mapshaper' | 'numbat' | 'wbo' | 'markmap' | 'excalidraw' | 'svgedit' | 'cyberchef' | 'image-scrubber' | 'zip-manager' | 'rawgraphs' | 'audiomass' | 'minipaint' | 'searxng' | 'redlib' | 'freshrss' | 'privatebin' | 'bentopdf' | 'vert' | 'hatsh' | 'omnitools' | 'ittools' | 'drawio' | 'miniqr' | 'rssbridge' | 'ntfy' | 'yopass' | 'pairdrop' | 'uptime-kuma' | 'jupyterlite' | 'whisper-web' | 'reactive-resume' | 'penpot' | 'actual' | 'rallly' | 'breezewiki' | 'wakapi' | 'priviblur' | 'mezzo' | 'fmd' | 'lrclib' | 'libremdb' | 'degoog' | 'fourget' | 'safetwitch' | 'anonymousoverflow' | 'gothub' | 'pollaris' | 'binternet' | 'translite' | 'biblioreads' | 'qr-offline' | 'kittygram' | 'rimgo' | 'mumble';
 
 // Explicit human descriptions below are not SPDX identifiers. They retain the
 // verified GNU licence family without inventing an -only / -or-later grant.
@@ -9,6 +9,7 @@ export type ReviewedLicense =
   | 'AGPL-3.0-only'
   | 'AGPL-3.0-or-later'
   | 'MIT'
+  | 'ISC'
   | 'GNU GPLv3 (version scope unconfirmed)'
   | 'GPL-3.0-only'
   | 'GPL-3.0-or-later'
@@ -32,7 +33,7 @@ export interface ReviewedFossProvider {
   installedVersion: string;
   integration: 'container' | 'source-build';
   reviewStatus: 'deployed' | 'staged';
-  reviewDocument: 'deployment/livecodes/README.md' | 'deployment/creative-batch/graphite/README.md' | 'docs/records/reference-readers-2026-11-24.md' | 'docs/records/held-upgrades-2026-11-11.md' | 'docs/records/bentopdf-updater-2026-11-11.md' | 'docs/records/security-maintenance-2026-11-09.md' | 'docs/records/structables-2026-10-27.md' | 'docs/updates.md' | 'docs/records/creative-batch-2026-10-11.md' | 'docs/records/texlyre-2026-10-11.md' | 'docs/records/librespeed-latex-chat-2026-10-11.md' | 'docs/records/addy-deployment-2026-10-09.md' | 'docs/records/privatebin-discovery-2026-10-09.md' | 'docs/records/trip-review-2026-10-09.md' | 'docs/records/donetick-deployment-2026-10-09.md' | 'docs/records/beaverhabits-deployment-2026-10-09.md' | 'docs/records/projects-deployment-2026-10-09.md' | 'docs/records/kokoro-web-deployment-2026-10-09.md' | 'docs/records/family-chess-deployment-2026-10-09.md' | 'docs/records/gravity-deployment-2026-10-09.md' | 'docs/records/knit-deployment-2026-10-09.md' | 'docs/records/newton-deployment-2026-10-09.md' | 'docs/records/autoredact-deployment-2026-10-09.md' | 'docs/records/rustpad-deployment-2026-10-09.md' | 'docs/records/moocup-deployment-2026-10-09.md' | 'docs/services.md' | 'docs/toolbox-review.md' | 'docs/service-pack.md' | 'docs/records/newsletters-deployment-2026-10-09.md' | 'docs/records/one-file-core-deployment-2026-10-09.md' | 'docs/records/tiddlywiki-deployment-2026-10-09.md';
+  reviewDocument: 'docs/records/c2pa-2026-12-16.md' | 'docs/records/opentimestamps-2026-12-16.md' | 'deployment/livecodes/README.md' | 'deployment/creative-batch/graphite/README.md' | 'docs/records/reference-readers-2026-11-24.md' | 'docs/records/held-upgrades-2026-11-11.md' | 'docs/records/bentopdf-updater-2026-11-11.md' | 'docs/records/security-maintenance-2026-11-09.md' | 'docs/records/structables-2026-10-27.md' | 'docs/updates.md' | 'docs/records/creative-batch-2026-10-11.md' | 'docs/records/texlyre-2026-10-11.md' | 'docs/records/librespeed-latex-chat-2026-10-11.md' | 'docs/records/addy-deployment-2026-10-09.md' | 'docs/records/privatebin-discovery-2026-10-09.md' | 'docs/records/trip-review-2026-10-09.md' | 'docs/records/donetick-deployment-2026-10-09.md' | 'docs/records/beaverhabits-deployment-2026-10-09.md' | 'docs/records/projects-deployment-2026-10-09.md' | 'docs/records/kokoro-web-deployment-2026-10-09.md' | 'docs/records/family-chess-deployment-2026-10-09.md' | 'docs/records/gravity-deployment-2026-10-09.md' | 'docs/records/knit-deployment-2026-10-09.md' | 'docs/records/newton-deployment-2026-10-09.md' | 'docs/records/autoredact-deployment-2026-10-09.md' | 'docs/records/rustpad-deployment-2026-10-09.md' | 'docs/records/moocup-deployment-2026-10-09.md' | 'docs/services.md' | 'docs/toolbox-review.md' | 'docs/service-pack.md' | 'docs/records/newsletters-deployment-2026-10-09.md' | 'docs/records/one-file-core-deployment-2026-10-09.md' | 'docs/records/tiddlywiki-deployment-2026-10-09.md';
   role: 'public-application';
   maintainer: 'independent-upstream';
   selfHostable: true;
@@ -46,6 +47,18 @@ export interface ReviewedFossProvider {
  */
 export const reviewedFossProviders: Record<FossProviderId, ReviewedFossProvider> = {
   ...creativeProviders,
+  c2pa: {
+    ...browserProvider('Verify (Content Credentials)', 'contentauth/verify-site', 'a09c33de417c4ed8f6ab4c621f0f802168dc910f', 'Apache-2.0', 'LICENSE-APACHE', 'a09c33de'),
+    artifactReference: 'source:a09c33de417c4ed8f6ab4c621f0f802168dc910f+deployment/c2pa/build.sh',
+    reviewDocument: 'docs/records/c2pa-2026-12-16.md',
+    reviewedOn: '2026-12-16',
+  },
+  opentimestamps: {
+    ...browserProvider('OpenTimestamps', 'opentimestamps/opentimestamps.org', 'aca83f5954b1846f27373cb0db62665433acf1b0', 'ISC', 'package.json', 'aca83f59'),
+    artifactReference: 'source:aca83f5954b1846f27373cb0db62665433acf1b0+deployment/opentimestamps/inputs.json',
+    reviewDocument: 'docs/records/opentimestamps-2026-12-16.md',
+    reviewedOn: '2026-12-16',
+  },
   livecodes: {
     ...browserProvider('LiveCodes', 'live-codes/livecodes', '69260cf27c9b34fdfafb29499c7324a5b404d145', 'MIT', 'LICENSE', 'v49-p2'),
     selfHostingEvidenceUrl: 'https://livecodes.io/docs/features/self-hosting/',
@@ -264,6 +277,7 @@ export interface FossCatalogRecord {
 }
 
 const reviewedLicenses = new Set<ReviewedLicense>([
+  'ISC',
   'LGPL-3.0-or-later',
   'GNU AGPLv3 (version scope unconfirmed)', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Zlib', 'MIT', 'GNU GPLv3 (version scope unconfirmed)', 'GPL-3.0-only', 'GPL-3.0-or-later', 'GPL-2.0-or-later', 'Apache-2.0', 'Unlicense', 'BSD-3-Clause', 'MPL-2.0',
 ]);

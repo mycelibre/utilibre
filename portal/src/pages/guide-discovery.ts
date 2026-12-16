@@ -45,6 +45,8 @@ export const guideStarts: Record<string, Record<Language, GuideStart>> = {
 };
 
 const searchWords: Record<string, string> = {
+  c2pa: 'content credentials c2pa provenance history signature photo image PNG JPEG credenciales de contenido origen firma procedencia foto historial imagen',
+  opentimestamps: 'timestamp file hash merkle bitcoin sha256 sha 256 integrity check verify digital proof document marca de tiempo sello temporal comprobar integridad archivo documento',
   openresume: 'curriculum vitae currículum hoja de vida primer empleo trabajo sin experiencia Guatemala cv resume résumé',
   scan: 'pdf ocr escaner escáner escaneado documento tramite trámite texto scanned document searchable',
   image: 'foto imagen comprimir dimensiones reducir tamaño peso solicitud upload image resize compress',

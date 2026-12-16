@@ -1,3 +1,5 @@
+import './build-credentials.mjs';
+import './build-ots.mjs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

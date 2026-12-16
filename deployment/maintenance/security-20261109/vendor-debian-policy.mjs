@@ -6,6 +6,17 @@ import cp from 'node:child_process';
 import {createHash} from 'node:crypto';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const file=p=>sha(fs.readFileSync(new URL(p,import.meta.url)));
+// Redlib rechecks this historical layer every day. Disk cleanup can remove
+// the original .deb names. Only an absent archive may use its retained bytes.
+export function verifyPackageArchive(root,pin,retainedRedlib=false){
+ let path=root+'/debian-acquisition/'+pin.file;
+ if(retainedRedlib && !fs.lstatSync(path,{throwIfNoEntry:false})){
+  assert(/^[a-f0-9]{64}$/.test(pin.sha256));
+  path=root+'/retained-redlib/'+pin.sha256;
+  assert(fs.lstatSync(path).isFile(),'Missing retained Redlib archive');
+ }
+ assert.equal(sha(fs.readFileSync(path)),pin.sha256,'Package archive differs from authenticated input');
+}
 export function proveDhiPayload(inputs,s,b,p){
  assert(['apt-penpot-frontend','apt-penpot-exporter'].includes(s.key));assert.equal(s.acquisition,'dhi');
  assert.equal(p.fixtureSha256,file('check-vendor-dhi.py'));assert.equal(p.imageId,b.imageId);assert.equal(p.base,s.base);
@@ -66,7 +77,7 @@ export function proveVendorDebian(inputs,s,b,c,scan,acquired,root,{recordedRevis
  assert.deepEqual(b.pins,pins);
  for(const p of Object.values(s.packages)){
   const pin=inputs.packages[p.package];assert.deepEqual(pin,acquired.packages[p.package]);
-  assert.equal(sha(fs.readFileSync(root+'/debian-acquisition/'+pin.file)),pin.sha256);
+  verifyPackageArchive(root,pin,Boolean(recordedRevision) && s.key==='apt-redlib');
  }
  for(const path of new Set(c.abi.map(r=>r.path))){
   const rows=c.abi.filter(r=>r.path===path);assert.equal(rows.length,2);

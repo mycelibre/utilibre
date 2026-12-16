@@ -16,9 +16,10 @@ export default defineConfig({
           if (existsSync(manifestPath)) {
             const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { name?: string; version?: string; license?: string };
             if (manifest.name) {
-              const licenses = readdirSync(directory).filter((name) => /^(licen[sc]e|copying|notice)(\.|$)/i.test(name));
+              const licenses = readdirSync(directory).filter((name) => /^(licen[sc]e|copying|notice)(\.|$)/i.test(name)).sort();
               if (!licenses.length) throw new Error(`Missing bundled license: ${manifest.name}`);
-              packages.set(manifest.name, `${manifest.name}@${manifest.version} (${manifest.license})\n\n${licenses.map((name) => readFileSync(join(directory, name), 'utf8')).join('\n')}`);
+              // A transitive package may ship at several versions in one bundle.
+              packages.set(`${manifest.name}@${manifest.version}`, `${manifest.name}@${manifest.version} (${manifest.license})\n\n${licenses.map((name) => readFileSync(join(directory, name), 'utf8')).join('\n')}`);
               break;
             }
           }

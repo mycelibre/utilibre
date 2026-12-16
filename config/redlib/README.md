@@ -140,6 +140,27 @@ current image as its predecessor, publish matching source, and update the review
 recipe and policy. Once those inputs exist, the daily job can verify and activate
 that exact artifact unattended. It only handles the stateless Redlib service.
 
+### Retain the APT layer evidence
+
+The daily check verifies the installed application through the approved
+`apt-redlib` layer and every subsequent reviewed OS layer. Keep the referenced
+images, release receipts and authenticated package inputs during disk cleanup.
+Under `/var/lib/utilibre-maintenance/security-20261109`, the two Noble packages
+have hard links in both `debian-acquisition/<filename>` and
+`retained-redlib/<sha256>`. Both names together use about 2.3 MiB. Only the
+historical Redlib check can read the retained bytes if a build-pool name is
+absent. An existing mismatched file always fails the check. Current builds
+still need the original named inputs.
+
+For recovery, read the `apt-redlib` row of
+[the approved input list](../../deployment/maintenance/security-20261109/vendor-debian-inputs.json).
+Verify `ubuntu-acquisition/authenticated.json` against its recorded
+`acquisitionSha256`. Compare both package entries with that receipt. If
+both names are gone, separately retrieve only those exact Ubuntu archives,
+verify their hashes, versions and architectures, then restore the private
+read-only files and hard links. Never install these Ubuntu packages on the
+Debian host. Keep downloads outside the daily job.
+
 ### Operator entry points
 
 ```sh
@@ -217,6 +238,17 @@ Disabling the timer does not roll back an image. Use the recorded predecessor
 and the scoped rollback procedure above when an application rollback is needed.
 
 ### Verification evidence
+
+On 16 December 2026 both archived package filenames were missing. The
+original Ubuntu archives for `apt` and `libapt-pkg6.0t64` 2.8.4ubuntu0.1
+matched the recorded hashes. Historical verification succeeded with only
+the retained names present. After restoring the pool links, the installed
+systemd job passed at 13:40 UTC with eight requests, including 137 new
+comments on page two and a second discussion. The portal received the
+operational status. The container, image and start time were unchanged.
+The outside Kuma HTTP monitor reported up at 13:42 UTC. The VM's own
+automated requests to the public hostname received HTTP 403 at the edge.
+Neither check establishes a public browser result.
 
 On 29 October 2026, the full isolated stage passed with the current approved
 image: 22 native regressions, complete 92/320 package extraction, unchanged

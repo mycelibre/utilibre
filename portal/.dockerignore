@@ -8,3 +8,5 @@ coverage
 public/vendor
 tests
 playwright.config.ts
+
+public/credentials

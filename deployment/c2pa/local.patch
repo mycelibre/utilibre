@@ -1,0 +1,889 @@
+diff --git a/locales/en-US.json b/locales/en-US.json
+--- a/locales/en-US.json
++++ b/locales/en-US.json
+@@ -35,10 +35,10 @@
+   "dialog.error.legacyCredential.message": "This asset was created with an older version of Content Credentials. You must use an older version of Verify to view its information.",
+   "dialog.error.legacyCredential.title": "Use an older version of Verify?",
+-  "emptyState.body": "Drag content into Verify to inspect its Content Credentials in detail and see how it has changed over time.",
++  "emptyState.body": "Choose an image, video or audio file to read its embedded credentials. Your browser checks it locally.",
+   "emptyState.dropFile": "or drag and drop anywhere",
+   "emptyState.dropFile.linkText": "Select a file from your device",
+-  "emptyState.footer": "Content Credentials are still rolling out, so the content you choose to inspect may not have information to view.",
++  "emptyState.footer": "A missing credential tells you nothing about authenticity. A signature can document editing history without proving the scene is real.",
+   "emptyState.formats": "Supported formats:",
+-  "emptyState.title": "Inspect content to dig deeper",
++  "emptyState.title": "Inspect Content Credentials",
+   "error.incomplete": "The current Content Credential can't be viewed because changes occurred that couldn't be or weren't recorded. Previous Content Credentials may be available.",
+   "error.invalid": "This file may have been tampered with. Its Content Credentials can’t be verified or viewed.",
+@@ -169,4 +169,5 @@
+   "sidebar.verify.legal.part3": "Each set of Content Credentials gets digitally signed by a trusted authority, ensuring that they are securely bound to new and updated content.",
+   "sidebar.verify.noCC": "No Content Credential",
++  "sidebar.verify.remoteOnly": "This file refers to a remote credential. Only embedded credentials are read.",
+   "sidebar.verify.noCCFile": "There is no Content Credential for this file",
+   "sidebar.verify.process.actions": "Actions",
+diff --git a/locales/es-ES.json b/locales/es-ES.json
+--- a/locales/es-ES.json
++++ b/locales/es-ES.json
+@@ -35,10 +35,10 @@
+   "dialog.error.legacyCredential.message": "Este recurso se creó con una versión anterior de Content Credentials. Debes utilizar una versión anterior de Verify para ver la información.",
+   "dialog.error.legacyCredential.title": "¿Utilizas una versión anterior de Verify?",
+-  "emptyState.body": "Arrastra el contenido a Verify para inspeccionar las Content Credentials en detalle y ver cómo ha cambiado con el tiempo.",
++  "emptyState.body": "Elegí una imagen, un video o un audio para leer sus credenciales integradas. Tu navegador las comprueba en tu dispositivo.",
+   "emptyState.dropFile": "o arrastra y suelta en cualquier parte",
+   "emptyState.dropFile.linkText": "Selecciona un archivo de tu dispositivo",
+-  "emptyState.footer": "Las Content Credentials aún se están implementando, por lo que es posible que el contenido que decidas inspeccionar no tenga información.",
++  "emptyState.footer": "La ausencia de credenciales no indica que el archivo sea falso. Una firma puede registrar las ediciones sin demostrar que la escena sea real.",
+   "emptyState.formats": "Formatos compatibles:",
+-  "emptyState.title": "Inspecciona el contenido para profundizar más",
++  "emptyState.title": "Revisá las credenciales de contenido",
+   "error.incomplete": "La Content Credential actual no se puede ver porque se han hecho cambios que no se han registrado. Es posible que haya Content Credentials anteriores disponibles.",
+   "error.invalid": "Es posible que este archivo se haya alterado. No es posible verificar ni ver sus Content Credentials.",
+@@ -169,4 +169,5 @@
+   "sidebar.verify.legal.part3": "Cada conjunto de Content Credentials se firma de forma digital por parte de una autoridad de confianza, lo que garantiza que se vincule de forma segura al contenido nuevo y actualizado.",
+   "sidebar.verify.noCC": "Sin Content Credentials",
++  "sidebar.verify.remoteOnly": "Este archivo remite a una credencial externa. Solo se leen las integradas.",
+   "sidebar.verify.noCCFile": "No hay ninguna Content Credential para este archivo",
+   "sidebar.verify.process.actions": "Acciones",
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -120,7 +120,5 @@
+   "dependencies": {
+     "@adobe/spectrum-css-workflow-icons": "^5.0.0",
+-    "@ccx-public/ingest": "file:etc/packages/ingest-4.3.0.tgz",
+     "@contentauth/c2pa-web": "^0.11.0",
+-    "@intl/adobe-locales": "file:etc/packages/adobe-locales-2.35.2.tgz",
+     "@mapbox/mapbox-sdk": "^0.13.7",
+     "@netlify/functions": "^2.1.0",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -12,13 +12,7 @@
+         specifier: ^5.0.0
+         version: 5.0.0
+-      '@ccx-public/ingest':
+-        specifier: file:etc/packages/ingest-4.3.0.tgz
+-        version: file:etc/packages/ingest-4.3.0.tgz
+       '@contentauth/c2pa-web':
+         specifier: ^0.11.0
+         version: 0.11.0
+-      '@intl/adobe-locales':
+-        specifier: file:etc/packages/adobe-locales-2.35.2.tgz
+-        version: file:etc/packages/adobe-locales-2.35.2.tgz
+       '@mapbox/mapbox-sdk':
+         specifier: ^0.13.7
+@@ -1202,8 +1196,5 @@
+     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
+ 
+-  '@ccx-public/ingest@file:etc/packages/ingest-4.3.0.tgz':
+-    resolution: {integrity: sha512-XXVMq2KVo53rcJWnMbJ5gVZXmGZzVXtJLf2EjT91FGnMOKXTiezuTbys7YSR7tUGu/jrR9J6xjaW1Hh9ZfYWsQ==, tarball: file:etc/packages/ingest-4.3.0.tgz}
+-    version: 4.3.0
+-    engines: {node: '>=8.0.0'}
++
+ 
+   '@changesets/apply-release-plan@7.0.12':
+@@ -1918,7 +1909,5 @@
+     resolution: {integrity: sha512-BUdv0cvs4H5ODuwft2Xp4eL8Vmi3LcihK42z0Ft/FbVJZoRioBsxH+LlsBdK4tAie7PqlKGy+1oyOncu1nQ6eA==}
+ 
+-  '@intl/adobe-locales@file:etc/packages/adobe-locales-2.35.2.tgz':
+-    resolution: {integrity: sha512-Z5SO09b7jKlxZ3ka5DynMK6/ZVh+GW6MZkTxcOMt4csOy0zX3LrleJIdc4/muUkrram9NtQHfrDTrwmubQWblw==, tarball: file:etc/packages/adobe-locales-2.35.2.tgz}
+-    version: 2.35.2
++
+ 
+   '@isaacs/cliui@8.0.2':
+@@ -10390,5 +10379,5 @@
+   '@bcoe/v8-coverage@0.2.3': {}
+ 
+-  '@ccx-public/ingest@file:etc/packages/ingest-4.3.0.tgz': {}
++
+ 
+   '@changesets/apply-release-plan@7.0.12':
+@@ -10982,5 +10971,5 @@
+   '@interactjs/types@1.10.27': {}
+ 
+-  '@intl/adobe-locales@file:etc/packages/adobe-locales-2.35.2.tgz': {}
++
+ 
+   '@isaacs/cliui@8.0.2':
+diff --git a/src/app.css b/src/app.css
+--- a/src/app.css
++++ b/src/app.css
+@@ -4,28 +4,4 @@
+ @import './vars.css';
+ @import './preflight.css';
+-
+-@font-face {
+-  font-family: 'Store Norske Ja';
+-  src: url('../assets/fonts/JaSN-Light.woff2') format('woff2');
+-  font-weight: 300;
+-}
+-
+-@font-face {
+-  font-family: 'Store Norske Ja';
+-  src: url('../assets/fonts/JaSN-Regular.woff2') format('woff2');
+-  font-weight: 400;
+-}
+-
+-@font-face {
+-  font-family: 'Store Norske Ja';
+-  src: url('../assets/fonts/JaSN-Medium.woff2') format('woff2');
+-  font-weight: 500;
+-}
+-
+-@font-face {
+-  font-family: 'Store Norske Ja';
+-  src: url('../assets/fonts/JaSN-Bold.woff2') format('woff2');
+-  font-weight: 700;
+-}
+ 
+ @tailwind base;
+diff --git a/src/app.html b/src/app.html
+--- a/src/app.html
++++ b/src/app.html
+@@ -12,29 +12,4 @@
+       property="og:description"
+       content="Introducing the new standard for content authentication. Content Credentials provide deeper transparency into how content was created or edited." />
+-    <meta
+-      property="og:image"
+-      content="https://verify.contentauthenticity.org/opengraph.png" />
+-    <meta property="og:url" content="https://verify.contentauthenticity.org/" />
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <meta name="twitter:site" content="@ContentCreds" />
+-    <meta name="twitter:creator" content="@ContentCreds" />
+-    <meta name="twitter:title" content="Content Credentials" />
+-    <meta
+-      name="twitter:description"
+-      content="Introducing the new standard for content authentication. Content Credentials provide deeper transparency into how content was created or edited." />
+-    <meta
+-      name="twitter:image"
+-      content="https://verify.contentauthenticity.org/opengraph.png" />
+-    <meta name="twitter:image:alt" content="Content Credentials" />
+-
+-    <meta name="linkedin:title" content="Content Credentials" />
+-    <meta
+-      name="linkedin:description"
+-      content="Introducing the new standard for content authentication. Content Credentials provide deeper transparency into how content was created or edited." />
+-    <meta
+-      name="linkedin:image"
+-      content="https://verify.contentauthenticity.org/opengraph.png" />
+-    <meta name="linkedin:image:alt" content="Content Credentials" />
+-
+     <!-- Site config -->
+     %siteConfig%
+@@ -44,5 +19,5 @@
+     %sveltekit.head%
+   </head>
+-  <body data-sveltekit-prefetch class="theme-light">
++  <body class="theme-light">
+     <noscript>Please enable Javascript to use this site.</noscript>
+     <div style="display: contents">%sveltekit.body%</div>
+diff --git a/src/components/BaseLink/BaseLink.svelte b/src/components/BaseLink/BaseLink.svelte
+--- a/src/components/BaseLink/BaseLink.svelte
++++ b/src/components/BaseLink/BaseLink.svelte
+@@ -14,3 +14,3 @@
+ </script>
+ 
+-<a on:click href={`${base}${href}`} {...$$restProps}><slot /></a>
++<a on:click href={href.startsWith('https://') ? href : `${base}${href}`} rel="noreferrer" {...$$restProps}><slot /></a>
+diff --git a/src/features/SidebarMenu/SidebarMenu.svelte b/src/features/SidebarMenu/SidebarMenu.svelte
+--- a/src/features/SidebarMenu/SidebarMenu.svelte
++++ b/src/features/SidebarMenu/SidebarMenu.svelte
+@@ -16,6 +16,6 @@
+   <Header />
+   <div class="border-t-2 py-4">
+-    <MenuItem href="/">{$_('menu.home')}</MenuItem>
+-    <MenuItem href="/verify">
++    <MenuItem href="https://utilibre.org/">{$_('menu.home')}</MenuItem>
++    <MenuItem href="/">
+       {$_('menu.section.features.verify')}
+     </MenuItem>
+diff --git a/src/lib/config.ts b/src/lib/config.ts
+--- a/src/lib/config.ts
++++ b/src/lib/config.ts
+@@ -18,5 +18,5 @@
+   'https://contentauthenticity.org/faq#:~:text=Why%20is%20there%20a%20gap%20in%20an%20image%E2%80%99s%20CAI%20data%3F';
+ export const LEARN_MORE_URL = 'https://contentauthenticity.org/';
+-const FEATURES_LOCALSTORAGE_KEY = 'siteFeatures';
++
+ 
+ interface EnvConfig {
+@@ -38,5 +38,5 @@
+ 
+ export function getLocalFeatures() {
+-  return localStorage.getItem(FEATURES_LOCALSTORAGE_KEY)?.split(',') ?? [];
++  return [] as string[];
+ }
+ 
+diff --git a/src/lib/exif.ts b/src/lib/exif.ts
+--- a/src/lib/exif.ts
++++ b/src/lib/exif.ts
+@@ -1,8 +1,5 @@
+ // Copyright 2021-2024 Adobe, Copyright 2025 The C2PA Contributors
+ 
+-import mapbox from '@mapbox/mapbox-sdk/lib/classes/mapi-client';
+-import mapboxStatic from '@mapbox/mapbox-sdk/services/static';
+ import type { Manifest } from '@contentauth/c2pa-web';
+-import circleToPolygon from 'circle-to-polygon';
+ import { add as addDate, isValid, parse, parseISO } from 'date-fns';
+ import debug from 'debug';
+@@ -245,5 +242,5 @@
+     return {
+       ...summary,
+-      mapUrl: generateMapUrl(summary),
++      mapUrl: null,
+     };
+   }
+@@ -260,83 +257,2 @@
+   mapUrl: string | null;
+ };
+-
+-const defaultMapConfig = {
+-  ownerId: 'mapbox',
+-  styleId: 'light-v10',
+-  width: 280,
+-  height: 160,
+-  zoom: 9,
+-  highRes: true,
+-  highlightRadiusMeters: 8500,
+-  highlightEdges: 64,
+-  path: {
+-    strokeWidth: 3,
+-    strokeColor: '2680EB',
+-    fillColor: '2680EB',
+-    fillOpacity: 0.05,
+-  },
+-};
+-
+-export function generateMapUrl(
+-  exif: Omit<ExifSummary, 'mapUrl'>,
+-  overrides: Partial<typeof defaultMapConfig> = {},
+-) {
+-  if (!exif.location) {
+-    return null;
+-  }
+-
+-  const loc = exif.location;
+-  const config = { ...defaultMapConfig, ...overrides };
+-  const position = {
+-    coordinates: [loc.long, loc.lat] as [number, number],
+-    zoom: config.zoom,
+-  };
+-
+-  // GeoJSON does not support circles natively
+-  const highlightPoly = circleToPolygon(
+-    [loc.long, loc.lat],
+-    config.highlightRadiusMeters,
+-    config.highlightEdges,
+-  );
+-  const coordinates = highlightPoly?.coordinates?.[0] ?? [];
+-  const overlay = {
+-    path: {
+-      coordinates,
+-      ...config.path,
+-    },
+-  };
+-  const outline = {
+-    path: {
+-      coordinates,
+-      strokeWidth: config.path.strokeWidth + 2,
+-      strokeColor: 'fff',
+-    },
+-  };
+-
+-  try {
+-    const client = new mapbox({
+-      accessToken: import.meta.env.VITE_MAPBOX_TOKEN as string,
+-    });
+-    const staticService = mapboxStatic(client);
+-
+-    const req = staticService.getStaticImage({
+-      ownerId: config.ownerId,
+-      styleId: config.styleId,
+-      width: config.width,
+-      height: config.height,
+-      position,
+-      overlays: [outline, overlay],
+-      highRes: config.highRes,
+-    });
+-
+-    return req.url();
+-  } catch (err) {
+-    if (err) {
+-      console.error(
+-        'Error creating map client. Please make sure you are building with an environment variable named `VITE_MAPBOX_TOKEN`, either in your session or in an `env.local` file.',
+-      );
+-    }
+-
+-    return null;
+-  }
+-}
+diff --git a/src/lib/i18n.ts b/src/lib/i18n.ts
+--- a/src/lib/i18n.ts
++++ b/src/lib/i18n.ts
+@@ -1,5 +1,4 @@
+ // Copyright 2021-2024 Adobe, Copyright 2025 The C2PA Contributors
+ 
+-import { lang } from '@intl/adobe-locales';
+ import debug from 'debug';
+ import groupBy from 'lodash/groupBy';
+@@ -15,5 +14,4 @@
+ const dbg = debug('i18n');
+ 
+-const LOCALSTORAGE_KEY = 'locale';
+ const WELSH_LOCALE = 'cy-GB';
+ const WELSH_LANG = 'Cymraeg';
+@@ -21,5 +19,5 @@
+ export const DEFAULT_LOCALE = 'en-US';
+ export const supportedLocales = __SUPPORTED_LOCALES__;
+-export const supportedLanguages = groupBy(supportedLocales, lang);
++export const supportedLanguages = groupBy(supportedLocales, (tag) => tag.split('-')[0]);
+ 
+ function getSupportedLocale(locale: string | null) {
+@@ -57,14 +55,6 @@
+   registerLocales();
+ 
+-  const prevLocale = window.localStorage.getItem(LOCALSTORAGE_KEY);
+-  const requestedLocale =
+-    getLocaleFromQueryString('lang') || prevLocale || getLocaleFromNavigator();
+-  const initialLocale = getSupportedLocale(requestedLocale);
+-
+-  if (initialLocale !== DEFAULT_LOCALE) {
+-    window.localStorage.setItem(LOCALSTORAGE_KEY, initialLocale);
+-  } else {
+-    window.localStorage.removeItem(LOCALSTORAGE_KEY);
+-  }
++  const initialLocale = getSupportedLocale(getLocaleFromQueryString('lang') || getLocaleFromNavigator());
++  document.documentElement.lang = initialLocale;
+ 
+   dbg('Detected language', initialLocale);
+@@ -78,5 +68,5 @@
+ export function setLanguage(lang: string) {
+   locale.set(lang);
+-  window.localStorage.setItem(LOCALSTORAGE_KEY, lang);
++  document.documentElement.lang = lang;
+ }
+ 
+diff --git a/src/lib/sdk.ts b/src/lib/sdk.ts
+--- a/src/lib/sdk.ts
++++ b/src/lib/sdk.ts
+@@ -8,5 +8,8 @@
+ async function createSdk() {
+   return createC2pa({
+-    wasmSrc: '/c2pa.wasm',
++    wasmSrc: '/credentials/c2pa.wasm',
++    workerSrc: new URL('/credentials/c2pa-worker.js', window.location.origin),
++    // Pinned c2pa-web serializes these options for the Rust toolkit.
++    settings: { verify: { remoteManifestFetch: false, ocspFetch: false } } as Settings,
+   });
+ }
+@@ -15,5 +18,6 @@
+ 
+ async function loadTrustResource(file: string): Promise<string> {
+-  const res = await fetch(`/trust/${file}`);
++  const res = await fetch(`/credentials/trust/${file}`, { credentials: 'omit', redirect: 'error' });
++  if (!res.ok) throw new Error('Trust list unavailable');
+ 
+   return res.text();
+@@ -21,16 +25,7 @@
+ 
+ async function getOfficialAnchors(): Promise<string> {
+-  return (
+-    await Promise.all(
+-      [
+-        'https://raw.githubusercontent.com/c2pa-org/conformance-public/refs/heads/main/trust-list/C2PA-TRUST-LIST.pem',
+-        'https://raw.githubusercontent.com/c2pa-org/conformance-public/refs/heads/main/trust-list/C2PA-TSA-TRUST-LIST.pem',
+-      ].map(async (url) => {
+-        const res = await fetch(url);
+-
+-        return res.text();
+-      }),
+-    )
+-  ).join('\n');
++  return (await Promise.all(
++    ['C2PA-TRUST-LIST.pem', 'C2PA-TSA-TRUST-LIST.pem'].map(loadTrustResource)
++  )).join('\n');
+ }
+ 
+@@ -74,19 +69,2 @@
+   maxAge: 1000 * ALLOWED_LIST_CACHE_SECS,
+ });
+-
+-async function createLegacySdk() {
+-  const wasmSrc =
+-    'https://cdn.jsdelivr.net/npm/@contentauth/sdk@0.8.12/dist/assets/wasm/toolkit_bg.wasm';
+-  const workerSrc =
+-    'https://cdn.jsdelivr.net/npm/@contentauth/sdk@0.8.12/dist/cai-sdk.worker.min.js';
+-  const sdkSrc = 'https://cdn.jsdelivr.net/npm/@contentauth/sdk@0.8.12';
+-  // Suppressing dynamic import warning about not being able to be analyzed by Vite, which is expected
+-  const { ContentAuth } = await import(/* @vite-ignore */ sdkSrc);
+-
+-  return new ContentAuth({
+-    wasmSrc,
+-    workerSrc,
+-  });
+-}
+-
+-export const getLegacySdk = pMemoize(createLegacySdk);
+diff --git a/src/lib/selectors/editsAndActivity.ts b/src/lib/selectors/editsAndActivity.ts
+--- a/src/lib/selectors/editsAndActivity.ts
++++ b/src/lib/selectors/editsAndActivity.ts
+@@ -46,69 +46,68 @@
+   const results: TranslatedDictionaryCategory[] = [];
+ 
+-  const baseUrl = 'https://cai-assertions.adobe.com/icons';
+ 
+   for (const action of uniqueActionTypes) {
+     switch (action) {
+       case 'c2pa.created':
+-        results.push({ id: action, label: 'Created', description: 'The asset was created.', icon: `${baseUrl}/new-item-dark.svg` });
++        results.push({ id: action, label: 'Created', description: 'The asset was created.' });
+         break;
+       case 'c2pa.edited':
+-        results.push({ id: action, label: 'Edited', description: 'The asset was modified.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Edited', description: 'The asset was modified.' });
+         break;
+       case 'c2pa.color_adjustments':
+       case 'c2pa.adjustedColor':
+-        results.push({ id: action, label: 'Color adjustments', description: 'Changes made to tone, saturation, or exposure.', icon: `${baseUrl}/color-palette-dark.svg` });
++        results.push({ id: action, label: 'Color adjustments', description: 'Changes made to tone, saturation, or exposure.' });
+         break;
+       case 'c2pa.cropped':
+-        results.push({ id: action, label: 'Cropped', description: 'The asset was cropped.', icon: `${baseUrl}/crop-dark.svg` });
++        results.push({ id: action, label: 'Cropped', description: 'The asset was cropped.' });
+         break;
+       case 'c2pa.filtered':
+-        results.push({ id: action, label: 'Filtered', description: 'Appearance changed with filters and effects.', icon: `${baseUrl}/properties-dark.svg` });
++        results.push({ id: action, label: 'Filtered', description: 'Appearance changed with filters and effects.' });
+         break;
+       case 'c2pa.resized':
+-        results.push({ id: action, label: 'Resized', description: 'The asset was resized.', icon: `${baseUrl}/resize-dark.svg` });
++        results.push({ id: action, label: 'Resized', description: 'The asset was resized.' });
+         break;
+       case 'c2pa.orientation':
+-        results.push({ id: action, label: 'Orientation changed', description: 'The asset was rotated or flipped.', icon: `${baseUrl}/rotate-left-outline-dark.svg` });
++        results.push({ id: action, label: 'Orientation changed', description: 'The asset was rotated or flipped.' });
+         break;
+       case 'c2pa.placed':
+-        results.push({ id: action, label: 'Imported', description: 'Other assets were combined into this one.', icon: `${baseUrl}/import-dark.svg` });
++        results.push({ id: action, label: 'Imported', description: 'Other assets were combined into this one.' });
+         break;
+       case 'c2pa.drawing':
+-        results.push({ id: action, label: 'Drawing', description: 'Digital painting or drawing was added.', icon: `${baseUrl}/draw-dark.svg` });
++        results.push({ id: action, label: 'Drawing', description: 'Digital painting or drawing was added.' });
+         break;
+       case 'c2pa.converted':
+       case 'c2pa.transcoded':
+-        results.push({ id: action, label: 'Format converted', description: 'The file format was changed or transcoded.', icon: `${baseUrl}/export-dark.svg` });
++        results.push({ id: action, label: 'Format converted', description: 'The file format was changed or transcoded.' });
+         break;
+       case 'c2pa.deleted':
+       case 'c2pa.removed':
+-        results.push({ id: action, label: 'Content removed', description: 'Content was deleted or removed from the asset.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Content removed', description: 'Content was deleted or removed from the asset.' });
+         break;
+       case 'c2pa.dubbed':
+       case 'c2pa.translated':
+-        results.push({ id: action, label: 'Audio/Text modified', description: 'Audio tracks or text were dubbed or translated.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Audio/Text modified', description: 'Audio tracks or text were dubbed or translated.' });
+         break;
+       case 'c2pa.published':
+       case 'c2pa.repackaged':
+-        results.push({ id: action, label: 'Published', description: 'The asset was published or repackaged.', icon: `${baseUrl}/export-dark.svg` });
++        results.push({ id: action, label: 'Published', description: 'The asset was published or repackaged.' });
+         break;
+       case 'c2pa.watermarked':
+-        results.push({ id: action, label: 'Watermarked', description: 'A watermark was added.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Watermarked', description: 'A watermark was added.' });
+         break;
+       case 'c2pa.redacted':
+-        results.push({ id: action, label: 'Redacted', description: 'Information was redacted from the manifest.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Redacted', description: 'Information was redacted from the manifest.' });
+         break;
+       case 'c2pa.edited.metadata':
+-        results.push({ id: action, label: 'Metadata changed', description: 'Metadata was edited.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Metadata changed', description: 'Metadata was edited.' });
+         break;
+       case 'c2pa.opened':
+-        results.push({ id: action, label: 'Opened', description: 'Opened a pre-existing file.', icon: `${baseUrl}/folder-open-outline-dark.svg` });
++        results.push({ id: action, label: 'Opened', description: 'Opened a pre-existing file.' });
+         break;
+       case 'c2pa.saved':
+-        results.push({ id: action, label: 'Saved', description: 'Saved the file.', icon: `${baseUrl}/export-dark.svg` });
++        results.push({ id: action, label: 'Saved', description: 'Saved the file.' });
+         break;
+       case 'c2pa.unknown':
+-        results.push({ id: action, label: 'Unknown action', description: 'An unknown edit or activity occurred.', icon: `${baseUrl}/actions-dark.svg` });
++        results.push({ id: action, label: 'Unknown action', description: 'An unknown edit or activity occurred.' });
+         break;
+     }
+diff --git a/src/routes/+layout.svelte b/src/routes/+layout.svelte
+--- a/src/routes/+layout.svelte
++++ b/src/routes/+layout.svelte
+@@ -3,10 +3,6 @@
+ -->
+ <script lang="ts">
+-  import { SITE_VERSION, getLocalFeatures } from '$lib/config';
++  import { getLocalFeatures } from '$lib/config';
+   import { ToastContainer } from '$src/features/Toast';
+-  import { lang } from '@intl/adobe-locales';
+-  import debug from 'debug';
+-  import { onMount } from 'svelte';
+-  import { locale } from 'svelte-i18n';
+   import SidebarMenu from '../features/SidebarMenu/SidebarMenu.svelte';
+   import ModalContainer from './verify/components/modals/ModalContainer/ModalContainer.svelte';
+@@ -18,18 +14,4 @@
+   let showLocalFeatureWarning = true;
+ 
+-  onMount(() => {
+-    // @TODO: can't import server side - look into this
+-    console.debug(`Verify site running revision ${SITE_VERSION}`);
+-
+-    const unsubscribe = locale.subscribe((loc) => {
+-      if (loc) {
+-        const language = lang(loc);
+-        debug('i18n')(`Setting html tag language to ${language}`);
+-        document.documentElement.setAttribute('lang', language);
+-      }
+-    });
+-
+-    return unsubscribe;
+-  });
+ </script>
+ 
+diff --git a/src/routes/+layout.ts b/src/routes/+layout.ts
+--- a/src/routes/+layout.ts
++++ b/src/routes/+layout.ts
+@@ -3,5 +3,5 @@
+ import '$lib/i18n';
+ import { initI18n } from '$lib/i18n';
+-import { locale, waitLocale } from 'svelte-i18n';
++import { waitLocale } from 'svelte-i18n';
+ import type { LayoutLoad } from './$types';
+ 
+@@ -10,6 +10,5 @@
+ export const load: LayoutLoad = async () => {
+   if (typeof window !== 'undefined') {
+-    initI18n();
+-    locale.set(window.navigator.language);
++    await initI18n();
+     await waitLocale();
+   }
+diff --git a/src/routes/+page.svelte b/src/routes/+page.svelte
+--- a/src/routes/+page.svelte
++++ b/src/routes/+page.svelte
+@@ -4,5 +4,4 @@
+ 
+ <script lang="ts">
+-  import { afterNavigate } from '$app/navigation';
+   import { SidebarLayout } from '$src/features/SidebarLayout';
+   import { onMount, type SvelteComponent } from 'svelte';
+@@ -44,20 +43,4 @@
+   $: hasEmptyState = $hierarchyView.state === 'none';
+   $: showLoadingOverlay = $hierarchyView.state === 'loading';
+-
+-  // Check for `source` parameter and load that asset if it exists
+-  afterNavigate((nav: import('@sveltejs/kit').AfterNavigate) => {
+-    const { searchParams } = nav.to?.url ?? {};
+-    const source = searchParams?.get('source');
+-
+-    if (!source) return;
+-
+-    try {
+-      const sourceUrl = new URL(source);
+-      verifyStore.readC2paSource(sourceUrl.toString());
+-    } catch (err) {
+-      // Invalid source passed, ignore
+-      return;
+-    }
+-  });
+ 
+   function handleLaunchFilePicker() {
+diff --git a/src/routes/inspect/+page.svelte b/src/routes/inspect/+page.svelte
+--- a/src/routes/inspect/+page.svelte
++++ b/src/routes/inspect/+page.svelte
+@@ -5,14 +5,4 @@
+ <script lang="ts">
+   import { goto } from '$app/navigation';
+-  import { page } from '$app/stores';
+-
+-  const url = new URL($page.url.origin);
+-
+-  const params = new URLSearchParams($page.url.searchParams);
+-
+-  params.entries().forEach(([key, val]) => {
+-    url.searchParams.append(key, val);
+-  });
+-
+-  goto(url);
++  goto('/credentials/');
+ </script>
+diff --git a/src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte b/src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte
+--- a/src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte
++++ b/src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte
+@@ -12,9 +12,4 @@
+   export let trustSource: 'official' | 'legacy' | 'none' = 'none';
+ 
+-  // Extract extended X.509 fields (Catching various Rust/JS SDK naming conventions)
+-  type ExtendedSigInfo = { organization_unit?: string; organizational_unit?: string; organizationUnit?: string; org_unit?: string; ou?: string; country?: string; country_name?: string; countryName?: string; c?: string };
+-  $: sigInfo = manifestData.signatureInfo as ExtendedSigInfo;
+-  $: orgUnit = sigInfo?.organization_unit || sigInfo?.organizational_unit || sigInfo?.organizationUnit || sigInfo?.org_unit || sigInfo?.ou;
+-  $: country = sigInfo?.country || sigInfo?.country_name || sigInfo?.countryName || sigInfo?.c;
+ </script>
+ 
+@@ -27,6 +22,4 @@
+         commonName={manifestData.signatureInfo?.common_name ?? undefined} 
+         issuer={manifestData.signatureInfo?.issuer ?? undefined}
+-        organizationalUnit={orgUnit}
+-        {country}
+         {trustSource} 
+       />
+diff --git a/src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte b/src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte
+--- a/src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte
++++ b/src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte
+@@ -12,18 +12,7 @@
+   export let commonName: string | undefined = undefined;
+   export let issuer: string | undefined = undefined;
+-  export let organizationalUnit: string | undefined = undefined;
+-  export let country: string | undefined = undefined;
+   export let trustSource: 'official' | 'legacy' | 'none' = 'none';
+ 
+-  // Reactively build the C2PA Conformance Explorer URL with the available DN fields
+-  $: conformanceUrl = (() => {
+-    const params = new URLSearchParams();
+-    if (commonName) params.set('cn', commonName);
+-    if (issuer) params.set('o', issuer);
+-    if (organizationalUnit) params.set('ou', organizationalUnit);
+-    if (country) params.set('c', country);
+-
+-    return `https://spec.c2pa.org/conformance-explorer/?${params.toString()}`;
+-  })();
++  const conformanceUrl = 'https://spec.c2pa.org/conformance-explorer/';
+ </script>
+ 
+diff --git a/src/routes/verify/components/FilePicker/FilePicker.svelte b/src/routes/verify/components/FilePicker/FilePicker.svelte
+--- a/src/routes/verify/components/FilePicker/FilePicker.svelte
++++ b/src/routes/verify/components/FilePicker/FilePicker.svelte
+@@ -17,4 +17,5 @@
+     if (files && files.length > 0) {
+       verifyStore.readC2paSource(files[0]);
++      fileInput.value = '';
+     }
+   }
+diff --git a/src/routes/verify/stores/c2paReader.ts b/src/routes/verify/stores/c2paReader.ts
+--- a/src/routes/verify/stores/c2paReader.ts
++++ b/src/routes/verify/stores/c2paReader.ts
+@@ -3,5 +3,5 @@
+ import { resultToAssetMap, type AssetDataMap } from '$lib/asset';
+ import { resolveThumbnails } from '$lib/resolveThumbnails';
+-import { getLegacySdk, getSdk, getOfficialToolkitSettings, getLegacyToolkitSettings } from '$lib/sdk';
++import { getSdk, getOfficialToolkitSettings, getLegacyToolkitSettings } from '$lib/sdk';
+ import type { Loadable } from '$lib/types';
+ import {
+@@ -10,7 +10,5 @@
+   unsupportedFileType,
+ } from '$src/features/Toast';
+-import { openModal } from 'svelte-modals';
+ import { writable, type Readable } from 'svelte/store';
+-import LegacyCredentialModal from '../components/modals/LegacyCredentialModal/LegacyCredentialModal.svelte';
+ 
+ interface SourceData {
+@@ -42,5 +40,5 @@
+ 
+ export function createC2paReader(): C2paReaderStore {
+-  let dispose: () => void;
++  let dispose: (() => void) | undefined;
+   const { subscribe, set } = writable<SourceState>({ state: 'none' });
+ 
+@@ -50,10 +48,8 @@
+       set({ state: 'loading' });
+       dispose?.();
++      dispose = undefined;
+ 
+       try {
+-        if (typeof source === 'string') {
+-          const response = await fetch(source);
+-          source = await response.blob();
+-        }
++        if (!(source instanceof Blob)) throw new Error('Local files only');
+ 
+         const sdk = await getSdk();
+@@ -249,15 +245,13 @@
+         if (errName === 'InvalidMimeTypeError' || errStr.includes('Unsupported format')) {
+           toast.trigger(unsupportedFileType());
+-        } else if (
+-          (errName === 'C2pa(PrereleaseError)' || errStr.includes('Prerelease')) &&
+-          typeof source !== 'string' &&
+-          (await hasLegacyCredentials(source))
+-        ) {
+-          openModal(LegacyCredentialModal);
++        } else if (errStr.includes('RemoteManifest')) {
++          toast.trigger({ messageId: 'sidebar.verify.remoteOnly', duration: 8500 });
++        } else if (errStr.includes('No C2PA manifest') || errStr.includes('JumbfNotFound')) {
++          toast.trigger({ messageId: 'sidebar.verify.noCCFile', duration: 8500 });
+         } else {
+           toast.trigger(somethingWentWrong());
+         }
+ 
+-        console.error('createC2paReader.read() error:', e);
++
+         set({ state: 'none' });
+       }
+@@ -265,13 +259,7 @@
+     clear: () => {
+       dispose?.();
++      dispose = undefined;
+       set({ state: 'none' });
+     },
+   };
+ }
+-
+-async function hasLegacyCredentials(source: Blob | File): Promise<boolean> {
+-  const legacySdk = await getLegacySdk();
+-  const legacyResult = await legacySdk.processImage(source);
+-
+-  return legacyResult.exists;
+-}
+diff --git a/src/routes/verify/stores/compareView.ts b/src/routes/verify/stores/compareView.ts
+--- a/src/routes/verify/stores/compareView.ts
++++ b/src/routes/verify/stores/compareView.ts
+@@ -14,5 +14,5 @@
+ import type { SelectedAssetMapState } from './verifyStore';
+ 
+-const STORAGE_MODE_KEY = 'compareMode';
++
+ 
+ export type CompareAssetStoreMap = Record<string, CompareAssetStore>;
+@@ -73,18 +73,3 @@
+ export type CompareMode = 'sideBySide' | 'slider';
+ 
+-function createCompareViewMode() {
+-  const local: CompareMode = localStorage.getItem(
+-    STORAGE_MODE_KEY,
+-  ) as CompareMode;
+-  const compareMode = writable<CompareMode>(local || 'sideBySide');
+-
+-  return {
+-    subscribe: compareMode.subscribe,
+-    set: (mode: CompareMode) => {
+-      compareMode.set(mode);
+-      localStorage.setItem(STORAGE_MODE_KEY, mode);
+-    },
+-  };
+-}
+-
+-export const compareViewMode = createCompareViewMode();
++export const compareViewMode = writable<CompareMode>('sideBySide');
+diff --git a/src/routes/verify/stores/verifyStore.ts b/src/routes/verify/stores/verifyStore.ts
+--- a/src/routes/verify/stores/verifyStore.ts
++++ b/src/routes/verify/stores/verifyStore.ts
+@@ -132,47 +132,7 @@
+       resetCompare();
+       selectedAssetId.set(ROOT_ID);
+-      const existingSource = get(selectedSource);
+-      const incomingSource: SelectedSource =
+-        typeof source === 'string'
+-          ? {
+-              type: 'external',
+-              url: source,
+-            }
+-          : { type: 'local' };
+-
+-      if (
+-        existingSource.type === 'external' &&
+-        incomingSource.type === 'external' &&
+-        existingSource.url === incomingSource.url
+-      ) {
+-        // Don't load a URL if it is already loaded
+-        return;
+-      }
+-
+-      dbg('Reading C2PA source', source);
+-      
+-      let finalSource: Blob | File;
+-
+-      if (typeof source === 'string') {
+-        try {
+-          const response = await fetch(source);
+-
+-          if (!response.ok) {
+-            throw new Error(`HTTP error fetching external C2PA source! Status: ${response.status}`);
+-          }
+-
+-          finalSource = await response.blob();
+-        } catch (err) {
+-          dbg('Failed asynchronous remote fetch C2PA source link:', err);
+-          // Re-throw to ensure errors are visible, but you could also handle state down-grading here
+-          throw err;
+-        }
+-      } else {
+-        finalSource = source;
+-      }
+-
+-      c2paReader.read(finalSource);
+-      dbg('Setting selected source', incomingSource);
+-      selectedSource.set(incomingSource);
++      if (!(source instanceof Blob)) return;
++      c2paReader.read(source);
++      selectedSource.set({ type: 'local' });
+     },
+     setCompareView: () => {
+diff --git a/svelte.config.js b/svelte.config.js
+--- a/svelte.config.js
++++ b/svelte.config.js
+@@ -3,5 +3,5 @@
+ import adapter from '@sveltejs/adapter-static';
+ import { vitePreprocess } from '@sveltejs/kit/vite';
+-import childProcess from 'child_process';
++
+ 
+ const BASE_PATH = process.env.BASE_PATH || '';
+@@ -11,8 +11,5 @@
+ }
+ 
+-const gitRevision = childProcess
+-  .execSync('git rev-parse --short HEAD')
+-  .toString()
+-  .trim();
++const gitRevision = 'a09c33de417c4ed8f6ab4c621f0f802168dc910f';
+ 
+ /** @type {import('@sveltejs/kit').Config} */
+@@ -41,5 +38,5 @@
+     version: {
+       name: gitRevision,
+-      pollInterval: 60 * 1000,
++      pollInterval: 0,
+     },
+   },
+diff --git a/vite.config.js b/vite.config.js
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -26,5 +26,5 @@
+   build: {
+     minify: 'terser',
+-    sourcemap: true,
++    sourcemap: false,
+     terserOptions: {
+       // Added since error names were being mangled, resulting in incorrect error handling
+@@ -53,5 +53,5 @@
+       if (hostType === 'js') {
+         return {
+-          runtime: `${JSON.stringify(`/${filename}`)}`,
++          runtime: `${JSON.stringify(`/credentials/${filename}`)}`,
+         };
+       } else {
+@@ -60,5 +60,14 @@
+     },
+   },
+-  plugins: [sveltekit(), svelteSvg()],
++  plugins: [sveltekit(), svelteSvg(), {
++    name: 'utilibre-bundled-dependencies',
++    generateBundle(options, bundle) {
++      if (options.dir?.endsWith('/client')) {
++        const ids = Object.values(bundle).flatMap(item =>
++          item.type === 'chunk' ? Object.keys(item.modules) : []);
++        fs.writeFileSync('bundle.json', JSON.stringify([...new Set(ids)]));
++      }
++    },
++  }],
+   test: {
+     include: ['src/**/*.spec.ts'],

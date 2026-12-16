@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "app": "opentimestamps",
+  "revision": "aca83f5954b1846f27373cb0db62665433acf1b0",
+  "hashes": "portal/ots-assets/inputs.json",
+  "prepare": "portal/scripts/build-ots.mjs",
+  "jquery": {"name": "jquery@3.7.1", "archiveSHA256": "68a9f787516da47c680e09c187bcbac4536b6f85d90eb882844e12919e583f53"},
+  "fixture": {
+    "url": "https://github.com/opentimestamps/opentimestamps-client/tree/f3a9e92e4dcb89ed93396d71ec808b3290a438c4/examples",
+    "hello-world.txt": "03ba204e50d126e4674c005e04d82e84c21366780af1f43bd54a37816b6ab340",
+    "hello-world.txt.ots": "be61ecb940db2e4a6f89fbed59c8d4f7f74fa756cbc1fad1ad7aabcb2bf59c30",
+    "block358391": "000000000000000003e892881a8cdcdc117c06d444057c98b6f04a9ee75a2319"
+  }
+}

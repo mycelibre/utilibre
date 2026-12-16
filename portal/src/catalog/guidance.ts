@@ -52,6 +52,12 @@ export function accountRecoveryText(entry: CatalogEntry, language: Language): st
 }
 export function encryptionText(entry: CatalogEntry, language: Language): string {
   const es = language === 'es';
+  if (entry.id === 'c2pa') return es
+    ? 'Una firma permite comprobar los datos firmados. Quien tenga la imagen también puede leer las credenciales incluidas.'
+    : 'A signature lets you check the signed data. Anyone with the image can also read its embedded credentials.';
+  if (entry.id === 'opentimestamps') return es
+    ? 'No se sube el archivo. HTTPS protege las consultas opcionales a los calendarios. Conservá la prueba .ots en privado si no querés que otras personas puedan compararla con una copia del archivo.'
+    : 'The file stays on your device. HTTPS protects optional calendar requests. Keep the .ots proof private if you do not want others to compare it with a copy of the file.';
   if (entry.id === 'cryptpad') return es ? 'El navegador cifra documentos antes de subirlos. Los enlaces compartidos pueden incluir claves: guardalos en privado. Esto no oculta todos los metadatos ni protege frente a código alterado por un servidor comprometido.' : 'Your browser encrypts documents before upload. Shared links may contain keys: keep them private. This does not conceal all metadata or protect against altered code delivered by a compromised server.';
   if (entry.id === 'liberaforms') return es ? 'Sí, para respuestas: el despliegue exige cifrado en el navegador con las claves del creador. Las preguntas y metadatos no tienen esa protección. La clave privada y sus respaldos requieren cuidado; una contraseña de cuenta no sustituye la clave.' : 'Yes, for answers: this deployment requires browser encryption to the creator’s keys. Questions and metadata do not have that protection. Safeguard private keys and backups; an account password is not a replacement key.';
   if (entry.id === 'hatsh') return es ? 'El navegador cifra y descifra archivos localmente, sin subirlos. Conservá la contraseña o clave por separado; Utilibre no puede recuperarla. Solo compartí el archivo cifrado.' : 'Your browser encrypts and decrypts files locally without uploading them. Keep the password or key separately; Utilibre cannot recover it. Share only the encrypted output.';

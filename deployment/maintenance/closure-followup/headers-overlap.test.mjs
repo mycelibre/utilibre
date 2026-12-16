@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {overlapSpecs,validateExportedHeader,verifyOverlap} from './headers-overlap.mjs';
+// The identifier below belongs to the synthetic Linux header input.
+// REUSE-IgnoreStart
 const safe='/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */\n'+'/* harmless exported constant */\n'.repeat(4);
+// REUSE-IgnoreEnd
 test('exported header content gate rejects private members and absent provenance',()=>{
  assert.match(validateExportedHeader(safe,['driver_override']),/^[a-f0-9]{64}$/);
  assert.throws(()=>validateExportedHeader(safe+'\nconst char *driver_override;',['driver_override']));

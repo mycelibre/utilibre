@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily refresh of Witness Network staging logs
+ConditionPathExists=/run/utilibre-witness-approved.env
+PartOf=utilibre-witness.service
+
+[Timer]
+OnActiveSec=5min
+OnUnitActiveSec=1d
+RandomizedDelaySec=15min

@@ -1,0 +1,35 @@
+[Unit]
+Description=Add newly advertised Witness Network staging logs
+ConditionPathExists=/run/utilibre-witness-approved.env
+Requisite=utilibre-witness.service
+After=utilibre-witness.service
+
+[Service]
+Type=oneshot
+User=utilibre-witness
+EnvironmentFile=/run/utilibre-witness-approved.env
+RuntimeDirectory=utilibre-witness-list
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/curl --disable --fail --silent --proto =https --connect-timeout 5 --max-time 25 --max-filesize 2097152 --output /run/utilibre-witness-list/list https://staging.witness-network.org/log-list-10qps-4klogs.1
+ExecStart=/usr/bin/python3 -IB /opt/utilibre-witness/state.py refresh
+ReadWritePaths=/var/lib/utilibre-witness
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TimeoutStartSec=180
+MemoryMax=192M
+UMask=0077
+Restart=no
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+LockPersonality=yes
+TasksMax=32
+CPUQuota=50%
+LimitCORE=0
+StandardOutput=null
+StandardError=null

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/opentimestamps/opentimestamps.org",
+  "commit": "aca83f5954b1846f27373cb0db62665433acf1b0",
+  "files": {
+    "index.js": "d2d61b834a3de0cbafa27d3c5d877cb36e6704589ab3e61878d508bf51f00840",
+    "crypto-js.js": "c6826494432163d74fd27e78ad011a13d55e4670441cd49fc9f1e52a4afd28d9",
+    "opentimestamps.min.js": "f6181ae00cce58773f8710894c99d0656058f6a1e08c57360b263cd46c54fbf2",
+    "jquery.min.js": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+  }
+}

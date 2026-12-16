@@ -24,13 +24,21 @@ export function serviceConfigured(config: PublicConfig, entry: CatalogEntry): bo
   return entry.kind === 'service' && serviceEnabled(config, entry.serviceId ?? entry.id) && Boolean(entry.configUrlKey && configValue(config, entry.configUrlKey));
 }
 export function privateRouterAvailable(config: PublicConfig): boolean { return serviceEnabled(config, 'redlib') && Boolean(config.publicRedditUrl); }
+// These upstream clients ship with the portal and load as separate documents.
+const bundledClients = new Map<string, Record<Language, string>>([
+  ['opentimestamps', { en: '/ots/en.html', es: '/ots/es.html' }],
+  ['c2pa', { en: '/credentials/?lang=en', es: '/credentials/?lang=es' }],
+]);
 export function entryLaunch(entry: CatalogEntry, language: Language, config: PublicConfig): CatalogLaunch | null {
   if (!entryLaunchable(entry, config)) return null;
+  const bundled = bundledClients.get(entry.id);
+  if (bundled) return { href: bundled[language], external: true };
   if (entry.kind === 'integration') return { href: toolPath(entry.id, language), external: false };
   const base = entry.configUrlKey ? configValue(config, entry.configUrlKey) : '';
   return base ? { href: localizedServiceUrl(entry.serviceId ?? entry.id, base, language, entry.launchPath), external: /^https?:\/\//i.test(base) } : null;
 }
 export function entryLaunchable(entry: CatalogEntry, config: PublicConfig): boolean {
+  if (bundledClients.has(entry.id)) return entry.operationalStatus === 'operational';
   if (entry.id === 'private-router') return privateRouterAvailable(config);
   if (entry.kind === 'integration') return true;
   return !['not-deployed', 'maintenance', 'unavailable'].includes(entry.operationalStatus) && serviceConfigured(config, entry);
@@ -46,6 +54,8 @@ export function featuredEntries(config: PublicConfig): CatalogEntry[] {
 export function allEntries(config: PublicConfig, language: Language): CatalogEntry[] { return sortByName(visibleEntries(config).filter(e => e.id !== 'uptime-kuma'), language); }
 export function groupEntries(config: PublicConfig, language: Language, group: DiscoveryGroup): CatalogEntry[] { return allEntries(config, language).filter(e => entryGroup(e) === normalizeGroup(group)); }
 const synonyms: Record<string, string> = {
+  c2pa: 'content credentials c2pa image history provenance signature photo JPEG PNG verify credenciales de contenido procedencia firma foto historial imagen',
+  opentimestamps: 'timestamp file hash merkle bitcoin sha256 sha 256 integrity check verify digital proof document marca de tiempo sello temporal comprobar integridad archivo documento',
   livecodes: 'html editor live preview css javascript code playground editor html vista previa previsualizar código html',
   texlyre: 'latex tex pdflatex xelatex lualatex formulas equations scientific document typesetting ecuaciones fórmulas matemáticas documento científico tipografía',
   librespeed: 'speed speedtest internet connection bandwidth download upload ping latency jitter velocidad conexión ancho banda descarga subida latencia wifi',

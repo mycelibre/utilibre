@@ -63,6 +63,39 @@ describe('task-first guide discovery', () => {
     expect(network).not.toHaveBeenCalled();
   });
 
+  it('links each credentials guide to the embedded inspector without fetching the third-party sample', () => {
+    documentFixture();
+    const network = vi.fn(); vi.stubGlobal('fetch', network);
+    for (const language of ['en', 'es'] as const) {
+      expect(discoverGuides(practicalGuides, language, 'C2PA')[0]?.id).toBe('c2pa');
+      const main = renderPracticalGuides(language, config, 'c2pa');
+      const client = main.querySelector('.guide-actions a[target="_blank"]')!;
+      expect(client.getAttribute('href')).toBe(`/credentials/?lang=${language}`);
+      expect(main.querySelector('a[href$="CAICAI.jpg"]')?.getAttribute('rel')).toBe('noreferrer');
+      expect(main.querySelector('img')).toBeNull();
+    }
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it('links each timestamp guide to the matching client and the original file and proof', () => {
+    documentFixture();
+    const network = vi.fn(); vi.stubGlobal('fetch', network);
+    for (const language of ['en', 'es'] as const) {
+      const query = language === 'es' ? 'sello de tiempo' : 'verify timestamp';
+      expect(discoverGuides(practicalGuides, language, query)[0]?.id).toBe('opentimestamps');
+      const main = renderPracticalGuides(language, config, 'opentimestamps');
+      const client = main.querySelector('.guide-actions a[target="_blank"]')!;
+      expect(client.getAttribute('href')).toBe(`/ots/${language}.html`);
+      expect(client.getAttribute('rel')).toBe('noopener noreferrer');
+      const samples = [...main.querySelectorAll('#practice [download]')].map(a => a.getAttribute('href'));
+      expect(samples).toEqual(['/examples/ots/hello.txt', '/examples/ots/hello.txt.ots']);
+      for (const path of samples) expect(existsSync(new URL(`../../public${path}`, import.meta.url))).toBe(true);
+      const shared = main.querySelector('.guide-save-collection')!.getAttribute('href')!;
+      expect(readSharedFragment('#' + shared.split('#')[1])!.collection.tools).toEqual(['opentimestamps']);
+    }
+    expect(network).not.toHaveBeenCalled();
+  });
+
   it('uses real practice files, preserves gated launch paths and previews rather than storing collections', () => {
     documentFixture();
     for (const language of ['en', 'es'] as const) for (const id of featuredGuideIds) {

@@ -347,6 +347,68 @@ const entries: CatalogEntry[] = [
     logging: { en: 'Pasting is not logged. Following the generated link can appear in the selected frontend and edge operational logs.', es: 'Pegar la URL no se registra. Abrir el enlace generado puede aparecer en los registros operativos de la interfaz elegida y del borde.' },
     modified: false, operationalStatus: 'operational',
   },
+  {
+    id: 'opentimestamps', ...providerMetadata('opentimestamps'), kind: 'service',
+    implementation: 'upstream-application', category: 'service', discoveryGroup: 'documents',
+    name: { en: 'Verify a file timestamp', es: 'Verificar un sello de tiempo' },
+    description: {
+      en: 'Check a file against its .ots proof on this device. You can also create or update a proof online.',
+      es: 'Comprobá en tu dispositivo si un archivo coincide con su prueba .ots. También podés crear o actualizar una prueba en línea.',
+    },
+    launchLabel: { en: 'Open the verifier', es: 'Abrir el verificador' },
+    limitation: {
+      en: 'A matching proof alone cannot identify the author or confirm when the file was created.',
+      es: 'La coincidencia por sí sola no identifica al autor ni confirma cuándo se creó el archivo.',
+    },
+    labels: ['local', 'external'], filesUploaded: false,
+    upstreamServices: ['alice.btc.calendar.opentimestamps.org', 'bob.btc.calendar.opentimestamps.org'],
+    dataFlow: {
+      en: 'Verification runs in your browser. Only creating or updating a proof contacts the Alice or Bob calendar. It receives a randomized commitment or a lookup value. Your file and its name stay on your device.',
+      es: 'La verificación se hace en tu navegador. Solo al crear o actualizar una prueba se contacta al calendario Alice o Bob. Recibe una huella con datos aleatorios o un código de consulta. Tu archivo y su nombre quedan en tu dispositivo.',
+    },
+    temporaryStorage: {
+      en: 'The browser uses memory while checking the file. Keep the downloaded proof with the original.',
+      es: 'El navegador usa memoria mientras revisa el archivo. Guardá la prueba descargada junto al original.',
+    },
+    retention: {
+      en: 'Utilibre keeps no copy. Delete downloads on your device. A commitment recorded in Bitcoin is permanent.',
+      es: 'Utilibre no guarda copias. Podés borrar las descargas en tu dispositivo. El registro en Bitcoin es permanente.',
+    },
+    logging: {
+      en: 'During an online request, calendar operators can see your IP address and the request time. Their log retention is unknown.',
+      es: 'Al hacer una solicitud en línea, los operadores de los calendarios pueden ver tu dirección IP y la hora de la consulta. No sabemos cuánto tiempo guardan sus registros.',
+    },
+    modified: true, operationalStatus: 'operational',
+  },
+  {
+    id: 'c2pa', ...providerMetadata('c2pa'), kind: 'service',
+    implementation: 'upstream-application', category: 'service', discoveryGroup: 'creative',
+    name: { en: 'Inspect Content Credentials', es: 'Revisar credenciales de contenido' },
+    description: {
+      en: 'Inspect the signed history embedded in a JPEG or PNG and check the C2PA signature on your device.',
+      es: 'Revisá el historial firmado de un JPEG o PNG y comprobá la firma C2PA en tu dispositivo.',
+    },
+    launchLabel: { en: 'Inspect an image', es: 'Revisar una imagen' },
+    limitation: {
+      en: 'A signature cannot verify the scene itself. Missing credentials do not tell you whether AI was used.',
+      es: 'Una firma no confirma que la escena sea real. Si no hay credenciales, tampoco se puede saber si se usó IA.',
+    },
+    labels: ['local'], filesUploaded: false, upstreamServices: [],
+    dataFlow: {
+      en: 'Your browser reads the image and checks embedded credentials against bundled trust lists. It does not retrieve remote credentials or check for certificate revocations online.',
+      es: 'Tu navegador lee la imagen y compara las credenciales incluidas con listas de confianza locales. No busca credenciales externas ni consulta en línea si se revocó un certificado.',
+    },
+    temporaryStorage: browserMemory,
+    retention: {
+      en: 'Close the tab to end the inspection. Utilibre keeps no copy of your image or results.',
+      es: 'Cerrá la pestaña para terminar la revisión. Utilibre no guarda copias de la imagen ni del resultado.',
+    },
+    logging: {
+      en: 'Utilibre serves the app. Your image, its name and the inspection result stay in the browser.',
+      es: 'Utilibre sirve la aplicación. La imagen, su nombre y el resultado se quedan en tu navegador.',
+    },
+    modified: true, operationalStatus: 'operational',
+  },
 ];
 
 export const catalog: CatalogEntry[] = entries.map(entry => ({ ...entry, ...selectionNotes[entry.id] }));

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificar un sello de tiempo · OpenTimestamps · Utilibre</title>
+  <meta name="description" content="Verificá una prueba de OpenTimestamps en tu navegador o creá un sello de tiempo sin subir el archivo.">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/ots/site.css">
+  <link rel="alternate" hreflang="en" href="/ots/en.html">
+  <script defer src="/vendor/ots/jquery.min.js"></script>
+  <script defer src="/vendor/ots/crypto-js.js"></script>
+  <script defer src="/vendor/ots/opentimestamps.min.js"></script>
+  <script type="module" src="/vendor/ots/index.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/es/"><img src="/favicon.svg" width="32" height="32" alt="">Utilibre</a>
+    <a href="/es/guias/verificar-sello">Guía y ejemplos</a>
+    <a href="/ots/en.html" lang="en" hreflang="en">English</a>
+  </header>
+  <main>
+    <h1>OpenTimestamps</h1>
+    <p class="lead">Elegí primero la prueba <b>.ots</b> para verificar un archivo. Para crear un sello, empezá con el archivo original.</p>
+    <section id="stamp-and-verify" aria-label="OpenTimestamps">
+      <button type="button" class="stamp-and-verify-drop-zone" id="document_holder" aria-label="Elegí una prueba o un archivo">
+        <span class="filename"></span>
+        <span class="filesize"></span>
+        <span class="hash"><strong>Elegí una prueba o un archivo</strong> o arrastralo aquí</span>
+      </button>
+      <input id="document_input" type="file" hidden>
+      <button type="button" class="stamp-and-verify-drop-zone" id="stamped_holder" aria-label="Elegí el archivo original">
+        <span class="filename"></span>
+        <span class="filesize"></span>
+        <span class="hash"><strong>Elegí el archivo original</strong></span>
+      </button>
+      <input id="stamped_input" type="file" hidden>
+      <p class="limits">Original de hasta 64 MiB · Prueba SHA-256 de hasta 32 KiB</p>
+      <details id="extras" hidden>
+        <summary>Manifiesto del lote y encabezado de Bitcoin opcionales</summary>
+        <label>Manifiesto del lote (utilibre-merkle-v1)<input id="manifest" type="file" accept=".json"></label>
+        <label>Encabezado de confianza (80 bytes o 160 dígitos hexadecimales)<input id="header" type="file"></label>
+        <p>Usá el encabezado de tu nodo para la altura indicada. Esta herramienta no comprueba que el bloque pertenezca a la cadena.</p>
+      </details>
+      <noscript>Activá JavaScript para procesar archivos en tu dispositivo.</noscript>
+      <p id="statuses" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="create" hidden>Crear sello</button>
+        <button id="update" hidden>Actualizar prueba</button>
+        <a id="download" hidden>Volver a descargar la prueba</a>
+        <a href="/ots/es.html">Empezar de nuevo</a>
+      </div>
+    </section>
+    <aside>
+      <h2>¿Qué sale de tu dispositivo?</h2>
+      <p>La verificación se hace en tu navegador. Al crear o actualizar una prueba, los calendarios públicos Alice y Bob pueden recibir tu dirección IP, la hora y una huella con datos aleatorios o un código de consulta. El archivo y su nombre quedan en tu dispositivo.</p>
+      <p>El sello no identifica al autor, no certifica el origen ni indica la hora exacta de creación.</p>
+    </aside>
+  </main>
+  <footer>
+    <a href="https://opentimestamps.org/" rel="noreferrer">OpenTimestamps</a>
+    <a href="https://github.com/mycelibre/utilibre/tree/main/portal/ots-assets" rel="noreferrer">Código fuente</a>
+    <a href="/legal/THIRD_PARTY_NOTICES.txt">Licencias</a>
+  </footer>
+</body>
+</html>

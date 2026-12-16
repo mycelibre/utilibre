@@ -1,0 +1,19 @@
+{
+  "@context": "http://schema.org",
+  "@type": "Organization",
+  "organizationType": "Noncommercial project",
+  "name": "Utilibre",
+  "tagLine": "Free and open-source tools for everyday tasks",
+  "homeUrl": "https://utilibre.org/",
+  "logo": "https://utilibre.org/brand/svg/utilibre-logo-coral.svg",
+  "description": "Utilibre hosts independently developed open-source applications and publishes practical guides in Spanish and English. Each tool explains where it processes data and whether an account is needed. There are no ads or paid tiers.",
+  "communicationLanguages": ["es", "en"],
+  "contactUrl": "mailto:admin@utilibre.org",
+  "privacyPolicyUrl": "https://utilibre.org/en/privacy",
+  "termsOfServiceUrl": "https://utilibre.org/en/acceptable-use",
+  "isServiceProvider": true,
+  "foundingDate": "2026",
+  "version": "0.0.3",
+  "dateCreated": "2026-12-16T13:55:47Z",
+  "dateModified": "2026-12-16T13:55:47Z"
+}

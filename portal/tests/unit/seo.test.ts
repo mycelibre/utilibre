@@ -34,6 +34,26 @@ describe('public SEO without tracking or private-content indexing', () => {
   });
   afterAll(() => server?.kill('SIGTERM'));
 
+  it('serves the Librehosters record as JSON with working local policy and logo links', async () => {
+    const response = await fetch(base + '/librehost.json');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toMatch(/^application\/json\b/);
+    expect(response.headers.get('set-cookie')).toBeNull();
+    const record = await response.json();
+    expect(record).toMatchObject({
+      '@type': 'Organization', name: 'Utilibre', homeUrl: 'https://utilibre.org/',
+      communicationLanguages: ['es', 'en'], contactUrl: 'mailto:admin@utilibre.org', isServiceProvider: true,
+    });
+    expect(Date.parse(record.dateModified)).toBeGreaterThanOrEqual(Date.parse(record.dateCreated));
+    for (const address of [record.logo, record.privacyPolicyUrl, record.termsOfServiceUrl]) {
+      const url = new URL(address);
+      expect(url.origin).toBe('https://utilibre.org');
+      const target = await fetch(base + url.pathname, { redirect: 'manual' });
+      expect(target.status).toBe(200);
+      expect(target.headers.get('content-type')).toContain(address === record.logo ? 'image/svg+xml' : 'text/html');
+    }
+  });
+
   it('serves the owner-approved Bing proof in homepage heads without JavaScript', async () => {
     for (const path of ['/', '/en/', '/es/']) {
       const response = await fetch(base + path);
@@ -54,7 +74,9 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(response.status).toBe(200);
       expect(document.querySelectorAll('h1')).toHaveLength(1);
       expect(document.querySelectorAll('#main-content')).toHaveLength(1);
-      expect(document.querySelectorAll('[data-catalog-id]')).toHaveLength(14);
+      expect(document.querySelectorAll('[data-catalog-id]').length).toBe(16);
+      expect(document.querySelector('[data-catalog-id="opentimestamps"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/ots/${language}.html`);
+      expect(document.querySelector('[data-catalog-id="c2pa"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/credentials/?lang=${language}`);
       expect(document.querySelector('[data-catalog-id="zip-manager"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`https://zip.public.example/?lang=${language}`);
       expect(document.querySelector('[data-catalog-id="rawgraphs"] .catalog-ledger-launch')?.getAttribute('href')).toBe('https://charts.public.example/');
       expect(document.querySelector('[data-catalog-id="omni-csv-json"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`https://tools.public.example/csv/csv-to-json?lng=${language}`);
@@ -149,6 +171,25 @@ describe('public SEO without tracking or private-content indexing', () => {
     }
   });
 
+  it('isolates the browser clients and their network permissions', async () => {
+    const policy = async (path: string) => {
+      const response = await fetch(base + path, { method: 'HEAD' });
+      expect(response.status).toBe(200);
+      expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+      return response.headers.get('content-security-policy')!;
+    };
+    for (const lang of ['en', 'es']) {
+      const ots = await policy('/ots/' + lang + '.html');
+      expect(ots).toContain('connect-src https://alice.btc.calendar.opentimestamps.org https://bob.btc.calendar.opentimestamps.org;');
+      expect(ots).not.toContain('unsafe-');
+      const credentials = await policy('/credentials/?lang=' + lang);
+      expect(credentials).toContain("connect-src 'self' blob:");
+      expect(credentials).toContain("worker-src 'self'");
+      expect(credentials).not.toContain('https:');
+    }
+    expect(await policy('/credentials/c2pa-worker.js')).toContain("connect-src 'none'");
+  });
+
   it('provides truthful structured data without relaxing CSP or inventing ratings', async () => {
     const response = await fetch(`${base}/en/`, { headers: { Host: 'evil.example', 'X-Forwarded-Host': 'evil.example' } });
     const html = await response.text();
@@ -202,7 +243,10 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${origin}/en/`);
       expect(document.getElementById('public-structured-data')).toBeNull();
       if (query === '?q=pdf') expect(document.querySelectorAll('[data-catalog-id]')).toHaveLength(1);
-      if (query === '?group=files') expect(document.querySelectorAll('[data-catalog-id]')).toHaveLength(2);
+      if (query === '?group=files') {
+        expect(document.querySelectorAll('[data-catalog-id]').length).toBe(3);
+        expect(document.querySelector('[data-catalog-id="opentimestamps"]')).not.toBeNull();
+      }
     }
     const response = await fetch(`${base}/en/?q=${encodeURIComponent('"><script>alert(1)</script>')}`);
     const html = await response.text();

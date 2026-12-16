@@ -1,0 +1,34 @@
+[Unit]
+Description=Utilibre isolated witness key agent
+ConditionPathExists=/run/utilibre-witness-approved.env
+PartOf=utilibre-witness.service
+StopWhenUnneeded=yes
+
+[Service]
+User=utilibre-witness
+RuntimeDirectory=utilibre-witness-agent
+RuntimeDirectoryMode=0700
+LoadCredential=witness.pem:/etc/utilibre-witness/witness.pem
+LoadCredential=bastion.pem:/etc/utilibre-witness/bastion.pem
+ExecStart=/opt/utilibre-witness/liteagent -listen /run/utilibre-witness-agent/key.sock -key-file %d/witness.pem -key-file %d/bastion.pem
+ExecStartPost=/usr/bin/timeout 5 /bin/sh -ec "until test -S /run/utilibre-witness-agent/key.sock; do sleep 0.1; done"
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=64M
+UMask=0077
+Restart=no
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+LockPersonality=yes
+TasksMax=32
+CPUQuota=50%
+LimitCORE=0
+StandardOutput=null
+StandardError=null

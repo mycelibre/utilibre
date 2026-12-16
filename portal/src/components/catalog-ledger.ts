@@ -179,8 +179,11 @@ export function renderCatalogRow(
   privacy.href = `${routePath('transparency', language)}#privacy-${entry.id}`;
   details.append(privacy);
   if (launch && ((entry.labels.includes('local') && !entry.labels.includes('server')) || ['candlr','bookplate'].includes(entry.id))) {
-    const source = element('a', 'text-link', t('software.documents.sourceBundle'));
-    source.href = new URL('/utilibre-source/', launch.href).href;
+    const bundled = launch.href.startsWith('/');
+    const source = element('a', 'text-link', t(bundled ? 'software.modifiedSource' : 'software.documents.sourceBundle'));
+    source.href = bundled
+      ? config.sourceCodeUrl || 'https://github.com/mycelibre/utilibre'
+      : new URL('/utilibre-source/', launch.href).href;
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
     details.append(source);

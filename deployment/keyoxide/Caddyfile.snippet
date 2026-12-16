@@ -1,0 +1,6 @@
+# Inactive example for a future, independently reviewed deployment.
+# Set only the private address of the gateway. Never forward the Node or key port.
+keyoxide.utilibre.org {
+    log_skip
+    reverse_proxy {$KEYOXIDE_REVIEWED_UPSTREAM}
+}

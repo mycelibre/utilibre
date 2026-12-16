@@ -32,11 +32,12 @@ for (const language of ['en', 'es']) {
   });
 }
 
-test('enlarged navigation remains usable without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+test('enlarged navigation remains usable without JavaScript', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({ baseURL: testInfo.config.metadata.ssrUrl, javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
   try {
     const page = await context.newPage();
     await page.goto('/es/guias');
+    await expect(page.locator('.main-nav a').last()).toBeVisible();
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     for (const link of await page.locator('.main-nav a').all()) await expect(link).toBeVisible();
     await expect(page.locator('.menu-toggle')).toBeHidden();
