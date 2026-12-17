@@ -20,6 +20,15 @@ try {
   for (const lang of ['en', 'es']) {
     const context = await browser.newContext({viewport: lang === 'es' ? {width:390,height:844} : {width:1280,height:900}});
     const outside = new Set(), paths = new Set(), failures = [];
+    const page = await context.newPage();
+    page.on('pageerror', error => failures.push(error.message));
+    // Intercept the referring page locally. Chromium supplies the actual
+    // navigation headers, unlike direct address-bar navigation with goto().
+    const referrer = 'https://referrer.invalid/';
+    const destination = `${base}/${lang === 'es' ? 'es.html' : ''}`;
+    await page.route(referrer, route => route.fulfill({ contentType: 'text/html', body: '<a>Open LibreSpeed</a>' }));
+    await page.goto(referrer);
+    await page.unroute(referrer);
     context.on('request', request => {
       const url = new URL(request.url());
       if (url.protocol === 'http:' || url.protocol === 'https:') {
@@ -27,13 +36,25 @@ try {
         if (url.origin !== origin) outside.add(url.origin);
       }
     });
-    const page = await context.newPage();
-    page.on('pageerror', error => failures.push(error.message));
-    const response = await page.goto(`${base}/${lang === 'es' ? 'es.html' : ''}`);
+    await page.locator('a').evaluate((link, url) => link.setAttribute('href', url), destination);
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url() === destination && r.request().isNavigationRequest()),
+      page.getByRole('link').click(),
+    ]);
+    assert.equal(await response.request().headerValue('sec-fetch-site'), 'cross-site');
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
     await page.waitForTimeout(800);
     assert(![...paths].some(path=>path.startsWith('/backend/')), 'No automatic network test on load');
+    const navigation = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document' };
+    const blocked = async (url, headers) => {
+      const request = await context.request.get(url, { headers, maxRedirects: 0 });
+      assert.equal(request.status(), 403, url);
+      await request.dispose();
+    };
+    await blocked(destination, { ...navigation, 'Sec-Fetch-Dest': 'iframe' });
+    await blocked(destination, { ...navigation, 'Sec-Fetch-Mode': 'cors' });
+    await blocked(base + '/backend/empty.php', navigation);
     await page.locator('#startStopBtn').focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>document.querySelector('#startStopBtn').className === 'running');
