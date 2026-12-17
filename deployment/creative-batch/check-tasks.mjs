@@ -60,6 +60,8 @@ try{
   assert.match(bytes.toString(),/facet normal/);assert.equal((bytes.toString().match(/endfacet/g)||[]).length,12);report.checks.push('Imported 20×15×10 cube; exported 12-triangle ASCII STL');
  }
  if(name==='glyphr'){
+  assert.equal(await page.title(),'Glyphr Studio – Edit and export fonts online | Utilibre');
+  assert.equal(await page.locator('meta[name=description]').getAttribute('content'),'Edit and export fonts in your browser with Glyphr Studio, hosted by Utilibre.');
   await page.locator('#input__new-project-name').fill('Fictional Practice');
   await page.getByText('Create a new font from scratch',{exact:true}).click();
   await page.waitForTimeout(800);
