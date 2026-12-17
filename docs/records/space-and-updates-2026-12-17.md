@@ -1,0 +1,191 @@
+# Disk recovery and overdue package review, 17 December 2026
+
+This is a preparation record. The 10:29 UTC assessment predates the reboot.
+At 14:52 UTC, 325 of 2,874 pending package/target records were past their
+review date. These counts describe the saved assessment. None were suppressed
+or closed by this work.
+
+| Overdue records | Evidence | Next check |
+| ---: | --- | --- |
+| 56 | The VM booted Debian 6.12.122-1, the exact version named by the previous kernel report. | Confirm against the new boot in the next scheduled assessment. |
+| 145 | The previous report had no fixed version. Specific earlier conditions still hold on the new boot. | Reassess applicability. Retain the critical CVE-2026-143060 for review. |
+| 109 | No recorded fix and insufficient matching evidence on the new boot. | Check current Debian dispositions and obtain a fresh review. |
+| 3 | Grist's [dependency changes](../../deployment/grist/js-dependencies/BUILD.md) replace decompress and update image-size. | Six upstream archive tests passed. Finish the full Grist build and exercise imports. |
+| 2 | Rallly's web workspace excludes the documentation CLI and its extract-zip dependency. | Build the application and test poll creation and voting. |
+| 9 | Offline Gathio and GotHub trials replace six Alpine package instances. Gathio also updates glob and i18next and removes request. | Local gateway and application trials passed. Check provider integration, source and release evidence. |
+| 1 | Gathio's MongoDB driver still identifies as 4.17.2. All 315 package files matched the reviewed backport in both images. | Review the backport independently or migrate the compatible driver and Mongoose together. Keep CVE-2026-126837 open. |
+
+The Opengist advisories are separate. The [1.16.0 security release](https://github.com/thomiceli/opengist/releases/tag/v1.16.0)
+addresses 13 of the 18 advisories under review. The other five list older fixed
+versions. Production still uses 1.15.2. Do not use the historical Go activation
+scripts to promote these trials.
+
+The read-only [kernel comparison](../../deployment/maintenance/compare-kernel-review.mjs)
+requires the original root-owned evidence, the reviewed image and the same
+queue snapshot. Run `node deployment/maintenance/compare-kernel-review.mjs`
+from the checkout on the reviewed host. Redirect stdout to protected storage.
+It compares prior evidence and checks runtime conditions twice without inserting
+modules or changing any decisions. The two configurations differ only in the
+version heading. Of the 145 observations, 103 match previously excluded build
+options, 16 concern other architectures, 25 match module policy and one
+matches core output policy. The CIFS observation relies on its netfs dependency.
+For [CVE-2026-143060](https://security-tracker.debian.org/tracker/CVE-2026-143060),
+ksmbd was unloaded, ordinary module loading was blocked, and no TCP listeners
+on 139 or 445 were present in the host namespace. Privileged loading remains
+possible. The comparison does not establish a vendor fix or issue a waiver.
+
+## Opengist preparation
+
+Use a disposable, unprivileged Linux amd64 worker without credentials, mounts
+from the deployment or a container socket. Use disk-backed scratch under
+`/var/tmp/codex/`, one build at a time, at least 8 GiB available memory,
+and a 9 minute worker timeout. Keep module, build and temporary caches there.
+Fetch inputs separately with HTTPS, a 70 second timeout per file and the
+following SHA-256 pins.
+
+| File | Source | SHA-256 |
+| --- | --- | --- |
+| src.tgz | [Opengist commit 272e300a](https://codeload.github.com/thomiceli/opengist/tar.gz/272e300a6fd6a64bf0bd26607c7cc6bb6307f063) | `fdf464bda2b8f45313ac5b0b4cedffee36308aaf7792fe9c2fd0a1e7b2bfb05c` |
+| webdist.tgz | [Release web assets](https://github.com/thomiceli/opengist/releases/download/v1.16.0/opengist1.16.0-webdist.tar.gz) | `13af439f5c7da34b6e62d492ee321885bc12dee338a2bfcd2818e431e544702a` |
+| Go | [Go 1.27.5](https://go.dev/dl/go1.27.5.linux-amd64.tar.gz) | `174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91` |
+
+Use the [build adapter](../../deployment/maintenance/go-leaf-final/build-opengist-1.16.sh)
+as follows. Set `tools` to the absolute path of the checkout's
+`deployment/maintenance/go-leaf-final` directory. Run from a new scratch
+directory containing the two input archives. Use only the controlled fetch
+worker for the module download (proxy.golang.org, its storage redirect and
+the Go checksum service). Keep checksum verification on.
+
+```sh
+"$tools/build-opengist-1.16.sh" prepare src.tgz webdist.tgz prepared
+(cd prepared && GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org go mod download)
+```
+
+With only loopback available, use the same verified module cache, original
+archives and a fresh output directory. Set `prior` to the absolute path of
+the original /app/opengist/opengist executable from the reviewed parent.
+Use Python 3.11+ with requests and Git. Run each fixture with a 110 second timeout.
+
+```sh
+"$tools/build-opengist-1.16.sh" build src.tgz webdist.tgz replay
+timeout 110 python3 -IB "$tools/check-opengist.py" \
+  --isolated-binary "$PWD/replay/opengist" --output "$PWD/native.json"
+timeout 110 python3 -IB "$tools/check-opengist.py" \
+  --isolated-binary "$PWD/replay/opengist" --upgrade-from "$prior" --output "$PWD/upgrade.json"
+```
+
+The adapter preserves x/net v0.64.0 and x/crypto v0.60.0. Two builds produced
+identical binaries. Both the empty SQLite trial and the synthetic 1.15.2
+upgrade passed. The upgrade checks public, unlisted and private snippets, full
+links, permissions, history, ZIP, Git clone and push, POST logout and
+deletion. It checks expiry cleanup at startup and anonymous search after
+an index rebuild. It restores a cold synthetic backup with 1.15.2 and
+checks SQLite, all three visibilities, the expired row and Git access.
+The December 17 production archive passed a checksum check only.
+
+### Source and gateway replay
+
+Generate the private source offer twice in fresh directories. The two
+archives matched SHA-256 `cb4d93b1b86a59db30c146c008de03e8877dedf6679f86e8521f6421925c6dec`.
+The bundle includes the original archives, source, release assets, license,
+updated module files and adapter. Publication still needs review.
+
+```sh
+"$tools/build-opengist-1.16.sh" source src.tgz webdist.tgz replay offer1
+"$tools/build-opengist-1.16.sh" source src.tgz webdist.tgz replay offer2
+cmp offer1/source.tar.gz offer2/source.tar.gz
+```
+
+For the additional [browser test](../../deployment/maintenance/go-leaf-final/check-opengist-oidc.py),
+unpack these Linux amd64 manifests with umoci into the named directories.
+
+| Directory | Manifest SHA-256 |
+| --- | --- |
+| old-unpacked | `bb04543edfbe1710848b0983679059c0babdab3ba4c8a1f9cc02b0726b86e914` |
+| multi-unpacked | `b8646df5adfbe3ff11cafea8f030bebff3326ec1ca6928585b0dee33714cf657` |
+| gateway-unpacked | `9b1bbf17897fa86766f980b8ef99a0e171cbce3be58afca4d490e9ca7ff946cf` |
+
+Use PyJWT, cryptography, requests, Node 24, Playwright 1.62.1 and Chromium
+151.0.7922.34 at `kit/browser/chrome-headless-shell` relative to the working
+directory. Preserve the deployment tree around the fixture. Provide a writable
+disk-backed /var/tmp/codex inside the unprivileged loopback-only worker.
+Run `timeout 165 python3 -IB "$tools/check-opengist-oidc.py"`.
+The fixture uses the reviewed nginx and site configuration with temporary
+paths and loopback endpoints. A fictional issuer handled two PKCE logins.
+English enrollment and Spanish return preserved one unprivileged user,
+the disabled local form, settings, portal links and POST logout. No unexpected
+browser destinations, rate limiting or JavaScript errors were observed.
+Public TLS, the real identity provider, MFA and unlinking remain unverified.
+
+## Image trials
+
+Use the [Alpine package pins](../../deployment/maintenance/alpine-final/busybox-plan.sh)
+and the [prior trial instructions](maintenance-2026-12-17.md). Start from
+one single-platform OCI layout tagged `candidate` per application. Parent,
+added layer and final manifest hashes are checked by
+[package-trials.sh](../../deployment/maintenance/alpine-final/package-trials.sh).
+Use Debian umoci 0.6.0+ds-1~bpo13+1, amd64 package SHA-256
+`f8e43df7ca4ab8ada6ef4d38f4105f08418f1d5b71010740bc6e99ba8d4b1cfc`.
+
+| Application | Input | BusyBox, busybox-binsh and ssl_client |
+| --- | --- | --- |
+| Opengist | Linux amd64 member of index `b20839d639ec4efe85fb9ff7b1052a486663915d7fcf81f995d44df08ebcea0d` | Alpine 3.24, 1.37.0-r34 |
+| Gathio | [Rehearsal](follow-up-2026-12-16.md) tar SHA-256 `b4b298fa2ce5206406611a936f647e5b9dfb92baeedd21a44ffc4eeea583c6e3` | Alpine 3.24, 1.37.0-r34 |
+| GotHub | December 16 trial tar SHA-256 `b23ec6df2d5fb0fdfb06bbec118af7a71ab908317bb4a8f91399ebdc456a8012` | Alpine 3.23, 1.37.0-r33 |
+
+1. Unpack a copy with `umoci unpack --rootless`. Inside the disposable
+   root as UID 65534, supply just the reviewed packages under /pkgs.
+   For Opengist include the already installed libexpat 2.11.0-r0 to
+   reconcile its world pin. Run `apk --no-network verify /pkgs/*.apk` and
+   `apk --no-network --repositories-file /dev/null --no-cache --simulate add --upgrade /pkgs/*.apk`.
+   Stop unless only the three named packages upgrade. Within that disposable
+   root only, use the same command replacing `--simulate` with
+   `--no-scripts --no-commit-hooks --usermode`.
+2. For Opengist install the verified executable over /app/opengist/opengist
+   at mode 0755 in that copy. From the outer isolated worker run
+   `package-trials.sh APP LAYOUT UPDATED_ROOT NEW_DIRECTORY` with app
+   `opengist`, `gathio` or `gothub`. The output directory must be new under
+   /var/tmp/codex. Retain the private candidate.oci.tar and its checksum.
+3. Re-unpack and compare the old layers, runtime config, health check, APK
+   world and installed versions. The Opengist packaging step restores the
+   Docker health check dropped by umoci. Repeat the fixture on the packaged
+   executable. The other trials covered Gathio's check-runtime.mjs and
+   entry point syntax, and GotHub's CLI startup. All three archived images
+   reproduced byte for byte.
+
+The final Gathio trial also passed 17 upstream tests, event creation and editing,
+image upload, calendar export and import, and reopening both events after
+a synthetic restore. The [runtime check](../../deployment/maintenance/gathio-js-20261216/check-runtime.mjs)
+hashes sorted relative paths and file digests from the original 306 files and
+nine reviewed replacements. It rejects links, extra files and changed content.
+GotHub served its homepage and About through the test gateway with gzip
+and identity encoding. Both browser trials used 390 and 1280 pixel viewports.
+No remote repository or file was retrieved.
+
+## Rallly web workspace
+
+Use a fresh copy of the retained 4.15.4 source-lock archive
+(`255274d9f1351b6bde1a9d8d56f0246fc559baf58fb468ffa54892263340636c`).
+In an unprivileged offline worker run
+`sh "$rallly/build-in-container.sh" --prepare rallly.tgz poll` with rallly
+set to the [overlay directory](../../deployment/maintenance/node-runtime-20261207/rallly/).
+It checks the archive and applies both manifests, the workspace and the lock.
+The regular build checks all four files again before resolving dependencies. The docs content remains intact.
+Node 24 and pnpm 10.28.0 accepted all 15 workspace projects using
+`pnpm install --offline --frozen-lockfile --ignore-scripts --lockfile-only`.
+The reduced lock removes 495 unreachable snapshots. The retained entries
+were compared with the prior lock. Use the same overlay for build-in-container.sh.
+
+## Release boundaries
+
+Keep the current deployment pins. Before any authorized rollout, verify the
+exact candidate, source offer and assessment, gateway behavior, resource
+headroom and a restorable backup of both SQLite and Git data. Test the
+real identity integration in approved staging. Check MFA Git tokens and
+account unlink. Confirm expected retention before startup expiry cleanup.
+An image downgrade alone cannot restore removed data. Follow the established
+service-specific approval and rollback process.
+
+The disk intervention removed only reviewed cache entries and unreferenced
+SearXNG images outside retention. Backups, persistent data, rollback images,
+the active assessment database and the decision ledger were retained.
