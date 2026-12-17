@@ -38,12 +38,14 @@ parser.add_argument('--upgrade-from', type=Path,
                     help='Seed the disposable database with the pinned 1.15.2 binary')
 parser.add_argument('--post-logout', action='store_true',
                     help='Use the native logout form introduced in 1.16.0')
+parser.add_argument('--account-cleanup', action='store_true',
+                    help='Require the separately pinned 1.16.0 account cleanup build')
 options = parser.parse_args()
 assert sum(bool(v) for v in (options.old, options.image_id, options.isolated_binary)) <= 1
 binary = options.isolated_binary
 previous = options.upgrade_from
-if previous and not binary:
-    parser.error('--upgrade-from requires --isolated-binary')
+if (previous or options.account_cleanup) and not binary:
+    parser.error('--upgrade-from and --account-cleanup require --isolated-binary')
 
 
 def pinned_binary(path, expected):
@@ -58,7 +60,10 @@ if binary:
     assert not options.old and options.output and Path(options.output).is_absolute()
     assert os.geteuid() != 0 and not Path('/var/run/docker.sock').exists()
     assert [name for _, name in socket.if_nameindex()] == ['lo']
-    binary_sha256 = pinned_binary(binary, 'b65fe213831ddfab436cfdc26147ab8bb0be72ce03e5ba5d8015d33babe95e35')
+    expected = ('9d45f4903635d958678b5b3078429660da37b4b72c43b4a7a6cce3b562393c6c'
+                if options.account_cleanup else
+                'b65fe213831ddfab436cfdc26147ab8bb0be72ce03e5ba5d8015d33babe95e35')
+    binary_sha256 = pinned_binary(binary, expected)
     if previous:
         previous_sha256 = pinned_binary(previous, 'de701fc72ee48002916e7b1678ec3569a796b5c1e3c8d729bcef8882bd33c2b7')
     options.post_logout = True
@@ -97,6 +102,26 @@ def request(session, method, path, **kwargs):
         cookie.secure = False
     session.trust_env = False
     return session.request(method, BASE + path, timeout=15, **kwargs)
+
+
+def enroll_fixture_mfa(session):
+    """Use the native enrollment form only inside the pinned, loopback-only trial."""
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.twofactor.totp import TOTP
+
+    assert binary and BASE == 'http://127.0.0.1:6157'
+    path = '/-/settings/totp/generate'
+    page = request(session, 'GET', path, allow_redirects=False)
+    assert page.status_code == 200
+    field = re.search(r'<code[^>]*>\s*([A-Z2-7]+)\s*</code>', page.text)
+    assert field, 'Missing fixture enrollment code'
+    seed = field.group(1)
+    generator = TOTP(base64.b32decode(seed + '=' * (-len(seed) % 8)), 6, hashes.SHA1(), 30)
+    response = request(session, 'POST', path, data={
+        '_csrf': csrf(page.text), 'code': generator.generate(int(time.time())).decode()},
+        allow_redirects=False)
+    assert response.status_code == 200 and 'recovery' in response.text.lower()
+    return generator
 
 
 def account(username):
@@ -235,6 +260,9 @@ try:
         'key': 'disable-gravatar', 'value': '1', '_csrf': csrf(page.text)})
     assert response.status_code == 200
     other = account('fictional-other')
+    # The normal Git client must keep working with an existing access token
+    # after the owner enables a second factor, including across an upgrade.
+    owner_mfa = enroll_fixture_mfa(owner['session']) if binary else None
     gists = []
     visibilities = ['public', 'unlisted', 'private']
     for visibility in visibilities:
@@ -320,12 +348,28 @@ try:
             'username': user['username'], 'password': user['password'], '_csrf': csrf(page.text)},
             allow_redirects=False)
         assert response.status_code == 302
+        if user is owner and owner_mfa:
+            challenge = request(user['session'], 'GET', '/mfa', allow_redirects=False)
+            assert challenge.status_code == 200 and '/mfa/totp/assertion' in challenge.text
+            response = request(user['session'], 'POST', '/mfa/totp/assertion', data={
+                '_csrf': csrf(challenge.text), 'code': owner_mfa.generate(int(time.time())).decode()},
+                allow_redirects=False)
+            assert response.status_code in (302, 303)
         page = request(user['session'], 'GET', '/-/settings')
-        assert page.status_code == 200
+        assert page.status_code == 200 and page.url == BASE + '/-/settings'
         response = request(user['session'], 'DELETE', '/-/settings/account',
             headers={'X-CSRF-Token': csrf(page.text)}, allow_redirects=False)
         assert response.status_code == 302, ('Native account deletion', response.status_code)
         api(user, 'GET', '/gists', status=401)
+        if binary:
+            fixture_db = (Path(scratch.name) / 'opengist.db').as_uri() + '?mode=ro'
+            with sqlite3.connect(fixture_db, uri=True) as db:
+                # Deleting the other reader must leave the owner's enrollment alone.
+                remaining = 1 if user is other else 0
+                assert db.execute('select count(*) from totps').fetchone() == (remaining,)
+                assert db.execute('select count(*) from users').fetchone() == (remaining,)
+                assert db.execute('pragma foreign_key_check').fetchall() == []
+            db.close()
     identity = ({'binarySha256': binary_sha256, 'disposableSqlite': True} if binary else
                 {'image': IMAGE, 'imageId': docker('image', 'inspect', IMAGE, '--format', '{{.Id}}'),
                  'blankRamOnlySqlite': True})
@@ -354,7 +398,9 @@ try:
                         startupExpiryAndRestore=True, fullSnippetLinks=True)
         identity['upgradeFromSha256'] = previous_sha256
     report = {'passed': True, **identity, 'postLogout': options.post_logout,
-        'twoNativeAccountsLogin': True, 'visibilities': visibilities,
+        'twoNativeAccountsLogin': True, 'mfaLoginAndGitToken': bool(owner_mfa),
+        'storedEnrollmentClearedWithOwner': bool(owner_mfa),
+        'visibilities': visibilities,
         'privateAnonymousAndOtherAccountDenied': True, 'createEditCommitsZip': True,
         'privateGitClonePushReopen': True, 'gistsAndAccountsDeletedNatively': True,
         'network': 'internal-only, no production mounts, tokens kept in memory',

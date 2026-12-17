@@ -10,12 +10,22 @@ umask 022
 # No image pull, push, registry login or live engine access.
 [[ $# == 4 && $EUID != 0 && ! -S /var/run/docker.sock ]]
 app=$1
+created=2026-12-17T14:00:00Z
+history="Utilibre $app offline package trial"
 layout=$(realpath -e -- "$2")
 root=$(realpath -e -- "$3")
 dest=$(realpath -m -- "$4")
 [[ "$dest" == /var/tmp/codex/* && ! -e "$dest" && ! -L "$4" ]]
 [[ -d "$root" && -d "$layout" && $(df -k --output=avail "$(dirname "$dest")"|tail -1) -gt 2097152 ]]
 case "$app" in
+  opengist-account-cleanup)
+    app=opengist
+    created=2026-12-17T18:00:00Z
+    history="Utilibre opengist 1.16.0 account cleanup trial"
+    parent=bb04543edfbe1710848b0983679059c0babdab3ba4c8a1f9cc02b0726b86e914
+    pin=d82b4c2375c24adda8f46099462a19037dff4d65c6d4604d9cd5dd22dfc2c267
+    expected=5ba99661b5026d653da393eaa51f33a7b457eb0e3a53d7d7ee7f1882a44f1767
+    ;;
   opengist)
     parent=bb04543edfbe1710848b0983679059c0babdab3ba4c8a1f9cc02b0726b86e914
     pin=de6f7c8009ae65431c60daff0e64d51ce751c35ad3834901c673946bbaef46ee
@@ -74,8 +84,8 @@ archive layer.tar -C "$root" "${files[@]}"
 sha256sum layer.tar
 [[ $(sha256sum <layer.tar | cut -d' ' -f1) == "$pin" ]]
 cp -R -- "$layout" new
-timeout 60 umoci raw add-layer --history.created 2026-12-17T14:00:00Z \
- --history.created_by "Utilibre $app offline package trial" --compress gzip --image new:candidate layer.tar
+timeout 60 umoci raw add-layer --history.created "$created" \
+ --history.created_by "$history" --compress gzip --image new:candidate layer.tar
 # umoci drops Docker's Healthcheck extension on this OCI parent. Restore the
 # entire pinned runtime configuration before collecting unreferenced blobs.
 if [[ "$app" == opengist ]]; then

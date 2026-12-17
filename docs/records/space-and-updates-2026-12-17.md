@@ -37,6 +37,14 @@ possible. The comparison does not establish a vendor fix or issue a waiver.
 
 ## Opengist preparation
 
+**Do not promote the original 1.16.0 staging tag.** Manifest
+`b8646df5adfbe3ff11cafea8f030bebff3326ec1ca6928585b0dee33714cf657`
+returned HTTP 500 when a fictional user with two-factor authentication
+deleted their account. SQLite still referenced that user from the TOTP
+table. The [correction](../../deployment/maintenance/go-leaf-final/patches/opengist-account-cleanup-1.16.patch)
+removes that user's enrollment in the same transaction. The schema is
+unchanged. The replacement is an offline candidate awaiting review.
+
 Use a disposable, unprivileged Linux amd64 worker without credentials, mounts
 from the deployment or a container socket. Use disk-backed scratch under
 `/var/tmp/codex/`, one build at a time, at least 8 GiB available memory,
@@ -58,20 +66,23 @@ worker for the module download (proxy.golang.org, its storage redirect and
 the Go checksum service). Keep checksum verification on.
 
 ```sh
-"$tools/build-opengist-1.16.sh" prepare src.tgz webdist.tgz prepared
+"$tools/build-opengist-1.16.sh" --account-cleanup prepare src.tgz webdist.tgz prepared
 (cd prepared && GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org go mod download)
 ```
 
 With only loopback available, use the same verified module cache, original
 archives and a fresh output directory. Set `prior` to the absolute path of
 the original /app/opengist/opengist executable from the reviewed parent.
-Use Python 3.11+ with requests and Git. Run each fixture with a 110 second timeout.
+Use Python 3.11+ with requests, cryptography and Git. Run each fixture with
+a 110 second timeout. The build adapter checks the patch, the exact source
+before and after patching, and the resulting binary. The archive replay
+recipe is `opengist-account-cleanup-1-16`.
 
 ```sh
-"$tools/build-opengist-1.16.sh" build src.tgz webdist.tgz replay
-timeout 110 python3 -IB "$tools/check-opengist.py" \
+"$tools/build-opengist-1.16.sh" --account-cleanup build src.tgz webdist.tgz replay
+timeout 110 python3 -IB "$tools/check-opengist.py" --account-cleanup \
   --isolated-binary "$PWD/replay/opengist" --output "$PWD/native.json"
-timeout 110 python3 -IB "$tools/check-opengist.py" \
+timeout 110 python3 -IB "$tools/check-opengist.py" --account-cleanup \
   --isolated-binary "$PWD/replay/opengist" --upgrade-from "$prior" --output "$PWD/upgrade.json"
 ```
 
@@ -82,22 +93,34 @@ links, permissions, history, ZIP, Git clone and push, POST logout and
 deletion. It checks expiry cleanup at startup and anonymous search after
 an index rebuild. It restores a cold synthetic backup with 1.15.2 and
 checks SQLite, all three visibilities, the expired row and Git access.
-An isolated restore of the December 17 backup passed SQLite integrity and
-foreign key checks on both versions. The previous binary reopened the
-upgraded copy. A second cold restore also passed. Account and snippet
-counts and administrative settings were unchanged. The Git workflow
-and all three visibilities were verified using synthetic data.
+Both trials passed again using the executable extracted from the replacement
+image. Git clone and push worked with a token after enabling MFA. Deleting
+the other user preserved the owner's enrollment. After signing in with
+MFA and deleting the owner, the fixture found no remaining accounts,
+enrollments or foreign key errors.
+
+The December 17 backup also passed an isolated restore with the corrected
+executable. SQLite integrity and foreign keys, account and snippet counts
+and administrative settings passed on 1.15.2, on the replacement and on
+1.15.2 reopening the upgraded copy. A separate cold restore passed. Both
+fresh and persistent gateway connections worked. The snapshot contained
+no Git repositories, so the Git workflow and all three visibilities were
+verified using synthetic data.
 
 ### Source and gateway replay
 
 Generate the private source offer twice in fresh directories. The two
-archives matched SHA-256 `cb4d93b1b86a59db30c146c008de03e8877dedf6679f86e8521f6421925c6dec`.
+corrected archives matched SHA-256 `a13ded86000dce5cf2d40fd13865da24a25fe11adeb8bd8e4d7ac4ea8206a766`.
 The bundle includes the original archives, source, release assets, license,
-updated module files and adapter. Publication still needs review.
+updated module files, patch and adapter. Publication still needs review.
+Rebuilding from the extracted offer with the verified module cache produced
+the packaged executable byte for byte. Preparation rejected an altered patch.
+Only for historical replay, use commit `5cfc5720b803f076f6677d2f6daafd8966192484`
+for the original offer `cb4d93b1b86a59db30c146c008de03e8877dedf6679f86e8521f6421925c6dec`.
 
 ```sh
-"$tools/build-opengist-1.16.sh" source src.tgz webdist.tgz replay offer1
-"$tools/build-opengist-1.16.sh" source src.tgz webdist.tgz replay offer2
+"$tools/build-opengist-1.16.sh" --account-cleanup source src.tgz webdist.tgz replay offer1
+"$tools/build-opengist-1.16.sh" --account-cleanup source src.tgz webdist.tgz replay offer2
 cmp offer1/source.tar.gz offer2/source.tar.gz
 ```
 
@@ -107,20 +130,21 @@ unpack these Linux amd64 manifests with umoci into the named directories.
 | Directory | Manifest SHA-256 |
 | --- | --- |
 | old-unpacked | `bb04543edfbe1710848b0983679059c0babdab3ba4c8a1f9cc02b0726b86e914` |
-| multi-unpacked | `b8646df5adfbe3ff11cafea8f030bebff3326ec1ca6928585b0dee33714cf657` |
+| multi-unpacked | `5ba99661b5026d653da393eaa51f33a7b457eb0e3a53d7d7ee7f1882a44f1767` |
 | gateway-unpacked | `9b1bbf17897fa86766f980b8ef99a0e171cbce3be58afca4d490e9ca7ff946cf` |
 
 Use PyJWT, cryptography, requests, Node 24, Playwright 1.62.1 and Chromium
 151.0.7922.34 at `kit/browser/chrome-headless-shell` relative to the working
 directory. Preserve the deployment tree around the fixture. Provide a writable
 disk-backed /var/tmp/codex inside the unprivileged loopback-only worker.
-Run `timeout 165 python3 -IB "$tools/check-opengist-oidc.py"`.
+Run `timeout 165 python3 -IB "$tools/check-opengist-oidc.py" --account-cleanup`.
 The fixture uses the reviewed nginx and site configuration with temporary
-paths and loopback endpoints. A fictional issuer handled two PKCE logins.
+paths and loopback endpoints. A fictional issuer handled three PKCE logins.
 English enrollment and Spanish return preserved one unprivileged user,
 the disabled local form, settings, portal links and POST logout. No unexpected
 browser destinations, rate limiting or JavaScript errors were observed.
-Public TLS, the real identity provider, MFA and unlinking remain unverified.
+The sole sign-in method remained linked after an unlink request and a
+third login succeeded. Public TLS and the real provider remain unverified.
 
 ## Opengist gateway release
 
@@ -181,7 +205,7 @@ Use Debian umoci 0.6.0+ds-1~bpo13+1, amd64 package SHA-256
 2. For Opengist install the verified executable over /app/opengist/opengist
    at mode 0755 in that copy. From the outer isolated worker run
    `package-trials.sh APP LAYOUT UPDATED_ROOT NEW_DIRECTORY` with app
-   `opengist`, `gathio` or `gothub`. The output directory must be new under
+   `opengist-account-cleanup`, `gathio` or `gothub`. The output directory must be new under
    /var/tmp/codex. Retain the private candidate.oci.tar and its checksum.
 3. Re-unpack and compare the old layers, runtime config, health check, APK
    world and installed versions. The Opengist packaging step restores the
@@ -215,16 +239,20 @@ were compared with the prior lock. Use the same overlay for build-in-container.s
 
 ## Release boundaries
 
-The Opengist, GotHub and Gathio image candidates were preloaded locally
+The original Opengist, GotHub and Gathio image candidates were preloaded locally
 under separate staging tags. Each manifest, layer list and runtime
 configuration matched the trial. A Compose comparison confirmed that
 only the intended service image would change. None of the three images
-was activated. The available assessments cover the earlier images.
+was activated. The corrected Opengist image supersedes the preloaded
+Opengist candidate. It remains outside Docker. Two packaging runs produced
+the same archive SHA-256 `249458fe6009ba298893617352256fd47741e6791759f85a65497b7db63a9ba9`
+with executable SHA-256 `9d45f4903635d958678b5b3078429660da37b4b72c43b4a7a6cce3b562393c6c`.
+The available assessments cover the earlier images.
 Keep the current deployment pins. Before rollout, verify the
 exact candidate, source offer and assessment, gateway behavior, resource
 headroom and a restorable backup of both SQLite and Git data. Test the
-real identity integration in approved staging. Check MFA Git tokens and
-account unlink. Confirm expected retention before startup expiry cleanup.
+real identity integration in approved staging. Recheck the backup and
+confirm expected retention before startup expiry cleanup.
 An image downgrade alone cannot restore removed data. Follow the established
 service-specific approval and rollback process.
 

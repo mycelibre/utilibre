@@ -1,0 +1,15 @@
+--- a/internal/db/user.go
++++ b/internal/db/user.go
+@@ -112,6 +112,12 @@
+ 		return err
+ 	}
+ 
++	// Remove the user's TOTP enrollment before deleting its parent row.
++	err = tx.Where("user_id = ?", user.ID).Delete(&TOTP{}).Error
++	if err != nil {
++		return err
++	}
++
+ 	err = tx.Where("user_id = ?", user.ID).Delete(&AccessToken{}).Error
+ 	if err != nil {
+ 		return err

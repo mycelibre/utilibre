@@ -2,6 +2,72 @@
   "schemaVersion": 1,
   "recipes": [
     {
+      "id": "opengist-account-cleanup-1-16",
+      "component": "opengist",
+      "purpose": "Delete the account’s TOTP enrollment with the account so SQLite can remove the user.",
+      "category": "reliability",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/go-leaf-final/patches/opengist-account-cleanup-1.16.patch",
+          "sha256": "50d5f87c4067e2a08e5a7614d83bf892968616dcfa4fb983ed4c405d83196d6c",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/space-review-20261217/source/src.tgz",
+            "sha256": "fdf464bda2b8f45313ac5b0b4cedffee36308aaf7792fe9c2fd0a1e7b2bfb05c",
+            "origin": "https://codeload.github.com/thomiceli/opengist/tar.gz/272e300a6fd6a64bf0bd26607c7cc6bb6307f063"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "internal/db/user.go",
+          "member": "opengist-272e300a6fd6a64bf0bd26607c7cc6bb6307f063/internal/db/user.go"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/go-leaf-final/build-opengist-1.16.sh",
+        "deployment/maintenance/go-leaf-final/check-opengist.py",
+        "docs/records/space-and-updates-2026-12-17.md"
+      ],
+      "upstreamStatus": "Reproduced on the original 1.16.0 trial. Retire when a reviewed upstream release passes the account deletion test.",
+      "scope": "One database cleanup hook for Opengist 1.16.0. No schema or live data changes.",
+      "rollback": "Reversing the patch does not recover deleted data. Preserve both SQLite and Git before an authorized rollout.",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Replay native and upgrade fixtures with --account-cleanup and the matching pinned binary.",
+      "expected": {
+        "inputTree": "ac35beb1eb407c78fa265b20aac844ebb6084f24",
+        "baselineTree": "ac35beb1eb407c78fa265b20aac844ebb6084f24",
+        "candidateTree": "ff3a2a90ae93de804efa42dfd81b7f843b787596",
+        "before": [
+          {
+            "path": "internal/db/user.go",
+            "mode": "100644",
+            "sha256": "decc7b2242af8af1da203cc62a0c102bfd9954e2c5940c29a2fa890995c8e664"
+          }
+        ],
+        "after": [
+          {
+            "path": "internal/db/user.go",
+            "mode": "100644",
+            "sha256": "76bb4a5ffdc3c00a8a0589c28cb9fc069619546ae2d3b82e1a60ee6204f48f2b"
+          }
+        ]
+      }
+    },
+    {
       "id": "redlib-local-redirect",
       "component": "redlib",
       "purpose": "Reject scheme-relative settings redirects while keeping local settings destinations",

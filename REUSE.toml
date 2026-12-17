@@ -3177,6 +3177,7 @@ SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
 [[annotations]]
 path = [
   "deployment/maintenance/go-leaf-final/locks/opengist/go.mod",
+  "deployment/maintenance/go-leaf-final/patches/opengist-account-cleanup-1.16.patch",
   "deployment/maintenance/go-leaf-final/patches/opengist-go-security-20261011.patch",
   "deployment/maintenance/security-20261109/xnet-locks/opengist/go.mod",
 ]

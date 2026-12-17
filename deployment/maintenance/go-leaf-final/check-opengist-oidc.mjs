@@ -16,6 +16,7 @@ const ctx = await browser.newContext({locale: phase === 'enroll' ? 'en-US' : 'es
 ctx.setDefaultTimeout(9000);
 let unexpected = 0, pageErrors = 0, limited = 0;
 const logout = [];
+const unlink = [];
 try {
   await ctx.route('**/*', route => {
     const target = new URL(route.request().url());
@@ -28,6 +29,9 @@ try {
   page.on('response', r => {
     if (r.status() === 429) limited++;
     if (new URL(r.url()).pathname === '/-/logout') logout.push(r.request().method());
+    if (new URL(r.url()).pathname === '/oauth/openid-connect/unlink') {
+      unlink.push({method: r.request().method(), status: r.status()});
+    }
   });
   const login = await page.goto(url + '/-/login');
   assert.equal(login.status(), 200);
@@ -50,16 +54,34 @@ try {
   assert.equal(page.url(), url + '/-/settings');
   assert.equal((await ctx.request.get(url + '/-/admin-panel')).status(), 404);
   if (phase === 'return') {
+    // This disposable OIDC-only reader has no other way to sign in.
+    const auth = url + '/-/settings/authentication';
+    const linked = page.locator('form[action$="/oauth/openid-connect/unlink"]');
+    assert.equal((await page.goto(auth)).status(), 200);
+    assert.equal(await linked.getAttribute('method'), 'post');
+    page.once('dialog', dialog => dialog.accept());
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url() === auth && r.request().isNavigationRequest()),
+      linked.locator('button[type=submit]').click(),
+    ]);
+    assert.equal(response.status(), 200);
+    await linked.waitFor();
+    assert.deepEqual(unlink, [{method: 'POST', status: 302}]);
     await page.locator('#user-menu-trigger').click();
     await page.locator('form[action$="/-/logout"] button').click();
     await page.waitForURL(url + '/-/all');
     assert.deepEqual(logout, ['POST']);
     const after = await ctx.request.get(url + '/-/settings', {maxRedirects: 0});
     assert.ok([302, 303].includes(after.status()));
+    assert.equal((await page.goto(url + '/-/login')).status(), 200);
+    await page.locator('a[href$="/oauth/openid-connect"]').click();
+    await page.waitForURL(url + '/');
+    assert.equal((await page.goto(auth)).status(), 200);
+    await linked.waitFor();
   }
   assert.deepEqual({unexpected, pageErrors, limited}, {unexpected: 0, pageErrors: 0, limited: 0});
   console.log(JSON.stringify({phase, version: browser.version(), settings: true, admin: false,
-    loginFormDisabled: true, footer: true, logout, unexpected, pageErrors, limited}));
+    loginFormDisabled: true, footer: true, logout, unlink, unexpected, pageErrors, limited}));
 } finally {
   await browser.close();
 }

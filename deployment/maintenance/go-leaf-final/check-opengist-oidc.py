@@ -5,6 +5,7 @@
 Uses the synthetic authorization-code fixture pattern from check-oauth.py.
 Only the reviewed, unpacked binaries and a new disposable database are used.
 """
+import argparse
 import base64
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -68,7 +69,7 @@ def issuer():
                 q = parse_qs(path.query)
                 assert q['redirect_uri'] == [CALLBACK] and q['client_id'] == [CLIENT]
                 assert set(q['scope'][0].split()) == {'openid', 'email', 'profile', 'groups'}
-                assert q['code_challenge_method'] == ['S256'] and counts['logins'] < 2
+                assert q['code_challenge_method'] == ['S256'] and counts['logins'] < 3
                 code = secrets.token_urlsafe(24)
                 pending[code] = (q.get('nonce', [''])[0], q['code_challenge'][0])
                 counts['logins'] += 1
@@ -127,11 +128,13 @@ def ready(proc, base):
     raise RuntimeError('Fixture did not become ready')
 
 
-def run(home):
+def run(home, account_cleanup):
     old = checked(Path('old-unpacked/rootfs/app/opengist/opengist'),
                   'de701fc72ee48002916e7b1678ec3569a796b5c1e3c8d729bcef8882bd33c2b7')
-    new = checked(Path('multi-unpacked/rootfs/app/opengist/opengist'),
-                  'b65fe213831ddfab436cfdc26147ab8bb0be72ce03e5ba5d8015d33babe95e35')
+    expected = ('9d45f4903635d958678b5b3078429660da37b4b72c43b4a7a6cce3b562393c6c'
+                if account_cleanup else
+                'b65fe213831ddfab436cfdc26147ab8bb0be72ce03e5ba5d8015d33babe95e35')
+    new = checked(Path('multi-unpacked/rootfs/app/opengist/opengist'), expected)
     gw = Path('gateway-unpacked/rootfs').resolve()
     ld = checked(gw / 'lib/ld-musl-x86_64.so.1', '095b047c631447e4fa50401fa7ffce01f678587040d65ba18c574981dc630de5')
     nginx = checked(gw / 'usr/sbin/nginx', '38def96541864f39bb345f5485c318e5a12254a21c914496d674a81d38742895')
@@ -184,8 +187,10 @@ def run(home):
             assert db.execute('select username, is_admin from users').fetchall() == [('fixture-reader', 0)]
             assert dict(db.execute('select key, value from admin_settings')) == policy
         db.close()
-        assert counts == {'logins': 2, 'pkce': 2}
-        print(json.dumps({'passed': True, 'syntheticOidc': counts, 'browser': results,
+        assert counts == {'logins': 3, 'pkce': 3}
+        assert results[1]['unlink'] == [{'method': 'POST', 'status': 302}]
+        print(json.dumps({'passed': True, 'binarySha256': expected, 'syntheticOidc': counts, 'browser': results,
+                          'onlyLoginRetainedAfterUnlink': True,
                           'sqliteIntegrity': True, 'oneNonAdminAccount': True, 'policyPreserved': True}))
     finally:
         server.shutdown()
@@ -199,5 +204,8 @@ if __name__ == '__main__':
     if [name for _, name in socket.if_nameindex()] != ['lo']:
         raise SystemExit('Requires loopback only')
     os.umask(0o077)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--account-cleanup', action='store_true')
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory(dir='/var/tmp/codex') as temp:
-        run(Path(temp))
+        run(Path(temp), options.account_cleanup)
