@@ -613,3 +613,21 @@ WebAssembly module with [c2pa-rs](https://github.com/contentauth/c2pa-rs)
 The portal includes the application and bundled dependency notices at
 /credentials/LICENSES.txt. This independently hosted adaptation implies
 no endorsement, membership or conformance certification.
+
+### Fonts in the six fictional CV examples
+
+The bilingual examples in `portal/public/examples/cv/` contain subsets of
+Roboto Regular and Bold, version 2.137. Copyright 2011 Google Inc. The
+original fonts name the [Apache License 2.0](LICENSES/Apache-2.0.txt). The
+exporter embedded only the glyphs required for each example. The example
+text is original Utilibre material.
+
+The matching OpenResume font files have these SHA-256 digests.
+
+- Regular `f0c02259614d7dd43a31a04c7e2d37a9189ba2b75112eb8dc60975b8e73b9bb9`
+- Bold `c951309083579bd0c25c138db55c1b451b267e1c013214209e47cb29c8a73a8b`
+
+For each of the twelve subsets, the font revision, original creation and
+modification fields, bounding box, and the complete cvt, prep and fpgm
+tables matched the corresponding original. Use the grant embedded in
+those font files when reviewing this revision of the examples.

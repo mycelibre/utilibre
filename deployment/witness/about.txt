@@ -1,0 +1,24 @@
+Utilibre · Witness Network · Staging / Pruebas
+Operator / Operador — Utilibre
+Contact / Contacto — admin@utilibre.org
+
+cosignature/v1 (0x04)
+@PUBLIC_VKEY@
+
+POST https://witness.utilibre.org/add-checkpoint
+https://staging.witness-network.org/log-list-10qps-4klogs.1
+
+We check whether public logs keep their existing history when they add entries.
+We discover new logs daily. List changes never replace or remove existing logs.
+One additional operator log is reserved for testing. We keep public log keys
+and the latest checkpoint state. The witness runs on a dedicated VM behind
+Caddy. Restart requires manual review. This staging service has no uptime
+guarantee. Send only public checkpoints. We do not certify documents.
+
+Verificamos que cada registro público conserve su historial al agregar entradas.
+Buscamos registros nuevos a diario. Los cambios en la lista nunca sustituyen
+ni eliminan registros existentes. Reservamos un registro propio para pruebas.
+Guardamos las claves públicas de los registros y el último estado verificado.
+El testigo funciona en una máquina virtual dedicada detrás de Caddy. Revisamos
+el estado antes de reiniciar. Este servicio de pruebas no garantiza disponibilidad.
+Enviá solo puntos de control públicos. No certificamos documentos.

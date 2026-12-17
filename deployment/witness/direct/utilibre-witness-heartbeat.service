@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Inactive template. Both receiver settings require operator review.
+[Unit]
+Description=Report a successful local Witness health check to private Kuma
+After=utilibre-witness-health.service
+RefuseManualStart=yes
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+LoadCredential=push-token:/etc/utilibre-witness/kuma-push-token
+ExecStart=/usr/bin/python3 -IB /opt/utilibre-witness/heartbeat.py @RECEIVER_HOST@ @PRIVATE_IPV4@
+IPAddressDeny=any
+IPAddressAllow=@PRIVATE_IPV4@/32
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+StandardOutput=null
+LimitCORE=0
+MemoryMax=48M
+TasksMax=8
+TimeoutStartSec=20

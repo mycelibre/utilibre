@@ -16,6 +16,11 @@ A = "sigsum.org/v1/tree/2ef59132082631d13e353b5ae49b22bc51a9bd59f41a2d570960a965
 B = "sigsum.org/v1/tree/fae7fd8f084f9e7a1482162da8a3e52b08e6c1bac74ab831d00eb5c983b84120+7f693d84+AUlxeri80AO7/4j/+OGo+5M2Sud0ktFg34uZl2fZnjJT"
 
 
+def entry(key, origin=None):
+    line = f"origin {origin}\n" if origin else ""
+    return f"vkey {key}\n{line}qpd 24\ncontact https://example.org/about\n"
+
+
 class WitnessState(unittest.TestCase):
     def setUp(self):
         scratch = Path(os.environ["TMPDIR"]).resolve()
@@ -24,7 +29,7 @@ class WitnessState(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.db = Path(temp.name) / "trial.db"
         self.path = Path(temp.name) / "logs"
-        self.path.write_text(f"logs/v0\nvkey {A}\norigin example.org/a\n")
+        self.path.write_text("logs/v0\n" + entry(A, "example.org/a"))
         state.ctl(EXE, self.db, "pull-logs", "-source", self.path)
         state.ctl(EXE, self.db, "set-bastions", "-bastion", BASTION)
         self.cfg = dict(WITNESS_KEY="SHA256:"+"A"*43, BASTION_KEY="SHA256:"+"B"*43,
@@ -45,7 +50,7 @@ class WitnessState(unittest.TestCase):
             state.approve(self.db, self.cfg)
 
     def test_append_and_repeat(self):
-        self.path.write_text(f"logs/v0\nvkey {B}\n")
+        self.path.write_text("logs/v0\n" + entry(B))
         state.refresh(EXE, self.db, BASTION, self.path)
         after = state.read(self.db, BASTION)
         self.assertEqual(len(after), 2)
@@ -57,16 +62,44 @@ class WitnessState(unittest.TestCase):
 
     def test_refuse_conflict_invalid_or_disabled(self):
         old = state.read(self.db, BASTION)
-        for bad in [f"vkey {B}\norigin example.org/a", f"vkey {A}\nvkey {A}", "vkey invalid", ""]:
-            self.path.write_text(f"logs/v0\n{bad}\n")
+        for bad in [entry(B, "example.org/a"), entry(A)*2, entry("invalid"), ""]:
+            self.path.write_text("logs/v0\n" + bad)
             with self.assertRaises((ValueError, state.subprocess.CalledProcessError)):
                 state.refresh(EXE, self.db, BASTION, self.path)
             self.assertEqual(old, state.read(self.db, BASTION))
         state.ctl(EXE, self.db, "del-key", "-origin", "example.org/a", "-key", A)
-        self.path.write_text(f"logs/v0\nvkey {A}\norigin example.org/a\n")
+        self.path.write_text("logs/v0\n" + entry(A, "example.org/a"))
         with self.assertRaises(ValueError):
             state.refresh(EXE, self.db, BASTION, self.path)
         self.assertFalse(state.read(self.db, BASTION)["example.org/a"][2])
+
+    def test_conflict_does_not_block_independent_discovery(self):
+        self.path.write_text("logs/v0\n" + entry(B, "example.org/a") + entry(A, "example.org/c"))
+        with self.assertRaises(ValueError):
+            state.refresh(EXE, self.db, BASTION, self.path)
+        logs = state.read(self.db, BASTION)
+        self.assertEqual(logs["example.org/a"][2], [A])
+        self.assertEqual(logs["example.org/c"][2], [A])
+
+    def test_direct_mode_and_list_format(self):
+        db = self.db.with_name("direct.db")
+        state.ctl(EXE, db, "pull-logs", "-source", self.path)
+        cfg = dict(WITNESS_KEY=self.cfg["WITNESS_KEY"], STATE_SHA256=state.digest(state.read(db, None)))
+        state.approve(db, cfg, direct=True)
+        with self.assertRaises(ValueError):
+            state.approve(db, cfg | dict(BASTION=BASTION), direct=True)
+        with self.assertRaises(ValueError):
+            state.approve(self.db, cfg, direct=True)
+        valid = "# staging\n logs/v0 \n\n  " + entry(B)
+        for malformed in [valid[:-1], valid.replace("contact ", ""), valid.replace("qpd", "unknown"),
+                          *(valid.replace("24", n) for n in ["0", "02", "2147483648", "1.5"])]:
+            with self.assertRaises(ValueError):
+                state.list_entries(malformed.encode())
+        self.path.write_text(valid)
+        state.refresh(EXE, db, None, self.path)
+        self.assertEqual(len(state.read(db, None)), 2)
+        with self.assertRaises(ValueError):
+            state.approve(db, cfg, direct=True)
 
     def test_reject_older_checkpoint(self):
         # Synthetic state in a disposable fixture, no real signatures.

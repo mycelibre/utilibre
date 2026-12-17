@@ -22,16 +22,13 @@ Rebased the Utilibre patch onto upstream `7fe1aa18` (Trystero 0.27, no cross-roo
 
 Application free space was raised from 7.6 GiB to 60.6 GiB. Cleanup removed disposable BuildKit/dangling layers, unreferenced build workspaces, large binaries in historical scan workspaces while retaining every JSON proof at its original path, dated backups older than 30 days, and regenerable build caches. No running container, volume, current backup, source offer or current security evidence was removed.
 
-## Remaining external action
+## External monitoring follow-up
 
-Seven monitor alerts remain, all on the outside Uptime Kuma VM: Priviblur, LiveCodes, MicroStudio editor, MicroStudio preview bundle and Utilibre Vector are absent from the outside instance (95 of 99 expected monitors present). The two GitHub scheduled-run lines are suppressed automatically when the offsite heartbeats are healthy. On the outside VM, copy the current `deployment/community/external-kuma/targets.json` and `apply.py`, then run:
-
-```sh
-python3 apply.py --check --container YOUR_KUMA_CONTAINER
-python3 apply.py --apply --container YOUR_KUMA_CONTAINER
-```
-
-`--check` must report 99 targets; `--apply` must report 99 added+reused and zero missing. Wait one check cycle and confirm `/status/utilibre`.
+The outside Uptime Kuma VM had 95 of 99 checks. The four missing checks were
+LiveCodes, the MicroStudio editor and preview bundle, and Utilibre Vector.
+Priviblur was already monitored. Cloudflare challenged the outside VM's
+requests. [The December 16 follow-up](maintenance-2026-12-16.md) records
+the import, the scoped correction and the resulting heartbeats.
 
 ## Gothub camo 502s
 

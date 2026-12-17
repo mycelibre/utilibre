@@ -1,0 +1,12 @@
+Permission for reproducing the Apache License document itself
+
+The Apache Software Foundation states, “You may re-use our license
+unchanged, and also modify it.” A modified license is a different license
+and may not use “Apache” in its name.
+
+Source: Apache Licensing and Distribution FAQ, “May I re-use (and modify)
+the Apache License 2.0 itself?”
+https://www.apache.org/foundation/license-faq.html
+
+This notice applies only to copies of the license document. Apache-2.0
+covers software distributed under those terms.

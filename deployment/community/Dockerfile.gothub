@@ -1,12 +1,29 @@
-FROM golang:1.26.9-alpine@sha256:3082400e369fa24d5fc60bca20edab3f6d604e0c5a690ec66b295eff4dd87ade AS build
-ENV GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-mod=readonly
+FROM alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0 AS build
+ADD --checksum=sha256:625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f https://dl.google.com/go/go1.26.12.linux-amd64.tar.gz /sdk.tgz
+ENV PATH="/usr/local/go/bin:${PATH}" GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-mod=readonly CGO_ENABLED=0
+RUN --network=none tar -xzf /sdk.tgz -C /usr/local && test "$(go version)" = 'go version go1.26.12 linux/amd64'
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN go mod download
+RUN echo 'f1c656fb81ff7992f8816816357823de1299951b81b1d5f5fa54e24e485069b5  go.mod' > /locks && \
+    echo '7a25d049d95ab85e7a866a550a7d2b9132359ffc2ecdbb72695c0452959d07d5  go.sum' >> /locks && \
+    sha256sum -c /locks && GOPROXY=https://proxy.golang.org go mod download && sha256sum -c /locks
 COPY . .
-RUN go test ./... && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X codeberg.org/gothub/gothub/utils.Branch=24bedc8-utilibre-p3" -o /gothub .
+RUN --network=none <<'SH'
+set -eu
+export GOPROXY=off
+go mod verify
+go test -count=1 -timeout=40s ./...
+go build -buildvcs=false -trimpath -ldflags="-s -w -X codeberg.org/gothub/gothub/utils.Branch=24bedc8-utilibre-p4" -o /gothub .
+sha256sum -c /locks
+go version -m /gothub > /build-info
+awk 'NR == 1 { sdk = ($2 == "go1.26.12") }
+     $1 == "dep" && $2 == "golang.org/x/net" { net = ($3 == "v0.64.0") }
+     END { exit !(sdk && net) }' /build-info
+SH
 FROM alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0
-RUN apk add --no-cache ca-certificates
+RUN apk add --no-cache --upgrade ca-certificates=20261020-r0 \
+    busybox=1.37.0-r31 busybox-binsh=1.37.0-r31 ssl_client=1.37.0-r31 \
+    libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 musl=1.2.5-r24 musl-utils=1.2.5-r24 zlib=1.4-r0
 WORKDIR /app
 COPY --from=build /gothub /app/gothub
 COPY --from=build /src/views /app/views

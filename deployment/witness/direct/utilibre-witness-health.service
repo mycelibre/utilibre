@@ -1,0 +1,20 @@
+[Unit]
+Description=Check the staging witness and require a recent successful refresh
+
+[Service]
+Type=oneshot
+User=utilibre-witness
+ExecStart=/usr/bin/systemctl is-active --quiet utilibre-witness-agent.service
+ExecStart=/usr/bin/test -S /run/utilibre-witness-agent/key.sock
+ExecStart=/usr/bin/systemctl is-active --quiet utilibre-witness.service
+ExecStart=/usr/bin/systemctl is-active --quiet utilibre-witness-refresh.timer
+ExecStart=/bin/sh -ec 'if /usr/bin/systemctl is-failed --quiet utilibre-witness-refresh.service; then exit 1; fi'
+ExecStart=/usr/bin/python3 -IB -c 'from pathlib import Path; import time; age=time.time()-Path("/var/lib/utilibre-witness/last-discovery").stat().st_mtime; raise SystemExit(not (0 <= age < 26*3600))'
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=48M
+TimeoutStartSec=20

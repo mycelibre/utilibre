@@ -17,6 +17,30 @@ const ncursesSiblings=new Set(['libncursesw6','libncurses6','libncurses-dev','li
 // splits homed into its own package. Still check each installed file inventory;
 // never waive systemd-homed or a package actually containing that component.
 const homedSiblings=new Set(['libsystemd0','libudev1','udev','systemd-timesyncd','systemd-resolved','libnss-myhostname','libnss-resolve','libpam-systemd','systemd-sysv','systemd','libsystemd-shared','systemd-cryptsetup','libnss-systemd']);
+// Evidence for an operator only. Keep this out of absentComponent() and the
+// decision writer. A sibling package (notably sqlite3 in Kuma) may need repair.
+export function binaryScopeEvidence(item, files) {
+ if (item?.type !== 'debian' || !Array.isArray(files) || new Set(files).size !== files.length ||
+     files.some(path => typeof path !== 'string')) return null;
+ if (item.id === 'CVE-2026-119586' && item.package === 'libsqlite3-0') {
+  const lib = '/usr/lib/x86_64-linux-gnu/libsqlite3.so.';
+  const allowed = new Set(['/.','/usr','/usr/lib','/usr/lib/x86_64-linux-gnu','/usr/share',
+   '/usr/share/doc','/usr/share/doc/libsqlite3-0',lib+'0',lib+'3.54.1']);
+  if (files.includes(lib+'0') && files.includes(lib+'3.54.1') &&
+      files.every(path => allowed.has(path) ||
+       /^\/usr\/share\/doc\/libsqlite3-0\/(?:copyright|README\.Debian|changelog(?:\.Debian|\.html)?\.gz)$/.test(path))) {
+   return {component:'SQLite .recover shell', packagePayload:'shared library and documentation',
+    checkSeparately:'/usr/bin/sqlite3'};
+  }
+ }
+ if (item.id === 'CVE-2026-150246' && item.package === 'login.defs' && files.length === 2 &&
+     files.includes('/etc/login.defs') && files.includes('/usr/share/doc/login.defs/copyright')) {
+  return {component:'shadow account tools', packagePayload:'configuration and copyright',
+   checkSeparately:'/usr/sbin/usermod'};
+ }
+ return null;
+}
+
 export function absentComponent(item,files){
  if(!Array.isArray(files)||files.length<2||files.some(p=>!p.startsWith('/')))return null;
  // October MariaDB advisories concern SQL execution/serialization in the

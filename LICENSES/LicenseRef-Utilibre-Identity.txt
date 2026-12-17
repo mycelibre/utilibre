@@ -7,3 +7,6 @@ AGPL-3.0-or-later grant covering this repository's original software and
 documentation. All rights in the identity assets remain reserved by their
 respective owner or owners; their presence here does not grant a trademark
 license or rights to use the Utilibre identity outside this project.
+
+The identity exclusion also covers the earlier green Utilibre mark at
+`portal/public/favicon.svg`. That file predates the supplied kit.

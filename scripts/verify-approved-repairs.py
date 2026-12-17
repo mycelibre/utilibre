@@ -269,7 +269,7 @@ def inventory(recipes, results):
                     inputKind=recipe['input']['kind'], reviewBasis=recipe['reviewBasis'])
             elif name in dispositions:
                 rows[key].update(recordedStatus=dispositions[name]['status'], disposition=dispositions[name],
-                                 replayRequired=False)
+                                 replayRequired=dispositions[name]['status'] == 'pending-exact-replay')
     for name in tracked:
         if not re.search(r'(^|/)compose[^/]*\.ya?ml$', name):
             continue
@@ -408,6 +408,7 @@ def main():
             getattr(error, 'stderr', b'').decode(errors='replace'))
     offline_checks = verify_all(output, args.sandbox_binary)
     extra_checks, extra_dispositions = verify_extra(args.sandbox_binary, output, args.artifact_cache)
+    pending = [row for row in extra_dispositions if row['status'] == 'pending-exact-replay']
     artifact_checks = verify_images(policy['artifactChecks'], output) if args.native_artifacts else []
     results = []
     for recipe in policy['recipes']:
@@ -460,6 +461,7 @@ def main():
               'nativeArtifactChecks': artifact_checks,
               'candidateAssessments': assessments,
               'coverageCounts': {
+                  'pendingExactReplayPatches': len(pending),
                   'inventoriedRows': len(applications),
                   'recipeCapturedRows': sum(r['recipeCaptured'] for r in applications),
                   'replayVerifiedRows': sum(r['replayVerified'] for r in applications),
@@ -492,7 +494,8 @@ def main():
              '| Recipe | Component | Result |', '| --- | --- | --- |']
     lines += [f"| {row['id']} | {row['component']} | {row['status']} |" for row in results]
     lines += ['', f"Exact source replays: {sum(r.get('exactOutputVerified', False) for r in patch_results['checks'])}/{len(patch_results['checks'])}.",
-              f"Additional archive/vendor recipes: {sum(r['status']=='source-replay-verified' for r in extra_checks)}/{len(extra_checks)}; superseded dispositions: {len(extra_dispositions)}.",
+              f"Additional archive/vendor recipes: {sum(r['status']=='source-replay-verified' for r in extra_checks)}/{len(extra_checks)}.",
+              f"Pending exact replay: {len(pending)} patches. Superseded: {len(extra_dispositions)-len(pending)}.",
               f"Optional isolated native image checks: {sum(r['status']=='passed' for r in artifact_checks)}/{len(artifact_checks)}.",
               f"Isolated regression adapters: {sum(r['status']=='passed' for r in offline_checks)}/{len(offline_checks)}.", '',
               '| Inventory row | Source lock | Replay | Offline regression | Native artifact checks | Full behavior/security |',

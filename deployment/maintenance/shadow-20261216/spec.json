@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "advisory": "CVE-2026-150246",
+  "purpose": "Upgrade only the installed Debian shadow pair on the matching amd64 image.",
+  "approval": "isolated-trial-only",
+  "deployPermission": false,
+  "installerSha256": {
+    "debian-runtime-refresh": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+    "cryptpad": "1e513b78b74f0d2a357a2604ca9af34775a63035a471f2987fac60cae1715a3e"
+  },
+  "suites": {
+    "trixie": {
+      "metadata": "trixie-security",
+      "signedRelease": "a0f74f341b307c49ae779332172f74b15669c734d8fd19a8909834b28d30b851",
+      "packageIndex": "705050932e68baddd9d5e7e60b6448bf011da76f473e005ee5386d51c9175370",
+      "packages": {
+        "passwd": {
+          "version": "1:4.17.5-0+deb13u1",
+          "sha256": "35deae8ce611c865bc9fc88120d9e4eaa93e001324a1db8403adfec280ce693b",
+          "filename": "pool/updates/main/s/shadow/passwd_4.17.5-0+deb13u1_amd64.deb"
+        },
+        "login.defs": {
+          "version": "1:4.17.5-0+deb13u1",
+          "sha256": "3fb067d6e9491eb88024ed12f2356394c1ae60e6da50291830ec9bccb28bd798",
+          "filename": "pool/updates/main/s/shadow/login.defs_4.17.5-0+deb13u1_all.deb"
+        }
+      }
+    },
+    "bookworm": {
+      "metadata": "bookworm-security",
+      "signedRelease": "ed4648a8269c8bad4106ed69f27b7b4ea009801e01c1c113a90f9cd1d26f652c",
+      "packageIndex": "f62e24ac13620126b6bf299f8e36358cad5927cb7c8f272a1ef542f08b335ac4",
+      "packages": {
+        "passwd": {
+          "version": "1:4.13.1+dfsg1-0+deb12u1",
+          "sha256": "f20781e7c046a253514c16d0d3ef2acf7961151952cf3d1e3b44f6d05a6f27f9",
+          "filename": "pool/updates/main/s/shadow/passwd_4.13.1+dfsg1-0+deb12u1_amd64.deb"
+        },
+        "login": {
+          "version": "1:4.13.1+dfsg1-0+deb12u1",
+          "sha256": "ac9301a38a247104e733d1237de1bf335f7a3c17d390dac7205552e6e5deca58",
+          "filename": "pool/updates/main/s/shadow/login_4.13.1+dfsg1-0+deb12u1_amd64.deb"
+        }
+      }
+    },
+    "trixie-dhi": {
+      "metadata": "https://dhi.io/deb/debian/main/dists/trixie",
+      "signer": "B6081EE18F903EACC8B0F27CD46852F6925E9F71",
+      "signedRelease": "3c25a5b7fa1b71f2af613e426fbdb4ec437d0b2be5eede35d255b083ef80c1c4",
+      "packageIndex": "a0206e0faaf86f4a184f6deb9e1c2bd8da6e89e69ccf78393874b51eea8a9c87",
+      "packages": {
+        "login.defs": {
+          "version": "1:4.17.5-0+deb13u1+dhi0",
+          "sha256": "87a650c93376871e9581bafc93d7fcd1f02198e2498dde28d6eaf7fc451c80ba",
+          "filename": "pool/trixie/main/l/lo/login.defs_1:4.17.5-0+deb13u1+dhi0/login.defs_4.17.5-0+deb13u1+dhi0_all.deb"
+        },
+        "passwd": {
+          "version": "1:4.17.5-0+deb13u1+dhi0",
+          "sha256": "1dc86b43b98b2dc621c9f90b7f2c14ca2e793bbf4bb0ce28f607547577dd9daa",
+          "filename": "pool/trixie/main/p/pa/passwd_1:4.17.5-0+deb13u1+dhi0/passwd_4.17.5-0+deb13u1+dhi0_amd64.deb"
+        }
+      }
+    }
+  },
+  "targets": {
+    "sha256:02948149ade201d7274191a6516723e9488bc91da01794c7b0b38556121e893f": {
+      "artifact": "sha256:ae957fc6f4cce929f24ac5b06243f02dc9f4f81f18cc92849143945db8f0d530",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "5c63b8d333b461c76a88448683c14be619b7a39cf0b8891e56e144139c077873",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "trip-app"
+      ]
+    },
+    "sha256:11e361f2bc6a4df80ef79fc4dd7beb3c3514772be90a832335173839a3a2cf87": {
+      "artifact": "sha256:11e361f2bc6a4df80ef79fc4dd7beb3c3514772be90a832335173839a3a2cf87",
+      "suite": "trixie",
+      "runtimeUser": "root",
+      "statusSha256": "5e8b0924544a3eb823f8f567af146c84caf7ee5b897452c4f90a7ad9667353d6",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "services-rsshub"
+      ]
+    },
+    "sha256:143f43cfc9bb104de6137f28dee06202f7ef53b47c3ab3dc3b8cd9af12fbef10": {
+      "artifact": "sha256:be0084db1bfd09d3ff7efcbf0067381914cc5608e741edc2c90ed74a6f47ed9e",
+      "suite": "trixie",
+      "runtimeUser": "1001:1001",
+      "statusSha256": "4882f8c08dc866fde8409edcf62539a6618ff93a46f39abdcea9d6b2cdec9978",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "expanded-penpot-backend"
+      ]
+    },
+    "sha256:1ae79202bd35fa9629d96871b5a053e7e8619c5e416ca55f2098735f0f7d77d0": {
+      "artifact": "sha256:37a74fd943f8885c705ecd983d7812d64dad91aba23f92923978cceb342dbc7c",
+      "suite": "trixie",
+      "runtimeUser": "33:33",
+      "statusSha256": "25c988feb86c54d3f42e3328ca5e40c920c0b76fa85e67162287df94e84bcc15",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "linkding-linkding"
+      ]
+    },
+    "sha256:35f9769c20fd87df6796e2dd15d2be536f4641137eb811993166a01bfd762f05": {
+      "artifact": "sha256:a4a1554300cc430df92a00df97e0e7e8dc6eaeb7591a1a5657c60a13ad0dc5ba",
+      "suite": "bookworm",
+      "runtimeUser": "1000",
+      "statusSha256": "47da5fe42785c11d895297222d10bee20151803c7892142fb274bb43fc9ba4b9",
+      "oldVersion": "1:4.13+dfsg1-1+deb12u2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "community-uptime-kuma"
+      ]
+    },
+    "sha256:38da8d0a8146dee5006e75bc244a9ee0c42802a97b3315ebfcc1de10621b733c": {
+      "artifact": "sha256:4d88f52c7b4bcfb99bff89179930d75e73ec5c25f33b3cb60d1d521a9bc3164a",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "0f880dc4f12be8054fa98729741d3ed55737a9f61473a094ee0437adb8b0f0c1",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "beaverhabits-app"
+      ]
+    },
+    "sha256:3c67fed151c44b11d9543872b970419c7d343843ec88dc44bc7093a763fb6449": {
+      "artifact": "sha256:f8994789ac3b94e53214cef220973754e6a9cb6b09cad0b5d8044b6be3b8c043",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "d232f7207f21e2e41966c156e6d1e38a9577da1ea15a9060d11932daec6cd594",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "kitchenowl-app"
+      ]
+    },
+    "sha256:3f1a6214c19ba1d023b6139bd58cc32c2916356756bdbdd2eb815a2ce4aabf3e": {
+      "artifact": "sha256:0848f9811bf7faf9952dc712665ca3605a56383c87087a275e71034e86f0e4d2",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "7b0792faa88f4cb1521b585ae1def554024a295cb5ebce65ed411ef7b0a2e4ec",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "priviblur-priviblur"
+      ]
+    },
+    "sha256:4b601a77183fe33e279b8913bf496c2ea522621ab5b2c7532ecf836676ac9668": {
+      "artifact": "sha256:14531013fb07ac6d24a4c15b03878a93370a958aa1f0d0062d87811dcfe0bbe6",
+      "suite": "bookworm",
+      "runtimeUser": "4001:4001",
+      "statusSha256": "3680292a3d5c5037ca6e8167764143cd20c637d31e50a75421fe8da03b764713",
+      "oldVersion": "1:4.13+dfsg1-1+deb12u2",
+      "installer": "cryptpad",
+      "services": [
+        "pack-cryptpad-cryptpad"
+      ]
+    },
+    "sha256:64014ef97f636cb7168445b452a2478f4b7e37d90bf61a27e96e79c03d4427e2": {
+      "artifact": "sha256:4c1a7a56a13c4814a9052e022ca55b1f949844ce6645aef41121b939ec9c4289",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "e9a8ea80133c264801d7dce2f078b29037cba932880656bb431ceaeb60634461",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "records-candlr"
+      ]
+    },
+    "sha256:72fc46bd78265d2be4379cf2e1518f92cc3070867506b2966af9fa5dcc86a4b5": {
+      "artifact": "sha256:2fefa8fda3c479984c1be250f1083626152fa9c6e1c574772da20e2de089f2c5",
+      "suite": "trixie",
+      "runtimeUser": "10001:10001",
+      "statusSha256": "52593513953b17f3e6c8ce16f0d2091c75ec8330cb2dd9ff8f6e51f54169e33a",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "family-chess-app"
+      ]
+    },
+    "sha256:7fb8454464f283b6043961c5f86ded6d14755aea990328e8981cf131887a7aff": {
+      "artifact": "sha256:7fb8454464f283b6043961c5f86ded6d14755aea990328e8981cf131887a7aff",
+      "suite": "trixie",
+      "runtimeUser": "65532:65532",
+      "statusSha256": "5d8f8854fe154e213668b448d2051a59fac9b169abe720307332a2766248da8f",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "unfurl-app"
+      ]
+    },
+    "sha256:922f028b9fad3fac7cbe2f00117f30155b795872880fefd74d99da7fb4e3191f": {
+      "artifact": "sha256:00ea990d7d21458c51d40b56ee18befb4c6150b4ea2caa04cd938336e66f7bae",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "915e4e64fa8824653fcd37e2f490b5858c06a48b96adfb6831cc2dd2faaa9307",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "expanded-breezewiki"
+      ]
+    },
+    "sha256:a08a849bb0a12565d670ac8cd0d04771cc8bae6e0e20be56a63e266435fc9c69": {
+      "artifact": "sha256:dda083ef3cd386af0552084c94f20143f6366ff7897af36646f1ae720966ebe1",
+      "suite": "trixie",
+      "runtimeUser": "4002:4002",
+      "statusSha256": "0f18b8d1793e72db33410613cf1ad9c1f3f86d489338a4a6682d7175506110f4",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "pack-forms-app"
+      ]
+    },
+    "sha256:b518bc85edc0e5f419e2de42d18480ac8e32030995cbf1013acdbb5f6d13b2ff": {
+      "artifact": "sha256:b518bc85edc0e5f419e2de42d18480ac8e32030995cbf1013acdbb5f6d13b2ff",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "932934cf6918a771500dcc86f0300c0698b5bbfcda77dad04673641277c2e493",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "records-grist"
+      ]
+    },
+    "sha256:b65493c57d8bb587c6a606c49c05fcc2c1dc93dc8505ee055475fc24a4f6d976": {
+      "artifact": "sha256:60a1309bdfbd327ef66a6fa08e5b20381793291de5793e51485f3e54129c74d1",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "3e3f128c12a0d7ae9f573ba889669bae120b48a7de1706e1f6f0d9ec6b88117b",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "identity-server"
+      ]
+    },
+    "sha256:cf8ddd08dd4f86804538cb6a8bb837d7f7564ec86cda6ec21ea294fbd3e58433": {
+      "artifact": "sha256:acd44aa26603daf66d9c7b8db2f8e8f90f0bb557f682cd1b6538457ed08a4cb0",
+      "suite": "trixie",
+      "runtimeUser": "65534:65534",
+      "statusSha256": "19fd941e0f89e1ab65e9afb816fab63fcb112fe216bd2e800f1c45a7971676ef",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "trip-proxy",
+        "wallabag-proxy"
+      ]
+    },
+    "sha256:d16ed626d2127a4cf13c82342825879cc7626b0ddec7ef38bad11b0d0e6d93d0": {
+      "artifact": "sha256:d16ed626d2127a4cf13c82342825879cc7626b0ddec7ef38bad11b0d0e6d93d0",
+      "suite": "trixie",
+      "runtimeUser": "65534:65534",
+      "statusSha256": "5d8f8854fe154e213668b448d2051a59fac9b169abe720307332a2766248da8f",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "13ft-app"
+      ]
+    },
+    "sha256:ecf95a2adbdeaa28bca761913476202caef33e822daf871a78832e3707a316c9": {
+      "artifact": "sha256:f0fdd10f3e0e8e41ba6e1105604b218b55999398b71ee2475578904b778c045f",
+      "suite": "bookworm",
+      "runtimeUser": "999:999",
+      "statusSha256": "b9c14e1eeed1cc818d4765fda75452ccb82af2603e1b12e6f02c73e119a85b5d",
+      "oldVersion": "1:4.13+dfsg1-1+deb12u2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "gathio-postgres"
+      ]
+    },
+    "sha256:ee375bfcf5cd1a9adb5b8cf2b84f76a176ab08d6f5327d82cc73026e05f4532e": {
+      "artifact": "sha256:2f85b9f8ca008e9c79f56846fe6c74c6524c72ca8b35dcb1c3166601db288988",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "3e3f128c12a0d7ae9f573ba889669bae120b48a7de1706e1f6f0d9ec6b88117b",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "identity-worker"
+      ]
+    },
+    "sha256:f304e22ca56686ff4d461a8db86ec6b4e3f5867790f1b3189fd6de38e711194b": {
+      "artifact": "sha256:325439a8d0ca0247f7b9bc08a5cddf7e40a9b3f4f95c5088d75e2cf723f57cfb",
+      "suite": "bookworm",
+      "runtimeUser": "root",
+      "statusSha256": "ec6dff7b4e4af9bb3a55337a8233b1905fecdf40acafd3f62a084239ea82e3bf",
+      "oldVersion": "1:4.13+dfsg1-1+deb12u2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "community-rssbridge"
+      ]
+    },
+    "sha256:fe619dd5ee30bb42f1a22512b6c3e207560c712f0317a7f5b75522ef23769a12": {
+      "artifact": "sha256:5100074592c2cf5d2165e00e49292be8673774dad4cfbdb0922ffdb7c5e69df5",
+      "suite": "trixie",
+      "runtimeUser": "root",
+      "statusSha256": "2811480ca4c08f1bee29aa51c1a65f3c00af834c69638455380de7a29d9f69ca",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "services-freshrss"
+      ]
+    },
+    "sha256:feeaf8f386e94377647d022a10b383fc558a71414eccd89971b3c5ca5f304972": {
+      "artifact": "sha256:feeaf8f386e94377647d022a10b383fc558a71414eccd89971b3c5ca5f304972",
+      "suite": "trixie",
+      "runtimeUser": "65534:65534",
+      "statusSha256": "94b5e1ba2670e9f9da6ca6bc72cbb439fdf5f50a92ce3c6c7c9ec966e0064e88",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "13ft-proxy",
+        "records-egress",
+        "unfurl-proxy"
+      ]
+    },
+    "sha256:e0863b3d5439ddfb97af1ecb767d72d57404547e63edf93b327c648f094ff987": {
+      "artifact": "sha256:845e95031386b67641bc39a6d29655f4896958698dcc26057f877d24d9379315",
+      "suite": "trixie-dhi",
+      "runtimeUser": "penpot:penpot",
+      "statusSha256": "070715896ad8c72ef5c285e0add813c5c73420018b1623a8672c4e597f14a4a6",
+      "oldVersion": "1:4.17.4-2+dhi1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "expanded-penpot-frontend"
+      ]
+    },
+    "sha256:24a36a4406eeba37bad8689db83bac1cff235a7564f8bfe512bb33520c6a347c": {
+      "artifact": "sha256:aa7035d1ac21cfa7cc02ee0ac9b534f742c2e127048e1101d88d55016edb17d6",
+      "suite": "trixie-dhi",
+      "runtimeUser": "1000",
+      "statusSha256": "647797f446e7d7fdaeb3779f5d19e25a729b165845ea0a0dcf7e9ffe8e0f18b8",
+      "oldVersion": "1:4.17.4-2+dhi1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "expanded-penpot-exporter"
+      ]
+    }
+  }
+}

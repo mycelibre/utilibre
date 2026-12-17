@@ -1,0 +1,95 @@
+"""Synthetic plan tests. The full offline replay also needs the recorded image exports."""
+import hashlib
+import json
+import unittest
+
+from prepare import HERE, INSTALLERS, PACKAGES, check_plan, checked_bytes, include_kuma_cli
+from verify_image import check_config
+
+
+class ShadowPlans(unittest.TestCase):
+    def setUp(self):
+        self.target = {"oldVersion": "1:1"}
+        self.packages = {name: {"version": "1:2"} for name in PACKAGES["trixie"]}
+        self.plan = ("2 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n"
+                     "Inst login.defs [1:1] (1:2 local-deb [all])\n"
+                     "Inst passwd [1:1] (1:2 local-deb [amd64])\n")
+
+    def test_exact_upgrade(self):
+        check_plan(self.plan, self.target, self.packages)
+
+    def test_vendor_archives_are_separate(self):
+        spec = json.loads((HERE / "spec.json").read_bytes())
+        vendor = spec["suites"]["trixie-dhi"]["packages"]
+        rows = [r for r in spec["targets"].values() if r["suite"] == "trixie-dhi"]
+        self.assertCountEqual([r["services"] for r in rows],
+                              [["expanded-penpot-exporter"], ["expanded-penpot-frontend"]])
+        for row in rows:
+            plan = self.plan.replace("1:1", row["oldVersion"]).replace("1:2", vendor["passwd"]["version"])
+            check_plan(plan, row, vendor)
+            with self.assertRaises(ValueError):
+                check_plan(plan, row, spec["suites"]["trixie"]["packages"])
+
+    def test_kuma_combo(self):
+        spec = json.loads((HERE / "spec.json").read_bytes())
+        cli = json.loads((HERE.parent / "sqlite-final/cli-inputs.json").read_bytes())
+        key = cli["target"]["manifest"]
+        row = spec["targets"][key]
+        pair = spec["suites"]["bookworm"]["packages"]
+        combined = include_kuma_cli(key, row, pair)
+        self.assertNotIn("sqlite3", pair)
+        plan = self.plan.replace("login.defs", "login").replace("1:1", row["oldVersion"])
+        plan = plan.replace("1:2", pair["login"]["version"]).replace("2 upgraded", "3 upgraded")
+        plan += f'Inst sqlite3 [{cli["oldVersion"]}] ({cli["version"]} local-deb [amd64])\n'
+        check_plan(plan, row, combined)
+        for invalid in [plan.replace("sqlite3", "libsqlite3-0"), plan.replace(cli["oldVersion"], "1:1"),
+                        plan.replace("3 upgraded", "2 upgraded"), plan.replace(cli["version"], "3.56.0")]:
+            with self.assertRaises(ValueError):
+                check_plan(invalid, row, combined)
+        for field in ("artifact", "statusSha256", "runtimeUser", "suite", "services"):
+            with self.assertRaises(ValueError):
+                include_kuma_cli(key, {**row, field: "other"}, pair)
+        with self.assertRaises(ValueError):
+            include_kuma_cli("sha256:" + "0"*64, row, pair)
+
+    def test_runtime_contract(self):
+        old = dict(architecture="amd64", os="linux", history=[{}], rootfs={"diff_ids": ["base"]},
+                   config={"User": "1000", "Healthcheck": {"Test": ["CMD-SHELL", "extra/healthcheck"]}})
+        new = {**old, "history": [{}, {}], "rootfs": {"diff_ids": ["base", "layer"]}}
+        check_config(old, new)
+        for change in ({"config": {"User": "1000"}}, {"history": [{}]},
+                       {"rootfs": {"diff_ids": ["different", "layer"]}}, {"config": {"User": "0"}}):
+            with self.assertRaises(ValueError):
+                check_config(old, {**new, **change})
+
+    def test_other_plans(self):
+        for invalid in ("", self.plan + "Purg passwd\n", self.plan + "Remv login\n",
+                        self.plan + "Inst other [1:1] (1:2 local-deb [all])\n",
+                        self.plan.replace("login.defs", "passwd"),
+                        self.plan.replace("0 newly", "10 newly"),
+                        self.plan.replace("[1:1]", "[1:0]"),
+                        self.plan.replace("(1:2 ", "(1:3 "),
+                        self.plan.replace("local-deb", "network")):
+            with self.subTest(plan=invalid), self.assertRaises(ValueError):
+                check_plan(invalid, self.target, self.packages)
+
+    def test_trial_scope_and_installers(self):
+        spec = json.loads((HERE / "spec.json").read_bytes())
+        self.assertIs(spec["deployPermission"], False)
+        self.assertEqual(len(spec["targets"]), 25)
+        for key, path in INSTALLERS.items():
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), spec["installerSha256"][key])
+            with self.assertRaises(ValueError):
+                checked_bytes(path, "0" * 64)
+        for manifest, target in spec["targets"].items():
+            self.assertRegex(manifest, r"^sha256:[a-f0-9]{64}$")
+            self.assertRegex(target["artifact"], r"^sha256:[a-f0-9]{64}$")
+            self.assertRegex(target["statusSha256"], r"^[a-f0-9]{64}$")
+            self.assertEqual(target["installer"] == "cryptpad",
+                             target["services"] == ["pack-cryptpad-cryptpad"])
+            suite = target["suite"]
+            self.assertEqual(set(spec["suites"][suite]["packages"]), set(PACKAGES[suite]))
+
+
+if __name__ == "__main__":
+    unittest.main()

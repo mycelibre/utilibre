@@ -32,6 +32,16 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(set(covered), set(tracked))
         self.assertEqual(len(covered), len(set(covered)))
 
+    def test_pending_patch_drift_and_authority_are_rejected(self):
+        for key, value in [('sha256', '0' * 64), ('reviewBasis', ['../outside']),
+                           ('deployPermission', True), ('replayPermission', True),
+                           ('status', 'approved')]:
+            policy = copy.deepcopy(self.policy)
+            row = next(r for r in policy['dispositions'] if r['status'] == 'pending-exact-replay')
+            row[key] = value
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                archive.validate_policy(policy)
+
     def test_malformed_identity_revision_scope_engine_and_authority_rejected(self):
         mutations = [('id', '../escape'), ('network', 'internet'), ('deployPermission', True),
                      ('patchEngine', 'try-something-else'), ('files', [])]

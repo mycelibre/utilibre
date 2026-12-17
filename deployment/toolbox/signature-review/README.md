@@ -219,6 +219,14 @@ and other browser engines remain untested.
 Production would require a separately approved [release rehearsal](../../maintenance/releases-20261111/README.md#bentopdf-inputs-and-build)
 with the pinned release builder, matching application and documentation
 outputs, current source offer, full existing workflows, rollback rehearsal
-and explicit service authorization. The earlier restricted build used Debian and Node 24.22.3.
-The later trial uses the November Alpine builder with Node 24.21.0.
-No image was built, pushed or started.
+and explicit service authorization.
+
+The earlier restricted rehearsal used Debian and Node 24.22.3. That run
+did not build, push or start a container image.
+
+The [16 December trial](trial-2026-12-16.md#image-and-rollback-rehearsal)
+used the November Alpine builder with Node 24.21.0. We built a local
+candidate image. For the [rollback test](trial-evidence-2026-12-16.json),
+we ran the previous image, the candidate and then the previous image
+again, each with networking disabled. We did not publish the candidate
+or activate it in production.

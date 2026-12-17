@@ -32,7 +32,7 @@ function treeHash(root) {
   return sha.digest('hex');
 }
 
-export async function workflows(root, port) {
+export async function workflows(root, port, attached = false) {
   assert.deepEqual(Object.keys(networkInterfaces()), ['lo']);
   assert.ok(Number.isInteger(port) && port > 1024 && port < 65536);
   assert.equal(path.basename(root), 'trial-site');
@@ -59,7 +59,8 @@ export async function workflows(root, port) {
   adapt("import {execFileSync} from 'node:child_process';", '');
   adapt('chromium.launch({ headless: true,', "chromium.launch({ executablePath:'/chrome/chrome-headless-shell', headless: true,");
   adapt('--host-resolver-rules=MAP pdf.utilibre.org 127.0.0.1', '--host-resolver-rules=MAP pdf.utilibre.org 127.0.0.1:' + port);
-  adapt('isolated-candidate-local-dns', 'isolated-static-tree-local-dns');
+  const mode = attached ? 'isolated-nginx-tree-local-dns' : 'isolated-static-tree-local-dns';
+  adapt('isolated-candidate-local-dns', mode);
   fs.writeFileSync(script, text);
   try {
     const { stdout } = await promisify(execFile)(process.execPath, [script, '--local-candidate'], {
@@ -67,12 +68,12 @@ export async function workflows(root, port) {
     });
     const report = JSON.parse(stdout);
     assert.equal(report.testArtifact, id);
-    assert.equal(report.mode, 'isolated-static-tree-local-dns');
+    assert.equal(report.mode, mode);
     assert.equal(report.result, 'passed');
     assert.deepEqual(report.externalAssetOrigins, []);
     assert.deepEqual(report.unexpectedWrites, []);
     assert.equal(report.checks.length, 5);
-    console.log(JSON.stringify(report));
+    return report;
   } catch (error) {
     if (error.stdout) console.error(error.stdout.slice(-6000));
     throw error;

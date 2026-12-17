@@ -1,11 +1,27 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {imageInventory,summarize,registryFallback,scannerManifestName,imageScanStatus,inventoryFormat,diskPreflight,failureSummary} from './security-review.mjs';
-import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,privatebinUpdateIssues} from './report-health.mjs';
+import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,privatebinUpdateIssues,cryptpadStartupIssues} from './report-health.mjs';
 import {validateDecision,applyDecisions} from './triage.mjs';
 import {findingsQueue,retainUnrechecked,recheckedTarget,queueCounts} from './build-queue.mjs';
 import {probe,validResponse,targets} from './check-external.mjs';
 const now=Date.parse('2026-10-11T12:00:00Z');
+test('CryptPad can still look healthy after losing its startup files',()=>{
+ const files={
+  'package-lock.json':JSON.stringify({packages:{'node_modules/cryptpad-server':{version:'1.0.0'}}}),
+  'node_modules/cryptpad-server/package.json':'{"version":"1.0.0"}',
+  'node_modules/cryptpad-server/index.js':'throw Error("must never execute")',
+  'node_modules/cryptpad-server/build/eviction.js':'module.exports = {}'
+ };
+ assert.deepEqual(cryptpadStartupIssues(p=>files[p]),[]);
+ for(const path of Object.keys(files)){
+  const result=cryptpadStartupIssues(p=>{if(p===path)throw Error('private details');return files[p]});
+  assert.equal(result.length,1);
+  assert.doesNotMatch(result[0],/private details/);
+ }
+ assert.equal(cryptpadStartupIssues(p=>p.endsWith('/package.json')?'{"version":"1.1.0"}':files[p]).length,1);
+ assert.equal(cryptpadStartupIssues(p=>p.endsWith('index.js')?'':files[p]).length,1);
+});
 test('security disk preflight retains its floor and identifies a non-start without clearance',()=>{
  const low=diskPreflight({bavail:7*1024**2,bsize:1024});
  assert.equal(low.passed,false);assert.match(failureSummary('disk-preflight',low),/7.00 GiB free; 8 GiB required/);

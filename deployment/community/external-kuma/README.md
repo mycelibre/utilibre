@@ -174,6 +174,14 @@ them through public routes. A 403 or 429 from the outside VM can indicate a
 firewall/rate-limit rule instead of a dead service; inspect that exact endpoint
 before changing any rule. Do not use a broad bypass.
 
+On 16 December, a Priviblur check returned HTTP 403 with
+`cf-mitigated: challenge`. The corrective exception applies to one challenge
+rule for the verified offsite VM address, HTTPS GET on the exact Tumblr host,
+an empty query string and only `/` or `/explore/trending`. Keep the IP in the
+private edge configuration. If the monitoring VM moves, replace its old
+address after checking the new egress address. Confirm that Kuma has a recent
+successful heartbeat. A challenge page or 403 must still fail the check.
+
 To refresh the inventory deliberately from the current public catalogue and
 public portal configuration, run on a Utilibre checkout with Node 24:
 

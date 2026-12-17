@@ -107,19 +107,19 @@
       ],
       "input": {
         "path": "compose.yaml",
-        "sha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390"
+        "sha256": "cce15d27cfc2369902af34876f6942977298da92622aeed7098193c034b5fee7"
       },
       "implementation": {
         "kind": "native-config-invariant",
         "path": "compose.yaml",
-        "sha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390",
+        "sha256": "cce15d27cfc2369902af34876f6942977298da92622aeed7098193c034b5fee7",
         "prerequisites": []
       },
       "files": [
         {
           "path": "compose.yaml",
-          "beforeSha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390",
-          "afterSha256": "c73fbc7995b0bcd44e3f4863e44eae9cc0561c672a7608cba48f126a96e80390"
+          "beforeSha256": "cce15d27cfc2369902af34876f6942977298da92622aeed7098193c034b5fee7",
+          "afterSha256": "cce15d27cfc2369902af34876f6942977298da92622aeed7098193c034b5fee7"
         }
       ],
       "testAdapter": "root-compose-hardening-v1",

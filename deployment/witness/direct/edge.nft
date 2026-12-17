@@ -1,0 +1,7 @@
+# Dedicated table on the staging VM only. Keep other guest firewalls intact.
+table inet utilibre_witness {
+    chain origin {
+        type filter hook input priority -10; policy accept;
+        ip daddr @WITNESS_IPV4@ tcp dport 7380 ip saddr != @EDGE_IPV4@ drop
+    }
+}

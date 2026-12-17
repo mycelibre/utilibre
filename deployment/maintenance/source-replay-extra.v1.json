@@ -244,10 +244,16 @@
         "kind": "tar-members",
         "artifacts": [
           {
-            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/sqlite-fts-bookworm/fts-test-harness.tar.gz",
-            "sha256": "89a400790dbb7ffa7295d704c3331c7950f4b2fe4deece0e535f7be1ad34e5c2"
+            "path": "/var/lib/utilibre-maintenance/maintenance-20261216-d9ed9090/source-members/sqlite-fts-source.tar",
+            "sha256": "21856c584d138fac22c36e50747153a7b3ec22931af221f08841725c0cd5f7cd"
           }
-        ]
+        ],
+        "sourceOffer": {
+          "path": "/opt/utilibre/records/public/security-sqlite-fts-followup-20261012-source.tar.gz",
+          "sha256": "c52fb5c354960c8c474a10eb6646c84b16bc14521c1a71ec96aa105a7759bc49",
+          "member": "./sqlite/fts-upstream.patch"
+        },
+        "provenance": "Deterministic test-only tar from the published FTS patch. Preserves the recorded file and tree identities. Does not recreate the old native test binary."
       },
       "files": [
         {
@@ -307,20 +313,25 @@
         "kind": "dsc",
         "artifacts": [
           {
-            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/util-linux-trixie-v1-native-tested/util-linux_2.41.5-0+deb13u1+utilibre1.dsc",
-            "sha256": "d9f53815d25de15c37d1d20b17e2b8ce806a1d63f40ef39cfeeb895ea118cf36"
+            "path": "/var/lib/utilibre-maintenance/maintenance-20261216-d9ed9090/source-members/util-linux_2.41.5-0+deb13u1+utilibre2.debian.tar.xz",
+            "sha256": "89a1f903659fbe54e6b6f326ca020fc8ea10751f561a7dc69d3af4e65c5c5504"
           },
           {
-            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/util-linux-trixie-v1-native-tested/util-linux_2.41.5.orig.tar.xz",
+            "path": "/var/lib/utilibre-maintenance/maintenance-20261216-d9ed9090/source-members/util-linux_2.41.5-0+deb13u1+utilibre2.dsc",
+            "sha256": "b5a503d2b5095f95d3d067c95fb76e624215a52453d5a52e6f0aa6b7ed52711a"
+          },
+          {
+            "path": "/var/lib/utilibre-maintenance/maintenance-20261216-d9ed9090/source-members/util-linux_2.41.5.orig.tar.xz",
             "sha256": "f586e35d320ff537aab3ffeca37e9ecd482ccbe013590db4429a414d8aa6a728"
-          },
-          {
-            "path": "/var/lib/utilibre-maintenance/closure-followup-20261012/util-linux-trixie-v1-native-tested/util-linux_2.41.5-0+deb13u1+utilibre1.debian.tar.xz",
-            "sha256": "87ac2b2c3192dbf1e1d9e84220eb4611abcad72f783932504f7de948ae71bb42"
           }
         ],
-        "state": "already-patched",
-        "provenance": "Retained native source package; exact hashes checked. Signature review is in original procedure, not reasserted by replay."
+        "sourceOffer": {
+          "path": "/opt/utilibre/records/public/security-util-linux-followup-20261012-source.tar.gz",
+          "sha256": "153528327896a9c841956fe6eb5b65b062b611321eaac2dbe1510657bf1999db",
+          "directory": "util-linux"
+        },
+        "provenance": "Reconstructed from the published +utilibre2 package. Only the exact original file and recorded before/after trees are accepted. Packaging signatures are not revalidated.",
+        "state": "already-patched"
       },
       "files": [
         {
@@ -1619,9 +1630,784 @@
           }
         ]
       }
+    },
+    {
+      "id": "bentopdf-signature-trial",
+      "component": "bentopdf",
+      "purpose": "Reconstruct the node-forge lock and bilingual trust text from the retained Utilibre 2.8.11-p1 offer. Keep the trial private.",
+      "category": "dependency and compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/toolbox/signature-review/forge-1.4.5.patch",
+          "sha256": "77bc45c51d40c25dfb6fa63b1a66f6a2ffce9e6e02ae1c27b214b33cc1353c56",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/toolbox/signature-review/trust-copy.patch",
+          "sha256": "11e7425b0de25fcc323d2ea97945e3120810526874d84b6e8cb3bb5f84ba9a71",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/opt/utilibre/toolbox-public/bentopdf-utilibre.tar.gz",
+            "sha256": "66aae17db510573941672c458aa022e6f78a96f5b1ab071128ad6ae09d14e7f1",
+            "origin": "file:///opt/utilibre/toolbox-public/bentopdf-utilibre.tar.gz"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "package.json",
+          "member": "package.json"
+        },
+        {
+          "path": "package-lock.json",
+          "member": "package-lock.json"
+        },
+        {
+          "path": "public/locales/en/tools.json",
+          "member": "public/locales/en/tools.json"
+        },
+        {
+          "path": "public/locales/es/tools.json",
+          "member": "public/locales/es/tools.json"
+        },
+        {
+          "path": "src/pages/validate-signature-pdf.html",
+          "member": "src/pages/validate-signature-pdf.html"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/toolbox/signature-review/stage-source.mjs",
+        "deployment/toolbox/signature-review/trial-evidence-2026-12-16.json"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Only the listed archive members. Build, public access and release are separate.",
+      "rollback": "Source reversal only. Preserve the previous artifact and configuration.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "offline-signatures",
+        "browser-workflows",
+        "source-offer",
+        "fresh-candidate-security-before-release"
+      ],
+      "behavioralEvidence": "See docs/records/follow-up-2026-12-16.md for separate checks. Reconstruction alone verifies only source.",
+      "expected": {
+        "inputTree": "672ab6904b9cac6138059e3d1a746294de6dd2a1",
+        "baselineTree": "672ab6904b9cac6138059e3d1a746294de6dd2a1",
+        "candidateTree": "998f69efa9b51674ea53df9aa8feb144cb57a025",
+        "before": [
+          {
+            "path": "package-lock.json",
+            "mode": "100644",
+            "sha256": "59590098e450c2197d3b9b170a45b82b2adddc267a7755036cc609a84dab4f19"
+          },
+          {
+            "path": "package.json",
+            "mode": "100644",
+            "sha256": "f46527f464996326ecbce8f3c0b056797a1faaf724209ac590b5c1971a4e7679"
+          },
+          {
+            "path": "public/locales/en/tools.json",
+            "mode": "100644",
+            "sha256": "83569e5908ca760807a9061f642046895efea0ee2ea4f7956e0860bf3b7318d6"
+          },
+          {
+            "path": "public/locales/es/tools.json",
+            "mode": "100644",
+            "sha256": "92344af5f786d4efc36e0f2710b1ca528f29ae813c0424b860c8e10ddae8ff87"
+          },
+          {
+            "path": "src/pages/validate-signature-pdf.html",
+            "mode": "100644",
+            "sha256": "34ba6c5fde93d336b75d22f12230966109ff4a713a9b494b597eba573d291f0e"
+          }
+        ],
+        "after": [
+          {
+            "path": "package-lock.json",
+            "mode": "100644",
+            "sha256": "af2cd0cd7120feaac6abedcef8e9e7a33917668cb867eb8457f8b6eb299b13c2"
+          },
+          {
+            "path": "package.json",
+            "mode": "100644",
+            "sha256": "b3b957335b4450ea5958124cb629dd35dadb0b7fafdcd6d040099081744df2b5"
+          },
+          {
+            "path": "public/locales/en/tools.json",
+            "mode": "100644",
+            "sha256": "ed5cdcc081dd0c4e8b40b2d47b1db883fdfc554f78cecdb9756f2c1908445876"
+          },
+          {
+            "path": "public/locales/es/tools.json",
+            "mode": "100644",
+            "sha256": "502f4e11bf2aa0d768197c10acb0b0cdc1a49beb5b7ab6e22505cc9df947158d"
+          },
+          {
+            "path": "src/pages/validate-signature-pdf.html",
+            "mode": "100644",
+            "sha256": "36fe6bfe8cbd92588eda7176376a01f92b483e01d1956ae872fe7ed81d267d5c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c2pa-local-verification",
+      "component": "c2pa",
+      "purpose": "Reconstruct the local-only browser inspection changes for Verify. Trust lists and compiled WASM still require the native build.",
+      "category": "privacy and configuration",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/c2pa/local.patch",
+          "sha256": "a5af3a70f8b90f9f3030d55e66d97767313a3ca66786548cf4dc56dc1b8d4c6f",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/rehearsal-20261216/inputs/36c647ab751fbbbd60c8f1cd5cc36ad6d4909aec0f96c60be89e768732e2e7e3",
+            "sha256": "36c647ab751fbbbd60c8f1cd5cc36ad6d4909aec0f96c60be89e768732e2e7e3",
+            "origin": "https://codeload.github.com/contentauth/verify-site/tar.gz/a09c33de417c4ed8f6ab4c621f0f802168dc910f"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "locales/en-US.json",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/locales/en-US.json"
+        },
+        {
+          "path": "locales/es-ES.json",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/locales/es-ES.json"
+        },
+        {
+          "path": "package.json",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/package.json"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/pnpm-lock.yaml"
+        },
+        {
+          "path": "src/app.css",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/app.css"
+        },
+        {
+          "path": "src/app.html",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/app.html"
+        },
+        {
+          "path": "src/components/BaseLink/BaseLink.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/components/BaseLink/BaseLink.svelte"
+        },
+        {
+          "path": "src/features/SidebarMenu/SidebarMenu.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/features/SidebarMenu/SidebarMenu.svelte"
+        },
+        {
+          "path": "src/lib/config.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/lib/config.ts"
+        },
+        {
+          "path": "src/lib/exif.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/lib/exif.ts"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/lib/i18n.ts"
+        },
+        {
+          "path": "src/lib/sdk.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/lib/sdk.ts"
+        },
+        {
+          "path": "src/lib/selectors/editsAndActivity.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/lib/selectors/editsAndActivity.ts"
+        },
+        {
+          "path": "src/routes/+layout.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/+layout.svelte"
+        },
+        {
+          "path": "src/routes/+layout.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/+layout.ts"
+        },
+        {
+          "path": "src/routes/+page.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/+page.svelte"
+        },
+        {
+          "path": "src/routes/inspect/+page.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/inspect/+page.svelte"
+        },
+        {
+          "path": "src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte"
+        },
+        {
+          "path": "src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte"
+        },
+        {
+          "path": "src/routes/verify/components/FilePicker/FilePicker.svelte",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/verify/components/FilePicker/FilePicker.svelte"
+        },
+        {
+          "path": "src/routes/verify/stores/c2paReader.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/verify/stores/c2paReader.ts"
+        },
+        {
+          "path": "src/routes/verify/stores/compareView.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/verify/stores/compareView.ts"
+        },
+        {
+          "path": "src/routes/verify/stores/verifyStore.ts",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/src/routes/verify/stores/verifyStore.ts"
+        },
+        {
+          "path": "svelte.config.js",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/svelte.config.js"
+        },
+        {
+          "path": "vite.config.js",
+          "member": "verify-site-a09c33de417c4ed8f6ab4c621f0f802168dc910f/vite.config.js"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/c2pa/build.sh",
+        "deployment/c2pa/check.mjs"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Only the listed archive members. Build, public access and release are separate.",
+      "rollback": "Source reversal only. Preserve the previous artifact and configuration.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "pinned-asset-comparison",
+        "offline-browser-fixtures",
+        "fresh-candidate-security-before-release"
+      ],
+      "behavioralEvidence": "See docs/records/follow-up-2026-12-16.md for separate checks. Reconstruction alone verifies only source.",
+      "expected": {
+        "inputTree": "63968ec12dbd01d1fdf2cbc3a4d6760330b375b0",
+        "baselineTree": "63968ec12dbd01d1fdf2cbc3a4d6760330b375b0",
+        "candidateTree": "46312abd322ef7b656f5eaf2fa6b3e772f441b34",
+        "before": [
+          {
+            "path": "locales/en-US.json",
+            "mode": "100644",
+            "sha256": "5f17977350569a72e2efb605cf49c181f69d4b1ba3908f717de71808805b35b5"
+          },
+          {
+            "path": "locales/es-ES.json",
+            "mode": "100644",
+            "sha256": "299e563c90e74d1472d8e3c1e8274f05cf01d184eb9fede272ddc4f7fe749240"
+          },
+          {
+            "path": "package.json",
+            "mode": "100644",
+            "sha256": "0f0b7e5d8ff67f5b05697d2f0d7508faa0106d92e5af2c310086d005619cbd5f"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "mode": "100644",
+            "sha256": "4361b3b73d960766b02f8931b8b6b6195bbc01296527457b4107381c16365a60"
+          },
+          {
+            "path": "src/app.css",
+            "mode": "100644",
+            "sha256": "747b6eafbcfa04347a2d3fd14629a29d083323add8de97264e20d8797db5bd53"
+          },
+          {
+            "path": "src/app.html",
+            "mode": "100644",
+            "sha256": "46f8466c9cd02f6c7029ca4145f349aab9910d13591341c6c532143de869a430"
+          },
+          {
+            "path": "src/components/BaseLink/BaseLink.svelte",
+            "mode": "100644",
+            "sha256": "be18014fb9c2df5e94e1b1ba60ecca5ee4d030ca24db27730bb8c87b524a9e63"
+          },
+          {
+            "path": "src/features/SidebarMenu/SidebarMenu.svelte",
+            "mode": "100644",
+            "sha256": "6b755ce0f6089ed3ecdc1febb4529eba020591fa01c6fd0e542369be953cd452"
+          },
+          {
+            "path": "src/lib/config.ts",
+            "mode": "100644",
+            "sha256": "44a476c1db968b695bf15f6df766a14d04ef29b36ac414149352ef13528f6512"
+          },
+          {
+            "path": "src/lib/exif.ts",
+            "mode": "100644",
+            "sha256": "96c231313dddd6629b616def21dea6c8c3806caeaef7e9ca496add21c638c477"
+          },
+          {
+            "path": "src/lib/i18n.ts",
+            "mode": "100644",
+            "sha256": "6163052d4dc8e7a3b9b786cac34c54edd33ce16d9f097ad0da4a40d90dd7713c"
+          },
+          {
+            "path": "src/lib/sdk.ts",
+            "mode": "100644",
+            "sha256": "79c23931ae4e3601e9c9baa9f5b5d257ef2bf8935e7a33abf9351eaca0147ad0"
+          },
+          {
+            "path": "src/lib/selectors/editsAndActivity.ts",
+            "mode": "100644",
+            "sha256": "5d871be40a5e53b9b35187ee8e0656806e5f4564bd8623cfa526306c7c98df13"
+          },
+          {
+            "path": "src/routes/+layout.svelte",
+            "mode": "100644",
+            "sha256": "c8805e2328662353e78940a9b297e1d32c9805eee5f264e966c0bb85e4e9fe71"
+          },
+          {
+            "path": "src/routes/+layout.ts",
+            "mode": "100644",
+            "sha256": "7984b00473d4970d2989c0943ff7a35ef9a023c738a9013f60eaace5d701e998"
+          },
+          {
+            "path": "src/routes/+page.svelte",
+            "mode": "100644",
+            "sha256": "ea7c2e1d83eb95c5880d0c769209f8e43160d137bd1728438edb7614cc04da0b"
+          },
+          {
+            "path": "src/routes/inspect/+page.svelte",
+            "mode": "100644",
+            "sha256": "643d3f484c3b70b77a2303ce4d2ad506beee20307c6cf6e36805765e220d5990"
+          },
+          {
+            "path": "src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte",
+            "mode": "100644",
+            "sha256": "6683f8f5ba324f96eba7126a8a1af17358482d7887785e2589570cee6d9aee44"
+          },
+          {
+            "path": "src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte",
+            "mode": "100644",
+            "sha256": "a4a2dc07f1ced5fddd977eb2c97d6a27a6588198e44b9026c666a5c25ae7f4d5"
+          },
+          {
+            "path": "src/routes/verify/components/FilePicker/FilePicker.svelte",
+            "mode": "100644",
+            "sha256": "136c49e5cf7f4fed61270e6ce8919f98632aaf4d230d3d43de7237f5443d4994"
+          },
+          {
+            "path": "src/routes/verify/stores/c2paReader.ts",
+            "mode": "100644",
+            "sha256": "884c1319251e3262ca7eabd0438f4d8232f5e6da64fa4ab56be18a3f1b9b9f73"
+          },
+          {
+            "path": "src/routes/verify/stores/compareView.ts",
+            "mode": "100644",
+            "sha256": "049fe6a2ce59205951cc996ce98a5024f05ead889c933936ac74849e60039e73"
+          },
+          {
+            "path": "src/routes/verify/stores/verifyStore.ts",
+            "mode": "100644",
+            "sha256": "36e1624fc02f5f12c15cbc285989cbdb87b6774110a9d54b55134072c19f26e9"
+          },
+          {
+            "path": "svelte.config.js",
+            "mode": "100644",
+            "sha256": "4759be2c9710c1cd8f13141ed9b48f6e0f934f439783349ce3498469176394ad"
+          },
+          {
+            "path": "vite.config.js",
+            "mode": "100644",
+            "sha256": "ffcb51ed71745d31d43c1dd59c8479fdea4a5dbe31a534d044880c6f3de88578"
+          }
+        ],
+        "after": [
+          {
+            "path": "locales/en-US.json",
+            "mode": "100644",
+            "sha256": "dafe5f7f5d82b614a13aa3a7a68cb08bd540b093eede8a42e157eb51c4fa9fdd"
+          },
+          {
+            "path": "locales/es-ES.json",
+            "mode": "100644",
+            "sha256": "eb93185ca927bc48fd0cd07ef38f3416568a59701581fafae28257bf5643e0cd"
+          },
+          {
+            "path": "package.json",
+            "mode": "100644",
+            "sha256": "d79ba52c6bfba7cbc919ef5aa010472e7f44f7fb6bc27e3aae7ea7a019afc1d5"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "mode": "100644",
+            "sha256": "1d45d446bbadeae80cc7cd42bb1ad5a0ae7caf864068c233faae4e090ec5e85d"
+          },
+          {
+            "path": "src/app.css",
+            "mode": "100644",
+            "sha256": "5e3cce6e8f359bb913db9a2a3fea11fc82da42a501e4bc4f9dcbf41c7a928aa0"
+          },
+          {
+            "path": "src/app.html",
+            "mode": "100644",
+            "sha256": "485d7b8b91d3c8a5d380f890cdde5d9ea83909107ddc6aae90e695a6470ed5ee"
+          },
+          {
+            "path": "src/components/BaseLink/BaseLink.svelte",
+            "mode": "100644",
+            "sha256": "4e0ee4e108307c5e8ff48f59dd85b5ed4e01cc2397f21b5d472a7250c058db64"
+          },
+          {
+            "path": "src/features/SidebarMenu/SidebarMenu.svelte",
+            "mode": "100644",
+            "sha256": "371f9c3e62487ed74f24f9310bd72e156271cba063a72b136a654bbbddf9473e"
+          },
+          {
+            "path": "src/lib/config.ts",
+            "mode": "100644",
+            "sha256": "5b03888f033112f9b317abe3c6bfdca850c3edd54b58bed06f936473ff523926"
+          },
+          {
+            "path": "src/lib/exif.ts",
+            "mode": "100644",
+            "sha256": "fc1924e4325a57d7ee490afac9e509d9704fd34da56750dabdafa17225b8f467"
+          },
+          {
+            "path": "src/lib/i18n.ts",
+            "mode": "100644",
+            "sha256": "87c508c2e8d2cce5637aa4aebda417499e49d4884b2070958f85a373f34ca5b1"
+          },
+          {
+            "path": "src/lib/sdk.ts",
+            "mode": "100644",
+            "sha256": "7e91d3fcebe82fff1409be096cc23514edab17e0ac0fb3385de83a085d48a197"
+          },
+          {
+            "path": "src/lib/selectors/editsAndActivity.ts",
+            "mode": "100644",
+            "sha256": "679ff7194092249e97332525140b3740a72c4a923996ba0395a6fa1be4e7e40b"
+          },
+          {
+            "path": "src/routes/+layout.svelte",
+            "mode": "100644",
+            "sha256": "e82e165eeea52b7ab7b9fd9c67ff1a81e899c70641e97df6b01cf845b17b2be2"
+          },
+          {
+            "path": "src/routes/+layout.ts",
+            "mode": "100644",
+            "sha256": "1d0aa6496c7ba862245624cd742d15cd6e277d0f723c0615887bbeebc3909446"
+          },
+          {
+            "path": "src/routes/+page.svelte",
+            "mode": "100644",
+            "sha256": "27b6ec598b7988a3c70c4b358a02ecae2fc4d20c6f4f5c9993651748e9bbd5e7"
+          },
+          {
+            "path": "src/routes/inspect/+page.svelte",
+            "mode": "100644",
+            "sha256": "15c7538faa6608e68962c9c4b347c38e504a02a590e19c5aeaaed9119c7a59e3"
+          },
+          {
+            "path": "src/routes/verify/components/DetailedInfo/AboutSection/AboutSection.svelte",
+            "mode": "100644",
+            "sha256": "06e541fe15d3c6868c75e32a416fefbf712dd27648fc32e55708f5d5fcb974c4"
+          },
+          {
+            "path": "src/routes/verify/components/DetailedInfo/AboutSection/IssuedBySection.svelte",
+            "mode": "100644",
+            "sha256": "e425acab306521391978abeb0bf38a2c5329471abecc4b37a96a9f7bf740c502"
+          },
+          {
+            "path": "src/routes/verify/components/FilePicker/FilePicker.svelte",
+            "mode": "100644",
+            "sha256": "10fda2a068735dcc8fc248426fe4b4e47d91569448d9268c543d03e212c8671a"
+          },
+          {
+            "path": "src/routes/verify/stores/c2paReader.ts",
+            "mode": "100644",
+            "sha256": "2cc03fc9d8a7b71a426bd2639d5ab8f3703c6a819ae6e11f586a15d8ab63cfea"
+          },
+          {
+            "path": "src/routes/verify/stores/compareView.ts",
+            "mode": "100644",
+            "sha256": "7dd8b89a2ac8b3ee922a166b5533c6e06a88251dfdbb1ba021f3bc342e415222"
+          },
+          {
+            "path": "src/routes/verify/stores/verifyStore.ts",
+            "mode": "100644",
+            "sha256": "2db73efb8090fc123a526b99e3e27e47c57623be042e1d900106f87d0270707b"
+          },
+          {
+            "path": "svelte.config.js",
+            "mode": "100644",
+            "sha256": "4c02d07a9df8a84297e493e3dd3e7404e6235cca4a83436717e28d1887508c0d"
+          },
+          {
+            "path": "vite.config.js",
+            "mode": "100644",
+            "sha256": "dd87c13506fd188860d26e5518255c0d392904337615759136d588923c9f2c7c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "keyoxide-limited-providers",
+      "component": "keyoxide",
+      "purpose": "Reconstruct the private Keyoxide trial with restricted lookups and local assets.",
+      "category": "privacy and configuration",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/keyoxide/limited-providers.patch",
+          "sha256": "38c8484abfd19e14e78b729e7797537070c2fbddb4643ca099a8763f00696c8e",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/rehearsal-20261216/inputs/51e73826f242da485d831fd99ed94207038dd81b7c916071175ff6ba75d8aad5",
+            "sha256": "51e73826f242da485d831fd99ed94207038dd81b7c916071175ff6ba75d8aad5",
+            "origin": "https://codeberg.org/keyoxide/keyoxide-web/archive/5.1.0.tar.gz"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "src/index.js",
+          "member": "keyoxide-web/src/index.js"
+        },
+        {
+          "path": "src/log.js",
+          "member": "keyoxide-web/src/log.js"
+        },
+        {
+          "path": "src/server/index.js",
+          "member": "keyoxide-web/src/server/index.js"
+        },
+        {
+          "path": "src/server/openpgpProfiles.js",
+          "member": "keyoxide-web/src/server/openpgpProfiles.js"
+        },
+        {
+          "path": "static-src/kx-claim.js",
+          "member": "keyoxide-web/static-src/kx-claim.js"
+        },
+        {
+          "path": "static-src/kx-key.js",
+          "member": "keyoxide-web/static-src/kx-key.js"
+        },
+        {
+          "path": "static-src/ui.js",
+          "member": "keyoxide-web/static-src/ui.js"
+        },
+        {
+          "path": "views/index.pug",
+          "member": "keyoxide-web/views/index.pug"
+        },
+        {
+          "path": "views/partials/footer.pug",
+          "member": "keyoxide-web/views/partials/footer.pug"
+        },
+        {
+          "path": "views/partials/header.pug",
+          "member": "keyoxide-web/views/partials/header.pug"
+        },
+        {
+          "path": "views/profile.pug",
+          "member": "keyoxide-web/views/profile.pug"
+        },
+        {
+          "path": "views/templates/base.pug",
+          "member": "keyoxide-web/views/templates/base.pug"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/keyoxide/prepare.sh",
+        "deployment/keyoxide/README.md"
+      ],
+      "upstreamStatus": "unknown",
+      "scope": "Only the listed archive members. Build, public access and release are separate.",
+      "rollback": "Source reversal only. Preserve the previous artifact and configuration.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "isolated-provider-fixtures",
+        "source-offer",
+        "bounded-authorized-provider-trial",
+        "fresh-candidate-security-before-release"
+      ],
+      "behavioralEvidence": "See docs/records/follow-up-2026-12-16.md for separate checks. Reconstruction alone verifies only source.",
+      "expected": {
+        "inputTree": "b8fb71eb5b3ebf82b979edbde9a3c71597d73e80",
+        "baselineTree": "b8fb71eb5b3ebf82b979edbde9a3c71597d73e80",
+        "candidateTree": "235f6645acd54c71f2bebdd672e82ab31074db40",
+        "before": [
+          {
+            "path": "src/index.js",
+            "mode": "100644",
+            "sha256": "cf9d4cf95e9f0f921ff0a0d34fa0a3b48ff47c93c19f2649181912835817f4e3"
+          },
+          {
+            "path": "src/log.js",
+            "mode": "100644",
+            "sha256": "7d440d46383255cf3f37f54e51523beee20b2aaf01cb9d76acaaf985ce47f8c2"
+          },
+          {
+            "path": "src/server/index.js",
+            "mode": "100644",
+            "sha256": "61d9a1d2ccd736461a26cb6e97252ea664313dd41e316734c135aabe26886ae1"
+          },
+          {
+            "path": "src/server/openpgpProfiles.js",
+            "mode": "100644",
+            "sha256": "bfb67712a4a153e893a30b4c5b0ba1ed7ce9df3e21a85fa17ea30ffefc4e16a9"
+          },
+          {
+            "path": "static-src/kx-claim.js",
+            "mode": "100644",
+            "sha256": "8d1a49f362cbf8d05fe7c9e14f391277b9d8b34ad81e7a61187209b755926763"
+          },
+          {
+            "path": "static-src/kx-key.js",
+            "mode": "100644",
+            "sha256": "958bd0598fbb9f6dd1c7c0105d90cf5b0cdc3a6ec54a218c60700890cbf63fed"
+          },
+          {
+            "path": "static-src/ui.js",
+            "mode": "100644",
+            "sha256": "046b44ca1ef604a8985dcb338bf640c76aca81119411abe039a7027a15568741"
+          },
+          {
+            "path": "views/index.pug",
+            "mode": "100644",
+            "sha256": "65a9b98f4677be788deb2d5152252a311b48b74afee6dd59f2f4fb055b23045e"
+          },
+          {
+            "path": "views/partials/footer.pug",
+            "mode": "100644",
+            "sha256": "ca57ebd93be7f2675526c7282c0f2adea93ddad11c65b7f4b6652f5e4428f5af"
+          },
+          {
+            "path": "views/partials/header.pug",
+            "mode": "100644",
+            "sha256": "72bca34b8afe139e6a24d94d48795997dc15706ecaeaf4edea512e82c1e885e1"
+          },
+          {
+            "path": "views/profile.pug",
+            "mode": "100644",
+            "sha256": "164e7af2f54ca18fb7a3a530bf97e831d8fe47132ce2e8c8d7f37f25c9d0bea0"
+          },
+          {
+            "path": "views/templates/base.pug",
+            "mode": "100644",
+            "sha256": "ab596c1c6a88a50186ad820694b84b7870e8c79d9e5a7bc7880bdd77d9000128"
+          }
+        ],
+        "after": [
+          {
+            "path": "src/index.js",
+            "mode": "100644",
+            "sha256": "b9e2f835dd5f6d8e2b6697b1768a15a54467f69f8fed2ea23b378ef4857f81ca"
+          },
+          {
+            "path": "src/log.js",
+            "mode": "100644",
+            "sha256": "20480e256499bf05197f74c9cb0e7968e24be7156742eea4c4c5a1d7fc73cd98"
+          },
+          {
+            "path": "src/server/index.js",
+            "mode": "100644",
+            "sha256": "ad5cc90e11ef3d594b16878222a78c0739be61c2a42c9a22d2550a028aefd81e"
+          },
+          {
+            "path": "src/server/openpgpProfiles.js",
+            "mode": "100644",
+            "sha256": "ca933e0c3547e5c3a7e8c7d5f71916ea5a82e8656ee601f273b3553ce02d582c"
+          },
+          {
+            "path": "static-src/kx-claim.js",
+            "mode": "100644",
+            "sha256": "4d692a108d1b2e6d7fd03fc553f8f4cadfefb1c0eccb6407baa63f05d0a52e26"
+          },
+          {
+            "path": "static-src/kx-key.js",
+            "mode": "100644",
+            "sha256": "7531f112787b93d750317d9c2a4ea89ba66305799c2b38a9caba4347a59976fa"
+          },
+          {
+            "path": "static-src/ui.js",
+            "mode": "100644",
+            "sha256": "6d60e064437f09142bb17db71ee44d2b7a142096918e45af40d1f8a86c938693"
+          },
+          {
+            "path": "views/index.pug",
+            "mode": "100644",
+            "sha256": "e1d66a0b380e84c600b533eb0acca92c4ae68b86719b2e31ba2de3fb3a3dd4d6"
+          },
+          {
+            "path": "views/partials/footer.pug",
+            "mode": "100644",
+            "sha256": "3988eadc8b8a89e2910ca4bf0ca8413d3c9d46346233e1f91d3a727872ff2f7b"
+          },
+          {
+            "path": "views/partials/header.pug",
+            "mode": "100644",
+            "sha256": "0b7350e2a03191eb9b6df64c5f1fc4a2690812b8aa1a1aa56e464afc00cd4666"
+          },
+          {
+            "path": "views/profile.pug",
+            "mode": "100644",
+            "sha256": "f1811c63f5e5cbf63688564f5e4290d94b57feb0f6d502c819a1d15e2e24414d"
+          },
+          {
+            "path": "views/templates/base.pug",
+            "mode": "100644",
+            "sha256": "ed72278906dd6175e5cebfe70cb0f86df0871c129211fef49fa49690bb97531c"
+          }
+        ]
+      }
     }
   ],
   "dispositions": [
+    {
+      "patch": "deployment/maintenance/shadow-20261216/penpot-render.patch",
+      "sha256": "18f1bb5850e922f53a79b807c15b08e31e2f3c8103275ab490efacaf6f5f3a6c",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "The Penpot 2.19.5 export trial covers a disposable copy of the startup script. Keep the mounted script unchanged until the exact image and configuration are approved together.",
+      "reviewBasis": [
+        "deployment/maintenance/shadow-20261216/test_render.py",
+        "deployment/expanded/check-penpot-roundtrip.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/go-final/gothub-dependencies.patch",
+      "sha256": "7bf14b2f9c27ed7e5cc109c725f62660bb7365d2d713f1ba1c1f4d51f4ff8d00",
+      "status": "superseded-by-source-patch",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "The current GotHub source patch already includes this Go build pin and module update. Applying the old second step would repeat those changes.",
+      "reviewBasis": [
+        "deployment/community/gothub-source.patch",
+        "deployment/source-patches.json"
+      ]
+    },
     {
       "patch": "deployment/expanded/whisper-hardening-candidate.patch",
       "sha256": "91772b542e9e1935ebf07e09693d6347312dacc783019b8f9469aa558099a67d",
@@ -1632,6 +2418,886 @@
       "reviewBasis": [
         "docs/service-pack.md",
         "deployment/source-patches.json"
+      ]
+    },
+    {
+      "patch": "config/redlib/candidates/47b5554-comment-media.patch",
+      "sha256": "3df6f53bb1dfe9d87359c0953c08499747e4238f52a6ae8bd2d40dda7709c929",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Separate Redlib candidate. No production or replay approval inferred.",
+      "reviewBasis": [
+        "docs/records/redlib-threads-2026-10-20.md"
+      ]
+    },
+    {
+      "patch": "config/redlib/patches/0002-archive-build-revision.patch",
+      "sha256": "55da0977ec801f7f3cfa4b29bfec27119ff092733de50e23b537f12c0e2c35f2",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Review against the pinned Redlib updater and its ordered patches. Independent replay is blocked.",
+      "reviewBasis": [
+        "config/redlib/recipe.json"
+      ]
+    },
+    {
+      "patch": "config/redlib/patches/0003-graphql-privacy-and-bounds.patch",
+      "sha256": "9c99df39495ee67b1a2a882cbb59b0c0689b77ffc0713864e50f09ce7c52c6a9",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Review against the pinned Redlib updater and its ordered patches. Independent replay is blocked.",
+      "reviewBasis": [
+        "config/redlib/recipe.json"
+      ]
+    },
+    {
+      "patch": "config/redlib/patches/0004-tokio-1.54.1-lock.patch",
+      "sha256": "4ab3bdb23c4845ad904b0188403f165f692fc3c2cad6705f2f96f6dbf7e0bc3f",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Review against the pinned Redlib updater and its ordered patches. Independent replay is blocked.",
+      "reviewBasis": [
+        "config/redlib/recipe.json"
+      ]
+    },
+    {
+      "patch": "config/redlib/patches/0005-matching-source-link.patch",
+      "sha256": "d052aaafc7d7031e0e3f9dfcfd53894ffd76473851fe12847b543cb2ae93aa72",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Review against the pinned Redlib updater and its ordered patches. Independent replay is blocked.",
+      "reviewBasis": [
+        "config/redlib/recipe.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/cryptpad-common-ui-elements.js.patch",
+      "sha256": "1393a30e6ada0c132b9902e676f85b57e09488df2898ac4126aeaf3e2c2a5ec2",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/cryptpad-pages.js.patch",
+      "sha256": "cecc1b1649320cd8abd405aa6bc64b70575bac8ca0165770e856b63170fe294d",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/gathio-config.patch",
+      "sha256": "afe99cdd6415b098fb7bd91c952947f5dc4d46ea22277f51f5b3ec38fee18b60",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/native-hooks.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/liberaforms-footer.html.patch",
+      "sha256": "264592b75dc8c8f2f8f3948adc940741fd48f4ee628bff3bfdc5437dd7360a7e",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/late-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/liberaforms-public-footer.html.patch",
+      "sha256": "8ca6920c90d2a2a3129f001301e0353ffa9fbaedfe08a1a5212bf5e38bd8938a",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/late-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/pollaris-base.html.twig.patch",
+      "sha256": "229afdf59a721151b25fad09d699c2fca8ecb2dbf8933f7ec9d876e8229ff139",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/privatebin-bootstrap5-utilibre.php.patch",
+      "sha256": "2575bb554c35ac912c530a581792f9f9aafaf49f50fb96f803744d8b2114b6fe",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/rustpad-Footer.tsx.patch",
+      "sha256": "9e2224b0a0536703de29b12417b6b8a69bacc1bbf3e5ea7b664c5a6db1fee647",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/late-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/wbo-board.html.patch",
+      "sha256": "01f779fabca3803d4dd4418aa0b22cdcb8804685ceb205bf2f6442e0d33b8054",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/abuse-reporting/wbo-index.html.patch",
+      "sha256": "0b3a2025cc50bfba4719c8953e8f4e25fea6f66a7fab88b1617c3fac65edfa2e",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Requires the matching original template and the service-specific hook order.",
+      "reviewBasis": [
+        "deployment/abuse-reporting/inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/bookplate/local-fonts.patch",
+      "sha256": "465b7e049d24934fd755242badc2622cb0704ae37719799cd71ecbea6078cc41",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/bookplate/prepare-fonts.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/community/biblioreads-next-15.5.29.patch",
+      "sha256": "2c91debc27b902d1a717a9258af103da46bb4cfe439af3c665af27122a4716c6",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/community/publish-biblioreads-source.sh"
+      ]
+    },
+    {
+      "patch": "deployment/community/rallly-local-font.patch",
+      "sha256": "0fde2f5b0e471e8611ab7be6f3365bb4a97416ce127162417f15999d6b78eeaa",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261122/rallly-effect-source.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/community/rallly-security.patch",
+      "sha256": "28b94fbcb668c4fac6103afb6ab0e8d256fd7569c89717639f2a07add54388b8",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261022/capture-source.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/creative-batch/graphite/engine.patch",
+      "sha256": "1c42f9bef370a85ae050d99a9de79b47a18a4e1aaa647d1f7be1ed3fb97988b4",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/creative-batch/graphite/build.sh"
+      ]
+    },
+    {
+      "patch": "deployment/grist/browser-security.patch",
+      "sha256": "a6086da2e016e75f86764de10c4d5e59e98870eff2ab49a534dc2c1682594f7b",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261022/capture-source.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/grist/js-dependencies/retain-tar-api.patch",
+      "sha256": "3d53d57b9e3d8c5320e0f5784ad33617f0dcc03471204a4eaa6639e7c4ed3ec0",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Component build identified. No direct reference to the patch filename was established.",
+      "reviewBasis": [
+        "deployment/grist/js-dependencies/BUILD.md"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/css-what-20261211/rsshub-pnpm-lock.patch",
+      "sha256": "69a495039f49f77c7567cee685e0b3f1a16177e33050a84278bbefa07ca87e9e",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Reconcile the exact dependency inputs and retained lockfile or package output.",
+      "reviewBasis": [
+        "deployment/maintenance/css-what-20261211/prepare.py"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/go-source-updates/ar-member-size.patch",
+      "sha256": "3f2959531e00758d7f6575bc2c370f2ce24a0689984350d6c6420f7a2f9fc5a4",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/go-source-updates/build.py"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/CVE-2018-15671.patch",
+      "sha256": "508121452ce1baf49cfbbedb94c660283fe60416fb1d333ef95fd6702b6a2dcc",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/CVE-2019-8396.patch",
+      "sha256": "91aaa524df2a6494d7fc98f6e28f81fd4f5c512f91e4cdcba774403016ac1c55",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/CVE-2020-10812-cleanup.patch",
+      "sha256": "fc005bdbc1957defe7c25d9d337fdd58b460c9497f079212e3d1a2f5f92b90e6",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/CVE-2020-10812.patch",
+      "sha256": "8b2f0da2512d6f79275299fb5782698e974235e4f278d7650d185765f2876c7f",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/CVE-2024-29166.patch",
+      "sha256": "2fb73c0b05453113420268ac583095d72147bfb9456d587ee873195a31319879",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/CVE-2024-32605.patch",
+      "sha256": "e72832ee27388e3867018d19fa5b56eb391e27f277278b09c9863e85a8e965a8",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/bookworm-h5f-dest-abi.patch",
+      "sha256": "6eabf54cc6424a17a7b0d4b426af63fad9346289c607a956e110503608b88b63",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/hdf5-bookworm-20261207/patches/bookworm-h5o-bounds-helper.patch",
+      "sha256": "516cac4d2cf5bda9f1d143eb4dd893a3d48c8b806f9cc969457bc358db05448f",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Keep the native HDF5 series together with its ABI prerequisites.",
+      "reviewBasis": [
+        "deployment/maintenance/hdf5-bookworm-20261207/patches.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/node-runtime-20261207/spliit/security-lock.patch",
+      "sha256": "ed50ebd2632c49e4ba4f54e071a0dbacf2e2e07b8e8844ed1c8b07b15faa1280",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Component build identified. No direct reference to the patch filename was established.",
+      "reviewBasis": [
+        "deployment/maintenance/node-runtime-20261207/spliit/Dockerfile"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/npm-tar/tar7-maintenance-20261212.patch",
+      "sha256": "481f4b08306debcc8c6cae767e07111a0b9f60c0e7f57f42b216f0f98d36811c",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Reconcile the exact dependency inputs and retained lockfile or package output.",
+      "reviewBasis": [
+        "deployment/maintenance/npm-tar/provenance-140231.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/npm-tar/tar7-security.patch",
+      "sha256": "be97343c9697bd12606489e0cffdc6d720adb0fc8a7bcdbecfaa56b5a9f3eefd",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Reconcile the exact dependency inputs and retained lockfile or package output.",
+      "reviewBasis": [
+        "deployment/maintenance/npm-tar/rebuild-artifact.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/npm-tar/tar7-stream-input.patch",
+      "sha256": "4cdd6a10d678fee80a296a28b95825d493fc68aed0d3836aecc0976587d00667",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Reconcile the exact dependency inputs and retained lockfile or package output.",
+      "reviewBasis": [
+        "deployment/maintenance/npm-tar/rebuild-artifact.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/releases-20261111/grid-browser-build.patch",
+      "sha256": "9749b5ddd607d4b3b2f1b4c4bc20fc71b8bc2a2dba1922cc2bf328b11e62e36e",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/releases-20261111/grid-upgrade.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/rsshub-cross-spawn-20261211/pnpm-lock.patch",
+      "sha256": "10e059b0b4eb88254eccbddd5f22e598ff11f8725d54af1926fd15c06c9ff14b",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Reconcile the exact dependency inputs and retained lockfile or package output.",
+      "reviewBasis": [
+        "deployment/maintenance/rsshub-cross-spawn-20261211/prepare.py"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/blkid-ebr.patch",
+      "sha256": "6da66d009b077e17a322621f742b159db5bb52003e2e5297bb847ca529365298",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/blkid.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/bson-reserve.patch",
+      "sha256": "807b3c7932596dde7452491ae1fe4d1835963e47b136ef5a4dd5f165458c3100",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/bson.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/cfitsio-bounds.patch",
+      "sha256": "447f14f2992720cab3f9846b4eb709a99f4e09c42523a477f1fec2d1bfc72190",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/cfitsio.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/cryptpad-body.patch",
+      "sha256": "34f1e140159b86b34eb5112bec7a73d6e9606d48ee18d4fac1da15f1849cc3a7",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/cryptpad-body.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/dnspython-pointer-chain.patch",
+      "sha256": "a7699e4b99691236f4d34cdc3c59dbde44a45459bcae63ac45b2d3f3e08fbcb5",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/dnspython.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/drf-charset.patch",
+      "sha256": "91a4ea06f2555a7e954707b6c186be5320ba2d56042c5eaf711285f3d97e317d",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/drf-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/drf-negotiation.patch",
+      "sha256": "628f3cf97fb8ec42eed670825dac2ce6c3b94220ad965aeadb18f6ae72fff748",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/drf-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/drf-precedence.patch",
+      "sha256": "d9daf4e4d4a0ec295ac09e17283654e7d1091524a86f96ee167269bdfddeb741",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/drf-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/drf-tokens.patch",
+      "sha256": "4c95f21d700bb0a9e682a4d91efbc9cb76fe8c48884b9599eb7c51eb01443aba",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/drf-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/jose-v3-rsa.patch",
+      "sha256": "33ef78dec914e0329666bc9d8d3d4ac6dac8e716f5f4a07370c2f27caa725abf",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/jose.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/msal-origin.patch",
+      "sha256": "97aa11de47bbd119c699e00e20bf44c1a8c2ed2d328830dc5454b780cb569891",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/msal-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/nltk-weka.patch",
+      "sha256": "4f0c65503f109f2841c7c672f504db1db39e1e8e8626066b71ca832c54d43c17",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/nltk-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/symfony-header.patch",
+      "sha256": "303362f44e5bafc98298b1efe937d5076843584aa3d6f2491379c040c4821f24",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/publish-symfony.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261028/symfony-yaml.patch",
+      "sha256": "8a63f07743652ad7d74671e88eba85a80c099467ddf52d14a2fbbb6f92ab567d",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261028/publish-symfony.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/bookplate-privacy.patch",
+      "sha256": "b36ef322ead3563f57e05289ddb9e730cbc6defeed73b3c3354758aa685d227b",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/next-leaves-final/build.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/candlr-privacy.patch",
+      "sha256": "1816f9a06770944ba9d7b9476b4cbbf3c8e892ba8ddb9e962d90abb6fda67540",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261103/README.md"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/cryptpad-redirects.patch",
+      "sha256": "1227c3001b910491fbca217b6948aef8718bd77cc196e8ff0dd4d615daea43f4",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261103/cryptpad-redirects.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/oauth-client-binding.patch",
+      "sha256": "3bfe444e2514491955e750d89d916cc7ca7a19de2d71239ca2755ff2e0e1689f",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261103/oauth-debian-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/sqlite-rowid-bookworm.patch",
+      "sha256": "cbf14766a570ca62623b141cc3e7bee1bf82af73d15760cee74fa86268af3891",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261103/build-sqlite.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/sqlite-rowid.patch",
+      "sha256": "e912e7c3a07d6d45c3f825a88d331f156c456381e8b1eda3fa015001cfd160b6",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261103/build-sqlite.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261103/sqlite-trixie-prerequisite.patch",
+      "sha256": "7b007a9bca84eeb753ca1587393e16cc0095c8c2e1f75b082368020c5f1b065b",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261103/build-sqlite.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261104/556bcb70b6efecb7f568d824b03469df3a3bc91a.patch",
+      "sha256": "8245c4e61160c855e219939eb7487a8c29db3168946b0f4bb15e02f9b13950ba",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261104/mongocrypt-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261104/8bc580ea69eea13a932197221edf72830fbc38a1.patch",
+      "sha256": "9f7df5000abe80ef9cebedf817a544b3f0ef69e6fcce31b817506732b51b8f17",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261104/mongocrypt-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261104/heif-legacy-metadata.patch",
+      "sha256": "9fc1bb2cc0dd1b05c9eaf827a2d7e231e98018e764d588f82b0ff9093e8c4499",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261104/build-heif.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/glib-node-nesting.patch",
+      "sha256": "107db223dcb3d4c1b937c3f4ff55e92267d04bb1ba835c2f43d932a7e79246ad",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/build-glib.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/glib-parser-assertions.patch",
+      "sha256": "4c8234794e8d92d12dced8d9d74725aa6a2cc2b80fac106e0c69b3d743d8b176",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/build-glib.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/mongoc-4fdc5d553801.patch",
+      "sha256": "b8cab77dd2a34aadefa268364477a74e12c4e66e931227ba26ac59b2142f32d7",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/build-mongoc.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/mongoc-9e5423f88208.patch",
+      "sha256": "b1b1488d5ac8b538c26bbe985a36b23851983dfa3af3638e7532faf84d2b84ac",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/build-mongoc.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/sqlite-secure-delete-trixie.patch",
+      "sha256": "626ea6691df02e16764dc6a973b02539f8cec99d8759e58e58a8ed01fc287a4c",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/sqlite-source.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/sqlite-session-bookworm.patch",
+      "sha256": "98cbc928faafef8efb00572bda480672a7562150ca235802c64f17f1b1f9ee75",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/sqlite-source.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/sqlite-session-trixie.patch",
+      "sha256": "dd9908463533163eb691b4ce73706bcdf7713e4907eed60911e1fb2cf6d5eb19",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/sqlite-source.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261109/zlib-bookworm.patch",
+      "sha256": "71d36bb2192c62c0ecc7a2efaaf31f19cf6d1d80175e37f2eef29947cc0f84cf",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261109/build-zlib-bookworm.sh"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261114/xserver-dhi-glamor-overflow.patch",
+      "sha256": "83544c1095a73100634c5e2825bb2b4d4efada8b7b5a5c436949e190e5699b26",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261114/xserver-inputs.json"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261122/openssl-ak-fips.patch",
+      "sha256": "c0d8dec31e97437c4252a7c5c60d2b02cc6f98b8b69b9754a28e351c8712feb2",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261122/prepare-openssl-fips.py"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/security-20261204/galene-dtls.patch",
+      "sha256": "ae82f42592d4586c0df3dd2eb179c79519763855b1b3ec29fcfceef131647cee",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Verify the native release inputs, predecessor edits and resulting file set independently.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261204/README.md"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/ssh-server-followup/gssapi-106553-106555.patch",
+      "sha256": "620ef5cdd2f409c5ad53f01d4bbb51995514d9d5021efae5e829ed0d2c70a7f7",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/ssh-server-followup/gssapi-source.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/maintenance/ssh-server-followup/username-106583.patch",
+      "sha256": "c2362c50531edbb4a8edc03cabb33552c83c7987ebd01979ecad602132aa0797",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/ssh-server-followup/username-review.mjs"
+      ]
+    },
+    {
+      "patch": "deployment/newsletters/smtp-transport-errors.patch",
+      "sha256": "356f480cff2344fc5cdb9cd314835ecabf971e1d3c1bab3b70e3a0e1582ddb6f",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/newsletters/rebuild.sh"
+      ]
+    },
+    {
+      "patch": "deployment/pack/bentopdf.dependencies.patch",
+      "sha256": "8dc7be3a6c470109375e93b04adcb9f01dd42890237f32758b2c59ee56264200",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Reconcile the exact dependency inputs and retained lockfile or package output.",
+      "reviewBasis": [
+        "deployment/maintenance/release-refresh-20261106/assessment.json"
+      ]
+    },
+    {
+      "patch": "deployment/pack/wallabag/upstream-security.patch",
+      "sha256": "4bcd70d04f03da0d0270438f355e4460556e4377c1dd42fb991a36d5428ad681",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Component build identified. No direct reference to the patch filename was established.",
+      "reviewBasis": [
+        "deployment/pack/wallabag/Dockerfile.upstream-security"
+      ]
+    },
+    {
+      "patch": "deployment/unfurl/2026.11.24.patch",
+      "sha256": "3b3da995a9a8258e6348ee90cd307e39a609cb7532e6ba4c8d002ad5ea330f81",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/maintenance/security-20261207/README.md"
+      ]
+    },
+    {
+      "patch": "deployment/wishlist/release-0.70.0.patch",
+      "sha256": "8f5085650645c0fb3c84f93664af4e8f4e2278f29ba799842e453659bab98788",
+      "status": "pending-exact-replay",
+      "replayPermission": false,
+      "deployPermission": false,
+      "reason": "Check the component build against its original source and file scope before registering an offline sequence.",
+      "reviewBasis": [
+        "deployment/wishlist/rebuild.sh"
       ]
     }
   ]

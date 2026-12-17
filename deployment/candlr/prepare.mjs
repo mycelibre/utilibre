@@ -22,7 +22,7 @@ pkg.dependencies.dompurify='3.5.0';
 pkg.engines.node='>=22.23.4';
 pkg.dependencies.astro='7.4.7';
 pkg.dependencies['@astrojs/node']='11.1.12';
-pkg.overrides={...pkg.overrides,'css-what':'8.1.0',sharp:'0.35.5','smol-toml':'1.9.0','source-map-js':'1.2.2',undici:'8.12.2',vite:'8.3.5'};
+pkg.overrides={...pkg.overrides,'css-what':'8.1.0',sharp:'0.35.5','smol-toml':'1.9.0','source-map-js':'1.2.2',undici:'8.12.2',vite:'8.3.7'};
 writeFileSync(source+'/frontend/package.json',JSON.stringify(pkg,null,2)+'\n');
 copyFileSync(new URL('./security-package-lock.json',import.meta.url),source+'/frontend/package-lock.json');
 console.log('Candlr automatic upstream version request disabled through the instance environment setting.');

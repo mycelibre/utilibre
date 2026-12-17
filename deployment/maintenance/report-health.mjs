@@ -1,4 +1,17 @@
 // Pure freshness/result checks reused by alerts and tests. No visitor metadata.
+// The running Node process can keep serving after its bind-mounted modules
+// disappear. Check the two entry points loaded by server.js before a restart.
+export function cryptpadStartupIssues(read){
+ try{
+  const expected=JSON.parse(read('package-lock.json')).packages['node_modules/cryptpad-server'].version;
+  const installed=JSON.parse(read('node_modules/cryptpad-server/package.json'));
+  if(expected && installed.version===expected &&
+     read('node_modules/cryptpad-server/index.js').length &&
+     read('node_modules/cryptpad-server/build/eviction.js').length)return [];
+ }catch{ /* Missing or unreadable runtime input. Keep paths and contents private. */ }
+ return ['CryptPad startup files missing or inconsistent with the lockfile. Verify dependencies before restarting.'];
+}
+
 export function reportIssues(name,report,hours,now=Date.now()){
  const issues=[],date=Date.parse(report?.completedAt||report?.date);
  if(!Number.isFinite(date)||date>now+300000||now-date>hours*3600000)issues.push(`${name}: missing/stale/invalid report`);

@@ -205,7 +205,10 @@ tests with synthetic providers. Public provider behavior, edge access
 and redistribution review remain open. The [BentoPDF signature trial](../../deployment/toolbox/signature-review/trial-2026-12-16.md)
 passed the isolated application, image and rollback checks. The production
 feature stays disabled pending the release assessment and approval. The
-operator deferred new VMs. Witness and RIPE Atlas remain unprovisioned.
+[staging witness](witness-2026-12-16.md#direct-staging-launch) now signs
+on its dedicated VM. The operator confirmed the public About page. A
+synthetic checkpoint passed through Caddy over its private address.
+Network membership is pending personal submission. RIPE Atlas remains deferred.
 
 ### REUSE work and remaining rights review
 
@@ -213,7 +216,7 @@ The [developer guide](https://reuse.software/dev/) and [REUSE 3.3](https://reuse
 inform our file-level review. [REUSE.toml](../../REUSE.toml) scopes original
 work under the [existing grant](../licenses.md) and records reviewed
 third-party inputs separately. The [license directory](../../LICENSES/) now
-covers the 30 license and exception identifiers used in the latest check. Keep the upstream
+covers the 35 license and exception identifiers used in the latest check. Keep the upstream
 notices alongside distributed files.
 
 FSFE REUSE 6.3.0 ran without network access on clean trees. Counts are for
@@ -226,16 +229,25 @@ last column.
 | v1.0.0 | 4,898 | 4,425 | 4,389 | 510 |
 | `a4e1dd8` | 4,916 | 4,768 | 4,735 | 182 |
 | Follow-up after `f848ba7` | 4,926 | 4,839 | 4,835 | 92 |
+| Dedicated Witness staging and source checks | 4,936 | 4,871 | 4,872 | 65 |
+| Direct staging launch and reviewed licensing candidate | 4,946 | 4,946 | 4,946 | 0 |
 
-**Full compliance remains open.** The follow-up resolved 90 more files
-and added no new missing fields. Both fields are present for 4,834 of
-4,926 files (98.13%). The 92 unresolved files include 33 patches, 24 Go
-module and checksum files, 12 JSON files and 23 other inputs. Ambiguous
-GNU version grants, conflicting package declarations and mixed bundles
-still require a file-specific review. A container license label alone did
-not settle the Freetar source patch. The identity assets retain their
-[reserved terms](../../LICENSES/LicenseRef-Utilibre-Identity.txt). An
-attribution percentage does not represent legal clearance or a badge.
+**The clean candidate passed strict REUSE lint.** The last row uses
+`e047f2b` plus only the changes in this review. The previous 65 gaps
+covered 33 patches, 12 Go module declarations, 12 JSON files and eight
+other inputs. See the [license review](../license-review.md) for the
+upstream grants, mixed bundles and conflicting declarations. The identity
+assets retain their [reserved terms](../../LICENSES/LicenseRef-Utilibre-Identity.txt).
+The result covers file metadata. It grants no badge or legal clearance.
+
+The preceding review resolved 27 files. These include six fictional CVs with
+[Roboto subsets](../../THIRD_PARTY_NOTICES.md#fonts-in-the-six-fictional-cv-examples),
+their two preview images, two public IndexNow proof files, twelve locally
+generated Go checksum records, the musl distribution notice and four
+copies of the Apache license text. The [ASF permission](../../LICENSES/LicenseRef-ASF-License-Text.txt)
+applies to the license document. The associated software keeps its upstream
+license. Each reviewed go.sum contained only module paths, versions and
+checksums. This attribution does not cover the modules themselves.
 
 For a clean checkout on Linux x86-64 with Python 3.12 or 3.13, Git and
 libmagic, install the pinned tool in an isolated environment outside the
@@ -254,5 +266,98 @@ The [comparison check](../../scripts/check-reuse.py) takes
 `--base /path/to/clean-prior-tree`. It fails for new missing fields by path
 or lint errors in the candidate, including missing license texts. It reports
 outstanding files even when the comparison passes. In an isolated test adding
-a file without either field, the comparison detected both omissions. CI runs
-the comparison on pushes to main and pull requests without activating services.
+a file without either field, the comparison detected both omissions. The
+[proposed CI workflow](../../.github/workflows/reuse.yml) requires strict
+lint on pushes to main and pull requests. It runs the comparison only
+to help diagnose a failure. The original failure remains blocking.
+
+### Source offers and release review
+
+The [integration archive selector](../../scripts/publish-integration-source.mjs)
+now includes REUSE.toml, the LICENSES directory and package.json. It checks
+file modes and paths at the selected commit. Exercise it with
+`node --test scripts/tests/integration-source.test.mjs` in isolation.
+The publisher itself changes shared files and is excluded from testing.
+The earlier isolated archive trial compared 4,971 regular files with the selected
+source tree, including 31 license texts. The three tracked relay and TURN
+settings files matched the previous revision byte for byte. Additional
+environment files outside the example and public settings paths fail
+the selection check. This comparison covers source contents only.
+
+For BentoPDF, the retained running and candidate image identities matched
+the [trial record](../../deployment/toolbox/signature-review/trial-evidence-2026-12-16.json).
+The candidate source index was based on a different revision of another
+service's entry. Replacing the whole index would also change Chitchatter.
+The [offline checker](../../scripts/check-bentopdf-offer.mjs) compares
+both archives, the license and the prior and proposed indexes. It stages
+only the reviewed BentoPDF row over the exact observed shared index.
+The old download must remain available during the cutover.
+
+In an isolated non-root Linux environment with UID 65534 and only loopback,
+use Node 24 and absolute paths in a new `/var/tmp/codex/` task directory.
+BEFORE contains private copies of index.html, bentopdf-utilibre.tar.gz
+and bentopdf-LICENSE.txt. OFFER contains the retained trial index, license
+and versioned p2 archive. OUT must be absent. No live mounts are needed.
+
+```sh
+node --test scripts/tests/bentopdf-offer.test.mjs
+timeout 45 node scripts/check-bentopdf-offer.mjs "$BEFORE" "$OFFER" "$OUT"
+```
+
+The previous index SHA-256 was
+`ce1680ccd18ab0384cc9702f165ebe299f7f6cdb671a5e10fbf4e6abe8faa341`.
+The merged review copy was
+`37af1483721f78df0adfd6914ba1c36c45996b7270447b1274cbafd993743619`.
+Exactly one row changed. Repeat the comparison on any drift. The 44 browser
+checks belong to the previous trial. The current review covers source
+delivery only. Keep the signature tool disabled pending a fresh candidate
+assessment and release approval.
+
+### Keyoxide notice review
+
+In a local Python 3.11+ sandbox, use a copy of the exact 5.1.0 evaluation
+source offer. Write the report outside the source tree.
+
+```sh
+timeout 45 python3 -IB scripts/keyoxide-notices.py "$ARCHIVE" >"$REPORT"
+```
+
+The [notice report](../../scripts/keyoxide-notices.py) validates the
+archive and lockfile before classifying 877 dependency entries. It reads
+regular members without extraction. A different archive failed the check.
+The retained app, gateway and source archives matched their recorded hashes.
+
+| Evidence | Entries |
+| --- | ---: |
+| Package includes a license or notice file | 819 |
+| Shared [xmpp.js ISC notice](https://github.com/xmppjs/xmpp.js/blob/2f4a6920659f19308b48ce143936e83381e3fcba/LICENSE) matched for 0.13.1 | 24 |
+| README contains grant text to review | 5 |
+| Optional dependency omitted from this build | 7 |
+| Matched by a supplemental notice in the candidate | 22 |
+
+The [supplemental notice candidate](keyoxide-readiness-2026-12-16.md#supplemental-notice-candidate)
+has zero unmatched entries. The original evaluation image still carries
+the earlier source archive. Eleven of the 22 entries are development dependencies. The source
+offer includes these too. Four packages without a manifest license field
+have local MIT texts. A matching filename alone cannot establish that the
+distribution includes every required notice. Keep the evaluation private
+pending rights review, outbound traffic controls and a bounded test with
+an operator-owned identity and real providers. See the [provider limits](keyoxide-readiness-2026-12-16.md).
+
+### Badge and directory follow-up
+
+The operator worksheet covers 67 Passing, 55 Silver and 23 Gold criteria.
+It separates public evidence from decisions requiring a maintainer.
+The [repository run](https://github.com/mycelibre/utilibre/actions/runs/49840072228)
+and [licensing comparison](https://github.com/mycelibre/utilibre/actions/runs/49840072142)
+passed for `e047f2b`. This review also proposes
+[small first contributions](../../CONTRIBUTING.md#small-first-contributions).
+The [OpenSSF developer resources](https://best.openssf.org/developers)
+are guidance. No badge was submitted or awarded in this review.
+
+No matching OpenTimestamps member request was found in the repository
+search. Review the existing mycelibre branch before opening a single request.
+Librehosters directory access timed out. Check membership and the current
+schema before sending any change. All remaining directory decisions above
+still apply. No announcements or applications were sent. The Witness staging
+hostname is the only new public route in this follow-up.

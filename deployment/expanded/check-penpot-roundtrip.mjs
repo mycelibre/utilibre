@@ -4,13 +4,14 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { singleImportedFile, workspacePath } from '../maintenance/penpot-import.mjs';
 import { chromium } from '../../portal/node_modules/playwright-core/index.mjs';
 
 const directory = path.resolve(process.argv[2] || '');
 assert.match(directory, /^\/opt\/utilibre\/reports\/penpot-native-roundtrip-[a-z0-9_]+$/);
 const metadata = JSON.parse(await readFile(path.join(directory, 'metadata.json'), 'utf8'));
 const version = metadata.version || '2.18.2';
-assert(['2.18.2', '2.18.3'].includes(version));
+assert(['2.18.2', '2.18.3', '2.19.5'].includes(version));
 assert.equal(metadata.report, directory);
 assert.match(metadata.name, /^(?:fixture|utilibre)-penpot-roundtrip-[a-z0-9_]+$/);
 assert(Number.isInteger(metadata.port) && metadata.port > 1024);
@@ -79,7 +80,7 @@ form.set('project-id', accounts[1].profile.defaultProjectId);
 form.set('file', new Blob([bytes], { type: 'application/zip' }), 'fictional-design.penpot');
 const imported = await rpc('import-binfile', form, accounts[1].cookie, true);
 await secret('checker-import.sse', imported.text);
-const importedId = sseResult(imported.text)[0].replace(/^~u/, '');
+const importedId = singleImportedFile(sseResult(imported.text));
 const design = await json('get-file', { id: importedId }, accounts[1].cookie);
 assert.equal(design.projectId, accounts[1].profile.defaultProjectId);
 assert.equal(design.data.pages.length, file.data.pages.length);
@@ -102,7 +103,7 @@ await context.route('**/*', route => {
 const page = await context.newPage();
 page.on('pageerror', error => errors.push(error.message));
 try {
-  await page.goto(`${origin}/#/workspace/${design.projectId}/${design.id}`);
+  await page.goto(origin + workspacePath(version, accounts[1].profile.defaultTeamId, design));
   await page.getByText(shape.name, { exact: true }).waitFor();
   await page.getByText(shape.name, { exact: true }).click();
   await page.waitForTimeout(500);

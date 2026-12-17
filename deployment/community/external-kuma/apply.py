@@ -16,6 +16,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
+WITNESS_PAGE = {
+    "id": "witness-about", "name": "Witness about page", "group": "Core",
+    "url": "https://witness.utilibre.org/about", "type": "keyword",
+    "keyword": "utilibre.org/witness+a6044d35+BOOUCMBXsppIuOTLSqfD+rzDb8wwSCDRW304kDHBKLwb",
+    "interval": 600, "services": [],
+}
 
 
 def validate_manifest(data):
@@ -37,8 +43,15 @@ def validate_manifest(data):
             raise ValueError("Invalid monitor group")
         if not isinstance(target.get("interval"), int) or not 120 <= target["interval"] <= 3600:
             raise ValueError("Invalid monitor interval")
-        if target.get("type") == "http":
+        if (target["id"] == WITNESS_PAGE["id"] or target["name"] == WITNESS_PAGE["name"]
+                or target.get("type") == "keyword"):
+            if target != WITNESS_PAGE:
+                raise ValueError("Witness monitoring requires the reviewed page and public key")
+            endpoint = ("http", target["url"])
+        elif target.get("type") == "http":
             parsed = urlsplit(target.get("url", ""))
+            if parsed.hostname == "witness.utilibre.org":
+                raise ValueError("Witness requires a keyword monitor")
             if (parsed.scheme != "https" or parsed.username or parsed.password or parsed.port or
                     parsed.query or parsed.fragment or not parsed.hostname or
                     not (parsed.hostname == "utilibre.org" or parsed.hostname.endswith(".utilibre.org"))):
@@ -78,10 +91,10 @@ const call = (name, ...args) => new Promise((resolve, reject) =>
   socket.timeout(60000).emit(name, ...args, (error, result) =>
     error ? reject(Error(name + ' timed out')) :
     result?.ok === false ? reject(Error(name + ': ' + result.msg)) : resolve(result)));
-const monitorKey = target => target.type === 'http'
+const monitorKey = target => ['http', 'keyword'].includes(target.type)
   ? 'http:' + target.url : 'port:' + target.hostname + ':' + target.port;
 const currentKey = monitor => monitor.type === 'http'
-  ? 'http:' + monitor.url : 'port:' + monitor.hostname + ':' + monitor.port;
+  ? 'http:' + monitor.url : monitor.type + ':' + monitor.hostname + ':' + monitor.port;
 
 socket.on('connect_error', error => { console.error('Cannot connect to local Kuma socket:', error.message); process.exit(1); });
 socket.on('connect', async () => {
@@ -94,14 +107,34 @@ socket.on('connect', async () => {
       }),
       new Promise((_, reject) => setTimeout(() => reject(Error('Monitor list timed out')), 20000)),
     ]);
-    const byEndpoint = new Map(Object.values(existing || {}).map(m => [currentKey(m), m]));
+    const monitors = Object.values(existing || {});
+    // Validate the optional Witness monitor before creating any monitors. A
+    // generic HTTP check can still pass after a key or operator change.
+    const witness = manifest.targets.find(t => t.id === 'witness-about');
+    let witnessMonitor;
+    if (witness) {
+      const name = 'Utilibre · ' + witness.name;
+      const same = monitors.filter(m => m.url === witness.url || m.name === name);
+      if (same.length > 1) throw Error('Ambiguous Witness monitor; review existing monitors');
+      witnessMonitor = same[0];
+      const m = witnessMonitor;
+      if (m && (m.name !== name || m.type !== 'keyword' || m.url !== witness.url ||
+          m.keyword !== witness.keyword || m.method !== 'GET' || m.ignoreTls ||
+          m.invertKeyword || m.upsideDown || m.cacheBust || m.maxredirects !== 0 ||
+          m.timeout !== 15 || m.interval !== 600 || m.maxretries !== 2 ||
+          m.retryInterval !== 60 || !Number.isInteger(m.id) ||
+          JSON.stringify(m.accepted_statuscodes) !== '["200"]')) {
+        throw Error('Existing Witness monitor settings differ; operator review required');
+      }
+    }
+    const byEndpoint = new Map(monitors.map(m => [currentKey(m), m]));
     const byName = new Map(Object.values(existing || {}).map(m => [m.name, m]));
     let added = 0, reused = 0, updated = 0, wouldUpdate = 0, paused = 0;
     const ids = new Map();
     for (const target of manifest.targets) {
       const key = monitorKey(target);
       const name = 'Utilibre · ' + target.name;
-      const prior = byEndpoint.get(key);
+      const prior = target.id === 'witness-about' ? witnessMonitor : byEndpoint.get(key);
       if (byName.has(name) && byName.get(name) !== prior) {
         const old = byName.get(name);
         const reviewedOld = target.replacesUrl && byEndpoint.get('http:' + target.replacesUrl);
@@ -136,7 +169,12 @@ socket.on('connect', async () => {
         // Kuma 2.5 validates this field for every monitor type, including TCP.
         accepted_statuscodes: ['200-299'],
       };
-      if (target.type === 'http') Object.assign(settings, {
+      if (target.type === 'keyword') Object.assign(settings, {
+        url: target.url, method: 'GET', keyword: target.keyword, invertKeyword: false,
+        maxredirects: 0, ignoreTls: false, cacheBust: false, timeout: 15,
+        accepted_statuscodes: ['200'],
+      });
+      else if (target.type === 'http') Object.assign(settings, {
         url: target.url, method: 'GET',
         maxredirects: 5, ignoreTls: false, cacheBust: false,
       });
@@ -186,7 +224,9 @@ socket.on('connect', async () => {
     }
     console.log(JSON.stringify({ version, targets: manifest.targets.length, added, reused,
       updated, wouldUpdate,
-      missing: manifest.targets.length - added - reused, paused, statusPage: mode === 'apply' ? 'utilibre' : 'unchanged' }));
+      missing: manifest.targets.length - added - reused, paused,
+      ...(witness ? {witnessHasNotification: Object.values(witnessMonitor?.notificationIDList || {}).some(Boolean)} : {}),
+      statusPage: mode === 'apply' ? 'utilibre' : 'unchanged' }));
     clearTimeout(deadline);
     socket.disconnect();
     process.exit(0);
@@ -202,6 +242,8 @@ socket.on('connect', async () => {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "targets.json")
+    parser.add_argument("--with-witness-page", action="store_true",
+                        help="Also include the staging Witness About page with its exact public key")
     parser.add_argument("--container", help="Uptime Kuma Docker container name")
     parser.add_argument("--app-dir", type=Path, help="Uptime Kuma application directory for a non-Docker install")
     parser.add_argument("--credentials-file", type=Path, help="Mode-0600 JSON with username/password")
@@ -209,12 +251,17 @@ def main():
     parser.add_argument("--apply", action="store_true", help="Add missing monitors, apply reviewed URL moves, and publish the Utilibre page")
     args = parser.parse_args()
     manifest = validate_manifest(json.loads(args.manifest.read_text()))
+    if any(t["id"] == WITNESS_PAGE["id"] for t in manifest["targets"]):
+        parser.error("Use --with-witness-page instead of adding Witness to the default inventory")
+    if args.with_witness_page:
+        manifest["targets"].append(WITNESS_PAGE)
+        validate_manifest(manifest)
     if args.check and args.apply or args.container and args.app_dir:
         parser.error("Select one mode and one execution target")
     if not args.check and not args.apply:
         print(json.dumps({"targets": len(manifest["targets"]),
                           "enabledServiceIds": manifest.get("enabledServiceCount"),
-                          "http": sum(t["type"] == "http" for t in manifest["targets"]),
+                          "http": sum(t["type"] in ("http", "keyword") for t in manifest["targets"]),
                           "tcp": sum(t["type"] == "port" for t in manifest["targets"])}))
         return
     if not args.container and not args.app_dir:

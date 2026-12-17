@@ -22,9 +22,14 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/reuse"
           "$RUNNER_TEMP/reuse/bin/pip" install --only-binary=:all: --require-hashes -r scripts/reuse-requirements.txt
           echo "$RUNNER_TEMP/reuse/bin" >> "$GITHUB_PATH"
-      - name: Reject new attribution gaps and report full compliance separately
+      - name: Check the entire project with FSFE REUSE
+        id: lint
+        run: python3 scripts/check-reuse.py
+      - name: Compare attribution with the prior revision
+        if: failure() && steps.lint.outcome == 'failure'
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
         run: |
+          if [[ "$BASE" =~ ^0+$ ]]; then BASE='HEAD^'; fi
           git worktree add --detach "$RUNNER_TEMP/prior" "$BASE"
           python3 scripts/check-reuse.py --base "$RUNNER_TEMP/prior"

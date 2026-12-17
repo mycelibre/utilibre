@@ -8,6 +8,10 @@ ledger](../deployment/source-patches.json), [native maintenance procedures](../d
 The original [base deployment guide](deployment.md) covers only the first two
 Compose projects and is not a complete inventory.
 
+For the newer coverage counts, remaining patch backlog and runtime recovery,
+see the [16 December 2026 maintenance record](records/maintenance-2026-12-16.md).
+The October results below describe the earlier audit.
+
 ## Scope at 14 October 2026
 
 | Layer | Recorded result | What it does **not** establish |
@@ -66,6 +70,44 @@ package release procedures are referenced but not executed. Their installation,
 migrations and guest-agent operations must never become blind replay steps.
 
 ## Run locally without production effects
+
+On the Utilibre host, `/tmp` and `/dev/shm` use RAM. Use the retained
+16 December inputs and a private mount namespace so even tools that hardcode
+`/tmp` use disk. Run from the repository root with mount namespace privileges.
+The output directory must be new. This example leaves the report in the
+protected evidence directory and removes only its disposable workspace.
+
+```sh
+(
+  set -eu
+  umask 077
+  evidence=/var/lib/utilibre-maintenance/maintenance-20261216-d9ed9090
+  scratch=$(mktemp -d "/var/tmp/codex/replay-$(date -u +%Y%m%d)-XXXXXX")
+  trap 'rm -rf -- "$scratch"' EXIT
+  report="$evidence/replay-$(date -u +%Y%m%dT%H%M%SZ)"
+  timeout 200 unshare --net --mount --propagation private -- \
+    sh -ec 'mount --bind "$1" /tmp; shift; exec "$@"' sh "$scratch" \
+    env -i PATH="$PATH" HOME=/nonexistent TMPDIR="$scratch" PYTHONDONTWRITEBYTECODE=1 \
+    python3 scripts/verify-approved-repairs.py --sandbox-binary "$evidence/bwrap" \
+      --artifact-cache "$evidence/inputs" --report-dir "$report"
+  printf '%s\n' "$report"
+)
+```
+
+The retained `bwrap` is the pinned 0.12.0 executable. Keep the Git checkouts
+named in the ledger as well as `inputs/`, `source-members/` and `microstudio/`.
+The hash-addressed cache covers historical temporary input paths. To recover
+the util-linux packaging sources, verify the recorded source-offer checksum
+and copy only the declared DSC and tar members under `./util-linux/`. For
+SQLite, verify the offer and extract only `./sqlite/fts-upstream.patch`.
+In an empty directory apply just `ext/fts5/test/fts5corruptA.test` with
+`git apply --include`. Verify the test against its preimage hash. Recreate
+the single-member archive with GNU tar using `--format=ustar --mtime=@0
+--owner=0 --group=0 --numeric-owner --mode=0644` and the relative test path
+without a leading `./`. Require the manifest archive hash before replay.
+This tests only the compatibility edit to the SQLite test.
+
+### Individual checks on a disposable development machine
 
 From the repository root:
 

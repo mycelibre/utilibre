@@ -1,0 +1,26 @@
+# Inactive. Set WITNESS_PRIVATE_IPV4 on the edge only after the release review.
+witness.utilibre.org {
+    log_skip
+    @checkpoint {
+        method POST
+        path /add-checkpoint
+    }
+    handle @checkpoint {
+        request_body {
+            max_size 10240
+        }
+        reverse_proxy {$WITNESS_PRIVATE_IPV4}:7380 {
+            header_up -Authorization
+            header_up -Cookie
+            header_up -X-Forwarded-For
+            header_up -X-Real-IP
+            transport http {
+                dial_timeout 2s
+                response_header_timeout 6s
+            }
+        }
+    }
+    handle {
+        respond 404
+    }
+}

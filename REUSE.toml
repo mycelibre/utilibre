@@ -39,6 +39,7 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 [[annotations]]
 path = [
   "deployment/maintenance/**/*.mjs", "deployment/maintenance/**/*.py",
+  "deployment/maintenance/shadow-20261216/penpot-render.patch",
   "deployment/maintenance/**/*.sh", "deployment/maintenance/*.md",
   "deployment/maintenance/approved-repairs.v1.json",
   "deployment/maintenance/assessment-policy.v1.json",
@@ -1324,6 +1325,13 @@ path = [
 ]
 SPDX-FileCopyrightText = ["Gathio contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "GPL-3.0-or-later AND AGPL-3.0-or-later"
+
+# Includes the retained MongoDB Node.js driver 4.17.2 backport and Gathio
+# source changes. The upstream driver's LICENSE.md is Apache-2.0.
+[[annotations]]
+path = ["deployment/maintenance/gathio-js-20261216/source-update.patch"]
+SPDX-FileCopyrightText = ["Gathio contributors", "MongoDB Node.js driver contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND Apache-2.0 AND AGPL-3.0-or-later"
 
 # Chhoto URL, LICENSE
 # Recorded upstream 93881f699c, efb604ff99.
@@ -2967,3 +2975,398 @@ path = [
 ]
 SPDX-FileCopyrightText = "2026 Mycelibre contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Witness staging adapters and private configuration templates.
+[[annotations]]
+path = [
+  "deployment/witness/Caddyfile.snippet",
+  "deployment/witness/direct/agent.conf",
+  "deployment/witness/direct/refresh.conf",
+  "deployment/witness/direct/signer.conf",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# These two generated public ownership proofs each contain only their filename stem.
+# Both previews rasterize fictional CV examples without embedding font programs.
+[[annotations]]
+path = [
+  "portal/public/762286d5852bc4de75b655217cccce8b.txt",
+  "portal/public/fd4a2291b63244d09920bfd28d40f718.txt",
+  "portal/public/examples/cv/preview-es.png",
+  "portal/public/examples/cv/preview-en.png",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# The same original CV examples with embedded subsets of Roboto 2.137.
+# See THIRD_PARTY_NOTICES.md for the exact Regular and Bold files.
+[[annotations]]
+path = [
+  "portal/public/examples/cv/apoyo-administrativo-en.pdf",
+  "portal/public/examples/cv/apoyo-administrativo-es.pdf",
+  "portal/public/examples/cv/atencion-cliente-en.pdf",
+  "portal/public/examples/cv/atencion-cliente-es.pdf",
+  "portal/public/examples/cv/primer-empleo-en.pdf",
+  "portal/public/examples/cv/primer-empleo-es.pdf",
+]
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "2011 Google Inc."]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND Apache-2.0"
+
+# The REUSE parser mistakes the words “Copyright License” in section 2
+# for a copyright holder. Attribute these copies of the license document
+# itself to the ASF. The four upstream software grants stay unchanged.
+[[annotations]]
+path = [
+  "deployment/newton/licenses/jsQR-APACHE-2.0.txt",
+  "deployment/toolbox/autoredact/tessdata-LICENSE.txt",
+  "deployment/toolbox/sketchforge-notices/manifold-LICENSE.txt",
+  "deployment/kokoro-web/notices/model-Apache-2.0.txt",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "The Apache Software Foundation"
+SPDX-License-Identifier = "LicenseRef-ASF-License-Text"
+
+# This file is the musl distribution notice, whose first paragraph records
+# the whole-work grant. Keep all component credits and terms in that file.
+[[annotations]]
+path = "deployment/kokoro-web/notices/musl-COPYRIGHT.txt"
+SPDX-License-Identifier = "MIT"
+
+# Locally generated build records. Each line contains only module path,
+# version and h1 checksum. The software being named keeps its own grants.
+# Do not extend this to upstream manifests, code, comments or patches.
+[[annotations]]
+path = [
+  "deployment/maintenance/go-final/locks/gothub/go.sum",
+  "deployment/maintenance/go-final/locks/rimgo/go.sum",
+  "deployment/maintenance/go-final/locks/safetwitch/go.sum",
+  "deployment/maintenance/go-leaf-final/locks/opengist/go.sum",
+  "deployment/maintenance/security-20261028/locks/codec/gothub/go.sum",
+  "deployment/maintenance/security-20261028/locks/codec/rimgo/go.sum",
+  "deployment/maintenance/security-20261028/locks/jose/donetick/go.sum",
+  "deployment/maintenance/security-20261109/xnet-locks/donetick/go.sum",
+  "deployment/maintenance/security-20261109/xnet-locks/gothub/go.sum",
+  "deployment/maintenance/security-20261109/xnet-locks/opengist/go.sum",
+  "deployment/maintenance/security-20261109/xnet-locks/rimgo/go.sum",
+  "deployment/maintenance/security-20261109/xnet-locks/safetwitch/go.sum",
+]
+SPDX-FileCopyrightText = "2026 Mycelibre contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# December 16 review. Explicit paths for the reviewed copies only.
+# GNU v3 is the common version used for upstream fragments in these files.
+# We claim no later-version rights for those fragments. Upstream license
+# inventories and conflicts are retained in docs/license-review.md.
+# Each AND covers the indicated components, including local edits. No
+# dependency mentioned in a lockfile is relicensed by the lockfile entry.
+# Binternet source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/binternet-source.patch",
+]
+SPDX-FileCopyrightText = ["Binternet contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# Candlr source and local integration.
+[[annotations]]
+path = [
+  "deployment/candlr/2.4.0-p1-dependencies/package-lock.json",
+  "deployment/candlr/2.4.0-p1-dependencies/package.json",
+  "deployment/candlr/security-package-lock.json",
+  "deployment/maintenance/releases-20261111/candlr-2.4.0.patch",
+  "deployment/maintenance/security-20261103/candlr-privacy.patch",
+]
+SPDX-FileCopyrightText = ["Candlr contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# Freetar source and local integration.
+[[annotations]]
+path = [
+  "deployment/freetar/upstream.patch",
+]
+SPDX-FileCopyrightText = ["kmille", "Freetar contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# IT Tools source and local integration.
+[[annotations]]
+path = [
+  "deployment/toolbox/it-tools-secure-random.patch",
+]
+SPDX-FileCopyrightText = ["IT Tools contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# BreezeWiki source and local integration.
+[[annotations]]
+path = [
+  "deployment/expanded/breezewiki-source.patch",
+]
+SPDX-FileCopyrightText = ["BreezeWiki contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# ChartDB source and local integration.
+[[annotations]]
+path = [
+  "deployment/toolbox/chartdb-local-source.patch",
+]
+SPDX-FileCopyrightText = ["ChartDB contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# DeGoog source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/degoog-search-repair/bridge-and-status.patch",
+  "deployment/community/degoog-search-repair/security-dependencies/bun.lock",
+  "deployment/community/degoog-search-repair/security-dependencies/package.json",
+  "deployment/community/degoog-security.patch",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["DeGoog contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# Donetick source and local integration.
+[[annotations]]
+path = [
+  "deployment/donetick/backend.patch",
+  "deployment/donetick/frontend.patch",
+  "deployment/maintenance/security-20261028/locks/jose/donetick/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/donetick/go.mod",
+]
+SPDX-FileCopyrightText = ["Donetick contributors", "Donetick frontend contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# drawDB source and local integration.
+[[annotations]]
+path = [
+  "deployment/toolbox/drawdb-local-source.patch",
+]
+SPDX-FileCopyrightText = ["drawDB contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# GotHub source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/gothub-source.patch",
+  "deployment/maintenance/gothub-20261216/source-update.patch",
+  "deployment/maintenance/go-final/gothub-dependencies.patch",
+  "deployment/maintenance/go-final/locks/gothub/go.mod",
+  "deployment/maintenance/security-20261028/locks/codec/gothub/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/gothub/go.mod",
+]
+SPDX-FileCopyrightText = ["GotHub contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# KitchenOwl source and local integration.
+[[annotations]]
+path = [
+  "deployment/maintenance/releases-20261111/kitchenowl-0.8.1.patch",
+]
+SPDX-FileCopyrightText = ["KitchenOwl contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# Kittygram source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/kittygram-source.patch",
+]
+SPDX-FileCopyrightText = ["Kittygram contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# Opengist source and local integration.
+[[annotations]]
+path = [
+  "deployment/maintenance/go-leaf-final/locks/opengist/go.mod",
+  "deployment/maintenance/go-leaf-final/patches/opengist-go-security-20261011.patch",
+  "deployment/maintenance/security-20261109/xnet-locks/opengist/go.mod",
+]
+SPDX-FileCopyrightText = ["Opengist contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# OpenResume source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/openresume/privacy-static.patch",
+  "deployment/community/openresume/spanish-workflow.patch",
+]
+SPDX-FileCopyrightText = ["OpenResume contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# Priviblur source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/priviblur-requirements.txt",
+  "deployment/community/priviblur-source-notice.patch",
+]
+SPDX-FileCopyrightText = ["Priviblur contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# Rimgo source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/rimgo-source.patch",
+  "deployment/maintenance/go-final/locks/rimgo/go.mod",
+  "deployment/maintenance/go-final/rimgo-dependencies.patch",
+  "deployment/maintenance/security-20261028/locks/codec/rimgo/go.mod",
+  "deployment/maintenance/security-20261109/xnet-locks/rimgo/go.mod",
+]
+SPDX-FileCopyrightText = ["Rimgo contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# SafeTwitch source and local integration.
+[[annotations]]
+path = [
+  "deployment/community/safetwitch-backend-source.patch",
+  "deployment/community/safetwitch-source.patch",
+  "deployment/maintenance/go-final/locks/safetwitch/go.mod",
+  "deployment/maintenance/go-final/safetwitch-dependencies.patch",
+  "deployment/maintenance/security-20261109/xnet-locks/safetwitch/go.mod",
+]
+SPDX-FileCopyrightText = ["SafeTwitch contributors", "SafeTwitch backend contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# Structables source and local integration.
+[[annotations]]
+path = [
+  "deployment/structables/upstream.patch",
+]
+SPDX-FileCopyrightText = ["Private.coffee", "Structables contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# ByteStash release excerpt and integration metadata.
+[[annotations]]
+path = [
+  "deployment/community/bytestash/utilibre-releases.json",
+]
+SPDX-FileCopyrightText = ["ByteStash contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# Client and server package manifests and matching client lock explicitly declare ISC.
+[[annotations]]
+path = [
+  "deployment/community/bytestash/client-package-lock.json",
+  "deployment/maintenance/node-runtime-20261207/bytestash/client-package.json",
+  "deployment/maintenance/node-runtime-20261207/bytestash/server-package.json",
+]
+SPDX-FileCopyrightText = ["ByteStash contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "ISC AND AGPL-3.0-or-later"
+
+# ByteStash root grant for code excerpts and project-level manifest.
+[[annotations]]
+path = [
+  "deployment/community/bytestash/privacy.patch",
+  "deployment/maintenance/node-runtime-20261207/bytestash/package-lock.json",
+  "deployment/maintenance/node-runtime-20261207/bytestash/package.json",
+  "deployment/maintenance/releases-20261111/bytestash-1.6.2.patch",
+]
+SPDX-FileCopyrightText = ["ByteStash contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# PairDrop manifest and root lock entry declare ISC. Do not extend to application code.
+[[annotations]]
+path = [
+  "deployment/community/pairdrop-security/package-lock.json",
+  "deployment/community/pairdrop-security/package.json",
+]
+SPDX-FileCopyrightText = ["PairDrop contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "ISC AND AGPL-3.0-or-later"
+
+# PairDrop source context in the local guard.
+[[annotations]]
+path = [
+  "deployment/community/pairdrop-storage-guard.cjs",
+]
+SPDX-FileCopyrightText = ["PairDrop contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# Gravity source and package edits carry the root GPL and package ISC terms.
+[[annotations]]
+path = [
+  "deployment/toolbox/gravity/local-source.patch",
+]
+SPDX-FileCopyrightText = ["Gravity contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND ISC AND AGPL-3.0-or-later"
+
+# Root GPL for application source in Knit.
+[[annotations]]
+path = [
+  "deployment/knit/local-static.patch",
+]
+SPDX-FileCopyrightText = ["Knit contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND AGPL-3.0-or-later"
+
+# SimpleLogin partner API pyproject.toml metadata declares MIT.
+[[annotations]]
+path = [
+  "deployment/simplelogin/security/gunicorn-dependency.patch",
+  "deployment/simplelogin/security/runtime-dependencies.patch",
+]
+SPDX-FileCopyrightText = ["SimpleLogin", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
+
+# SimpleLogin application source under its root license.
+[[annotations]]
+path = [
+  "deployment/simplelogin/port-aware-starttls.patch",
+]
+SPDX-FileCopyrightText = ["SimpleLogin contributors", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
+
+# From the Debian binary copyright file. The LGPL-3+ test sources are not installed.
+[[annotations]]
+path = [
+  "deployment/kitchenowl/tar-20261212/tar.deb",
+]
+SPDX-FileCopyrightText = ["Free Software Foundation, Inc.", "2006, 2007 Bdale Garbee", "2023 Gianfranco Costamagna"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND (GPL-3.0-or-later WITH Bison-exception-2.2) AND LGPL-2.1-or-later AND GPL-2.0-or-later"
+
+# OCCT additional permission, distributed alongside its LGPL text.
+[[annotations]]
+path = [
+  "deployment/toolbox/sketchforge-notices/occt-exception.txt",
+]
+SPDX-FileCopyrightText = ["Open CASCADE SAS"]
+SPDX-License-Identifier = "LGPL-2.1-only WITH OCCT-exception-1.0"
+
+# Replaceable javascript-opentimestamps 0.4.9 browser distribution.
+[[annotations]]
+path = [
+  "portal/ots-assets/opentimestamps.min.js.gz",
+]
+SPDX-FileCopyrightText = ["The OpenTimestamps developers"]
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+# Legacy green Utilibre mark. Separate from the supplied coral artwork.
+[[annotations]]
+path = [
+  "portal/public/favicon.svg",
+]
+SPDX-FileCopyrightText = ["Mycelibre contributors"]
+SPDX-License-Identifier = "LicenseRef-Utilibre-Identity"
+
+# Verify upstream, SDK, bundled JS notices and local changes. Keep the 50 dependency entries intact.
+[[annotations]]
+path = [
+  "portal/credentials-assets.tar.gz",
+]
+SPDX-FileCopyrightText = ["2021-2024 Adobe", "2025-2026 The C2PA Contributors", "Verify Site dependency contributors as listed in the enclosed LICENSES.txt", "2026 Mycelibre contributors"]
+SPDX-License-Identifier = "Apache-2.0 AND MIT AND BSD-3-Clause AND ISC AND (MPL-2.0 OR Apache-2.0) AND (Apache-2.0 WITH LLVM-exception) AND AGPL-3.0-or-later"
+
+# Staging operations and bilingual operator information.
+[[annotations]]
+path = [
+  "deployment/witness/receipt.go",
+  "deployment/witness/about.txt",
+  "deployment/witness/direct/edge.nft",
+  "deployment/witness/direct/list.conf",
+  "deployment/witness/direct/session.conf",
+]
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors"]
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Review metadata and the full original notice for the IDNA mapping data.
+[[annotations]]
+path = [
+  "deployment/keyoxide/notice-evidence.json",
+]
+SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "1991-2026 Unicode, Inc."]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND Unicode-3.0"

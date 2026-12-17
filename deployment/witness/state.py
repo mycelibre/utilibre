@@ -50,48 +50,83 @@ def ctl(exe, db, command, *args):
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def list_entries(raw):
+    """Validate logs/v0 framing. witnessctl validates the actual log verifier keys."""
+    require(raw.endswith(b"\n") and b"\0" not in raw)
+    lines = [line.strip() for line in raw.decode("utf8").split("\n")]
+    lines = iter(line for line in lines if line and not line.startswith("#"))
+    require(next(lines, None) == "logs/v0")
+    entries = {}
+    for line in lines:
+        require(line.startswith("vkey "))
+        key = line[5:]
+        origin = key.partition("+")[0]
+        quota = next(lines, "")
+        if quota.startswith("origin "):
+            origin = quota[7:]
+            quota = next(lines, "")
+        require(origin and origin == origin.strip() and origin.isprintable())
+        require(re.fullmatch(r"qpd [1-9][0-9]{0,9}", quota) and int(quota[4:]) < 2**31)
+        require(next(lines, "").startswith("contact "))
+        require(origin not in entries and len(entries) < LIMIT)
+        entries[origin] = key
+    require(entries)
+    return entries
+
+
 def refresh(exe, db, bastion, source):
     old = read(db, bastion)
     require(source.is_file() and not source.is_symlink() and 0 < source.stat().st_size <= 2097152)
     raw = source.read_bytes()
-    count = sum(line.startswith(b"vkey ") for line in raw.splitlines())
-    require(0 < count <= LIMIT)
+    entries = list_entries(raw)
     with tempfile.TemporaryDirectory(dir=source.parent) as temp:
         path, candidate = Path(temp) / "list", Path(temp) / "trial.db"
         path.write_bytes(raw)
         ctl(exe, candidate, "pull-logs", "-source", path)
         logs = read(candidate, None)
-        require(len(logs) == count and len(logs.keys() | old.keys()) <= LIMIT)
-        # A list must never rotate a known key, resurrect a disabled log or drop history.
-        for origin in logs.keys() & old.keys():
-            require(logs[origin][2] == old[origin][2])
-        if logs.keys() <= old.keys():
-            return
-        ctl(exe, db, "pull-logs", "-source", path)
-        ctl(exe, db, "set-bastions", "-bastion", bastion)
+        require(logs.keys() == entries.keys() and len(entries.keys() | old.keys()) <= LIMIT)
+        require(all(logs[o][2] == [entries[o]] for o in entries))
+        # A changed or disabled origin must never interfere with unrelated additions.
+        # Keep existing trust decisions, then flag discrepancies for operator review.
+        conflicts = [o for o in logs.keys() & old.keys() if logs[o][2] != old[o][2]]
+        additions = sorted(logs.keys() - old.keys())
+        if additions:
+            path.write_text("logs/v0\n" + "".join(
+                f"vkey {entries[o]}\norigin {o}\n" for o in additions), encoding="utf8")
+            ctl(exe, db, "pull-logs", "-source", path)
+            if bastion:
+                ctl(exe, db, "set-bastions", "-bastion", bastion)
     new = read(db, bastion)
     require(new.keys() == old.keys() | logs.keys())
     for origin in new:
         require(new[origin][2] == (old.get(origin) or logs[origin])[2])
         if origin in old:
             require(new[origin][0] > old[origin][0] or new[origin] == old[origin])
+    require(not conflicts)
 
 
-def approve(db, config):
-    a, b = config["WITNESS_KEY"], config["BASTION_KEY"]
-    require(a != b and all(re.fullmatch(r"SHA256:[A-Za-z0-9+/]{43}", key) for key in (a, b)))
-    state = read(db, config["BASTION"])
+def approve(db, config, *, direct=False):
+    keys = [config["WITNESS_KEY"]]
+    if direct:
+        require("BASTION" not in config and "BASTION_KEY" not in config)
+    else:
+        keys.append(config["BASTION_KEY"])
+        require(keys[0] != keys[1])
+    require(all(re.fullmatch(r"SHA256:[A-Za-z0-9+/]{43}", key) for key in keys))
+    state = read(db, None if direct else config["BASTION"])
     require(any(row[2] for row in state.values()) and digest(state) == config["STATE_SHA256"])
 
 
 if __name__ == "__main__":
     try:
         state_db = Path("/var/lib/utilibre-witness/state.db")
-        addr = os.environ["BASTION"]
-        require(re.fullmatch(r"[a-z0-9.-]{3,253}:443", addr))
-        if sys.argv[1:] == ["approve"]:
-            approve(state_db, os.environ)
-        elif sys.argv[1:] == ["refresh"]:
+        direct = sys.argv[1:] in (["approve-direct"], ["refresh-direct"])
+        addr = None if direct else os.environ["BASTION"]
+        if not direct:
+            require(re.fullmatch(r"[a-z0-9.-]{3,253}:443", addr))
+        if sys.argv[1:] in (["approve"], ["approve-direct"]):
+            approve(state_db, os.environ, direct=direct)
+        elif sys.argv[1:] in (["refresh"], ["refresh-direct"]):
             refresh(ROOT / "witnessctl", state_db, addr, Path("/run/utilibre-witness-list/list"))
         else:
             raise ValueError()

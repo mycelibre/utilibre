@@ -1,0 +1,218 @@
+{
+  "@biomejs/cli-linux-x64": {
+    "credit": "Copyright (c) 2023 Biome Developers and Contributors.",
+    "evidence": "https://github.com/biomejs/biome/blob/54b4c9a39078836843ef363bb6986fad74834480/LICENSE-MIT",
+    "gitHead": "54b4c9a39078836843ef363bb6986fad74834480",
+    "integrity": "sha512-bjhhUVFchFid2gOjrvBe4fg8BShcpyFQTHuB/QQnfGxs1ddrGP30yq3fHfc6S6MoCcz9Tjd3Zzq1EfWfyy5iHA==",
+    "license": "MIT OR Apache-2.0",
+    "version": "1.8.2"
+  },
+  "@biomejs/cli-linux-x64-musl": {
+    "credit": "Copyright (c) 2023 Biome Developers and Contributors.",
+    "evidence": "https://github.com/biomejs/biome/blob/54b4c9a39078836843ef363bb6986fad74834480/LICENSE-MIT",
+    "gitHead": "54b4c9a39078836843ef363bb6986fad74834480",
+    "integrity": "sha512-rk1Wj4d3LIlAlIAS1m2jlyfOjkNbuY1lfwKvWIAeZC51yDMzwhRD7cReE5PE+jqLDtq60PX38hDPeKd7nA1S6A==",
+    "license": "MIT OR Apache-2.0",
+    "version": "1.8.2"
+  },
+  "@nicolo-ribaudo/chokidar-2": {
+    "componentNotice": "https://registry.npmjs.org/chokidar/-/chokidar-2.1.8.tgz#package/README.md",
+    "credit": "Wrapper by Nicolò Ribaudo. Includes chokidar 2.1.8. Copyright (c) 2012-2019 Paul Miller (https://paulmillr.com) & Elan Shanker",
+    "evidence": "https://github.com/nicolo-ribaudo/chokidar-2/blob/dd796dbaa83e06fff55dbc32d6ac38c6360de2bb/build-chokidar.sh",
+    "gitHead": "dd796dbaa83e06fff55dbc32d6ac38c6360de2bb",
+    "integrity": "sha512-s88O1aVtXftvp5bCPB7WnmXc5IwOZZ7YPuwNPt+GtOOXpPvad1LfbmjYv+qII7zP6RU2QGnqve27dnLycEnyEQ==",
+    "license": "MIT",
+    "version": "2.1.8-no-fsevents.3"
+  },
+  "@polka/url": {
+    "credit": "Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (https://lukeed.com)",
+    "evidence": "https://github.com/lukeed/polka/blob/b7a236f2b5490b296a14f8423c1dfbc35c060ac7/license",
+    "gitHead": "b7a236f2b5490b296a14f8423c1dfbc35c060ac7",
+    "integrity": "sha512-2LuNTFBIO0m7kKIQvvPHN6UE63VjpmL9rnEEaOOaiSPbZK+zUOYIzBAWcED+3XYzhYsd/0mD57VdxAEqqV52CQ==",
+    "license": "MIT",
+    "version": "1.0.0-next.24"
+  },
+  "@types/json5": {
+    "credit": "Copyrights are respective of each contributor listed at the beginning of each definition file. Definitions by Jason Swearingen.",
+    "evidence": "index.d.ts",
+    "integrity": "sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==",
+    "license": "MIT",
+    "version": "0.0.29"
+  },
+  "@webassemblyjs/helper-api-error": {
+    "credit": "Package author Sven Sauleau.",
+    "evidence": "package.json",
+    "gitHead": "58d40904ea7de2dd17f6f8d894ebe611b812a4db",
+    "integrity": "sha512-o0YkoP4pVu4rN8aTJgAyj9hC2Sv5UlkzCHhxqWj8butaLvnpdc2jOwh4ewE6CX0txSfLn/UYaV/pheS2Txg//Q==",
+    "license": "MIT",
+    "version": "1.11.6"
+  },
+  "@webassemblyjs/helper-numbers": {
+    "credit": "Package author Sven Sauleau.",
+    "evidence": "package.json",
+    "gitHead": "58d40904ea7de2dd17f6f8d894ebe611b812a4db",
+    "integrity": "sha512-vUIhZ8LZoIWHBohiEObxVm6hwP034jwmc9kuq5GdHZH0wiLVLIPcMCdpJzG4C11cHoQ25TFIQj9kaVADVX7N3g==",
+    "license": "MIT",
+    "version": "1.11.6"
+  },
+  "@webassemblyjs/helper-wasm-bytecode": {
+    "credit": "Package author Sven Sauleau.",
+    "evidence": "package.json",
+    "gitHead": "58d40904ea7de2dd17f6f8d894ebe611b812a4db",
+    "integrity": "sha512-sFFHKwcmBprO9e7Icf0+gddyWYDViL8bpPjJJl0WHxCdETktXdmtWLGVzoHbqUcY4Be1LkNfwTmXOJUFZYSJdA==",
+    "license": "MIT",
+    "version": "1.11.6"
+  },
+  "@webassemblyjs/ieee754": {
+    "credit": "WebAssemblyJS contributors.",
+    "evidence": "package.json",
+    "gitHead": "58d40904ea7de2dd17f6f8d894ebe611b812a4db",
+    "integrity": "sha512-LM4p2csPNvbij6U1f19v6WR56QZ8JcHg3QIJTlSwzFcmx6WSORicYj6I63f9yU1kEUtrpG+kjkiIAkevHpDXrg==",
+    "license": "MIT",
+    "version": "1.11.6"
+  },
+  "@webassemblyjs/utf8": {
+    "credit": "Package author Sven Sauleau.",
+    "evidence": "package.json",
+    "gitHead": "58d40904ea7de2dd17f6f8d894ebe611b812a4db",
+    "integrity": "sha512-vtXf2wTQ3+up9Zsg8sa2yWiQpzSsMyXj0qViVP6xKGCUT8p8YJ6HqI7l5eCnWx1T/FYdsv07HQs2wTFbbof/RA==",
+    "license": "MIT",
+    "version": "1.11.6"
+  },
+  "assert-never": {
+    "credit": "Package author Daniel Lytkin.",
+    "evidence": "https://github.com/aikoven/assert-never/blob/a5197695021f865f8165bbe3b1a6803d20bb0fb6/package.json",
+    "gitHead": "a5197695021f865f8165bbe3b1a6803d20bb0fb6",
+    "integrity": "sha512-TaTivMB6pYI1kXwrFlEhLeGfOqoDNdTxjCdwRfFFkEA30Eu+k48W34nlok2EYWJfFFzqaEmichdNM7th6M5HNw==",
+    "license": "MIT",
+    "version": "1.2.1"
+  },
+  "babel-plugin-syntax-jsx": {
+    "credit": "Copyright (c) 2014-2016 Sebastian McKenzie <sebmck@gmail.com>",
+    "evidence": "https://github.com/babel/babel/blob/v6.18.0/LICENSE",
+    "integrity": "sha512-qrPaCSo9c8RHNRHIotaufGbuOBN8rtdC4QrrFFc43vyWCCz7Kl7GL1PGaXtMGQZUXrkCjNEgxDfmAuAabr/rlw==",
+    "license": "MIT",
+    "version": "6.18.0"
+  },
+  "bent": {
+    "credit": "Package author Mikeal Rogers.",
+    "evidence": "https://github.com/mikeal/bent/blob/b82461d3e24d4c9b19e51575fc8243bbcf862be0/package.json",
+    "gitHead": "b82461d3e24d4c9b19e51575fc8243bbcf862be0",
+    "integrity": "sha512-T3yrKnVGB63zRuoco/7Ybl7BwwGZR0lceoVG5XmQyMIH9s19SV5m+a8qam4if0zQuAmOQTyPTPmsQBdAorGK3w==",
+    "license": "Apache-2.0",
+    "version": "7.3.12"
+  },
+  "bitwise-xor": {
+    "credit": "Package author Stanislas Marion.",
+    "evidence": "README.md",
+    "integrity": "sha512-3eOkZMBO04dRBn7551o6+IX9Ua7V+B/IubS7sffoa/VC3jdBM4YbuD+LjUNFojY7H+gptMUdTaQgHWTce4L3kw==",
+    "license": "MIT",
+    "version": "0.0.0"
+  },
+  "bytesish": {
+    "credit": "Package author Mikeal Rogers. Both Apache-2.0 and MIT apply.",
+    "evidence": "https://github.com/mikeal/bytesish/blob/dcc5617656555e498319fa32f6f2cf7004c24a85/package.json",
+    "gitHead": "dcc5617656555e498319fa32f6f2cf7004c24a85",
+    "integrity": "sha512-i4uu6M4zuMUiyfZN4RU2+i9+peJh//pXhd9x1oSe1LBkZ3LEbCoygu8W0bXTukU1Jme2txKuotpCZRaC3FLxcQ==",
+    "license": "(Apache-2.0 AND MIT)",
+    "version": "0.4.4"
+  },
+  "encode-utf8": {
+    "credit": "LinusU/encode-utf8 contributors.",
+    "evidence": "https://github.com/LinusU/encode-utf8/blob/b8e591da66e5942caa59cf7b1922d91b95ed49ea/package.json",
+    "gitHead": "b8e591da66e5942caa59cf7b1922d91b95ed49ea",
+    "integrity": "sha512-ucAnuBEhUK4boH2HjVYG5Q2mQyPorvv0u/ocS+zhdw0S8AlHYY+GOFhP1Gio5z4icpP2ivFSvhtFjQi8+T9ppw==",
+    "license": "MIT",
+    "version": "1.0.3"
+  },
+  "keyv": {
+    "credit": "MIT © Jared Wray",
+    "evidence": "README.md",
+    "integrity": "sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==",
+    "license": "MIT",
+    "version": "4.5.4"
+  },
+  "koa-compose": {
+    "credit": "koajs/compose contributors.",
+    "evidence": "https://github.com/koajs/compose/blob/06e82e65a368ac12cd6405beaf19fd5d208a1477/Readme.md",
+    "gitHead": "06e82e65a368ac12cd6405beaf19fd5d208a1477",
+    "integrity": "sha512-8ODW8TrDuMYvXRwra/Kh7/rJo9BtOfPc6qO8eAfC80CnCvSjSl0bkRM24X6/XBBEyj0v1nRUQ1LyOy3dbqOWXw==",
+    "license": "MIT",
+    "version": "4.1.0"
+  },
+  "natural-compare": {
+    "credit": "Copyright (c) 2012-2015 Lauri Rooden <lauri@rooden.ee>",
+    "evidence": "https://github.com/litejs/natural-compare-lite/blob/eec83eee67cfac84d6db30cdd65363f155673770/README.md",
+    "gitHead": "eec83eee67cfac84d6db30cdd65363f155673770",
+    "integrity": "sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==",
+    "license": "MIT",
+    "version": "1.4.0"
+  },
+  "sirv": {
+    "credit": "Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (https://lukeed.com)",
+    "evidence": "https://github.com/lukeed/sirv/blob/50b1964b8a8342e14a711d47f793298c2a7aeeb7/license",
+    "gitHead": "50b1964b8a8342e14a711d47f793298c2a7aeeb7",
+    "integrity": "sha512-94Bdh3cC2PKrbgSOUqTiGPWVZeSiXfKOVZNJniWoqrWrRkB1CJzBU3NEbiTsPcYy1lDsANA/THzS+9WBiy5nfQ==",
+    "license": "MIT",
+    "version": "2.0.4"
+  },
+  "tr46": {
+    "componentNotice": "https://www.unicode.org/license.txt",
+    "credit": "Package author Sebastian Mayr. The generated IDNA mapping table includes Unicode data.",
+    "dataSource": "https://github.com/jsdom/tr46/blob/a8009f9ce80ff5dbe71dd71e203afe4e4c878d28/scripts/generateMappingTable.js",
+    "dataTerms": [
+      "UNICODE LICENSE V3",
+      "",
+      "COPYRIGHT AND PERMISSION NOTICE",
+      "",
+      "Copyright © 1991-2026 Unicode, Inc.",
+      "",
+      "NOTICE TO USER: Carefully read the following legal agreement. BY",
+      "DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR",
+      "SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE",
+      "TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT",
+      "DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.",
+      "",
+      "Permission is hereby granted, free of charge, to any person obtaining a",
+      "copy of data files and any associated documentation (the \"Data Files\") or",
+      "software and any associated documentation (the \"Software\") to deal in the",
+      "Data Files or Software without restriction, including without limitation",
+      "the rights to use, copy, modify, merge, publish, distribute, and/or sell",
+      "copies of the Data Files or Software, and to permit persons to whom the",
+      "Data Files or Software are furnished to do so, provided that either (a)",
+      "this copyright and permission notice appear with all copies of the Data",
+      "Files or Software, or (b) this copyright and permission notice appear in",
+      "associated Documentation.",
+      "",
+      "THE DATA FILES AND SOFTWARE ARE PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY",
+      "KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF",
+      "MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF",
+      "THIRD PARTY RIGHTS.",
+      "",
+      "IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE",
+      "BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,",
+      "OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,",
+      "WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,",
+      "ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA",
+      "FILES OR SOFTWARE.",
+      "",
+      "Except as contained in this notice, the name of a copyright holder shall",
+      "not be used in advertising or otherwise to promote the sale, use or other",
+      "dealings in these Data Files or Software without prior written",
+      "authorization of the copyright holder."
+    ],
+    "evidence": "https://github.com/jsdom/tr46/blob/a8009f9ce80ff5dbe71dd71e203afe4e4c878d28/package.json",
+    "gitHead": "a8009f9ce80ff5dbe71dd71e203afe4e4c878d28",
+    "integrity": "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==",
+    "license": "MIT",
+    "version": "0.0.3"
+  },
+  "undici-types": {
+    "credit": "Copyright (c) Matteo Collina and Undici contributors",
+    "evidence": "https://github.com/nodejs/undici/blob/9197790ae0d015b40b75fd0c5cdb7420704b5272/LICENSE",
+    "gitHead": "9197790ae0d015b40b75fd0c5cdb7420704b5272",
+    "integrity": "sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==",
+    "license": "MIT",
+    "version": "5.26.5"
+  }
+}

@@ -56,11 +56,11 @@
       "files": [
         {
           "path": "scripts/test-searxng-maintain.py",
-          "sha256": "ad5c9236c3f17a2716280fbb9e67299219cff2de426b9c41f8c89e0a6ea658b6"
+          "sha256": "352bb194c32841f1c55b5e3abb52ec76aa6391b1f7d98dbba6b1ed57a79c59da"
         },
         {
           "path": "scripts/searxng-maintain.py",
-          "sha256": "d9649b3ea9a916c47d2fbd2c20ad77f8b41e6e415b02e28ab74c1fb63bb0ab2f"
+          "sha256": "e239c2db6a32ee74786edcc0eaead82870da4ffef1d3b35abbd5c63c96d5cda0"
         }
       ],
       "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
@@ -77,11 +77,11 @@
       "files": [
         {
           "path": "deployment/utilibre/tests/privatebin-upload-limit.test.mjs",
-          "sha256": "8950864c6333fc5f265271d58ef490cae802cb7ac8b3fe241a4a601201ffbfe7"
+          "sha256": "ca0b5ae793f5907b321fbe3b35eeb90f59fc78e1303fac25e2d5e2215b7f939b"
         },
         {
           "path": "deployment/utilibre/config/privatebin/upload-limit.js",
-          "sha256": "9cc33331358d95b8141fcfc5eae28516e19c617a706ee55d610283e622dd3a93"
+          "sha256": "fdb995ab57e51723556ab5396ebe4bcee942d352acd9e3daa1638ea8451b9fd8"
         }
       ],
       "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
@@ -98,11 +98,15 @@
       "files": [
         {
           "path": "deployment/toolbox/tests/drawio-config.test.mjs",
-          "sha256": "47b97a8067abd2d0e7e7f3c6779309ebb734d8e8aa5bac5472bbc64cf20c86f0"
+          "sha256": "cd9fc647d0f89a58815e157d80f3e72f78021584db8142cdc3e3ad062b632f69"
         },
         {
           "path": "deployment/toolbox/drawio-PreConfig.js",
           "sha256": "afcb9de8541ca54c7335167696f1b1848e9f189cce659111fd61a57e7045df7a"
+        },
+        {
+          "path": "deployment/toolbox/version-drawio-config.mjs",
+          "sha256": "6b869cef5ab4571f5ea05e71e3d3891b54f1e4684ad09fdc5c2ea0dc26af5ab4"
         }
       ],
       "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
@@ -142,15 +146,19 @@
       "files": [
         {
           "path": "deployment/utilibre/tests/backup-policy.test.mjs",
-          "sha256": "fafbe6140f7f2d62398b78e5fbf01699fbab3bc8b1614b8fd3c42c395918d7e4"
+          "sha256": "98d79f3cf3c0625efe1519184cdbf561d34ed20d4eace509c052a97eab7841d2"
         },
         {
           "path": "deployment/utilibre/scripts/backup.sh",
-          "sha256": "c932bd93103e1f447342cd48b15b99cc5ef2224e559ce96f2c3d4145fb7ec628"
+          "sha256": "2cd088227cc25b22284e423eeb85fa8df298c773155d14beed31a0b76a095ae4"
         },
         {
           "path": "deployment/utilibre/scripts/restore.sh",
-          "sha256": "1f3c70452372a0445f31eb4e4b0a318f6817973769d4c2e491dac5a4ca340d17"
+          "sha256": "4ac03b790472c82ec112df32865ef795c1e652f553389dfa1fe474d2c5f44946"
+        },
+        {
+          "path": "deployment/utilibre/scripts/check-backup-input.py",
+          "sha256": "f2bdb487e2fbe41c32fda0caac5654f6613acafdfadb5a34f4c25921810b5f7d"
         }
       ],
       "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
@@ -167,27 +175,27 @@
       "files": [
         {
           "path": "deployment/maintenance/maintenance.test.mjs",
-          "sha256": "76c03399fecfb9362f794455a496d4c95d55ce2a3a64fc4cb63f9272057c656b"
+          "sha256": "a69161636e341601f01efcfe5d7a5d46c17435713b5d6ac245760e0aebc17a38"
         },
         {
           "path": "deployment/maintenance/security-review.mjs",
-          "sha256": "ca22d0cc3fc1ec44d5237c284e2af7b4fcd155af89642fb9721f7f66b1edba41"
+          "sha256": "585135a4c9f2409783d05a89700ea3b26ec729f355d104ffa13ca1a9eb98c71a"
         },
         {
           "path": "deployment/maintenance/report-health.mjs",
-          "sha256": "7c282948d0ea6c47cf3e257025ee7d17d3f0322e338470712a8c0cc84b820452"
+          "sha256": "94d9a8192e7f2c88b485da6d2558b3488d0668b250c0276b57fc02a9dc134866"
         },
         {
           "path": "deployment/maintenance/triage.mjs",
-          "sha256": "ada017b1eeba82c0ab4a235093de00acb2b09b2ace8f27670ba6b41e7d49ccc9"
+          "sha256": "fca9ca4038698bd9b055b38841616a03f638da2e44e1668ec9275ef5598e5b1c"
         },
         {
           "path": "deployment/maintenance/build-queue.mjs",
-          "sha256": "7c49dfb2bfa4adf81a2a13fbbe60ac411fde0f9cd4a223c7b2bcccbb879062b6"
+          "sha256": "c3e65d7b358d38ce9a524ebb52afc428a47b56ed149c0249d877294261dca6af"
         },
         {
           "path": "deployment/maintenance/check-external.mjs",
-          "sha256": "85c0046dd842c27b6a5f4debb90cf0c004b460a1406bc6fd53825c426b08a9f7"
+          "sha256": "b49c847cc1a9b14fb3fdda623d82f814c221f9dd4f3cf9d43680d449f8bd620b"
         },
         {
           "path": "deployment/maintenance/sandbox-inventory/collect.mjs",
@@ -200,6 +208,18 @@
         {
           "path": "deployment/maintenance/sandbox-inventory/binding.mjs",
           "sha256": "ce927c155c6e0d5a8d5ae0e5caa5d9ddd1bd0d80580e63f98d7f54761f554ebd"
+        },
+        {
+          "path": "deployment/maintenance/decision-ledger.mjs",
+          "sha256": "0a9d626687d7cfd5e9054eccdb26c15035bb529e160c3160e92de2f7c1002fbb"
+        },
+        {
+          "path": "deployment/maintenance/running-kernel.mjs",
+          "sha256": "de034577e38201ad2ee0705c31bd2501279c53a8e037bbfe664cbc3d1be101d0"
+        },
+        {
+          "path": "deployment/community/release-probes.mjs",
+          "sha256": "ec8a09c165168c84ed3316ae8c359f6460fdad479a392128504577e80c4512d0"
         }
       ],
       "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
@@ -245,7 +265,7 @@
         },
         {
           "path": "deployment/utilibre/compose.yaml",
-          "sha256": "31b8eb3c4c8b29709790904211083bf515b03f3fbc2355e8b596c9debe0e0a05"
+          "sha256": "c90725cbcca447acb3f3f2a9fdc0b635171bf19bde6f5d4371306fc756e9b283"
         },
         {
           "path": "deployment/utilibre/scripts/init-secrets.sh",
@@ -279,7 +299,7 @@
         },
         {
           "path": "deployment/expanded/compose.yaml",
-          "sha256": "909da4783ea88052d63c3227be5328117db33e1f873e03a62c3e868dfd6cd72a"
+          "sha256": "295cbfbbe419b5c41da1f45f8b0b286aed05dc36a7334e307189c4b006275e70"
         },
         {
           "path": "deployment/expanded/wiki-gateway.conf",

@@ -224,3 +224,47 @@ absent-field results are retained in
 Absent metadata is not an absent licence. These remaining cases retain their
 reviewed GNU family and source offer; an applicable clear notice or attributable
 scope clarification would resolve the remaining inventory uncertainty.
+
+## December 16 follow-up on integration files
+
+The December REUSE pass describes specific distributed files. The catalog
+above records the independently maintained applications. Each has a different
+scope. Use the checked-in license texts and retain all upstream notices.
+
+- The source archives for the previously unqualified GNU grants carry
+  GPL version 3 or AGPL version 3. For upstream context in the local
+  patches and manifests, this distribution relies on **version 3**. The
+  corresponding `-only` expression identifies the version relied upon for
+  those pieces. No assertion is made about whether upstream also permits
+  later versions. The annotated paths include the modified Go manifests,
+  with module paths checked against the application. An entry for a
+  manifest does not relicense the modules it names.
+- Local changes retain the project's AGPL-3.0-or-later grant. The
+  [REUSE metadata](../REUSE.toml) uses AND to keep the separate terms
+  applicable to different pieces of a file. For example, the per-package
+  ISC declarations on PairDrop and ByteStash manifests apply to those
+  inputs. The source excerpts in fixes retain GPLv3. Gravity includes
+  both application and package edits. Knit changes application files.
+  SimpleLogin's partner API pyproject.toml declares MIT, while the
+  application code has the root AGPL. Preserve these distinctions when
+  refreshing a patch. An upstream clarification could still change the
+  catalog and would trigger a new review. No dual-license offer is inferred.
+- The [Freetar revision](https://github.com/kmille/freetar/tree/0418035548a5d42f6252621514cd0949a7845b1b)
+  and its retained source bundle include the GPL version 3 text. The
+  package author is kmille. The [Structables source](https://git.private.coffee/PrivateCoffee/structables/src/commit/2f6b7965b2427d4d57d65388bd5fd7f0a4358661)
+  and both Donetick projects include AGPL version 3. Debian tar carries
+  a component copyright record in usr/share/doc/tar/copyright. Its Bison
+  exception and the separately distributed Open CASCADE exception are
+  included under LICENSES.
+- The old green favicon is a project identity asset. It predates the
+  supplied coral kit and is separate from those assets. The two compressed
+  browser distributions were checked against the OpenTimestamps 0.4.9
+  bundle and the Verify archive's embedded dependency notices. Keep the
+  original dependency notices in the archive alongside this summary.
+- The [Keyoxide evidence](../deployment/keyoxide/notice-evidence.json)
+  includes the [Unicode data notice](https://www.unicode.org/license.txt)
+  for tr46. Its upstream generator references a changing table. Replaying
+  the notice check reads the pinned package, without fetching a new table.
+
+The mechanical test covers the declared license metadata. It cannot resolve
+upstream disagreements over ownership or substitute for redistribution review.

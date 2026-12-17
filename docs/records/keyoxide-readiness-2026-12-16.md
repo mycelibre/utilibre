@@ -177,3 +177,67 @@ PY
 4. Only after approval, arrange a separate edge-only binding, HTTPS
    origin settings, portal disclosures, source offer, maintenance coverage
    and rollback following the [publication checklist](../../deployment/keyoxide/README.md#publication-and-remaining-gates).
+
+### Supplemental notice candidate
+
+The retained source archive is unchanged. For the 51 installed entries with
+no standalone notice, five READMEs contain grant text and 24 members of
+xmpp.js share the ISC notice in @xmpp/jid. The remaining 22 releases were
+checked against their exact npm version documents and all 22 SHA-512
+integrity values matched the original lock. The
+[reviewed inventory](../../deployment/keyoxide/notice-evidence.json)
+records package names, versions, original license declarations, source
+credits and evidence paths. It includes a component credit for chokidar
+and the Unicode terms for the generated tr46 mapping table. Author and
+repository credits make no claims about copyright ownership.
+
+The [offline checker](../../scripts/keyoxide-notices.py) validates the exact
+archive, lock, inventory and standard MIT and Apache texts. From a non-root
+isolated Linux worker with Python 3.13, use a fresh OUT under the task's
+disk scratch and a read-only copy of the original archive. Allow 1 GiB
+of temporary space. Write REPORT outside the input tree.
+
+```sh
+python3 -IB scripts/tests/keyoxide-notices.test.py
+timeout 90 python3 -IB scripts/keyoxide-notices.py "$ARCHIVE" --stage "$OUT" >"$REPORT"
+```
+
+All 24,019 existing archive entries retained their order, names, modes,
+owners, timestamps, link targets and file contents. The only addition is
+`source/SUPPLEMENTAL-NOTICES.txt`. Two independent staging runs produced
+identical gzip bytes with SHA-256
+`59ea9cfa6183b62c921f3dfdd17ea2473429d4ceec0f92ad3b22def7208a70c5`.
+The original archive has SHA-256
+`a2bb25a44b2f17ef6485827ada57f8eaa7e14cdc115fa4cbea8a00227c54ba77`.
+
+There are zero unmatched **package notice entries** in this candidate.
+A local filename or package declaration alone cannot establish that the
+distribution includes every required third-party attribution, particularly
+for native and bundled components.
+
+## Gateway rehearsal with supplemental notices
+
+The original gateway is preserved. An offline candidate added a single
+layer to its ten verified layers. The only replacement file was
+`/srv/utilibre-source.tar.gz`, mode 0644. The runtime configuration and the
+application image were unchanged. The retained gateway archive is
+`gateway-reviewed.oci.tar` under the operator's `closeout-20261216` evidence
+directory. Verify both identities before reusing it.
+
+| Object | SHA-256 |
+| --- | --- |
+| Gateway OCI archive | `481729035752ca10b043039ac3727adf1d8dcdfad59633f08ede0468c8572113` |
+| Gateway manifest | `421ed6fec7d866abaf29201eb5b3473a15ae12f6211c3a86edadabb78738b45d` |
+| Application manifest | `5d2da5717dca91d076f3c58cde0fe264a22e0bc168efc96a327c31868690329c` |
+
+The unpacked images ran as unprivileged processes on isolated loopback.
+Only the fixture gateway configuration routed the two provider paths to a
+local responder. The review copy of the test checked the pinned archive,
+its 24,020 entries and the bytes served to Chromium at 390 and 1280 pixels.
+Key matching, mismatch handling, Gist results, skipped claims, QR display
+and rate limiting passed. Node emitted a `punycode` deprecation warning.
+Retain the original integration files inside the source archive.
+
+No public key was sent to an upstream provider. The Docker network, resource
+limits, live provider behavior, rights review and release approval above
+remain open. Never deploy the fixture configuration.

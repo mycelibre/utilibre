@@ -57,8 +57,16 @@ def validate_policy(policy):
                 or not re.fullmatch(r'[a-f0-9]{64}', recipe['sourceCheck'].get('compilerSha256', ''))):
             raise ValueError('Unreviewed source correspondence adapter')
     for item in policy.get('dispositions', []):
-        if safe_relative(item['patch']) in patches or item.get('replayPermission') is not False:
+        if (safe_relative(item['patch']) in patches or item.get('replayPermission') is not False
+                or item.get('deployPermission') is not False):
             raise ValueError('Disposition conflicts with replay inventory')
+        if (item.get('status') not in ('superseded-private-candidate', 'superseded-by-source-patch',
+                                       'pending-exact-replay')
+                or sha256(repo_file(item['patch'])) != item.get('sha256')
+                or not item.get('reviewBasis') or not item.get('reason')):
+            raise ValueError('Invalid or changed patch disposition')
+        for path in item['reviewBasis']:
+            repo_file(path)
         patches.add(item['patch'])
     return policy
 

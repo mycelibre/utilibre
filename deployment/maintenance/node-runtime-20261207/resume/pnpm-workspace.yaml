@@ -40,6 +40,8 @@ allowBuilds:
   workerd: true
 minimumReleaseAge: 0
 overrides:
+  semver@6: 6.3.2
+  semver@7: 7.8.6
   "@better-auth/infra>@better-fetch/fetch": 1.3.2
   next@<16.4.6: 16.4.6
   esbuild@>=0.17.0 <0.28.1: ^0.28.1
@@ -60,7 +62,7 @@ overrides:
   seroval@1: 1.6.11
   undici@6: 6.29.1
   undici@7: 7.30.1
-  vite@8: 8.3.3
+  vite@8: 8.3.7
   css-what@6: 8.1.0
   cross-spawn@7: 7.1.1
   happy-dom@20: 21.0.4

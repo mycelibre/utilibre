@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {absentComponent} from './review-binary-scope.mjs';
+import {absentComponent,binaryScopeEvidence} from './review-binary-scope.mjs';
 
 test('CUPS scheduler attribution never exempts the server or an included scheduler',()=>{
  const item={id:'CVE-2026-34980',package:'libcups2t64'};
@@ -105,4 +105,25 @@ test('curl upstream distinguishes the tool from the library for two exact adviso
  assert.match(absentComponent(proxy,['/.','/usr/bin/curl']),/environment-proxy/);
  assert.equal(absentComponent({...proxy,package:'libcurl4t64'},['/.','/usr/lib/libcurl.so.4']),null);
  assert.equal(absentComponent(proxy,['/.','/usr/lib/libcurl.so.4']),null);
+});
+
+test('SQLite and minimal shadow evidence cannot create sibling decisions', () => {
+ const lib = '/usr/lib/x86_64-linux-gnu/libsqlite3.so.';
+ for (const [id,pkg,files,other,command] of [
+  ['CVE-2026-119586','libsqlite3-0',[lib+'0',lib+'3.54.1'],'sqlite3','/usr/bin/sqlite3'],
+  ['CVE-2026-150246','login.defs',['/etc/login.defs','/usr/share/doc/login.defs/copyright'],'passwd','/usr/sbin/usermod']
+ ]) {
+  const item = {id,package:pkg,type:'debian'};
+  const evidence = binaryScopeEvidence(item,files);
+  assert.equal(evidence.checkSeparately,command);
+  assert.equal(evidence.status,undefined);
+  assert.equal(absentComponent(item,files),null);
+  for (const change of [{type:'other'},{id:'other'},{package:other}]) {
+   assert.equal(binaryScopeEvidence({...item,...change},files),null);
+  }
+  for (const bad of [null,[],files.slice(1),[...files,command],[...files,files[0]],
+   [...files,'/usr/share/doc/libsqlite3-0/../sqlite3'],[...files,'/opt/unknown']]) {
+   assert.equal(binaryScopeEvidence(item,bad),null);
+  }
+ }
 });

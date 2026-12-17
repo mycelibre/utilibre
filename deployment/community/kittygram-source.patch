@@ -603,7 +603,7 @@ index fbfe1cd..aa05b06 100644
          end
      end
  
-@@ -168,12 +182,12 @@
+@@ -168,11 +182,11 @@
          end
      end
  
@@ -1535,7 +1535,7 @@ index fbfe1cd..aa05b06 100644
  end
 -
 -return fetch_post
---- a/lib/upstream_guard.lua
+--- /dev/null
 +++ b/lib/upstream_guard.lua
 @@ -0,0 +1,111 @@
 +-- Shared, memory-only Instagram metadata budget and progressive rejection rest.
@@ -1649,7 +1649,7 @@ index fbfe1cd..aa05b06 100644
 +    end
 +end
 +return { protected_url=protected_url, before=before, observe=observe, remaining=remaining }
---- a/lib/delivery_metrics.lua
+--- /dev/null
 +++ b/lib/delivery_metrics.lua
 @@ -0,0 +1,31 @@
 +-- Operational result totals only: no visitors, addresses, paths, or queries.
@@ -1683,7 +1683,7 @@ index fbfe1cd..aa05b06 100644
 +    end)
 +end
 +return { record = record }
---- a/lib/instance_fallback.lua
+--- /dev/null
 +++ b/lib/instance_fallback.lua
 @@ -0,0 +1,32 @@
 +-- User-clicked fallback only. Never relay traffic or forward query parameters.

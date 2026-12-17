@@ -4,7 +4,7 @@
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,statfsSync,statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
-import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues} from '../maintenance/report-health.mjs';
+import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
 import {uncoveredServices} from './external-kuma/generate.mjs';
@@ -110,7 +110,11 @@ try{
  const response=await fetch('http://10.10.1.43:4173/_portal/config',{signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('Public catalogue configuration unavailable');
  const {targets}=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
- for(const id of uncoveredServices(await response.json(),targets))issues.push(`Independent offsite monitoring coverage missing: ${id}`);
+ const config=await response.json();
+ for(const id of uncoveredServices(config,targets))issues.push(`Independent offsite monitoring coverage missing: ${id}`);
+ if(config.enabledServices.includes('cryptpad')){
+  issues.push(...cryptpadStartupIssues(path=>readFileSync('/opt/utilibre/src/cryptpad/'+path,'utf8')));
+ }
 }catch{issues.push('Cannot compare the public catalogue with offsite monitoring coverage');}
 // Preserve GitHub content-probe failures. An independently healthy Kuma
 // schedule covers missing GitHub cron deliveries, which remain in the journal.

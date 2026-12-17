@@ -28,6 +28,7 @@ const now=Date.now();
 const counts={};
 const severityCounts={};
 let expiring=0;
+const deadlines=new Map();
 
 if(!Array.isArray(queue.items)||!queue.items.length)errors.push('items must be a non-empty array');
 if(!Number.isFinite(Date.parse(queue.scanDate)))errors.push('scanDate must be an ISO timestamp');
@@ -53,8 +54,22 @@ for(const [index,item] of (queue.items||[]).entries()){
  const expires=Date.parse(decision.expiresAt);
  if(!Number.isFinite(reviewed))errors.push(`${at}.decision.reviewedAt is not a timestamp`);
  if(!Number.isFinite(expires))errors.push(`${at}.decision.expiresAt is not a timestamp`);
- else if(expires<now)errors.push(`${at}.decision expired at ${decision.expiresAt}`);
- else if(expires-now<week)expiring++;
+ else if(expires<=now)errors.push(`${at}.decision expired at ${decision.expiresAt}`);
+ else if(expires-now<week){
+  expiring++;
+  const day=new Date(expires).toISOString().slice(0,10);
+  const group=deadlines.get(day)??{total:0,critical:0,high:0};
+  group.total++;
+  if(item.severity==='CRITICAL')group.critical++;
+  if(item.severity==='HIGH')group.high++;
+  deadlines.set(day,group);
+ }
+}
+
+console.log(`Queue snapshot: ${queue.scanDate}`);
+for(const day of [...deadlines.keys()].sort()){
+ const {total,critical,high}=deadlines.get(day);
+ console.log(`Review by ${day} UTC: ${total} existing decisions (${critical} critical, ${high} high)`);
 }
 
 if(counts['needs-review'])errors.push(`${counts['needs-review']} records still need review`);

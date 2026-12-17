@@ -1,6 +1,7 @@
 // Exercise the built native BentoPDF pages with local fixtures and an offline browser.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { get as getLocal } from 'node:http';
 import { createServer } from 'node:https';
 import fs from 'node:fs';
 import { networkInterfaces } from 'node:os';
@@ -11,8 +12,12 @@ import { cert, der, expired, key, pdf, unrelated } from './fixtures.mjs';
 assert.deepEqual(Object.keys(networkInterfaces()), ['lo']);
 const [folder, executablePath] = process.argv.slice(2);
 const root = fs.realpathSync(folder);
-const runWorkflows = process.argv[4] === '--workflows';
+const flags = process.argv.slice(4);
+assert.ok(flags.every(flag => ['--workflows', '--attached'].includes(flag)));
+const runWorkflows = flags.includes('--workflows');
+const attached = flags.includes('--attached');
 const trial = folder === 'trial-site';
+assert.ok(!attached || trial, 'Only the unmodified trial policy can be checked against nginx');
 assert.ok(trial || folder === 'site');
 const checkPolicy = () => assert.deepEqual(JSON.parse(fs.readFileSync(root + '/config.json')),
   { disabledTools: trial ? [] : ['validate-signature-pdf'] });
@@ -37,6 +42,7 @@ if (trial) {
   }
 }
 let configs = 0;
+let delivered = 0;
 const server = createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (req, res) => {
   const pathname = new URL(req.url, 'https://localhost').pathname;
   const filename = path.resolve(root, '.' + pathname);
@@ -47,13 +53,52 @@ const server = createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(c
     res.writeHead(404).end();
     return;
   }
-  res.writeHead(200, { ...policy, 'Content-Type': mime[path.extname(filename)] || 'application/octet-stream' });
-  if (pathname === '/config.json') {
-    // This response exists on the loopback test server only. Never edit the generated runtime policy.
-    configs++;
-    res.end(trial ? fs.readFileSync(filename) : JSON.stringify({ disabledTools: [] }));
-  } else fs.createReadStream(filename).pipe(res);
+  if (attached) {
+    // nginx serves the same read-only trial tree on loopback. Never fall
+    // back to the static fixture when the candidate is missing or differs.
+    const fail = () => {
+      errors.push('Candidate delivery failed for ' + pathname.slice(0, 100));
+      if (!res.headersSent) res.writeHead(502).end();
+      else res.destroy();
+    };
+    const upstream = getLocal({ host:'127.0.0.1', port:8080, path:pathname, method:req.method,
+      timeout:16000, agent:false }, response => {
+      response.on('error', fail);
+      if (response.statusCode !== 200 || Object.entries(policy).some(
+        ([name, value]) => response.headers[name.toLowerCase()] !== value)) {
+        response.resume();
+        return fail();
+      }
+      const digest = createHash('sha256');
+      response.on('data', chunk => digest.update(chunk));
+      response.on('end', () => {
+        if (req.method === 'GET' && digest.digest('hex') !==
+            createHash('sha256').update(fs.readFileSync(filename)).digest('hex')) {
+          errors.push('Candidate bytes changed for ' + pathname.slice(0, 100));
+        }
+        delivered++;
+        if (pathname === '/config.json') configs++;
+      });
+      res.writeHead(200, response.headers);
+      response.pipe(res);
+    });
+    upstream.on('timeout', () => upstream.destroy(Error('Candidate timeout')));
+    upstream.on('error', fail);
+    return;
+  }
+  // Match nginx's fixed-length static responses. Only the original site
+  // fixture substitutes config.json. The trial reads its real file.
+  const config = pathname === '/config.json';
+  const fixture = config && !trial ? Buffer.from(JSON.stringify({ disabledTools: [] })) : null;
+  if (config) configs++;
+  res.writeHead(200, { ...policy, 'Content-Type': mime[path.extname(filename)] || 'application/octet-stream',
+    'Content-Length': fixture?.length ?? fs.statSync(filename).size });
+  if (req.method === 'HEAD') res.end();
+  else if (fixture) res.end(fixture);
+  else fs.createReadStream(filename).pipe(res);
 });
+// Keep idle fixture sockets alive while Chromium runs the PDF and OCR workers.
+if (!attached) server.keepAliveTimeout = 90000;
 const signed = pdf(true);
 const samples = { unsigned: pdf(false), signed, changed: signed.replace('% Review', '% Edited'),
   appended: signed + '% Additional bytes\n', expired: expired(), two: pdf(true, { prior: signed }),
@@ -76,11 +121,12 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'https://127.0.0.1:' + server.address().port;
 const reports = [];
 let browser;
+let receipt;
 try {
   if (runWorkflows) {
     assert.ok(trial);
     const { workflows } = await import('./check-workflows.mjs');
-    await workflows(root, server.address().port);
+    receipt = await workflows(root, server.address().port, attached);
     assert.deepEqual(errors, []);
   } else {
     browser = await chromium.launch({ executablePath, args: ['--disable-dev-shm-usage'] });
@@ -169,8 +215,13 @@ try {
       reports.push({ locale, mobile, cases });
     }
     checkPolicy();
-    console.log(JSON.stringify({ reports, configs, browser: browser.version(), activated: false, errors }));
+    receipt = { reports, configs, browser: browser.version(), activated: false, errors };
   }
+  if (attached) {
+    assert.ok(delivered > 0 && configs > 0);
+    Object.assign(receipt, { delivery:'loopback-nginx', delivered, configs });
+  }
+  console.log(JSON.stringify(receipt));
 } finally {
   await browser?.close();
   server.close();

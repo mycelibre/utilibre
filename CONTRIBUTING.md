@@ -5,6 +5,21 @@ accessibility, bilingual parity, operational clarity, or upstream attribution.
 Utilibre is a hosting and integration project, not a venue for original
 end-user tool implementations.
 
+## Small first contributions
+
+These tasks can be done in a local checkout without service credentials.
+
+- Pick one English and Spanish guide pair. Follow it with the supplied
+  fictional example and correct one confusing step. Include the two page
+  paths and the outcome you observed in your proposal.
+- Pick a source file missing attribution in the [REUSE report](docs/records/standards-2026-12-16.md).
+  Check its exact upstream version, quote the applicable grant in the review
+  and link the original notice. Leave conflicting declarations open.
+- Add one offline regression case to the
+  [source archive tests](scripts/tests/integration-source.test.mjs).
+  Run `node --test scripts/tests/integration-source.test.mjs` with Node 24.
+  Use invented file names and keep the publication command out of tests.
+
 ## Sending a change
 
 Open a [pull request](https://github.com/mycelibre/utilibre/compare) from

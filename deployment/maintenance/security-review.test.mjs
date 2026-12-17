@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {historicalEvidencePrefix,trackedBuildInput} from './security-review.mjs';
 
 test('historical xnet lock evidence is not a tracked build input',()=>{
@@ -8,6 +9,50 @@ test('historical xnet lock evidence is not a tracked build input',()=>{
  }
  // A sibling with a similar name is still a normal tracked input.
  assert.equal(trackedBuildInput('deployment/maintenance/security-20261109/xnet-locks-other/go.mod'),true);
+});
+
+test('reviewed semver pins agree across npm, Yarn and pnpm builds',()=>{
+ const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const json=path=>JSON.parse(text(path));
+ const yarn=text('grist/js-dependencies/yarn.lock');
+ const pins=new Map();
+ // Keep the two supported major versions distinct. The Grist lock records
+ // both tarballs, including the SHA-512 digests for the other installers.
+ for(const block of yarn.split(/\n\n/).filter(b=>b.startsWith('semver@'))){
+  const [,version]=block.match(/\n  version "([^"]+)"/);
+  const [,digest]=block.match(/\n  integrity (sha512-\S+)/);
+  pins.set(version,digest);
+ }
+ assert.deepEqual([...pins.keys()].sort(),['6.3.2','7.8.6']);
+ assert.equal(json('grist/js-dependencies/package.json').dependencies.semver,'7.8.6');
+ assert.match(yarn,/^semver@7\.8\.6(?:,|:)/m);
+ for(const file of ['bookplate/security-package-lock.json','candlr/security-package-lock.json',
+   'chitchatter/package-lock.json','community/wbo/package-lock.json',
+   'community/wbo/runtime-2.18.33/package-lock.json']){
+  const slots=Object.entries(json(file).packages).filter(([name])=>name.endsWith('/semver'));
+  assert.ok(slots.length,file);
+  for(const [,slot] of slots){
+   assert.ok(pins.has(slot.version),file);
+   assert.equal(slot.integrity,pins.get(slot.version),file);
+   assert.equal(slot.resolved,'https://registry.npmjs.org/semver/-/semver-'+slot.version+'.tgz',file);
+  }
+ }
+ for(const app of ['resume','rallly']){
+  const dir='maintenance/node-runtime-20261207/'+app+'/';
+  const lock=text(dir+'pnpm-lock.yaml');
+  for(const [version,digest] of pins){
+   const selector='semver@'+version[0];
+   const override='  '+selector+': '+version+'\n';
+   if(app==='rallly')assert.equal(json(dir+'package.json').pnpm.overrides[selector],version);
+   else assert.ok(text(dir+'pnpm-workspace.yaml').includes(override));
+   assert.ok(lock.includes(override));
+   assert.ok(lock.includes('  semver@'+version+':\n    resolution: {integrity: '+digest+'}'));
+   assert.ok(lock.includes('  semver@'+version+': {}'));
+  }
+  const refs=[...lock.matchAll(/^ +semver: (\S+)$/gm)];
+  assert.ok(refs.length);
+  for(const [,version] of refs)assert.ok(pins.has(version),app+' '+version);
+ }
 });
 
 test('current dependency locks remain tracked build inputs',()=>{
@@ -20,4 +65,62 @@ test('current dependency locks remain tracked build inputs',()=>{
   'deployment/maintenance/node-runtime-20261207/bytestash/package-lock.json',
  ]) assert.equal(trackedBuildInput(name),true,name);
  for(const name of ['README.md','docs/work-queue.md','deployment/maintenance/security-review.mjs'])assert.equal(trackedBuildInput(name),false,name);
+});
+
+test('Vite versions and tarball integrity agree across portal, npm and pnpm releases',()=>{
+ const text=file=>readFileSync(new URL('../../'+file,import.meta.url),'utf8');
+ const json=file=>JSON.parse(text(file));
+ const v8='8.3.7';
+ const v7='7.3.8';
+ const pins=new Map([
+  [v8,'sha512-oxh0dMxrayBr33ScJvvBJ2HBQ2jc1TBrXKR2NyL/MJ9WPuX19mN2DXWUmywKdyw5RFVQBo8hmtb2FMC0LHrnng=='],
+  [v7,'sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw=='],
+ ]);
+ const portal=json('portal/package.json');
+ assert.equal(portal.devDependencies.vite,v8);
+ for(const cmd of ['dev','preview'])assert.match(portal.scripts[cmd],/--host 127\.0\.0\.1$/);
+ for(const service of ['bookplate','candlr']){
+  assert.ok(text('deployment/'+service+'/prepare.mjs').includes("vite:'"+v8+"'"));
+ }
+ assert.equal(json('deployment/candlr/2.4.0-p1-dependencies/package.json').overrides.vite,v8);
+ for(const file of ['portal/package-lock.json','deployment/bookplate/security-package-lock.json',
+  'deployment/candlr/security-package-lock.json','deployment/candlr/2.4.0-p1-dependencies/package-lock.json']){
+  const slots=Object.entries(json(file).packages).filter(([k])=>k.endsWith('node_modules/vite'));
+  assert.ok(slots.length,file);
+  for(const [,v] of slots){
+   assert.equal(v.version,v8,file);
+   assert.equal(v.integrity,pins.get(v8),file);
+   assert.equal(v.resolved,'https://registry.npmjs.org/vite/-/vite-'+v8+'.tgz',file);
+  }
+ }
+ const base='deployment/maintenance/node-runtime-20261207/';
+ const slim='deployment/maintenance/resume-slim/source-pins/';
+ for(const file of ['pnpm-lock.yaml','pnpm-workspace.yaml'])assert.equal(text(slim+file),text(base+'resume/'+file));
+ for(const [app,version] of [['resume',v8],['rallly',v7]]){
+  const dir=base+app+'/';
+  const lock=text(dir+'pnpm-lock.yaml');
+  assert.ok(lock.includes('  vite@'+version+':\n    resolution: {integrity: '+pins.get(version)+'}'));
+  assert.ok(lock.includes('  vite@'+version+'('));
+  const refs=lock.matchAll(/^(?:  vite@| +vite: )(\d+\.\d+\.\d+)(?=\(|:$|$)/gm);
+  assert.deepEqual([...new Set(Array.from(refs,r=>r[1]))],[version],app);
+  if(app==='resume')assert.ok(text(dir+'pnpm-workspace.yaml').includes('  vite@8: '+version+'\n'));
+  else {
+   const pkg=json(dir+'package.json');
+   assert.equal(pkg.devDependencies.vite,version);
+   for(const selector of ['vite','vite@7','vite@7.3.1'])assert.equal(pkg.pnpm.overrides[selector],version);
+  }
+ }
+});
+
+test('Grist keeps archive tests on the maintained fork and the async image reader',()=>{
+ const read=file=>readFileSync(new URL('../grist/'+file,import.meta.url),'utf8');
+ const pkg=JSON.parse(read('js-dependencies/package.json'));
+ const lock=read('js-dependencies/yarn.lock');
+ assert.equal(pkg.devDependencies.decompress,'npm:@xhmikosr/decompress@11.1.4');
+ assert.ok(lock.includes('"decompress@'+pkg.devDependencies.decompress+'":\n  version "11.1.4"'));
+ assert.doesNotMatch(lock,/^"?decompress@(?!npm:@xhmikosr\/decompress@11\.1\.4")/m);
+ assert.equal(pkg.dependencies['image-size'],'2.0.4');
+ assert.ok(lock.includes('image-size@2.0.4:\n  version "2.0.4"'));
+ assert.doesNotMatch(lock,/^image-size@0\./m);
+ assert.match(read('browser-security.patch'),/^\+import \{ imageSizeFromFile \} from "image-size\/fromFile";$/m);
 });

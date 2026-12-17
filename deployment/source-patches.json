@@ -89,17 +89,6 @@
     "removeWhen": "A tested upstream release includes equivalent fixes and retains the existing privacy/security configuration."
   },
   {
-    "patch": "deployment/maintenance/go-final/gothub-dependencies.patch",
-    "source": "/opt/utilibre/community-src/gothub-utilibre-p1",
-    "revision": "24bedc80bed5fc4f72a8f140c97cb38fc2e67ed2",
-    "prerequisites": [
-      "deployment/community/gothub-source.patch"
-    ],
-    "unidiffZero": true,
-    "purpose": "Pinned Go 1.26.9 and x/net 0.60.0 without changing existing content, asset routes, public-address checks or request logging policy.",
-    "removeWhen": "A tested upstream release includes equivalent fixes and passes existing content/privacy gates."
-  },
-  {
     "patch": "deployment/maintenance/go-final/anonymousoverflow-dependencies.patch",
     "source": "/opt/utilibre/community-src/anonymousoverflow-utilibre-p1",
     "revision": "937cfeefd6dcbab92ef572671f16d4d3be6abad3",
@@ -793,8 +782,8 @@
   },
   {
     "patch": "deployment/structables/upstream.patch",
-    "source": "/var/lib/utilibre-maintenance/structables-20261027/upstream",
-    "revision": "4f10ce078543685db88d8ed57606aaa14fae84d9",
+    "source": "/var/lib/utilibre-maintenance/reference-readers-20261124/structables/source",
+    "revision": "2f6b7965b2427d4d57d65388bd5fd7f0a4358661",
     "prerequisites": [],
     "purpose": "Structables: bounded allowlisted HTTPS fetches, no redirects, sanitized upstream HTML, bounded native JSON cache. Companion safe_http.py and wsgi.py plus lockfile and tests are in deployment/structables.",
     "removeWhen": "Reviewed upstream release provides equivalent transport/content controls and passes the offline policy and live reading checks."
@@ -886,7 +875,7 @@
   },
   {
     "patch": "deployment/maintenance/releases-20261111/cryptpad-2026.10.1.patch",
-    "source": "/var/lib/utilibre-maintenance/held-upgrades-20261111/cryptpad/source",
+    "source": "/var/lib/utilibre-maintenance/upgrade-closure-20261111/current-cryptpad/source",
     "revision": "fd2850ba0ccef87bfb82c195b149bb061f79c8bc",
     "prerequisites": [],
     "purpose": "Forward-port the abuse-report footer and retain the exact vendored braces repair on 2026.10.1; activation has separate native gates.",
@@ -899,5 +888,76 @@
     "prerequisites": [],
     "purpose": "Capture the requested web route before asynchronous startup so a fast native health response does not discard the OIDC callback; native authentication and permissions are preserved.",
     "removeWhen": "Upstream captures the startup route before asynchronous authentication and the native migration, callback, reload and privacy checks pass without this patch."
+  },
+  {
+    "patch": "deployment/wikimore/upstream.patch",
+    "source": "/var/lib/utilibre-maintenance/reference-readers-20261124/wikimore/source",
+    "revision": "70b39146f36f54317ccda71fcc007caa5a555a1e",
+    "prerequisites": [],
+    "purpose": "Use local media routes and a bounded cache for Wikimedia pages. Keep the separately pinned WSGI server and network policy.",
+    "removeWhen": "Upstream provides equivalent behavior and the application-specific build, privacy and workflow checks pass."
+  },
+  {
+    "patch": "deployment/freetar/upstream.patch",
+    "source": "/var/lib/utilibre-maintenance/reference-readers-20261124/freetar/source",
+    "revision": "0418035548a5d42f6252621514cd0949a7845b1b",
+    "prerequisites": [],
+    "purpose": "Preserve direct fetching, local assets and tab handling. The WSGI wrapper and dependency files stay separate.",
+    "removeWhen": "Upstream provides equivalent behavior and the application-specific build, privacy and workflow checks pass."
+  },
+  {
+    "patch": "deployment/microstudio/upstream.patch",
+    "source": "/var/lib/utilibre-maintenance/maintenance-20261216-d9ed9090/microstudio",
+    "revision": "c78dd0c133a20784b93896611bc9a79c15b11425",
+    "prerequisites": [],
+    "purpose": "Retain the existing dependency, account, project access and isolated preview adjustments. Wiki, gateway and service configuration are separate inputs.",
+    "removeWhen": "Upstream provides equivalent behavior and the application-specific build, privacy and workflow checks pass."
+  },
+  {
+    "patch": "deployment/maintenance/gathio-js-20261207/source-update.patch",
+    "source": "/opt/utilibre/calendar-src/gathio",
+    "revision": "98a5e9b719120e2f3e72f712a78c97fba1eff8e7",
+    "prerequisites": [
+      "deployment/calendar/gathio/privacy-security.patch",
+      "deployment/maintenance/releases-20261112/gathio/source-update.patch"
+    ],
+    "purpose": "Retain the December dependency and workspace updates on the November Gathio source. Installed package overlays require separate verification.",
+    "removeWhen": "Reviewed upstream includes these dependency fixes and passes event/image/ICS/restore tests while retaining privacy restrictions."
+  },
+  {
+    "patch": "deployment/calendar/gathio/security-20261215.patch",
+    "source": "/opt/utilibre/calendar-src/gathio",
+    "revision": "98a5e9b719120e2f3e72f712a78c97fba1eff8e7",
+    "prerequisites": [
+      "deployment/calendar/gathio/privacy-security.patch",
+      "deployment/maintenance/releases-20261112/gathio/source-update.patch",
+      "deployment/maintenance/gathio-js-20261207/source-update.patch"
+    ],
+    "purpose": "Preserve the deployed Gathio event page and attendance fixes in the application source.",
+    "removeWhen": "A reviewed upstream upgrade supplies both changes and the native application tests pass."
+  },
+  {
+    "patch": "deployment/maintenance/gathio-js-20261216/source-update.patch",
+    "source": "/opt/utilibre/calendar-src/gathio",
+    "revision": "98a5e9b719120e2f3e72f712a78c97fba1eff8e7",
+    "prerequisites": [
+      "deployment/calendar/gathio/privacy-security.patch",
+      "deployment/maintenance/releases-20261112/gathio/source-update.patch",
+      "deployment/maintenance/gathio-js-20261207/source-update.patch",
+      "deployment/calendar/gathio/security-20261215.patch"
+    ],
+    "purpose": "Reconstruct the isolated Gathio trial. Update templates, glob and i18next, keep ICS parsing local and preserve the deployed driver backport and four runtime package corrections. Release is pending independent review.",
+    "removeWhen": "Upstream and the frozen production install preserve these fixes and pass the event, image, calendar, locale and restore checks."
+  },
+  {
+    "patch": "deployment/maintenance/gothub-20261216/source-update.patch",
+    "source": "/opt/utilibre/community-src/gothub-utilibre-p1",
+    "revision": "24bedc80bed5fc4f72a8f140c97cb38fc2e67ed2",
+    "prerequisites": [
+      "deployment/community/gothub-source.patch"
+    ],
+    "purpose": "Rebuild the patched GotHub reader with Go 1.26.12 and x/net v0.64.0. Check the executable and exercise media caching with local fixtures.",
+    "removeWhen": "The upstream build pins equivalent or newer inputs and passes the cache, retry, privacy and browser checks. Keep the prior source offer for earlier deployments.",
+    "unidiffZero": true
   }
 ]
