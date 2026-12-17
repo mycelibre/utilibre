@@ -1,6 +1,7 @@
 # Disk recovery and overdue package review, 17 December 2026
 
-This is a preparation record. The 10:29 UTC assessment predates the reboot.
+The 10:29 UTC assessment predates the reboot. Only the [Opengist gateway
+configuration](#opengist-gateway-release) changed in production during this follow-up.
 At 14:52 UTC, 325 of 2,874 pending package/target records were past their
 review date. These counts describe the saved assessment. None were suppressed
 or closed by this work.
@@ -81,7 +82,11 @@ links, permissions, history, ZIP, Git clone and push, POST logout and
 deletion. It checks expiry cleanup at startup and anonymous search after
 an index rebuild. It restores a cold synthetic backup with 1.15.2 and
 checks SQLite, all three visibilities, the expired row and Git access.
-The December 17 production archive passed a checksum check only.
+An isolated restore of the December 17 backup passed SQLite integrity and
+foreign key checks on both versions. The previous binary reopened the
+upgraded copy. A second cold restore also passed. Account and snippet
+counts and administrative settings were unchanged. The Git workflow
+and all three visibilities were verified using synthetic data.
 
 ### Source and gateway replay
 
@@ -116,6 +121,38 @@ English enrollment and Spanish return preserved one unprivileged user,
 the disabled local form, settings, portal links and POST logout. No unexpected
 browser destinations, rate limiting or JavaScript errors were observed.
 Public TLS, the real identity provider, MFA and unlinking remain unverified.
+
+## Opengist gateway release
+
+At startup the Opengist gateway exited when the Compose service name
+was temporarily unavailable. The old configuration reproduced this failure
+in isolation. The new configuration uses Docker's embedded resolver with
+a ten-second cache and a fixed upstream name, as in the Rallly gateway.
+Client request data never selects the upstream. A request made before
+the application is ready can still receive a temporary 502.
+
+In the same isolated worker as the browser test, use
+`timeout 45 python3 -IB "$tools/check-opengist-gateway.py"` with the
+unpacked gateway. Its loopback fixture first withholds the DNS record,
+then answers with two successive backend addresses. A single worker
+must recover, refresh its cached address and preserve the original
+request path and query. The test contacts no external DNS service.
+
+The December 17 16:29 UTC deployment changed only the mounted
+[nginx configuration](../../deployment/community/opengist/nginx.conf).
+The configuration test passed before and after the graceful reload.
+All 16 workers were replaced. The master, container identity and
+restart count stayed the same. The existing Opengist 1.15.2 application
+continued to report healthy. The offline sign-in and restore rehearsals
+passed again. Public HTTPS and the live identity provider remain unverified.
+
+For a rollback, verify the mounted file still matches the released digest
+`ad09bdf084daf6ef4ce92216d449a1f6a2c77c73ba3e73243e8f380f770585a0`.
+Use the protected configuration copy from before the reload, which matches
+commit `1eb24ba25b2b8306ae0cdacdc5f591f4eef2aa37`. Preserve the inode of the
+single-file bind mount. Check the restored file inside the gateway with
+`nginx -t`, then use `nginx -s reload` there and verify worker replacement.
+The previous configuration requires the backend name to resolve at reload.
 
 ## Image trials
 
@@ -178,7 +215,12 @@ were compared with the prior lock. Use the same overlay for build-in-container.s
 
 ## Release boundaries
 
-Keep the current deployment pins. Before any authorized rollout, verify the
+The Opengist, GotHub and Gathio image candidates were preloaded locally
+under separate staging tags. Each manifest, layer list and runtime
+configuration matched the trial. A Compose comparison confirmed that
+only the intended service image would change. None of the three images
+was activated. The available assessments cover the earlier images.
+Keep the current deployment pins. Before rollout, verify the
 exact candidate, source offer and assessment, gateway behavior, resource
 headroom and a restorable backup of both SQLite and Git data. Test the
 real identity integration in approved staging. Check MFA Git tokens and

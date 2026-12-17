@@ -137,7 +137,7 @@ def run(home):
     nginx = checked(gw / 'usr/sbin/nginx', '38def96541864f39bb345f5485c318e5a12254a21c914496d674a81d38742895')
     mime = checked(gw / 'etc/nginx/mime.types', '6f95d1d7d75e3c072907d845622a69d23110d1266c16ff122b3109b8b21f3ae9')
     config = checked(CONFIG / 'config.yml', '532487b369494f62d726e61ba47ebb50d63101ffc0153fd771858a7f3493408c')
-    proxy = checked(CONFIG / 'nginx.conf', '54cd7eaf261bdad4b159525688a71d3e6574d2fda05e3ecead37c2b8d09b7927')
+    proxy = checked(CONFIG / 'nginx.conf', 'ad09bdf084daf6ef4ce92216d449a1f6a2c77c73ba3e73243e8f380f770585a0')
     conf = home / 'nginx.conf'
     conf.write_text(proxy.read_text().replace('/etc/nginx/mime.types', str(mime))
                     .replace('/dev/stderr', 'stderr').replace('/tmp/', str(home) + '/').replace('http://opengist:', 'http://127.0.0.1:'))
