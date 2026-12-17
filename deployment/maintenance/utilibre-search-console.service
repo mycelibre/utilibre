@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Build Utilibre's private weekly Search Console report
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/var/lib/utilibre-maintenance/search-console
+ExecStart=/usr/bin/python3 -IB /var/lib/utilibre-maintenance/search-console/read.py weekly
+UMask=0077
+TimeoutStartSec=180
+MemoryMax=128M
+TasksMax=8
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/utilibre-maintenance/search-console/reports
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitCORE=0

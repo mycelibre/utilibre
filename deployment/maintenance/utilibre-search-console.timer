@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Weekly Search Console reporting for Utilibre
+
+[Timer]
+OnCalendar=Mon *-*-* 15:00:00 UTC
+Persistent=false
+Unit=utilibre-search-console.service
+
+[Install]
+WantedBy=timers.target

@@ -40,6 +40,8 @@ jobs:
         run: npm run check:duplicates
       - name: Hermetic maintenance tests
         run: npm test
+      - name: Check offline Search Console reporting
+        run: python3 -IB scripts/tests/search-console-windows.test.py
       - name: Check tracked patch inventory, Penpot trials and Keyoxide source notices
         run: |
           python3 scripts/tests/repair-archives.test.py ArchiveTests.test_every_tracked_patch_has_one_reviewed_disposition

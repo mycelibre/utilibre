@@ -35,6 +35,69 @@ whether a speed test ran or a document was opened.
   hosts after edge changes. Redlib and the link checker share the bilingual
   guide. Preserve the established English URL `/en/guides/open-with-utilibre`.
 
+### Weekly Search Console report
+
+Use the [offline adapter](../scripts/search_console_windows.py) with the
+unfiltered English **Web** performance ZIP for the Utilibre domain property.
+Verify the property and export date at the source. The CSV headers alone
+cannot establish who produced the export. Keep the ZIP in private storage
+outside the checkout. The adapter opens only Chart, Pages, Countries and
+Filters in memory. It never extracts files or opens the query table.
+
+```sh
+umask 077
+python3 -IB scripts/search_console_windows.py "$export_zip" > "$private_report/report.md"
+python3 -IB scripts/search_console_windows.py "$export_zip" --json > "$private_report/report.json"
+python3 -IB scripts/search_console_windows.py "$export_zip" --aggregate week > "$private_report/counts.json"
+node scripts/report-search-aggregates.mjs "$private_report/counts.json"
+python3 -IB scripts/tests/search-console-windows.test.py
+```
+
+Use a fresh private output directory. Discard incomplete outputs if a
+command fails. The adapter compares two adjacent seven-day windows and
+two adjacent 28-day windows in Pacific time. It requires 56 consecutive
+dates and preserves explicit zero days. Position is an estimate weighted
+by impressions because Google rounds daily values. The exported page
+and country tables cover the **entire** export. No per-week page or
+country counts can be recovered from them. Never infer that a particular
+person in Guatemala visited a particular guide.
+
+The report keeps reviewed service roots from the [monitor inventory](../deployment/community/external-kuma/targets.json)
+and fixed public pages in `WATCH`. It discards arbitrary paths, document
+links and parameters. The only approved query strings select the two
+draw.io languages. Review pages in positions 4–15 and those with at least
+100 impressions and CTR below 1%. These thresholds select pages for
+review. They do not predict how many clicks a page should receive.
+
+#### Optional read-only job on VM 144
+
+The [service](../deployment/maintenance/utilibre-search-console.service) and
+[timer](../deployment/maintenance/utilibre-search-console.timer) are inactive
+templates. They use the existing private operator reader under
+`/var/lib/utilibre-maintenance/search-console`. Keep that directory and its
+`reports` directory root-only (0700). Install reviewed copies of
+`search_console_windows.py` and the public inventory as `targets.json` there
+at 0600. Keep credentials and the reader out of Git. Do not execute code
+from a writable checkout in the privileged job.
+
+After confirming restricted property access and an approved request budget,
+the reader's `weekly` mode calls `collect(post, allowed, today)` with a
+read-only authenticated transport, `public_pages(targets)`, and today's
+Pacific date. One authorization exchange and at most five
+[Search Analytics reads](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+cover final daily totals and two pairs of page and country tables. No retries.
+The most recent available date determines the windows. The optional
+`weekly-inspect` mode requires a separate budget of ten additional
+[index inspections](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect).
+It records verdicts, crawl dates and whether Google's canonical matched.
+It makes no live page tests or submissions. The timer never requests this mode.
+
+Only a completed report replaces `reports/weekly.json` via `save_weekly`.
+The private bundle contains both `data` and `markdown`. Check its dates and
+the service result before using it. Failure leaves the previous bundle in
+place. Test the reader manually before enabling the Monday 15:00 UTC timer
+(09:00 Guatemala). No email, tracking or indexing jobs are involved.
+
 ## Search Console indexing alerts — 14 October 2026
 
 This is repository implementation plus an explicitly authorized bounded public
