@@ -11,8 +11,8 @@ or closed by this work.
 | 56 | The VM booted Debian 6.12.122-1, the exact version named by the previous kernel report. | Confirm against the new boot in the next scheduled assessment. |
 | 145 | The previous report had no fixed version. Specific earlier conditions still hold on the new boot. | Reassess applicability. Retain the critical CVE-2026-143060 for review. |
 | 109 | No recorded fix and insufficient matching evidence on the new boot. | Check current Debian dispositions and obtain a fresh review. |
-| 3 | Grist's [dependency changes](../../deployment/grist/js-dependencies/BUILD.md) replace decompress and update image-size. | Six upstream archive tests passed. Finish the full Grist build and exercise imports. |
-| 2 | Rallly's web workspace excludes the documentation CLI and its extract-zip dependency. | Build the application and test poll creation and voting. |
+| 3 | Grist's [dependency changes](../../deployment/grist/js-dependencies/BUILD.md) replace decompress and update image-size. | The full build and import tests passed. Check Python isolation and final packaging. |
+| 2 | Rallly's web workspace excludes the documentation CLI and its extract-zip dependency. | The build and web unit tests passed. Exercise poll creation, voting and sign-in on an isolated instance. |
 | 9 | Offline Gathio and GotHub trials replace six Alpine package instances. Gathio also updates glob and i18next and removes request. | Local gateway and application trials passed. Check provider integration, source and release evidence. |
 | 1 | Gathio's MongoDB driver still identifies as 4.17.2. All 315 package files matched the reviewed backport in both images. | Review the backport independently or migrate the compatible driver and Mongoose together. Keep CVE-2026-126837 open. |
 
@@ -230,12 +230,48 @@ Use a fresh copy of the retained 4.15.4 source-lock archive
 In an unprivileged offline worker run
 `sh "$rallly/build-in-container.sh" --prepare rallly.tgz poll` with rallly
 set to the [overlay directory](../../deployment/maintenance/node-runtime-20261207/rallly/).
-It checks the archive and applies both manifests, the workspace and the lock.
-The regular build checks all four files again before resolving dependencies. The docs content remains intact.
-Node 24 and pnpm 10.28.0 accepted all 15 workspace projects using
-`pnpm install --offline --frozen-lockfile --ignore-scripts --lockfile-only`.
-The reduced lock removes 495 unreachable snapshots. The retained entries
-were compared with the prior lock. Use the same overlay for build-in-container.sh.
+It checks the archive, applies both manifests, the workspace and lock, and
+uses Git to apply the [Better Auth adapter](../../deployment/maintenance/node-runtime-20261207/rallly/better-auth-1.7.patch).
+The regular build checks these inputs and the five patched files again.
+The docs remain available outside the web workspace.
+
+The earlier lock-only test missed a broken login import, incompatible
+database adapter and mismatch with the packaged Prisma CLI. Keep the
+Kysely adapter on Better Auth 1.7.7 and the Prisma components on 7.10.0.
+Both OIDC buttons use the social provider API. The registered callback URL
+stays unchanged. Optional secondary storage now requires atomic get-and-delete
+and fixed-window increment operations.
+
+Use the prepared root, Node 24.22.3 and pnpm 10.28.0. Stage the frozen
+packages and Prisma schema engine separately. The amd64 Debian OpenSSL 3
+engine for commit `0edf323efd1d98336f3f0a68684b56f689b900d3` had uncompressed
+SHA-256 `29557c21d47da6f1695ec1a747cb6c607dade5e44e8b3e4fa687bd4dc226956d`.
+Set `PRISMA_SCHEMA_ENGINE_BINARY` to that verified file. Use a worker with
+networking disabled and no application data or provider settings.
+
+```sh
+set -eu
+pnpm install --offline --prod=false --ignore-scripts --frozen-lockfile
+pnpm db:generate
+export NEXT_PUBLIC_APP_VERSION=4.15.4 SKIP_ENV_VALIDATION=1 API_BASE_URL=
+SECRET_PASSWORD=$(node -p 'require("node:crypto").randomBytes(42).toString("base64url")')
+export SECRET_PASSWORD
+unset NEXT_PUBLIC_SELF_HOSTED
+pnpm --filter @rallly/web exec vitest run --maxWorkers=2
+export NEXT_PUBLIC_SELF_HOSTED=true
+pnpm --filter @rallly/web exec vitest run src/features/billing/utils.test.ts
+pnpm --filter @rallly/web exec tsc --noEmit --pretty false
+pnpm build
+node --test "$rallly/check-build.mjs"
+```
+
+The default 753 tests include hosted billing assumptions. Forcing self-hosted
+mode across the suite broke six such expectations. The dedicated billing
+test covers both modes. Keep the separate type check because Next skips it.
+The two additional checks exercise the compiled redirect and a local client
+with a simulated transport. Validate real provider routing, storage behavior,
+poll creation and voting in approved staging. Check the final image includes
+the required CLI and production dependencies before requesting approval.
 
 ## Release boundaries
 

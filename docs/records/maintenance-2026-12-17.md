@@ -5,15 +5,26 @@ change to release permissions follows from these checks.
 
 ## Application changes
 
-- The portal uses Vite 8.3.7 and binds its preview to loopback. Bookplate and
-  both Candlr lock sets passed clean installs and small Vite 8.3.7 builds.
-  Rallly (7.3.8) and both Reactive Resume variants (8.3.7) have updated
-  workspace pins. Check each frozen lock with its own pnpm version and build
-  the whole application before release.
+- The portal uses Vite 8.3.7 and binds its preview to loopback. Bookplate's
+  production build and all 82 tests passed. Both Candlr frontend versions
+  built and passed 14 tests each. The [Candlr image replay](#candlr-image-replay)
+  covers the runtime separately.
+- [Rallly](space-and-updates-2026-12-17.md#rallly-web-workspace) built with
+  Vite 7.3.8. The web type check, 753 unit tests and two adapter checks passed.
+- Reactive Resume's two sets of workspace pins match. One clean pnpm 12.9.1
+  install built the web and server with Vite 8.3.7. On a single worker, 219
+  web and 119 server tests passed. Four OAuth integration tests were skipped.
+  Earlier runs failed a toast timing assertion, a timeout and the concurrent
+  health response threshold. The original implementation passed three isolated
+  repeats and the final full run, with only 19 ms of margin on the latter.
+  Keep the original code and thresholds. Repeat under representative load
+  before release. Both packaging variants still need final image checks.
 - The [Grist build inputs](../../deployment/grist/js-dependencies/BUILD.md)
   use the maintained archive reader under the existing import name. Its
-  isolated checks covered ZIP, TAR, gzip-compressed TAR and asynchronous PNG
-  dimensions. Full application and import tests remain required.
+  release and test projects compiled. The upstream server suites passed 87
+  tests including imports, archives and attachments. All 21 CSV tests and
+  three compiled archive/image checks passed. Five Python isolation tests
+  remain pending in a worker with the intended sandbox.
 - The patch inventory now records the Penpot rendering change separately.
   The disposable patch test does not authorize an image rebuild or rollout.
   The Keyoxide notice test checks repeatable bytes, permissions, symlink
@@ -25,6 +36,66 @@ change to release permissions follows from these checks.
   matching and mismatched keys, rate limits, skipped claims and source
   downloads. Keep both candidates subject to their existing release gates.
   Repeat the checks against any replacement image.
+
+## Candlr image replay
+
+The published Candlr archive (SHA-256
+`39998c3adf553df7f0a03df5e1b711efbe3d81de35fd1bf46685678968cdada0`)
+includes a different frontend. Its 2.4.0-p1 lock would change 148 entries.
+The maintained frontend at `c8ac0eb11703e92c6daa3ad7908f2f219265e1a3`
+reproduced the base's client assets and installed modules with the prior
+manifests. Use that input. Review the source offer and confirm feature parity
+with the backend before any release. Retain the existing backend and its data.
+
+1. Use a fresh, unprivileged Linux amd64 worker without a management socket,
+   server data or credentials. Verify the parent index
+   `sha256:4c1a7a56a13c4814a9052e022ca55b1f949844ce6645aef41121b939ec9c4289`
+   and its blobs. In a disposable OCI layout, tag the amd64 manifest
+   `sha256:64014ef97f636cb7168445b452a2478f4b7e37d90bf61a27e96e79c03d4427e2`
+   as `base`. Unpack with `umoci raw unpack --rootless --image layout:base parent`.
+2. Set `recipe` to the absolute [Candlr directory](../../deployment/candlr/).
+   Run `node "$recipe/prepare.mjs" "$PWD/source"` on the fresh pinned checkout.
+   Copy only its frontend to an empty worker-local `/src`. The build embeds its
+   path. Use Node 22.23.4, npm 10.9.9 and an integrity-verified package cache.
+   Disable telemetry and network access. Run
+   `npm ci --offline --engine-strict --ignore-scripts --no-audit --no-fund`,
+   `npm test` and `npm run build` there. For a double build, supply the same
+   fresh, private 32-byte base64 Astro key to both builds. Keep it out of
+   source and logs. A new key changes the bundle and the image digest.
+3. Copy `/src/dist` and `/src/node_modules` to `source/frontend/`. In Bash with
+   GNU tar and umoci 0.6.0, run the following in the isolated workspace.
+
+```bash
+set -euo pipefail
+node "$recipe/stage-vite.mjs" parent/app/frontend source/frontend layer
+(
+  cd layer
+  find app/frontend/{package*.json,dist,node_modules/{vite,semver,.package-lock.json}} -print0 |
+    LC_ALL=C sort -z |
+    tar --null --no-recursion --format=gnu --owner=1000 --group=1000 \
+      --mode='u+rwX,go+rX,go-w' --mtime=2026-12-17T00:00:00Z -cf ../frontend.tar -T -
+)
+umoci raw add-layer --image layout:base --tag trial --compress gzip \
+  --history.created 2026-12-17T00:00:00Z \
+  --history.created_by "Utilibre Candlr Vite and semver frontend" frontend.tar
+python3 "$recipe/retain-healthcheck.py" layout trial checked
+umoci raw unpack --rootless --image layout:checked verified
+```
+
+Only `checked` is a candidate. The intermediate tool drops the Docker
+health check. Require the original runtime configuration, all 97 parent
+layers in order, and exactly one new layer. Check the resulting dist and
+installed packages against the build. Vite moves to 8.3.7 and semver to
+7.8.6. Compare other modules against the parent. Verify both OCI archives
+and test the final unpacked frontend with a loopback-only API address.
+
+The two builds produced manifest
+`sha256:871ec18281c1ace189b9dc5946e3db4f5b4d0c9be7c3edddb4ca67147f131659`.
+The archived candidate retained the parent configuration. The login page,
+stylesheet, forgot-password page and anonymous root redirect worked. No
+account operation, provider call, email or migration was attempted. Require
+the normal full backend and browser checks, a matched source offer and a
+current assessment of this manifest before approval.
 
 ## Replaying the Alpine package simulation
 

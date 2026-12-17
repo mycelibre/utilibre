@@ -16,8 +16,12 @@ unprivileged offline worker with Git, Bash and GNU tar. Supply the reviewed
 December 7 grist-source.tar.gz archive and a directory containing the five
 December 12 vendor packages. These are the two glob packages, minio and
 i18next from the cumulative release plus exceljs from the UUID release.
-The script checks their SHA-256 pins, applies only the ActiveDoc portion
-of the patch and verifies the resulting file. It refuses an existing output.
+The script checks their SHA-256 pins, applies the ActiveDoc portion of the
+patch and then applies the [build fixes](build-compatibility.patch). The
+second patch maps the published image reader declarations for TypeScript,
+adapts the tar-stream reader to a Node stream, and narrows the Axios fixture
+defaults to the fields they supply. Preparation checks all inputs and outputs
+and refuses an existing directory.
 
 ```sh
 "$REPO/deployment/grist/js-dependencies/prepare-source.sh" grist-source.tar.gz vendor prepared
@@ -33,8 +37,26 @@ Disconnect networking before running the build.
 
 ```sh
 GRIST_SKIP_EXT_AUTOSETUP=1 GRIST_BUILD_CHANNEL=release \
-GRIST_BUILD_COMMIT=6dfae2f-js20261207 yarn run build:prod
+GRIST_BUILD_COMMIT=6dfae2f-js20261217 yarn run build:prod
+node_modules/.bin/tsc --build test
+NODE_PATH="$PWD/_build" node --test "$REPO/deployment/grist/js-dependencies/check-build.cjs"
+PATH="$PWD/node_modules/.bin:$PATH" GRIST_SKIP_EXT_AUTOSETUP=1 \
+  ./test/test_env.sh mocha --exit --forbid-only --slow 8000 \
+  _build/test/server/lib/{Archive,ActiveDoc,ActiveDocImport,docapi/DocApiAttachments}.js
+(cd sandbox/grist && python3 -m unittest imports.import_csv_test)
 ```
+
+The application tests need the matching native SQLite binding, SQLite CLI
+and Grist Python environment. Keep real data, credentials and provider access
+out of the worker. Record skipped sandbox tests separately and repeat them
+with the intended runtime isolation before promotion.
+
+## December 7 packaging reference
+
+The following instructions and `generated.sha256` describe the earlier build.
+The December 17 candidate also requires the new compiled server files,
+corresponding runtime modules and reviewed output hashes. Do not release
+it with only the older browser overlay.
 
 Stage `static` and `_build/app/common/version.*` under `generated/` in the
 image build context. The new build tag refreshes browser asset URLs. Verify

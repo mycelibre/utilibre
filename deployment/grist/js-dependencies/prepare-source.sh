@@ -15,6 +15,7 @@ check() {
 }
 check "$1" 99d6d429ede3c5e44fe743bd950d82bd1414beda9319ab86c29f6538b7c8fb93
 check "$here/../browser-security.patch" a6086da2e016e75f86764de10c4d5e59e98870eff2ab49a534dc2c1682594f7b
+check "$here/build-compatibility.patch" 6a71b44552dc8f4934b90c210d98a352eb7656577c13b36b7df91a2f9ec5383e
 check "$here/package.json" 63e31e36b1a86c66462b8e4948fcfc67024474bd68ff40fdbf4bb7bb730a88ac
 check "$here/yarn.lock" 5e21a32e3e44239362000091f0f7d4f92afe7e57f1fbcb6ce8f78fc963e93c43
 pins=(
@@ -37,4 +38,12 @@ cd -- "$3"
 git apply --check --include=app/server/lib/ActiveDoc.ts "$here/../browser-security.patch"
 git apply --include=app/server/lib/ActiveDoc.ts "$here/../browser-security.patch"
 check app/server/lib/ActiveDoc.ts 9d605d6ca9eeb87a42aa7b15c224df15f4e655a2e1e0a7fc11bfe0fb113646ec
-sha256sum package.json yarn.lock app/server/lib/ActiveDoc.ts vendor/*.tgz
+check app/server/lib/Archive.ts f5aef3416a0b1a886b5ee709d5f44970c5c6dca110aaff74d27b04ae7961f6f5
+check buildtools/tsconfig-base.json 79d55184f32318b5b8bca0acc2a7f556d93dfdf6247a4bdbc9c4617f6f29c016
+check test/server/lib/docapi/helpers.ts dc03921e9cce63a6231bfc6b6bfb3b2bd7d158b103298d7bfca3fdd4789743f2
+git apply --whitespace=error --check "$here/build-compatibility.patch"
+git apply --whitespace=error "$here/build-compatibility.patch"
+check app/server/lib/Archive.ts a9874f4778a45f4345e6abd3eb97206e418e986d06faec5e67da13dbb45a9dfd
+check buildtools/tsconfig-base.json 5059847d5f6d1256392207e48ac07cdfc79e0323f99dbd25fee94d3807012a4f
+check test/server/lib/docapi/helpers.ts 45de54becdced95adbe3c8359dd32254e4e46f4bd6a6fb653c393d73de22d6c5
+sha256sum package.json yarn.lock app/server/lib/{ActiveDoc,Archive}.ts buildtools/tsconfig-base.json test/server/lib/docapi/helpers.ts vendor/*.tgz

@@ -36,6 +36,35 @@ test('Rallly web builds omit the docs CLI and its extract-zip dependency',()=>{
  assert.match(JSON.parse(read('package.json')).scripts.build,/--filter=@rallly\/web\b/);
 });
 
+test('Rallly prepares the login adapter and keeps Prisma consistent with the final image',()=>{
+ const dir=new URL('./node-runtime-20261207/rallly/',import.meta.url);
+ const read=name=>readFileSync(new URL(name,dir),'utf8');
+ const script=read('build-in-container.sh');
+ const patch=read('better-auth-1.7.patch');
+ assert.ok(script.includes(createHash('sha256').update(patch).digest('hex')));
+ for(const [,path] of patch.matchAll(/^\+\+\+ b\/(.*)$/gm)){
+  const pins=script.split('\n').filter(line=>line.endsWith('  '+path));
+  assert.equal(new Set(pins).size,2,path);
+ }
+ const pins=JSON.parse(read('package.json')).pnpm.overrides;
+ assert.equal(pins['@better-auth/kysely-adapter@1'],pins['better-auth@1']);
+ const prisma=pins['prisma@7'];
+ assert.equal(pins['@prisma/client@7'],prisma);
+ assert.equal(pins['@prisma/adapter-pg@7'],prisma);
+ assert.ok(read('Dockerfile').includes('require("prisma/package.json").version,"'+prisma+'"'));
+ assert.ok(read('pnpm-lock.yaml').includes('  prisma@'+prisma+':\n'));
+ assert.ok(script.includes('tsc --noEmit'));
+});
+
+test('Candlr stages the reviewed Vite lock and preserves the parent image configuration',()=>{
+ const read=name=>readFileSync(new URL('../candlr/'+name,import.meta.url),'utf8');
+ const stage=read('stage-vite.mjs');
+ const lock=read('security-package-lock.json');
+ assert.ok(stage.includes(createHash('sha256').update(lock).digest('hex')));
+ assert.match(stage,/const packages = \['node_modules\/vite', 'node_modules\/semver'\]/);
+ assert.ok(read('retain-healthcheck.py').includes('built["config"] = expected'));
+});
+
 test('reviewed semver pins agree across npm, Yarn and pnpm builds',()=>{
  const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const json=path=>JSON.parse(text(path));
@@ -142,7 +171,7 @@ test('Grist keeps archive tests on the maintained fork and the async image reade
  const pkg=JSON.parse(read('js-dependencies/package.json'));
  const lock=read('js-dependencies/yarn.lock');
  const script=read('js-dependencies/prepare-source.sh');
- for(const path of ['js-dependencies/package.json','js-dependencies/yarn.lock','browser-security.patch']){
+ for(const path of ['js-dependencies/package.json','js-dependencies/yarn.lock','browser-security.patch','js-dependencies/build-compatibility.patch']){
   assert.ok(script.includes(createHash('sha256').update(read(path)).digest('hex')),path);
  }
  const vendors=[...lock.matchAll(/^  resolved "file:vendor\/([^#]+)#/gm)].map(m=>m[1]);

@@ -2,6 +2,220 @@
   "schemaVersion": 1,
   "recipes": [
     {
+      "id": "rallly-4-15-4-better-auth-1-7",
+      "component": "rallly",
+      "purpose": "Use the pinned Better Auth client and callback APIs with the existing OIDC provider and implement its required atomic cache operations.",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/node-runtime-20261207/rallly/better-auth-1.7.patch",
+          "sha256": "1e75220105c75e3120d51f348637149ea0f40c7a1c0311872630d53114779fe9",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/space-review-20261217/source/rallly.tgz",
+            "sha256": "255274d9f1351b6bde1a9d8d56f0246fc559baf58fb468ffa54892263340636c",
+            "origin": "Rallly 4.15.4 self-hosted web workspace in the Utilibre December 17 source lock"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "apps/web/next.config.ts",
+          "member": "source-lock/apps/web/next.config.ts"
+        },
+        {
+          "path": "apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx",
+          "member": "source-lock/apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx"
+        },
+        {
+          "path": "apps/web/src/features/auth/components/login-with-oidc.tsx",
+          "member": "source-lock/apps/web/src/features/auth/components/login-with-oidc.tsx"
+        },
+        {
+          "path": "apps/web/src/lib/auth-client.ts",
+          "member": "source-lock/apps/web/src/lib/auth-client.ts"
+        },
+        {
+          "path": "apps/web/src/lib/auth.ts",
+          "member": "source-lock/apps/web/src/lib/auth.ts"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/maintenance/node-runtime-20261207/rallly/build-in-container.sh",
+        "deployment/maintenance/node-runtime-20261207/rallly/package.json"
+      ],
+      "upstreamStatus": "Retire when the pinned application supports this client and storage API upstream.",
+      "scope": "Rallly 4.15.4 login adapter in a disposable web build. No live data or settings.",
+      "rollback": "Reversing the source patch is independent of database and user data recovery.",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Run the web type check, unit tests and production build. Require a separate staged provider test before activation.",
+      "expected": {
+        "inputTree": "08f83d35b635510051ed6e647498cdb0fd67fbfa",
+        "baselineTree": "08f83d35b635510051ed6e647498cdb0fd67fbfa",
+        "candidateTree": "4aeaecb948ffaa047b7628e0ad732a00b71c2fab",
+        "before": [
+          {
+            "path": "apps/web/next.config.ts",
+            "mode": "100644",
+            "sha256": "6ccf6c0f8a621379bcb8a3a2e699abd6e0a84d938527f5571ad6d3ed38880764"
+          },
+          {
+            "path": "apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx",
+            "mode": "100644",
+            "sha256": "1c7043a42f2862df4dda4852a6dab2ac95e20b1d002b35f0e716cc95f55b8682"
+          },
+          {
+            "path": "apps/web/src/features/auth/components/login-with-oidc.tsx",
+            "mode": "100644",
+            "sha256": "b3a36098f21a3b4d6c9032303abcbd2af49d137e385822110433e32cae2a53c1"
+          },
+          {
+            "path": "apps/web/src/lib/auth-client.ts",
+            "mode": "100644",
+            "sha256": "3969d25f71f074f1889f7ec69cf35b2f4b082f0654c05723a60b59c927c2d3d7"
+          },
+          {
+            "path": "apps/web/src/lib/auth.ts",
+            "mode": "100644",
+            "sha256": "caf4824611f576dd9404371d6ba296183e57c602063abf37de62b12c159268df"
+          }
+        ],
+        "after": [
+          {
+            "path": "apps/web/next.config.ts",
+            "mode": "100644",
+            "sha256": "83c5769b9642f8f46f9132b78f86b9d371b07fe83061673a79f756177d425986"
+          },
+          {
+            "path": "apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx",
+            "mode": "100644",
+            "sha256": "b8270f675f911e30d0a07a029122f58d37f7b9997785017e668c5e12579fb914"
+          },
+          {
+            "path": "apps/web/src/features/auth/components/login-with-oidc.tsx",
+            "mode": "100644",
+            "sha256": "7f7896a840421c4635a64de388e7bcc667d7bd20020868ea316b4a0b378cac31"
+          },
+          {
+            "path": "apps/web/src/lib/auth-client.ts",
+            "mode": "100644",
+            "sha256": "c3555ead792feea220e597ba77ec724896b5efa923a248b02015c187a5e10085"
+          },
+          {
+            "path": "apps/web/src/lib/auth.ts",
+            "mode": "100644",
+            "sha256": "4ca4f146f08a7ae6d8e4b4f9719b112eba65736a20b7327e5caabcf0433e7587"
+          }
+        ]
+      }
+    },
+    {
+      "id": "grist-1-7-21-build-compatibility",
+      "component": "grist",
+      "purpose": "Use the pinned image-size declarations, stream TAR entries to Node consumers and type document test defaults for the current Axios API.",
+      "category": "compatibility",
+      "approval": "historical-reconstruction-only",
+      "deployPermission": false,
+      "network": "none",
+      "privileges": "unprivileged",
+      "sequence": [
+        {
+          "path": "deployment/grist/js-dependencies/build-compatibility.patch",
+          "sha256": "6a71b44552dc8f4934b90c210d98a352eb7656577c13b36b7df91a2f9ec5383e",
+          "zeroContext": false
+        }
+      ],
+      "input": {
+        "kind": "tar-members",
+        "artifacts": [
+          {
+            "path": "/var/lib/utilibre-maintenance/grist-js-python-20261207-coqSl3/grist-source.tar.gz",
+            "sha256": "99d6d429ede3c5e44fe743bd950d82bd1414beda9319ab86c29f6538b7c8fb93",
+            "origin": "Utilibre December 7 Grist source offer based on gristlabs/grist-core 6dfae2fa33af6ef057b5de676afc85e6f3026fc6"
+          }
+        ]
+      },
+      "files": [
+        {
+          "path": "app/server/lib/Archive.ts",
+          "member": "grist/app/server/lib/Archive.ts"
+        },
+        {
+          "path": "buildtools/tsconfig-base.json",
+          "member": "grist/buildtools/tsconfig-base.json"
+        },
+        {
+          "path": "test/server/lib/docapi/helpers.ts",
+          "member": "grist/test/server/lib/docapi/helpers.ts"
+        }
+      ],
+      "reviewBasis": [
+        "deployment/grist/js-dependencies/prepare-source.sh",
+        "deployment/grist/js-dependencies/BUILD.md"
+      ],
+      "upstreamStatus": "Retire when the upstream source builds and passes the archive and document tests with the reviewed dependency versions.",
+      "scope": "Grist 1.7.21 TypeScript build and tests only. No live data or settings.",
+      "rollback": "Reversing the source patch is independent of database and user data recovery.",
+      "requiredTests": [
+        "exact-input-and-output",
+        "native-application-regression",
+        "fresh-security-assessment"
+      ],
+      "behavioralEvidence": "Build the release and test projects. Run Archive, ActiveDoc, DocApiAttachments and the import check in the isolated worker.",
+      "expected": {
+        "inputTree": "60ad287e19d9de0f9c4d1a3e916c2e647ea83963",
+        "baselineTree": "60ad287e19d9de0f9c4d1a3e916c2e647ea83963",
+        "candidateTree": "e63efe757ea4aed5148b7d063a5273b413772e5e",
+        "before": [
+          {
+            "path": "app/server/lib/Archive.ts",
+            "mode": "100644",
+            "sha256": "f5aef3416a0b1a886b5ee709d5f44970c5c6dca110aaff74d27b04ae7961f6f5"
+          },
+          {
+            "path": "buildtools/tsconfig-base.json",
+            "mode": "100644",
+            "sha256": "79d55184f32318b5b8bca0acc2a7f556d93dfdf6247a4bdbc9c4617f6f29c016"
+          },
+          {
+            "path": "test/server/lib/docapi/helpers.ts",
+            "mode": "100644",
+            "sha256": "dc03921e9cce63a6231bfc6b6bfb3b2bd7d158b103298d7bfca3fdd4789743f2"
+          }
+        ],
+        "after": [
+          {
+            "path": "app/server/lib/Archive.ts",
+            "mode": "100644",
+            "sha256": "a9874f4778a45f4345e6abd3eb97206e418e986d06faec5e67da13dbb45a9dfd"
+          },
+          {
+            "path": "buildtools/tsconfig-base.json",
+            "mode": "100644",
+            "sha256": "5059847d5f6d1256392207e48ac07cdfc79e0323f99dbd25fee94d3807012a4f"
+          },
+          {
+            "path": "test/server/lib/docapi/helpers.ts",
+            "mode": "100644",
+            "sha256": "45de54becdced95adbe3c8359dd32254e4e46f4bd6a6fb653c393d73de22d6c5"
+          }
+        ]
+      }
+    },
+    {
       "id": "opengist-account-cleanup-1-16",
       "component": "opengist",
       "purpose": "Delete the account’s TOTP enrollment with the account so SQLite can remove the user.",

@@ -1,0 +1,57 @@
+--- a/app/server/lib/Archive.ts
++++ b/app/server/lib/Archive.ts
+@@ -152,7 +152,10 @@
+
+   const extractor = tar.extract();
+
+-  extractor.on("entry", function(header, contentStream, next) {
++  extractor.on("entry", function(header, source, next) {
++    // tar-stream 3.3 returns a streamx Source. Expose a Node readable to both consumers.
++    const contentStream = source.pipe(new stream.PassThrough());
++    source.on("error", err => contentStream.destroy(err));
+     // Ensures contentStream is drained when onFile is finished.
+     // Failure to drain contentStream will block the whole extraction.
+     drainWhenSettled(contentStream,
+--- a/buildtools/tsconfig-base.json
++++ b/buildtools/tsconfig-base.json
+@@ -19,6 +19,7 @@
+     "rootDir": "..",
+     "outDir": "../_build",
+     "paths": {
++      "image-size/fromFile": ["node_modules/image-size/dist/cjs/fromFile.d.ts"],
+       "*": [
+         "*",
+         "grist-core/*",
+--- a/test/server/lib/docapi/helpers.ts
++++ b/test/server/lib/docapi/helpers.ts
+@@ -26,6 +26,9 @@
+ import * as fse from "fs-extra";
+ import fetch from "node-fetch";
+ import { createClient } from "redis";
++
++// These fixture defaults do not specify an Axios query parameter serializer.
++type TestUserConfig = Pick<AxiosRequestConfig, "responseType" | "validateStatus" | "headers">;
+
+ /**
+  * Context provided to tests - contains everything needed to run API tests.
+@@ -42,15 +45,15 @@
+   /** Document IDs for fixture documents */
+   docIds: { [name: string]: string };
+   /** Axios config for Chimpy user */
+-  chimpy: AxiosRequestConfig;
++  chimpy: TestUserConfig;
+   /** Axios config for Kiwi user */
+-  kiwi: AxiosRequestConfig;
++  kiwi: TestUserConfig;
+   /** Axios config for Charon user */
+-  charon: AxiosRequestConfig;
++  charon: TestUserConfig;
+   /** Axios config for anonymous user */
+-  nobody: AxiosRequestConfig;
++  nobody: TestUserConfig;
+   /** Axios config for support user */
+-  support: AxiosRequestConfig;
++  support: TestUserConfig;
+   /** Whether home API is available (false when direct to docworker) */
+   hasHomeApi: boolean;
+   /** Home server instance */

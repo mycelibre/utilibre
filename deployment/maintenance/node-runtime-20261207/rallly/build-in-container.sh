@@ -6,10 +6,15 @@ pnpm_exec() { npm exec --yes --package=pnpm@10.28.0 -- pnpm "$@"; }
 # Refuse to silently resolve the full documentation dependency tree.
 check_inputs() {
 sha256sum -c - <<'PINS'
-da7559367ea3a92cf9d15859d5785fae42e973551689e58ff0477078670fd31b  package.json
+77efb70969304120f5890a866bca9594f9a96ed412c31ac3907e6d976f13a585  package.json
 a1946e0013a27b6c3f5d61681d4172fd31c18f4e8c2b6dea3dae5c89f80bfc35  apps/web/package.json
 2e088e24f5e1d18f5d3634a8debdd1d17ea562daaa8ff78c618b55f32b06892f  pnpm-workspace.yaml
-95ce71c7dad49ccfd333bbe221cd3ba87fa93c311d30951b8ab9e4c2b46e5b0f  pnpm-lock.yaml
+e82709d618bfea9afc3fd31d92448b9b3dff9adb02daa18e325cd34203c543c0  pnpm-lock.yaml
+83c5769b9642f8f46f9132b78f86b9d371b07fe83061673a79f756177d425986  apps/web/next.config.ts
+b8270f675f911e30d0a07a029122f58d37f7b9997785017e668c5e12579fb914  apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx
+7f7896a840421c4635a64de388e7bcc667d7bd20020868ea316b4a0b378cac31  apps/web/src/features/auth/components/login-with-oidc.tsx
+c3555ead792feea220e597ba77ec724896b5efa923a248b02015c187a5e10085  apps/web/src/lib/auth-client.ts
+4ca4f146f08a7ae6d8e4b4f9719b112eba65736a20b7327e5caabcf0433e7587  apps/web/src/lib/auth.ts
 PINS
 }
 if [ "${1-}" = --prepare ]; then
@@ -24,6 +29,18 @@ if [ "${1-}" = --prepare ]; then
     install -m 644 -- "$here/package.json" "$here/pnpm-lock.yaml" "$here/pnpm-workspace.yaml" "$3/"
     install -m 644 -- "$here/web-package.json" "$3/apps/web/package.json"
     cd -- "$3"
+    sha256sum -c - <<'ORIGINAL'
+6ccf6c0f8a621379bcb8a3a2e699abd6e0a84d938527f5571ad6d3ed38880764  apps/web/next.config.ts
+1c7043a42f2862df4dda4852a6dab2ac95e20b1d002b35f0e716cc95f55b8682  apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx
+b3a36098f21a3b4d6c9032303abcbd2af49d137e385822110433e32cae2a53c1  apps/web/src/features/auth/components/login-with-oidc.tsx
+3969d25f71f074f1889f7ec69cf35b2f4b082f0654c05723a60b59c927c2d3d7  apps/web/src/lib/auth-client.ts
+caf4824611f576dd9404371d6ba296183e57c602063abf37de62b12c159268df  apps/web/src/lib/auth.ts
+ORIGINAL
+    patch="$here/better-auth-1.7.patch"
+    [ -f "$patch" ] && [ ! -L "$patch" ] || exit 1
+    [ "$(sha256sum < "$patch" | cut -d' ' -f1)" = 1e75220105c75e3120d51f348637149ea0f40c7a1c0311872630d53114779fe9 ] || exit 1
+    git apply --whitespace=error --check "$patch"
+    git apply --whitespace=error "$patch"
     check_inputs
     exit 0
 fi
@@ -32,4 +49,9 @@ check_inputs
 pnpm_exec install --prod=false --frozen-lockfile --ignore-scripts --store-dir /appsrc/.pnpm-store --network-concurrency 8
 export NEXT_PUBLIC_APP_VERSION=4.15.4 NEXT_PUBLIC_SELF_HOSTED=true SKIP_ENV_VALIDATION=1 API_BASE_URL= CIRCLE_NODE_TOTAL=2
 pnpm_exec db:generate
+# Next loads the auth configuration during prerender. Use an ephemeral
+# build-only value, never a secret from a deployed instance.
+SECRET_PASSWORD=$(node -p 'require("node:crypto").randomBytes(42).toString("base64url")')
+export SECRET_PASSWORD
+pnpm_exec --filter @rallly/web exec tsc --noEmit --pretty false
 pnpm_exec build

@@ -1424,6 +1424,7 @@ SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
 path = [
   "deployment/community/rallly-local-font.patch",
   "deployment/community/rallly-security.patch",
+  "deployment/maintenance/node-runtime-20261207/rallly/better-auth-1.7.patch",
 ]
 SPDX-FileCopyrightText = ["Rallly contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "AGPL-3.0-or-later"
@@ -1510,6 +1511,7 @@ SPDX-License-Identifier = "Apache-2.0 AND AGPL-3.0-or-later"
 [[annotations]]
 path = [
   "deployment/grist/browser-security.patch",
+  "deployment/grist/js-dependencies/build-compatibility.patch",
   "deployment/grist/js-dependencies/retain-tar-api.patch",
   "deployment/maintenance/js-closure/grist-image-size.patch",
 ]
