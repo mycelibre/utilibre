@@ -12,6 +12,14 @@ test('historical xnet lock evidence is not a tracked build input',()=>{
  assert.equal(trackedBuildInput('deployment/maintenance/security-20261109/xnet-locks-other/go.mod'),true);
 });
 
+test('the Opengist catalog describes the Compose app image, independently of staged trials',()=>{
+ const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+ const pin=read('../community/compose.opengist.yaml').match(/^  opengist:\n(?:    [^\n]+\n)*?    image: (\S+)$/m);
+ const entry=read('../../portal/src/catalog/upstreams.ts').match(/^  opengist: .*$/m);
+ assert.ok(pin && entry);
+ assert.ok(entry[0].includes("'" + pin[1] + "'"));
+});
+
 test('Rallly web builds omit the docs CLI and its extract-zip dependency',()=>{
  const dir=new URL('./node-runtime-20261207/rallly/',import.meta.url);
  const read=name=>readFileSync(new URL(name,dir),'utf8');
