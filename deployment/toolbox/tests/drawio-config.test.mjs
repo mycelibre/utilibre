@@ -34,10 +34,23 @@ test('loader fingerprint changes when upstream loader bytes change', async()=>{
     writeFileSync(join(dir,'js/PreConfig.js'),source);
     const run=(extra)=>{
       writeFileSync(join(dir,'js/bootstrap.js'),"load('js/PreConfig.js');"+extra);
-      writeFileSync(join(dir,'index.html'),'<script src="js/bootstrap.js"></script><svg class="geSplashLogo" viewBox="0 0 161.6 161.6" role="img" aria-label="draw.io"></svg>');
+      writeFileSync(join(dir,'index.html'),'<link rel="canonical" href="https://app.diagrams.net"><script src="js/bootstrap.js"></script><svg class="geSplashLogo" viewBox="0 0 161.6 161.6" role="img" aria-label="draw.io"></svg>');
       execFileSync(process.execPath,[new URL('../version-drawio-config.mjs',import.meta.url).pathname,dir]);
       return readFileSync(join(dir,'index.html'),'utf8').match(/bootstrap\.utilibre-[a-f0-9]+\.js/)[0];
     };
     const old=run('');assert.equal(run(''),old);assert.notEqual(run('// upstream update'),old);
+    const index = join(dir,'index.html');
+    const html = readFileSync(index,'utf8');
+    const canonical = '<link rel="canonical" href="https://draw.utilibre.org/">';
+    assert.ok(html.includes(canonical));
+    const replay = () => execFileSync(process.execPath,[new URL('../version-drawio-config.mjs',import.meta.url).pathname,dir],{stdio:'pipe'});
+    replay();
+    assert.equal(readFileSync(index,'utf8'),html);
+    for (const change of ['', canonical + canonical, canonical.replace('draw.utilibre.org','other.example')]) {
+      const changed = html.replace(canonical,change);
+      writeFileSync(index,changed);
+      assert.throws(replay,/canonical changed/);
+      assert.equal(readFileSync(index,'utf8'),changed);
+    }
   } finally {rmSync(dir,{recursive:true,force:true});}
 });

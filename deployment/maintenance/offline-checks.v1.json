@@ -98,7 +98,7 @@
       "files": [
         {
           "path": "deployment/toolbox/tests/drawio-config.test.mjs",
-          "sha256": "cd9fc647d0f89a58815e157d80f3e72f78021584db8142cdc3e3ad062b632f69"
+          "sha256": "404bd0cd80be2a502d02d1147ac4d7fd49aa29f51886112b7c81872986c68252"
         },
         {
           "path": "deployment/toolbox/drawio-PreConfig.js",
@@ -106,7 +106,7 @@
         },
         {
           "path": "deployment/toolbox/version-drawio-config.mjs",
-          "sha256": "6b869cef5ab4571f5ea05e71e3d3891b54f1e4684ad09fdc5c2ea0dc26af5ab4"
+          "sha256": "8f75a6953d43083bf16eb789ea04800ed06e62d1056989203d6cfab6c99eefa9"
         }
       ],
       "limitations": "Synthetic inputs/mocks; historical failing baseline and live provider behavior are not inferred."
