@@ -12,6 +12,22 @@ test('historical xnet lock evidence is not a tracked build input',()=>{
  assert.equal(trackedBuildInput('deployment/maintenance/security-20261109/xnet-locks-other/go.mod'),true);
 });
 
+test('Rallly web builds omit the docs CLI and its extract-zip dependency',()=>{
+ const dir=new URL('./node-runtime-20261207/rallly/',import.meta.url);
+ const read=name=>readFileSync(new URL(name,dir),'utf8');
+ const script=read('build-in-container.sh');
+ for(const name of ['pnpm-workspace.yaml','pnpm-lock.yaml','package.json','web-package.json']){
+  const hash=createHash('sha256').update(read(name)).digest('hex');
+  const output=name==='web-package.json'?'apps/web/package.json':name;
+  assert.ok(script.includes(hash+'  '+output+'\n'),name);
+ }
+ assert.match(read('pnpm-workspace.yaml'),/^  - '!apps\/docs'$/m);
+ const lock=read('pnpm-lock.yaml');
+ assert.match(lock,/^  apps\/web:$/m);
+ assert.doesNotMatch(lock,/apps\/docs:|extract-zip|mintlify/);
+ assert.match(JSON.parse(read('package.json')).scripts.build,/--filter=@rallly\/web\b/);
+});
+
 test('reviewed semver pins agree across npm, Yarn and pnpm builds',()=>{
  const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const json=path=>JSON.parse(text(path));

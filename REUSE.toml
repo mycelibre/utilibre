@@ -2275,6 +2275,7 @@ SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
 path = [
   "deployment/maintenance/node-runtime-20261207/rallly/package.json",
   "deployment/maintenance/node-runtime-20261207/rallly/pnpm-lock.yaml",
+  "deployment/maintenance/node-runtime-20261207/rallly/pnpm-workspace.yaml",
   "deployment/maintenance/node-runtime-20261207/rallly/web-package.json",
 ]
 SPDX-FileCopyrightText = ["Rallly contributors", "2026 Mycelibre contributors"]
