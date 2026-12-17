@@ -25,7 +25,9 @@ const body=[
  `Vulnerability review: ${security?.date||'UNAVAILABLE'}; ${findings.length} package/target findings (${severe.length} high/critical); ${overdue.length} past their triage target.`,
  `Daily synthetic tasks: ${journeys?.status||'UNAVAILABLE'} (${journeys?.date||'unknown'}).`,
  `Weekly representative restore: ${recovery?.status||'UNAVAILABLE'} (${recovery?.date||'unknown'}).`,
- `Root disk: ${diskFreeGiB.toFixed(1)} GiB free; ${diskChange}. An operator alert starts below 60 GiB.`,
+ `Root disk has ${diskFreeGiB.toFixed(1)} GiB free (${diskChange}). ` +
+   (diskFreeGiB < 100 ? `Another ${(100-diskFreeGiB).toFixed(1)} GiB would restore the 100 GiB target. ` : 'The 100 GiB target is met. ') +
+   'Weekly cache cleanup starts below 80 GiB. The operator alert starts below 60 GiB.',
  '',
  'Actions: review critical findings within 24h, high within 72h, medium within 7d; test and patch or document an effective mitigation. These are review targets, not guaranteed repair times.',
  'Review release candidates weekly; a changed branch or available tag does not establish that our deployed build needs that release.',

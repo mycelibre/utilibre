@@ -1,11 +1,11 @@
 # Resource usage and operating limits
 
-## Current root-disk headroom — 23 November 2026
+## Root disk headroom — 17 December 2026
 
-The verified additional cleanup ended with **79.85 GiB available, 75% used** on
-the 330 GiB root filesystem. The
-[recovery record](records/space-recovery-2026-11-23.md) contains the exact
-off-host snapshots, restore checks, and retained inputs.
+The operating target is **100 GiB available**. The December cleanup and
+restore tests are in the [December recovery record](records/space-recovery-2026-12-17.md).
+The [November recovery record](records/space-recovery-2026-11-23.md) describes
+the earlier work and separate Proxmox pool measurements.
 The 15 GiB temporary-data disk is separate and cannot absorb root build work.
 
 The aggregate performance history shows free space falling from about 22.5 GiB
@@ -23,15 +23,19 @@ container, configured pins and repair records, the three newest images, and
 images younger than 14 days. It does not pull images or restart search. An
 older image needed for a historical rollback may require the encrypted OCI
 archive described in the recovery record or a fresh registry pull. The same
-unit then uses the reviewed BuildKit selector only when less than **80 GiB** is
-available. That step removes reclaimable, unshared regular cache records of at
-least 50 MiB last used at least 12 hours ago. Neither step prunes containers,
-volumes, source trees or backups. Cache cleanup may slow the next build and
-cannot compensate for large retained release workspaces. The unit is monitored
-for failures; its BuildKit report is stored under
-`/opt/utilibre/reports/disk-headroom-20261009`. The installed unit's manual
-run passed on November 23 with zero remaining SearXNG candidates and zero
-eligible BuildKit records. Its next scheduled run is November 29.
+unit reclaims build cache only below **80 GiB**. It keeps recent builds,
+cache mounts, frontend records and internal records. The routine pass covers
+unshared regular records of at least 50 MiB idle for 12 hours. It can also
+release immutable regular BuildKit records idle for at least 72 hours after
+excluding ancestors of retained records. A build may take longer after cleanup.
+Read the measured filesystem change in the private reports under
+`/opt/utilibre/reports/disk-headroom-20261009`. Logical layer totals include
+shared data and can substantially overstate the disk gain.
+
+The last step copies eligible historical decision and queue reports to
+encrypted storage and verifies an isolated download. The weekly task never
+removes the original reports. Keep offloading and local retirement separate.
+See the [selection and recovery instructions](records/space-recovery-2026-12-17.md).
 
 After a build or upgrade, check the available space and the exact new image,
 BuildKit and maintenance-workspace allocations. Keep current release inputs

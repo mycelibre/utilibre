@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { oldEnough, retirableDangling, disposableCache, needsCacheReclaim } from './cleanup-selection.mjs';
+import { oldEnough, retirableDangling, disposableCache, needsCacheReclaim, pressureCache, pressurePlan, pressureFilters, verifyPressurePreview } from './cleanup-selection.mjs';
 const now = Date.parse('2026-10-28T00:00:00Z');
 const image = () => ({ Id: 'sha256:' + 'a'.repeat(64), RepoTags: [], RepoDigests: [], Created: '2026-10-10T00:00:00Z' });
 test('dangling retirement preserves references and recent or ambiguous images', () => {
@@ -39,4 +39,40 @@ test('scheduled cache cleanup runs only below the 80 GiB reserve', () => {
   assert(!needsCacheReclaim(90 * gib));
   assert(!needsCacheReclaim(-1));
   assert(!needsCacheReclaim(NaN));
+});
+
+test('pressure cleanup only adds confirmed immutable regular records unused for three days', () => {
+  const row = { Reclaimable: true, Shared: true, Mutable: false, Type: 'regular', LastUsedAt: '3 days ago' };
+  assert(pressureCache(row));
+  assert(pressureCache({ ...row, Shared: false, LastUsedAt: '72 hours ago' }));
+  for (const change of [{ Mutable: true }, { Mutable: undefined }, { Shared: undefined },
+    { Reclaimable: false }, { LastUsedAt: '71 hours ago' }, { LastUsedAt: 'unknown' },
+    ...['source.local','source.git.checkout','exec.cachemount','internal','frontend','unknown'].map(Type => ({ Type }))])
+    assert(!pressureCache({ ...row, ...change }));
+});
+
+test('engine preview must match bounded exact regular cache IDs before shared cache can be released', () => {
+  const a = { ID:'a'.repeat(25), Reclaimable:true, Mutable:false, Shared:true, Type:'regular', LastUsedAt:'5 days ago' };
+  const b = { ...a, ID:'b'.repeat(25) };
+  assert.deepEqual(pressureFilters([a,b]), ['--filter',`id~=^(${a.ID}|${b.ID})$`,'--filter','type=regular']);
+  verifyPressurePreview([a,b], [b,a]);
+  for (const bad of [[],[a],[a,a],[a,b,{ ...a, ID:'c'.repeat(25) }],[a,{ ...b, ID:'c'.repeat(25) }],
+    [a,{ ...b, ID:'.*' }],[a,{ ...b, Type:'frontend' }],[a,{ ...b, Reclaimable:false }]]) {
+    assert.throws(() => verifyPressurePreview([a,b], bad));
+  }
+});
+
+test('keep ancestors of recent or active steps and reject incomplete inventories', () => {
+  const base = { ID:'a'.repeat(25), Reclaimable:true, Mutable:false, Shared:true, Type:'regular',
+    LastUsedAt:'5 days ago', Parents:null, UsageCount:1 };
+  const branch = { ...base, ID:'b'.repeat(25), Parents:[base.ID] };
+  const recent = { ...branch, ID:'c'.repeat(25), Parents:[branch.ID], LastUsedAt:'30 hours ago' };
+  const old = { ...branch, ID:'d'.repeat(25) };
+  assert.deepEqual(pressurePlan([base,branch,recent,old],72),[old]);
+  assert.equal(pressurePlan([base,branch,recent,old],24).length,4);
+  assert.deepEqual(pressurePlan([base,branch,{ ...recent,Reclaimable:false },old],24),[old]);
+  for (const invalid of [[branch],[base,base],[{ ...base, Parents:undefined }],[{ ...base, UsageCount:NaN }]])
+    assert.throws(() => pressurePlan(invalid,72));
+  assert.throws(() => verifyPressurePreview([base],[{ ...base,UsageCount:2 }]));
+  assert.throws(() => verifyPressurePreview([base],[{ ...base,LastUsedAt:'1 hour ago' }]));
 });

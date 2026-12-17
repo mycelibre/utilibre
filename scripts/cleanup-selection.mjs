@@ -22,3 +22,43 @@ export function disposableCache(row, olderBuilds, sizeBytes) {
 export function needsCacheReclaim(freeBytes) {
   return Number.isSafeInteger(freeBytes) && freeBytes >= 0 && freeBytes < 80 * 1024 ** 3;
 }
+
+// BuildKit refreshes parent usage times as children are removed. Establish
+// age on the intact graph and keep all ancestors of anything we are keeping.
+export function pressureCache(row, hours = 72) {
+  return [24,72].includes(hours) && row.Type === 'regular' && row.Reclaimable === true &&
+    row.Mutable === false && typeof row.Shared === 'boolean' && oldEnough(row.LastUsedAt, hours);
+}
+
+export function pressurePlan(rows, hours) {
+  const index = new Map(rows.map(r => [r.ID, r]));
+  if (index.size !== rows.length || rows.some(r => !/^[a-z0-9]{20,32}$/.test(r.ID) ||
+    !Number.isSafeInteger(r.UsageCount) || r.UsageCount < 0 ||
+    (r.Parents !== null && (!Array.isArray(r.Parents) || r.Parents.some(id => !index.has(id)))))) {
+    throw Error('Incomplete BuildKit graph');
+  }
+  const keep = new Set(rows.filter(r => !pressureCache(r, hours)).map(r => r.ID));
+  // Set iteration visits newly appended parents, including shared base layers.
+  for (const id of keep) for (const parent of index.get(id).Parents ?? []) keep.add(parent);
+  return rows.filter(r => !keep.has(r.ID));
+}
+
+export function pressureFilters(records, hours = 72) {
+  const ids = new Set(records.map(r => r.ID));
+  if (!ids.size || ids.size > 2000 || ids.size !== records.length ||
+    records.some(r => !pressureCache(r, hours) || !/^[a-z0-9]{20,32}$/.test(r.ID))) {
+    throw Error('Invalid build cache selection');
+  }
+  return ['--filter', `id~=^(${[...ids].join('|')})$`, '--filter', 'type=regular'];
+}
+
+export function verifyPressurePreview(planned, preview, hours = 72) {
+  pressureFilters(planned, hours);
+  pressureFilters(preview, hours);
+  const items = new Map(planned.map(r => [r.ID, r]));
+  if (preview.length !== items.size || preview.some(r => {
+    const old = items.get(r.ID);
+    return !old || old.UsageCount !== r.UsageCount || old.CreatedAt !== r.CreatedAt ||
+      old.Shared !== r.Shared || JSON.stringify(old.Parents) !== JSON.stringify(r.Parents);
+  })) throw Error('BuildKit preview changed. Rerun the selection before pruning.');
+}
