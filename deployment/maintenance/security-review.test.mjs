@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {historicalEvidencePrefix,trackedBuildInput} from './security-review.mjs';
 
 test('historical xnet lock evidence is not a tracked build input',()=>{
@@ -116,6 +117,13 @@ test('Grist keeps archive tests on the maintained fork and the async image reade
  const read=file=>readFileSync(new URL('../grist/'+file,import.meta.url),'utf8');
  const pkg=JSON.parse(read('js-dependencies/package.json'));
  const lock=read('js-dependencies/yarn.lock');
+ const script=read('js-dependencies/prepare-source.sh');
+ for(const path of ['js-dependencies/package.json','js-dependencies/yarn.lock','browser-security.patch']){
+  assert.ok(script.includes(createHash('sha256').update(read(path)).digest('hex')),path);
+ }
+ const vendors=[...lock.matchAll(/^  resolved "file:vendor\/([^#]+)#/gm)].map(m=>m[1]);
+ assert.equal(vendors.length,5);
+ assert.deepEqual([...script.matchAll(/^    [0-9a-f]{64}:(\S+\.tgz)$/gm)].map(m=>m[1]).sort(),vendors.sort());
  assert.equal(pkg.devDependencies.decompress,'npm:@xhmikosr/decompress@11.1.4');
  assert.ok(lock.includes('"decompress@'+pkg.devDependencies.decompress+'":\n  version "11.1.4"'));
  assert.doesNotMatch(lock,/^"?decompress@(?!npm:@xhmikosr\/decompress@11\.1\.4")/m);

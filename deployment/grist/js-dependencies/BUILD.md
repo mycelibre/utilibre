@@ -11,23 +11,25 @@ at the application root. The test suites import `decompress` by its existing
 name. Yarn resolves that development dependency to the maintained
 `@xhmikosr/decompress` fork. Keep the three upstream archive test suites.
 The [existing adapter](../browser-security.patch) uses the asynchronous
-`image-size/fromFile` interface shipped with 2.0.4. In a clean disposable
-source copy apply only its ActiveDoc hunk before compiling. From the Grist
-root, with REPO pointing at the Utilibre checkout, run
+`image-size/fromFile` interface shipped with 2.0.4. Use the [preparation script](prepare-source.sh) in a fresh
+unprivileged offline worker with Git, Bash and GNU tar. Supply the reviewed
+December 7 grist-source.tar.gz archive and a directory containing the five
+December 12 vendor packages. These are the two glob packages, minio and
+i18next from the cumulative release plus exceljs from the UUID release.
+The script checks their SHA-256 pins, applies only the ActiveDoc portion
+of the patch and verifies the resulting file. It refuses an existing output.
 
 ```sh
-git apply --check --include=app/server/lib/ActiveDoc.ts "$REPO/deployment/grist/browser-security.patch"
-git apply --include=app/server/lib/ActiveDoc.ts "$REPO/deployment/grist/browser-security.patch"
+"$REPO/deployment/grist/js-dependencies/prepare-source.sh" grist-source.tar.gz vendor prepared
 ```
 
-If the source already contains the adapter, verify it against the patched
-clean copy. Preserve the existing runtime repair and confirm both the built
+Preserve the existing runtime repair and confirm both the built
 ActiveDoc and installed module match before release. In addition to the normal
 build, run the upstream ActiveDoc, Archive and DocApiAttachments tests.
 
 With Yarn 1.22.22 and Node 22.23.4 from the exact base image in `images.json`,
 run `yarn install --frozen-lockfile --ignore-scripts --production=false`.
-Disconnect networking, then run:
+Disconnect networking before running the build.
 
 ```sh
 GRIST_SKIP_EXT_AUTOSETUP=1 GRIST_BUILD_CHANNEL=release \
