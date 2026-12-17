@@ -22,6 +22,8 @@ const DEFAULT_LANGUAGE = process.env.DEFAULT_LANGUAGE === 'es' ? 'es' : 'en';
 const SUPPORT_URL = publicUrl(process.env.SUPPORT_URL);
 const SUPPORT_VISIBLE = Boolean(SUPPORT_URL);
 const PUBLIC_ORIGIN = publicOrigin(process.env.PUBLIC_PORTAL_ORIGIN);
+const WWW_ALIAS = !PRIVATE_PREVIEW && PUBLIC_ORIGIN && !PUBLIC_ORIGIN.startsWith('https://www.')
+  ? `www.${new URL(PUBLIC_ORIGIN).hostname}` : '';
 const HTML_CACHE = new Map();
 // The deployed dist directory is read-only and asset names are content-hashed.
 // Reuse small public assets instead of opening a stream for every visitor.
@@ -83,6 +85,16 @@ const server = createServer(async (request, response) => {
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { Allow: 'GET, HEAD' });
+      return response.end();
+    }
+    // The edge preserves Host. Never build a redirect destination from it or
+    // forwarded headers. Keep the fixed origin even for a path starting "//".
+    const host = request.headers.host?.toLowerCase().replace(/:(?:80|443)$/, '').replace(/\.$/, '');
+    if (WWW_ALIAS && host === WWW_ALIAS) {
+      response.writeHead(308, {
+        Location: PUBLIC_ORIGIN + requestUrl.pathname + requestUrl.search,
+        'Cache-Control': 'no-store',
+      });
       return response.end();
     }
     if (requestUrl.pathname === '/robots.txt') return serveRobots(request.method === 'HEAD', response);

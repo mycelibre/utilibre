@@ -50,7 +50,11 @@ export const nextFeatureGuides: PracticalGuide[] = [
     },
   },
   {
-    id: 'open-with', paths: { en: 'guides/open-with-utilibre', es: 'guias/abrir-con-utilibre' }, tools: [{ id: 'private-router', label: { en: 'Check a Reddit link', es: 'Revisar un enlace de Reddit' } }], samples: [],
+    id: 'open-with', paths: { en: 'guides/open-with-utilibre', es: 'guias/abrir-con-utilibre' },
+    tools: [
+      { id: 'private-router', label: { en: 'Check a Reddit link', es: 'Revisar un enlace de Reddit' } },
+      { id: 'redlib', label: { en: 'Open Redlib', es: 'Abrir Redlib' } },
+    ], samples: [],
     copy: {
       en: {
         title: 'Open supported links with Utilibre', intro: 'Check a public Reddit link locally, then choose Redlib or the original site. Optional browser settings can make repeat visits easier.',
@@ -62,7 +66,7 @@ export const nextFeatureGuides: PracticalGuide[] = [
         next: 'For LibRedirect 3.4.0, use a currently supported Firefox build: Reddit → Redlib → Add your favorite instances; enter the exact origin in Add instance input and press Add the instance. No Utilibre import file is required. The popup provides Redirect to Original. Its Manifest V2 build is not supported by current Google Chrome; do not downgrade a browser or alter security policy to force it. Other Chromium variants need their own current support check. These extension steps were source-reviewed, not tested in a user’s installed extension. From Redlib, its instance information page provides a native Back to Utilibre link; SearXNG already has a native Utilibre navigation link.',
       },
       es: {
-        title: 'Abrí enlaces compatibles con Utilibre', intro: 'Revisá localmente un enlace público de Reddit y elegí Redlib o el sitio original. Las opciones del navegador pueden facilitar visitas futuras.',
+        title: 'Cómo abrir enlaces de Reddit con Redlib', intro: 'Revisá localmente un enlace público de Reddit y elegí Redlib o el sitio original. Las opciones del navegador pueden facilitar visitas futuras.',
         prerequisites: 'Usá un enlace público de comunidad, perfil, búsqueda o publicación de Reddit. Redlib sirve para leer; no inicia sesión en Reddit. Este adaptador no admite páginas de cuenta, medios externos ni enlaces privados con token.',
         steps: ['Abrí Revisar un enlace de Reddit y pegá https://www.reddit.com/r/selfhosted/?sort=new como ejemplo público. Elegí Revisar URL. Convertir el enlace no descarga su contenido.', 'Revisá el destino de Redlib. Se conservan parámetros útiles, valores repetidos y fragmentos; solo se eliminan utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_id, share_id y rdt. Un ID de redd.it se convierte en /comments/ID sin consultar un servicio remoto.', 'Elegí Continuar a Redlib, Copiar enlace de Utilibre o Abrir original en Reddit. Abrir el original contacta directamente a Reddit. Convertir una URL no garantiza que Reddit entregue esa página a la instancia.', 'Si querés una extensión, obtené LibRedirect desde su web oficial. Abrí sus ajustes, elegí Reddit y la interfaz Redlib, y agregá como instancia personalizada el origen exacto de Utilibre mostrado por el adaptador. Seleccionalo y quitá otras instancias seleccionadas solo si querés usar exclusivamente Utilibre. Probá una publicación pública y usá el control para volver al original o desactivar la extensión.', 'Consultá las instrucciones de instalación de LibRedirect para tu navegador. Firefox y Chromium usan distribución distinta; no todos los navegadores móviles son compatibles. Utilibre no instala la extensión ni cambia tus ajustes. Revisá sus permisos y mantenela actualizada.', 'En SearXNG, Preferencias → General ofrece la extensión Hostnames cuando el operador la habilita. Cambia dominios configurados, no el orden de resultados; no valida cada ruta de Reddit. Dejala desactivada para conservar enlaces originales, o desactivala y repetí la búsqueda si falla un resultado convertido. El adaptador del portal es más estricto con las rutas.'],
         success: 'El destino queda en la instancia configurada de Redlib y la acción original conserva la URL de Reddit. Al editar el campo, desaparece el resultado anterior. Nada se abre hasta que lo elijás.',

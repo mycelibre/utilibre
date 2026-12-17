@@ -4,10 +4,36 @@ Current inventory and checks: [catalog SEO review and October 10 performance rel
 The live loading improvement, repeatable lab measurements, rollback and dated
 IndexNow notification receipts are recorded in that review. Its older ownership
 rejections are historical, not the latest notification result.
-Latest entry-point work: [10 October everyday collections and guide discovery](records/ux-friction-2026-10-10.md#everyday-collections-and-easier-guide-entry--october-10),
+Earlier entry-point work includes [10 October everyday collections and guide discovery](records/ux-friction-2026-10-10.md#everyday-collections-and-easier-guide-entry--october-10),
 including six localized collection pages, share previews, voluntary outreach drafts
 and the remaining Search Console/real-phone checks. No visitor analytics added.
 The release counts and measurements below are dated historical checkpoints.
+
+## Search landing pages — 17 December 2026
+
+The December 17 Search Console export ends December 15. Use it as a baseline.
+After recrawl, compare equal 28-day periods by page, position and query mix.
+Check the selected canonical in URL Inspection. Clicks alone cannot tell us
+whether a speed test ran or a document was opened.
+
+- LibreSpeed accepts cross-site browser navigation to `/`, `/index.html`
+  and `/es.html`. Keep the origin, framing and measurement restrictions.
+  Run the existing full speed test only in a lab with an explicit traffic
+  budget. Its first step follows a simulated external result in Chromium.
+- Both draw.io language selectors use one HTML document. Reapply
+  `deployment/toolbox/version-drawio-config.mjs` on the extracted web root
+  before packaging. The adapter verifies its loader and canonical inputs.
+  The only canonical is `https://draw.utilibre.org/`. Keep editor parameters
+  out of metadata. Preserve the upstream source and licence links.
+- The dedicated Glyphr nginx configuration changes the title only on the
+  entry document. Check the original description and both font exports with
+  `deployment/creative-batch/check-tasks.mjs glyphr` against a local fixture.
+- The portal redirects document requests on the exact www alias to the
+  configured HTTPS origin. Forward the original Host through the existing
+  edge. Keep health checks, APIs and private previews separate. Verify
+  `/es/guias/abrir-con-utilibre` and `/en/guides/markdown-html-pdf` on both
+  hosts after edge changes. Redlib and the link checker share the bilingual
+  guide. Preserve the established English URL `/en/guides/open-with-utilibre`.
 
 ## Search Console indexing alerts — 14 October 2026
 

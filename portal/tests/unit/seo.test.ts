@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { get } from 'node:http';
 import { parseHTML } from 'linkedom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { practicalGuides, practicalGuidePath } from '../../src/pages/practical-guide-data';
@@ -16,7 +17,8 @@ describe('public SEO without tracking or private-content indexing', () => {
       env: {
         ...process.env, PORT: '43897', LISTEN_ADDRESS: '127.0.0.1', PRIVATE_PREVIEW: '0',
         PUBLIC_PORTAL_ORIGIN: origin, PROJECT_NAME: 'Utilibre', DEFAULT_LANGUAGE: 'en',
-        ENABLED_SERVICES: 'searxng,bentopdf,reactive-resume,omnitools,zip-manager,rawgraphs,audiomass,minipaint', LISTED_SERVICES: '',
+        ENABLED_SERVICES: 'searxng,redlib,bentopdf,reactive-resume,omnitools,zip-manager,rawgraphs,audiomass,minipaint', LISTED_SERVICES: '',
+        PUBLIC_REDDIT_URL: 'https://redlib.public.example/',
         PUBLIC_SEARCH_URL: 'https://search.public.example/', PUBLIC_PDF_URL: 'https://pdf.public.example/',
         PUBLIC_RESUME_URL: 'https://cv.public.example/', PUBLIC_TRANSCRIBE_URL: '',
         PUBLIC_TOOLS_URL: 'https://tools.public.example/', PUBLIC_ZIP_URL: 'https://zip.public.example/',
@@ -33,6 +35,34 @@ describe('public SEO without tracking or private-content indexing', () => {
     throw new Error('SEO fixture server failed to start');
   });
   afterAll(() => server?.kill('SIGTERM'));
+
+  it('only redirects the exact www alias and keeps encoded paths and query parameters on the configured origin', async () => {
+    const read = (host: string, path: string, method = 'GET') => new Promise<[number, string | undefined]>((resolve, reject) => {
+      get(base, { path, method, headers: { Host: host, 'X-Forwarded-Host': 'www.public.example' } }, res => {
+        res.resume();
+        resolve([res.statusCode!, res.headers.location]);
+      }).on('error', reject);
+    });
+    for (const [host, path] of [['www.public.example', '/es/guias/abrir-con-utilibre'], ['WWW.PUBLIC.EXAMPLE:443', '/en/guides/markdown-html-pdf'], ['www.public.example.:80', '/a%2Fb?x=%26&x=2'], ['www.public.example', '//other.invalid/']] as const) {
+      expect(await read(host, path)).toEqual([308, origin + path]);
+    }
+    expect(await read('www.public.example', '/', 'HEAD')).toEqual([308, origin + '/']);
+    expect(await read('www.public.example', '/es/', 'POST')).toEqual([405, undefined]);
+    for (const host of ['public.example', 'www.public.example.invalid', 'www.public.example:9000']) {
+      expect(await read(host, '/es/')).toEqual([200, undefined]);
+    }
+  });
+
+  it('links the Redlib catalog entry to the localized guide with a stable canonical in both languages', async () => {
+    for (const language of ['en', 'es'] as const) {
+      const path = language === 'es' ? '/es/guias/abrir-con-utilibre' : '/en/guides/open-with-utilibre';
+      const catalog = parseHTML(await (await fetch(base + '/' + language + '/?view=all')).text()).document;
+      const launch = catalog.querySelector('a[href="https://redlib.public.example/"]');
+      expect(launch?.closest('li')?.querySelector(`a[href="${path}"]`)).toBeTruthy();
+      const guide = parseHTML(await (await fetch(base + path)).text()).document;
+      expect(guide.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(origin + path);
+    }
+  });
 
   it('serves the Librehosters record as JSON with working local policy and logo links', async () => {
     const response = await fetch(base + '/librehost.json');
@@ -104,7 +134,7 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(response.status).toBe(200);
       expect(document.querySelectorAll('h1')).toHaveLength(1);
       expect(document.querySelectorAll('#main-content')).toHaveLength(1);
-      expect(document.querySelectorAll('[data-catalog-id]').length).toBe(16);
+      expect(document.querySelectorAll('[data-catalog-id]').length).toBe(18);
       expect(document.querySelector('[data-catalog-id="opentimestamps"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/ots/${language}.html`);
       expect(document.querySelector('[data-catalog-id="c2pa"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/credentials/?lang=${language}`);
       expect(document.querySelector('[data-catalog-id="zip-manager"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`https://zip.public.example/?lang=${language}`);
