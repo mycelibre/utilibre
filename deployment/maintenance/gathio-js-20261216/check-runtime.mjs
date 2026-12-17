@@ -1,7 +1,7 @@
 // Run with the candidate's Node, from its application directory, without a network.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -62,6 +62,25 @@ const expected = {
   'src/utils.ts': 'f1acc8b52b6708353e2e7f4d3863fb29d194a9b9ae54c981dfd68f5da12f3cd3',
 };
 for (const [file, hash] of Object.entries(expected)) assert.equal(digest(join(driver.dir, file)), hash, file);
+// The signed mongodb 4.17.2 archive with the nine approved replacements above.
+// Reject additions, omissions and links as well as drift outside the patched files.
+const files = [];
+function driverFiles(directory = '') {
+  for (const entry of readdirSync(join(driver.dir, directory), { withFileTypes: true })) {
+    const file = join(directory, entry.name);
+    if (entry.isDirectory()) driverFiles(file);
+    else {
+      assert.ok(entry.isFile(), 'Unexpected MongoDB package entry');
+      files.push(file);
+    }
+  }
+}
+driverFiles();
+assert.equal(files.length, 315, 'MongoDB driver package file count');
+const tree = createHash('sha256');
+for (const file of files.sort()) tree.update(digest(join(driver.dir, file)) + '  ' + file + '\n');
+const driverTreeSha256 = tree.digest('hex');
+assert.equal(driverTreeSha256, 'e071e5eb866a55e63675a0693827c94dd3952087d0ab1367905ac6700535dbeb');
 assert.equal(typeof mongoose.require('mongodb').MongoClient, 'function');
 
 const languages = ['en', 'de', 'ja', 'nn'];
@@ -92,4 +111,5 @@ for (const [name, api] of Object.entries(entries)) {
   }
 }
 console.log(JSON.stringify({ versions, driverFilesMatched: Object.keys(expected).length,
+  driverPackageFiles: files.length, driverTreeSha256,
   requestResolvable: false, languages, entries: Object.keys(entries), ordinaryNestedMerge: true }));
