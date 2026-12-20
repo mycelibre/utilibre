@@ -9,11 +9,28 @@ including six localized collection pages, share previews, voluntary outreach dra
 and the remaining Search Console/real-phone checks. No visitor analytics added.
 The release counts and measurements below are dated historical checkpoints.
 
-## Search discovery candidates — 20 December 2026
+## Search discovery release — 20 December 2026
 
-These are repository changes for review. Keep the December 17 deployment
-as the before state. The earlier export ends December 15, so it cannot
-measure either set of changes.
+The application VM activated [dcaf53e](https://github.com/mycelibre/utilibre/commit/dcaf53e248363bd233161516df2874f283684b2d)
+at 23:38 UTC. The earlier export ends December 15, so it cannot measure
+either this release or the December 17 changes. Use the first complete
+Pacific day after recrawl for a follow-up comparison.
+
+The origin served four practice links per language, the Kittygram warning,
+the corrected privacy links and a 210-URL sitemap. The 227 portal files
+matched two isolated builds and the deployed image. All 183 unit tests,
+26 SEO policy checks and 114 desktop and mobile browser tests passed.
+JSCAD's two-file exercise produced an identical 12-triangle ASCII STL in
+staging and on the deployed origin. Only the JSCAD entry document changed
+in the shared static site. The private report adapter passed its offline
+fixtures. No timer, indexing request, public edge rule or tracking changed.
+
+The portal was the only container recreated. The prior image, JSCAD entry
+document and report adapter were retained. Offline comparison found the
+same package findings in the two portal images. Security review remains
+separate. These origin checks do not establish public crawlability.
+
+### Rebuild and follow-up
 
 - Keep the bilingual guide paths stable. The homepage links to the résumé,
   Markdown, Glyphr and JSCAD practice files through the corresponding guides
