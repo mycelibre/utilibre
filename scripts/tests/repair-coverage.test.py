@@ -202,6 +202,24 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(cmd[-1], '/input/artifact.tar')
         self.assertIn('--list-all-pkgs', cmd)
 
+    def test_scanner_scratch_and_stream_limits_are_independent(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            cmd = security.sandbox_command('/usr/bin/bwrap', Path('/snapshot'), Path('/input'),
+                                           Path('/report'), 'image', scratch)
+            i = cmd.index(scratch)
+            self.assertEqual(cmd[i-1:i+2], ['--bind', scratch, '/tmp'])
+            self.assertIn('--unshare-all', cmd)
+            self.assertIn('--offline-scan', cmd)
+            self.assertIn('--ro-bind', cmd)
+            program = 'import resource;print(resource.getrlimit(resource.RLIMIT_FSIZE)[0])'
+            argv = [sys.executable, '-I', '-c', program]
+            self.assertEqual(int(run(argv).stdout), 8 * 1024**2)
+            self.assertEqual(int(run(argv, file_limit=256 * 1024**2).stdout), 256 * 1024**2)
+            with self.assertRaisesRegex(ValueError, 'file limit'):
+                run(argv, file_limit=256 * 1024**2 + 1)
+            with self.assertRaisesRegex(RuntimeError, 'output exceeded'):
+                run([sys.executable, '-I', '-c', 'print("x"*(8*1024**2))'], file_limit=256 * 1024**2)
+
     def test_evidence_binding_checks_raw_bytes_normalization_and_policy(self):
         with tempfile.TemporaryDirectory(dir='/tmp') as directory:
             root = Path(directory)

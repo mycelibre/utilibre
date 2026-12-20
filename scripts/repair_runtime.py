@@ -1,5 +1,6 @@
 """Bounded local execution helpers. Execution control, NOT an upstream sandbox."""
 import hashlib
+from functools import partial
 import os
 from pathlib import Path
 import resource
@@ -28,21 +29,23 @@ def clean_env(extra=None):
     return env
 
 
-def limits():
-    resource.setrlimit(resource.RLIMIT_FSIZE, (LIMIT, LIMIT))
+def limits(file_limit=LIMIT):
+    resource.setrlimit(resource.RLIMIT_FSIZE, (file_limit, file_limit))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (120, 120))
 
 
-def run(args, *, cwd=ROOT, env=None, timeout=30, input_bytes=None, accepted=(0,)):
+def run(args, *, cwd=ROOT, env=None, timeout=30, input_bytes=None, accepted=(0,), file_limit=LIMIT):
     """Fixed reviewed commands only. Bound both streams; kill group on timeout."""
     if input_bytes is not None and len(input_bytes) > LIMIT:
         raise ValueError('Input exceeded execution bound')
-    with tempfile.TemporaryFile(dir='/tmp') as out, tempfile.TemporaryFile(dir='/tmp') as err:
+    if type(file_limit) is not int or not 0 < file_limit <= 256 * 1024**2:
+        raise ValueError('Invalid child file limit')
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
             child = subprocess.Popen(args, cwd=cwd, env=clean_env(env),
                 stdin=subprocess.PIPE if input_bytes is not None else subprocess.DEVNULL,
-                stdout=out, stderr=err, start_new_session=True, preexec_fn=limits)
+                stdout=out, stderr=err, start_new_session=True, preexec_fn=partial(limits, file_limit))
         except OSError as error:
             raise RuntimeError(f'{Path(args[0]).name} unavailable') from error
         try:

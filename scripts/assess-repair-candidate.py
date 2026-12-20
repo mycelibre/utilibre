@@ -112,10 +112,11 @@ def normalize(raw, expected_type):
             'securityClearance': False, 'releaseApproval': False}
 
 
-def sandbox_command(bwrap, snapshot, source, output, kind):
+def sandbox_command(bwrap, snapshot, source, output, kind, scratch=None):
+    temporary = ['--bind', str(scratch), '/tmp'] if scratch is not None else ['--tmpfs', '/tmp']
     command = [bwrap, '--unshare-all', '--new-session', '--die-with-parent', '--cap-drop', 'ALL',
         '--clearenv', '--setenv', 'HOME', '/tmp', '--setenv', 'GOMAXPROCS', '2',
-        '--setenv', 'GOMEMLIMIT', '1GiB', '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
+        '--setenv', 'GOMEMLIMIT', '1GiB', '--proc', '/proc', '--dev', '/dev', *temporary,
         '--dir', '/cache', '--ro-bind', str(snapshot / 'trivy'), '/scanner',
         '--ro-bind', str(snapshot / 'db'), '/cache/db',
         '--ro-bind', str(snapshot / 'java-db'), '/cache/java-db',
@@ -144,7 +145,7 @@ def scan(snapshot, files, output, context, expected_type, sandbox_binary=None):
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(receipt['sourceUpdatedAt'].replace('Z', '+00:00'))).total_seconds() / 3600
     if age < 0 or (context == 'refreshed' and age > freshness):
         raise ValueError('Refreshed assessment needs deliberately refreshed, sufficiently recent data')
-    with tempfile.TemporaryDirectory(prefix='utilibre-assessment-input-', dir='/tmp') as directory:
+    with tempfile.TemporaryDirectory(prefix='utilibre-assessment-input-') as directory:
         source = Path(directory)
         identities = []
         for file in files:
@@ -162,8 +163,13 @@ def scan(snapshot, files, output, context, expected_type, sandbox_binary=None):
             identities.append({'name': dest.name, 'sha256': sha256(dest)})
         if not identities:
             raise ValueError('No assessment inputs')
-        args = sandbox_command(bwrap, snapshot, source, output, expected_type)
-        result = run(args, cwd=source, timeout=100, accepted=tuple(range(256)))
+        # Trivy materializes individual image files, including Node executables
+        # larger than the normal command limit. Keep the 8 MiB report and
+        # stream limits and expose only a new disposable scratch directory.
+        with tempfile.TemporaryDirectory(prefix='utilibre-trivy-') as scratch:
+            args = sandbox_command(bwrap, snapshot, source, output, expected_type, scratch)
+            opts = {'file_limit': 256 * 1024**2} if expected_type == 'image' else {}
+            result = run(args, cwd=source, timeout=100, accepted=tuple(range(256)), **opts)
         write_private(output / 'scanner.log', result.stderr.decode(errors='replace'))
         if result.returncode:
             raise RuntimeError('Scanner/sandbox failed; private scanner.log retained')

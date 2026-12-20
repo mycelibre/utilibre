@@ -146,3 +146,39 @@ The simulation does not run installation scripts or test application
 compatibility. Before requesting approval, build a new immutable candidate
 for each target, verify package contents, rerun its behavior checks, review
 the exact artifact assessment and retain its rollback materials.
+
+### December 20 follow-up
+
+The two-argument BusyBox plan still checks the December 17 inputs. For the
+December 20 package set, supply a third argument of `20261220`. The branch
+pins in the same script cover Alpine 3.22 r24, 3.23 r34 and 3.24 r35.
+Use an image's actual branch. Verify the four input files and image digest
+again if the parent changes. Keep both exceptional world-file checks intact.
+
+For a reviewed plan that requires exactly the three BusyBox APKs, stage a
+directory with those three signed packages and a file named SHA256SUMS.
+Copy the three lines from the matching dated branch of busybox-plan.sh in
+their original order, including the ./ prefixes. Never generate this file
+from downloads. Use an existing local tag that resolves to the recorded
+parent image digest. Record its configured user and exact prior package
+version. Build one candidate at a time without pulling images.
+
+```sh
+docker build --network=none --pull=false \
+  -f deployment/maintenance/alpine-final/Dockerfile.busybox \
+  --build-arg PARENT="$parent" --build-arg RUNTIME_USER="$runtime_user" \
+  --build-arg BRANCH="$branch" --build-arg PRIOR="$prior" \
+  --build-arg VERSION="$version" --iidfile "$receipt/candidate.id" \
+  -t "$candidate" "$packages"
+```
+
+The two exceptional world files require separate review before building.
+Reject changes outside the three package versions or a mismatch in runtime
+configuration, user or parent layers. Recheck the immutable output in a
+read-only container with all capabilities dropped. Save and assess that image
+with the repository's offline scanner. Its image mode now allows a 256 MiB
+individual temporary file for large executables while retaining the 8 MiB
+output limits. Set TMPDIR to private disk-backed scratch before scanning.
+An image shared by several containers requires a release plan for each
+project, with exact pins, service checks and rollback. Package tests alone
+do not authorize activation.

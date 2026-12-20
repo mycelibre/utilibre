@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Build only after a successful offline plan. Context contains just the
+# three pinned vendor packages and their reviewed SHA256SUMS.
+ARG PARENT
+FROM ${PARENT}
+ARG RUNTIME_USER
+ARG BRANCH
+ARG PRIOR
+ARG VERSION
+USER 0
+RUN --mount=type=bind,target=/packages,ro \
+    set -eu; cd /packages; \
+    case "$BRANCH/$VERSION" in 3.24/1.37.0-r35|3.23/1.37.0-r34|3.22/1.37.0-r24) ;; *) exit 2;; esac; \
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = "$BRANCH"; \
+    test "$(cat /etc/apk/arch)" = x86_64; \
+    test -n "$RUNTIME_USER"; \
+    set -- "./busybox-$VERSION.apk" "./busybox-binsh-$VERSION.apk" "./ssl_client-$VERSION.apk"; \
+    sha256sum -c SHA256SUMS; \
+    test "$(sha256sum "$@")" = "$(cat SHA256SUMS)"; \
+    apk --no-network verify "$@"; \
+    inventory() { awk '/^P:/{p=substr($0,3)} /^V:/{print p,substr($0,3)}' /lib/apk/db/installed | LC_ALL=C sort; }; \
+    before=$(inventory); \
+    expected=$(printf '%s\n' "$before" | awk -v old="$PRIOR" -v new="$VERSION" \
+      '$1=="busybox" || $1=="busybox-binsh" || $1=="ssl_client" {if ($2!=old) exit 1; $2=new; n++} {print} END {if(n!=3) exit 1}'); \
+    apk --no-network --repositories-file /dev/null --no-cache add --upgrade "$@"; \
+    test "$(inventory)" = "$expected"; \
+    /bin/sh -ec 'busybox true; test -x /usr/bin/ssl_client'
+USER ${RUNTIME_USER}
