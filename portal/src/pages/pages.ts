@@ -222,7 +222,7 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
     practiceLinks.append(link);
   }
   if (practiceLinks.childElementCount) {
-    append(practice, heading, practiceLinks);
+    append(practice, practiceTitle, practiceLinks);
     main.append(practice);
   }
   const difference = element('section', 'home-difference');

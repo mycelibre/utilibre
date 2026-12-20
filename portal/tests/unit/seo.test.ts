@@ -70,6 +70,11 @@ describe('public SEO without tracking or private-content indexing', () => {
       const read = async (path: string) => parseHTML(await (await fetch(base + path)).text()).document;
       const home = await read('/' + language + '/');
       const links = [...home.querySelectorAll('nav[aria-labelledby="practice-title"] a')];
+      expect(home.querySelector('#catalog .catalog-ledger-header #catalog-title')).not.toBeNull();
+      expect(home.querySelector('#practice-title + nav[aria-labelledby="practice-title"]')).not.toBeNull();
+      expect(home.querySelector('#practice-title')?.textContent).toBe(
+        language === 'es' ? 'Practicá con archivos de ejemplo' : 'Try a project with sample files',
+      );
       // Only JSCAD is configured. The Markdown workflow also needs IT-Tools.
       expect(links.map(a => a.getAttribute('href'))).toEqual([practicalGuidePath('jscad', language)]);
       const all = await read('/' + language + '/?view=all');
