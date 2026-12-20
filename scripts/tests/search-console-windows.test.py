@@ -127,6 +127,27 @@ class SearchWindows(unittest.TestCase):
         self.assertIn('Guatemala', report['current']['countries'])
         self.assertNotIn('private-', json.dumps(report))
 
+    def test_reviewed_landing_pages_fit_one_exact_filter(self):
+        root = SCRIPTS.parent
+        allowed = gsc.public_pages(json.loads((root / 'deployment/community/external-kuma/targets.json').read_bytes()))
+        guides = json.loads((root / 'portal/src/pages/guide-index.generated.json').read_bytes())
+        paths = {lang + '/' + path for guide in guides for lang, path in guide['paths'].items()}
+        self.assertTrue(set(gsc.LANDING_GUIDES).issubset(paths))
+        report = gsc.collect(self.post, allowed, TODAY)
+        self.assertEqual(len(self.calls), 5)
+        self.assertEqual(len(gsc.CHECKS), 10)
+        pattern = self.calls[1]['dimensionFilterGroups'][0]['filters'][0]['expression']
+        self.assertLessEqual(len(pattern), 4096)
+        self.assertTrue(all(re.fullmatch(pattern, page) for page in allowed))
+        for path in gsc.LANDING_GUIDES:
+            page = gsc.PORTAL + path
+            self.assertIn(page, gsc.render(report))
+            self.assertNotIn(page, gsc.CHECKS)
+            for suffix in ('?q=private', '/private', '#private'):
+                self.assertIsNone(re.fullmatch(pattern, page + suffix))
+        for url in ('https://jscadXutilibre.org/', 'http://utilibre.org/', 'https://redlib.utilibre.org/r/private'):
+            self.assertIsNone(re.fullmatch(pattern, url))
+
     def test_optional_inspection_is_scoped(self):
         report = gsc.collect(self.post, self.pages, TODAY, inspect=True)
         self.assertEqual(len(self.calls), 15)

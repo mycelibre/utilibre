@@ -176,7 +176,7 @@ export function renderCatalogRow(
       : 'Approval is manual. If no email application is configured, write to admin@utilibre.org and name the tool. Never send passwords or private documents.'));
   }
   const privacy = element('a', 'text-link', language === 'es' ? 'Datos y privacidad de esta herramienta' : 'Data and privacy for this tool');
-  privacy.href = `${routePath('transparency', language)}#privacy-${entry.id}`;
+  privacy.href = `${routePath('transparency', language)}#privacy-${entry.serviceId ?? entry.id}`;
   details.append(privacy);
   if (launch && ((entry.labels.includes('local') && !entry.labels.includes('server')) || ['candlr','bookplate'].includes(entry.id))) {
     const bundled = launch.href.startsWith('/');

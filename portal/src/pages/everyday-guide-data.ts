@@ -51,7 +51,7 @@ export const everydayGuides: PracticalGuide[] = [
     ], samples: [{ file: 'document-{lang}.md', localized: true, label: { en: 'Fictional reading plan (Markdown)', es: 'Plan de lectura ficticio (Markdown)' } }], reviewedOn: '2026-10-08',
     copy: {
       en: {
-        title: 'Save Markdown as HTML or PDF', intro: "Turn a short Markdown document into HTML or PDF, check the result and keep the editable original.",
+        title: 'Convert Markdown to PDF or HTML in your browser', intro: "Try a sample .md file. Save a PDF using the print dialog or copy the generated HTML. Check the formatting and keep the original Markdown.",
         prerequisites: 'Start with the fictional Markdown file. For PDF, use a browser and operating system with a Save as PDF print destination. These are simple-document workflows; complex layouts may differ.',
         steps: [
           'Download the fictional .md file and keep it as the editable original. Read it in a text editor: # starts a heading, and blank lines separate paragraphs. Remove remote image references if you do not want the renderer or a recipient to request those images.',
@@ -66,7 +66,7 @@ export const everydayGuides: PracticalGuide[] = [
         next: 'Share a checked file with PairDrop or share only a small text/code extract through PrivateBin. Keep the editable Markdown independently.',
       },
       es: {
-        title: 'Guardá Markdown como HTML o PDF', intro: "Convertí un documento Markdown breve en HTML o PDF, revisá el resultado y conservá el original editable.",
+        title: 'Convertí Markdown a PDF o HTML en tu navegador', intro: "Probá con un archivo .md de ejemplo. Guardá el PDF desde la ventana de impresión o copiá el HTML. Revisá el formato y conservá el original.",
         prerequisites: 'Empezá con el archivo Markdown ficticio. Para PDF, necesitás un navegador y un sistema con la opción Guardar como PDF al imprimir. Este recorrido cubre documentos sencillos; los diseños complejos pueden variar.',
         steps: [
           'Descargá el archivo .md ficticio y conservalo como original editable. Leelo en un editor de texto: # inicia un título y las líneas vacías separan párrafos. Quitá referencias a imágenes remotas si no querés que el programa o un destinatario las solicite.',

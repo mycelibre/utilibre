@@ -9,6 +9,46 @@ including six localized collection pages, share previews, voluntary outreach dra
 and the remaining Search Console/real-phone checks. No visitor analytics added.
 The release counts and measurements below are dated historical checkpoints.
 
+## Search discovery candidates — 20 December 2026
+
+These are repository changes for review. Keep the December 17 deployment
+as the before state. The earlier export ends December 15, so it cannot
+measure either set of changes.
+
+- Keep the bilingual guide paths stable. The homepage links to the résumé,
+  Markdown, Glyphr and JSCAD practice files through the corresponding guides
+  when the required services are configured. The related links in each guide
+  use the same language. Check them in the server HTML before hydration.
+  OmniTools shortcuts share the main OmniTools transparency record.
+- Stage JSCAD from the existing pinned checkout with
+  `node deployment/creative-batch/jscad-prepare.mjs --stage "$new_absolute_dir"`.
+  The parent must exist and the target must be new. Omitting `--stage`
+  uses the original deployment path. Verify only the entry document changed
+  and run `deployment/creative-batch/check-tasks.mjs jscad` with Node against
+  the isolated origin. Set `UTILIBRE_TEST_REPORT_DIR` outside the checkout.
+  Preserve the edge access rules, CSP, source offer and disabled remote proxy.
+- The private performance watchlist includes the two language variants of
+  the revised guides and the Spanish employment handout's three destinations.
+  Keep the approved count of optional inspections unchanged. Use a reviewed
+  copy of the adapter as described below. An older filtered export cannot
+  supply the new rows. Missing rows do not establish zero traffic.
+- Compare two complete 28-day periods after release and recrawl, separating
+  each canonical guide from its application. Use search impressions, clicks,
+  CTR and position. Never substitute Cloudflare requests for people, join
+  country and page marginals, or use campaign parameters on shared guides.
+  Evaluate search reach separately from whether an exercise works.
+
+Run `node deployment/community/check-kittygram-delivery.mjs` on the application
+host to read the previous UTC day's existing aggregate post counters. Exit
+1 flags a majority of failed post lookups, 2 means the sample is unavailable,
+and 0 means the observed sample did not cross the review threshold. Counters
+are memory-only and may cover only part of a day. No profile, client,
+content, URL, notification or upstream probe is involved. Keep the portal
+warning while post retrieval is unreliable. Review fresh, cached, stale
+and failed counts over multiple complete days before changing the label.
+Kuma's homepage probe measures reachability only. Keep the upstream cooldown
+and ntfy limits. Check retry behavior before interpreting HTTP 429 as abuse.
+
 ## Search landing pages — 17 December 2026
 
 The December 17 Search Console export ends December 15. Use it as a baseline.

@@ -13,6 +13,25 @@ import { renderCollectionLinks } from './scenario-collections';
 import { renderResumeExamples } from './resume-example-view';
 import { renderProblemReport } from '../components/problem-report';
 
+// Related tasks sometimes use different tools (e.g. creating an STL and
+// inspecting it). Prefer those handoffs to another use of the same editor.
+const nextTasks: Record<string, string[]> = {
+  'open-with': ['link-cleaner'],
+  'link-cleaner': ['open-with', 'unfurl'],
+  unfurl: ['link-cleaner'],
+  'markdown-export': ['mindmap', 'livecodes', 'transfer'],
+  mindmap: ['markdown-export', 'shared-board'],
+  'shared-board': ['starting-projects', 'mindmap'],
+  'starting-projects': ['shared-board'],
+  jscad: ['grid', 'sketchforge'],
+  grid: ['jscad', 'sketchforge'],
+  sketchforge: ['jscad', 'grid'],
+  glyphr: ['transfer'],
+  livecodes: ['markdown-export'],
+  transfer: ['librespeed', 'openresume'],
+  librespeed: ['transfer'],
+};
+
 const link = (href: string, label: string) => { const a = element('a', '', label); a.href = href; return a; };
 function section(title: string, text: string): HTMLElement {
   const s = element('section', 'section prose'); append(s, element('h2', '', title), element('p', '', text)); return s;
@@ -157,7 +176,15 @@ export function renderPracticalGuides(language: Language, config: PublicConfig, 
     related.append(link(routePath('pdf', language), es ? 'Reducir o revisar un PDF' : 'Reduce or check a PDF'), link(practicalGuidePath('image', language), es ? 'Preparar una imagen para una solicitud' : 'Prepare an application image'));
   }
   const toolIds = new Set(guide.tools.map(tool => tool.id));
-  for (const item of practicalGuides.filter(item => item.id !== id && item.tools.some(tool => toolIds.has(tool.id))).slice(0, 3)) {
+  const suggested = new Set(nextTasks[guide.id]);
+  for (const item of practicalGuides) {
+    if (item.tools.some(tool => toolIds.has(tool.id))) suggested.add(item.id);
+  }
+  suggested.delete(guide.id);
+  if (guide.id === 'openresume') suggested.delete('image');
+  for (const nextId of [...suggested].slice(0, 3)) {
+    const item = practicalGuides.find(candidate => candidate.id === nextId);
+    if (!item) continue;
     related.append(link(practicalGuidePath(item.id, language), item.copy[language].title));
   }
   related.append(link(routePath('guides', language), es ? 'Todas las guías' : 'All guides'));

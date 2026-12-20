@@ -4,6 +4,8 @@ import { secureRandomUuid } from '../../src/utilities/random';
 
 describe('private URL routing', () => {
   it('recognizes reviewed paths, preserving semantics and stripping named trackers only', () => {
+    expect(routePrivateUrl('https://www.reddit.com/r/selfhosted/?sort=new&utm_source=example'))
+      .toEqual({ target: 'reddit', path: '/r/selfhosted/new/', search: '?sort=new', hash: '' });
     expect(routePrivateUrl('https://www.reddit.com/r/privacy/comments/abc?sort=new&custom=x&utm_source=share#comment')).toEqual({ target: 'reddit', path: '/r/privacy/comments/abc', search: '?sort=new&custom=x', hash: '#comment' });
     expect(routePrivateUrl('http://redd.it/abc123?context=3&after=cursor')).toEqual({ target: 'reddit', path: '/comments/abc123', search: '?context=3&after=cursor', hash: '' });
     expect(routePrivateUrl('https://reddit.com/r/privacy/search?q=a%20b&q=c&sort=new')?.search).toBe('?q=a%20b&q=c&sort=new');

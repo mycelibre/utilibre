@@ -29,7 +29,20 @@ GUIDES = ('es/guias/abrir-con-utilibre', 'en/guides/open-with-utilibre',
 CHECKS = (PORTAL + 'en/', *(PORTAL + path for path in GUIDES),
           'https://speed.utilibre.org/', 'https://speed.utilibre.org/es.html',
           DRAW + '?lang=es', DRAW + '?lang=en', 'https://glyphr.utilibre.org/')
-WATCH = (*CHECKS, DRAW, *('https://www.utilibre.org/' + path for path in GUIDES))
+# Performance rows only. Adding a public page here never expands CHECKS or
+# authorizes URL Inspection, user-generated content or arbitrary parameters.
+LANDING_GUIDES = (
+    'en/guides/local-resume', 'es/guias/markdown-html-pdf',
+    'en/guides/font-project', 'es/guias/proyecto-tipografia',
+    'en/guides/code-to-3d', 'es/guias/codigo-a-3d',
+    'en/guides/test-connection', 'es/guias/medir-conexion',
+    'en/guides/shared-whiteboard', 'es/guias/pizarra-compartida',
+    'en/guides/prepare-image', 'es/guias/preparar-imagen',
+    'en/guides/file-transfer', 'es/guias/transferir-archivo',
+)
+WATCH = (*CHECKS, DRAW, *('https://www.utilibre.org/' + path for path in GUIDES),
+         PORTAL, PORTAL + 'es/', 'https://redlib.utilibre.org/', 'https://jscad.utilibre.org/',
+         'https://whiteboard.utilibre.org/', *(PORTAL + path for path in LANDING_GUIDES))
 RELEASE = '2026-12-17'
 MAX_ZIP = 10 * 1024 * 1024
 MAX_ROWS = 1000
@@ -182,8 +195,11 @@ def collect(post, allowed, today, inspect=False):
                     dimensions=[dimension], rowLimit=limit)
         if dimension == 'page':
             # Ask for public landing pages only. Also filter locally before writing.
-            expression = '^(' + '|'.join(map(re.escape, sorted(allowed))) + ')$'
-            require(allowed and len(expression) <= 4096)
+            # Share the fixed scheme to keep the exact allowlist below the
+            # expression limit without widening it to wildcard subdomains.
+            require(allowed and all(url.startswith('https://') for url in allowed))
+            expression = '^https://(' + '|'.join(re.escape(url[8:]) for url in sorted(allowed)) + ')$'
+            require(len(expression) <= 4096)
             body['dimensionFilterGroups'] = [{'filters': [
                 dict(dimension='page', operator='includingRegex', expression=expression)]}]
         result = post('www.googleapis.com', '/webmasters/v3/sites/sc-domain%3Autilibre.org/searchAnalytics/query',
@@ -251,7 +267,7 @@ def render(report):
             lines.append(row('Previous', prior['countries'].get(key)))
     for title, keys in [('Positions 4–15, top ten by impressions', current['positions4to15'][:10]),
                         ('At least 100 impressions and CTR below 1%', current['lowCtr']),
-                        ('December 17 landing pages and related guides', WATCH)]:
+                        ('Public landing pages and related guides', WATCH)]:
         lines += ['', '### ' + title, '', *table('Page')]
         for url in keys:
             lines.append(row(url, current['pages'].get(url)))

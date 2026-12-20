@@ -10,7 +10,7 @@ import type { Language, TranslationKey } from '../i18n';
 import { routePath, type Route, type StaticPage } from '../routes';
 import { append, disableActionButton, element, type Translate } from '../utilities/dom';
 import { renderTaskGuide } from './task-guides';
-import { practicalGuides } from './guide-index';
+import { practicalGuides, practicalGuidePath } from './guide-index';
 import { privacyAnswers } from '../catalog/guidance';
 import { renderOfflineTools } from './offline-tools';
 import { renderScenarioCollection, renderCollectionLinks } from './scenario-collections';
@@ -204,6 +204,27 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
     layout.append(support);
   }
   main.append(layout);
+  // Keep the downloadable exercises visible in the initial document. Only
+  // offer a workflow when all of its tools are enabled on this installation.
+  const practice = element('section', 'home-difference');
+  const practiceLinks = element('nav', 'guide-links home-difference-links');
+  const practiceTitle = element('h2', '', language === 'es' ? 'Practicá con archivos de ejemplo' : 'Try a project with sample files');
+  practiceTitle.id = 'practice-title';
+  practiceLinks.setAttribute('aria-labelledby', practiceTitle.id);
+  for (const id of ['openresume', 'markdown-export', 'glyphr', 'jscad']) {
+    const guide = practicalGuides.find(item => item.id === id);
+    if (!guide?.hasSamples || !guide.tools.every(tool => {
+      const entry = catalogEntry(tool.id);
+      return entry && entryLaunchable(entry, config);
+    })) continue;
+    const link = element('a', 'text-link', guide.copy[language].title);
+    link.href = practicalGuidePath(id, language);
+    practiceLinks.append(link);
+  }
+  if (practiceLinks.childElementCount) {
+    append(practice, heading, practiceLinks);
+    main.append(practice);
+  }
   const difference = element('section', 'home-difference');
   const differenceTitle = element('h2', '', t('home.difference.title'));
   differenceTitle.id = 'home-difference-title';

@@ -17,7 +17,8 @@ describe('public SEO without tracking or private-content indexing', () => {
       env: {
         ...process.env, PORT: '43897', LISTEN_ADDRESS: '127.0.0.1', PRIVATE_PREVIEW: '0',
         PUBLIC_PORTAL_ORIGIN: origin, PROJECT_NAME: 'Utilibre', DEFAULT_LANGUAGE: 'en',
-        ENABLED_SERVICES: 'searxng,redlib,bentopdf,reactive-resume,omnitools,zip-manager,rawgraphs,audiomass,minipaint', LISTED_SERVICES: '',
+        ENABLED_SERVICES: 'searxng,redlib,bentopdf,reactive-resume,omnitools,zip-manager,rawgraphs,audiomass,minipaint,jscad,kittygram', LISTED_SERVICES: '',
+        PUBLIC_JSCAD_URL: 'https://jscad.public.example/', PUBLIC_INSTAGRAM_URL: 'https://gram.public.example/',
         PUBLIC_REDDIT_URL: 'https://redlib.public.example/',
         PUBLIC_SEARCH_URL: 'https://search.public.example/', PUBLIC_PDF_URL: 'https://pdf.public.example/',
         PUBLIC_RESUME_URL: 'https://cv.public.example/', PUBLIC_TRANSCRIBE_URL: '',
@@ -61,6 +62,42 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(launch?.closest('li')?.querySelector(`a[href="${path}"]`)).toBeTruthy();
       const guide = parseHTML(await (await fetch(base + path)).text()).document;
       expect(guide.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(origin + path);
+    }
+  });
+
+  it('provides local, discoverable sample projects and working privacy links without JavaScript', async () => {
+    for (const language of ['en', 'es'] as const) {
+      const read = async (path: string) => parseHTML(await (await fetch(base + path)).text()).document;
+      const home = await read('/' + language + '/');
+      const links = [...home.querySelectorAll('nav[aria-labelledby="practice-title"] a')];
+      // Only JSCAD is configured. The Markdown workflow also needs IT-Tools.
+      expect(links.map(a => a.getAttribute('href'))).toEqual([practicalGuidePath('jscad', language)]);
+      const all = await read('/' + language + '/?view=all');
+      const target = await read(language === 'es' ? '/es/transparencia' : '/en/transparency');
+      const tasks = all.querySelectorAll('[data-catalog-id^="omni-"]');
+      expect(tasks.length).toBeGreaterThan(1);
+      for (const task of tasks) {
+        const href = task.querySelector('a[href*="#privacy-"]')!.getAttribute('href')!;
+        expect(href.split('#')[1]).toBe('privacy-omnitools');
+        expect(target.getElementById('privacy-omnitools')).not.toBeNull();
+      }
+      const gram = all.querySelector('[data-catalog-id="kittygram"]')!;
+      expect(gram.querySelector('.catalog-ledger-access')).not.toBeNull();
+      expect(gram.querySelector('.catalog-ledger-launch')?.getAttribute('href')).toBe('https://gram.public.example/');
+    }
+  });
+
+  it('connects practical tasks using distinct public guides in the same language', async () => {
+    for (const language of ['en', 'es'] as const) {
+      for (const [from, to] of [['open-with', 'link-cleaner'], ['jscad', 'grid'], ['markdown-export', 'mindmap'],
+        ['librespeed', 'transfer'], ['shared-board', 'starting-projects'], ['glyphr', 'transfer']] as const) {
+        const path = practicalGuidePath(from, language);
+        const page = parseHTML(await (await fetch(base + path)).text()).document;
+        const next = practicalGuidePath(to, language);
+        expect(page.querySelectorAll(`main nav a[href="${next}"]`), path).toHaveLength(1);
+        expect(page.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(origin + path);
+        expect(page.querySelector('meta[name=robots]')?.getAttribute('content')).toBe('index,follow');
+      }
     }
   });
 
@@ -134,7 +171,7 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(response.status).toBe(200);
       expect(document.querySelectorAll('h1')).toHaveLength(1);
       expect(document.querySelectorAll('#main-content')).toHaveLength(1);
-      expect(document.querySelectorAll('[data-catalog-id]').length).toBe(18);
+      expect(document.querySelectorAll('[data-catalog-id]').length).toBe(20);
       expect(document.querySelector('[data-catalog-id="opentimestamps"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/ots/${language}.html`);
       expect(document.querySelector('[data-catalog-id="c2pa"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`/credentials/?lang=${language}`);
       expect(document.querySelector('[data-catalog-id="zip-manager"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`https://zip.public.example/?lang=${language}`);

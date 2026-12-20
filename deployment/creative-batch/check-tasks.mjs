@@ -51,6 +51,9 @@ try{
   assert.equal(bytes.subarray(0,2).toString(),'PK');report.checks.push('Edited native iframe; Download produced ZIP');
  }
  if(name==='jscad'){
+  assert.match(await page.title(),/JSCAD.*JavaScript.*STL.*Utilibre/);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://jscad.utilibre.org/');
+  assert.match(await page.locator('meta[name=description]').getAttribute('content'),/STL file in your browser/);
   await page.locator('#fileLoader').setInputFiles('/home/ubuntu/freetools/portal/public/examples/jscad');
   await page.waitForTimeout(2500);
   const options=await page.locator('#exportFormats option').evaluateAll(ns=>ns.map(n=>({text:n.textContent,value:n.value})));
@@ -99,7 +102,7 @@ try{
  report.body=(await page.locator('body').innerText()).slice(0,12000);
  report.controls=await page.locator('button:visible,input:visible,select:visible,[role=button]:visible').evaluateAll(ns=>ns.map(n=>({tag:n.tagName,text:n.innerText?.slice(0,80),title:n.title,aria:n.getAttribute('aria-label'),id:n.id,type:n.type})));
 }catch(e){report.failure=e.message;process.exitCode=1;}
-report.external=requests.filter(r=>new URL(r.url).origin!==base);report.nonGet=requests.filter(r=>r.method!=='GET');report.errors=errors;
+report.external=requests.filter(r=>new URL(r.url).origin!==new URL(base).origin);report.nonGet=requests.filter(r=>r.method!=='GET');report.errors=errors;
 if(report.external.length||errors.length){report.failure||='Unexpected external request or browser error';process.exitCode=1;}
 await writeFile(out+'/'+name+'-task.json',JSON.stringify(report,null,2));
 await page.screenshot({path:out+'/'+name+'-task.png'});await browser.close();
