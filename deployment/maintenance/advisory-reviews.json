@@ -15948,9 +15948,9 @@
     "additionalReviews": [
       {
         "version": "2.1.1",
-        "reviewedAt": "2026-12-15",
+        "reviewedAt": "2026-12-21",
         "containers": {
-          "/utilibre-services-privatebin-1": "sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9"
+          "/utilibre-services-privatebin-1": "sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae"
         },
         "advisories": [
           {
@@ -22664,9 +22664,9 @@
       },
       {
         "version": "1.15.2",
-        "reviewedAt": "2026-12-15",
+        "reviewedAt": "2026-12-21",
         "containers": {
-          "/utilibre-opengist-opengist-1": "sha256:b20839d639ec4efe85fb9ff7b1052a486663915d7fcf81f995d44df08ebcea0d"
+          "/utilibre-opengist-opengist-1": "sha256:9005f493f82854a464c7d7fb394c31a5b4bdf976826025494d68d527c9e8fcca"
         },
         "advisories": [
           {

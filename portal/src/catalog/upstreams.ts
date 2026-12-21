@@ -132,7 +132,7 @@ export const reviewedFossProviders: Record<FossProviderId, ReviewedFossProvider>
   spliit: { ...toolboxProvider('Spliit', 'spliit-app/spliit', 'd3b1e1e6787ffe13c6dfe0b6a2fcfc403d81686a', 'MIT', '1.29.0-p1', 'source:d3b1e1e6787ffe13c6dfe0b6a2fcfc403d81686a+deployment/spliit/rebuild.sh'), reviewedOn: '2026-10-09', reviewStatus: 'deployed' },
   wishlist: { ...toolboxProvider('Wishlist', 'cmintey/wishlist', '571cd3f7c2a806a21ea25ab92040d5ff4eca4cb5', 'MIT', '0.70.0-p4', 'source:571cd3f7c2a806a21ea25ab92040d5ff4eca4cb5+deployment/wishlist/rebuild.sh'), reviewedOn: '2026-12-07', reviewStatus: 'deployed' },
   kitchenowl: { ...toolboxProvider('KitchenOwl', 'TomBursch/kitchenowl', '3cc27f41e3de3d805abd66bdac9eb283eb16e72c', 'GNU AGPLv3 (version scope unconfirmed)', '0.8.1-p1', 'source:3cc27f41e3de3d805abd66bdac9eb283eb16e72c+deployment/maintenance/releases-20261111/kitchenowl-0.8.1.patch'), reviewedOn: '2026-11-11', reviewStatus: 'deployed' },
-  opengist: { ...toolboxProvider('Opengist', 'thomiceli/opengist', '5afef9ac76d2d69ba11a888bb7a095b1d14e7c9d', 'GNU AGPLv3 (version scope unconfirmed)', '1.15.2', 'utilibre-stateless-opengist-opengist:chi-20261213'), reviewedOn: '2026-12-17', reviewStatus: 'deployed' },
+  opengist: { ...toolboxProvider('Opengist', 'thomiceli/opengist', '5afef9ac76d2d69ba11a888bb7a095b1d14e7c9d', 'GNU AGPLv3 (version scope unconfirmed)', '1.15.2', 'utilibre-busybox:20261220-b20839d639ec'), reviewedOn: '2026-12-21', reviewStatus: 'deployed' },
   linkding: { ...toolboxProvider('linkding', 'sissbruecker/linkding', '24b5ad6cc9bde497b5d1b1e86aed5a2fb7d25c2f', 'MIT', '1.47.0', 'sissbruecker/linkding:1.47.0@sha256:e35cb50e0581178f245125ffaa909c565416c94c9f22ace305a7d234a4345522'), reviewedOn: '2026-10-09', reviewStatus: 'deployed' },
   vikunja: { ...toolboxProvider('Vikunja', 'go-vikunja/vikunja', '6e788bf87cebe50e2b8d034b213fcf94ae5449ee', 'AGPL-3.0-or-later', '2.8.0', 'vikunja/vikunja@sha256:12c860da57e1d354d3a75f01ec6b88acb35ea3a38b213a1b9ecab339d59aa243'), reviewedOn: '2026-11-12', reviewStatus: 'deployed' },
   bytestash: { ...toolboxProvider('ByteStash', 'jordan-dalby/ByteStash', 'eb4ecdfc30f2e7d1424137fa7fe3a9eed663218b', 'GNU GPLv3 (version scope unconfirmed)', '1.6.2-p1', 'source:eb4ecdfc30f2e7d1424137fa7fe3a9eed663218b+deployment/maintenance/releases-20261111/bytestash-1.6.2.patch'), reviewedOn: '2026-11-11', reviewStatus: 'deployed', licenseEvidenceUrls: ['https://github.com/jordan-dalby/ByteStash/blob/eb4ecdfc30f2e7d1424137fa7fe3a9eed663218b/LICENSE', 'https://github.com/jordan-dalby/ByteStash/blob/eb4ecdfc30f2e7d1424137fa7fe3a9eed663218b/client/package.json#L4', 'https://github.com/jordan-dalby/ByteStash/blob/eb4ecdfc30f2e7d1424137fa7fe3a9eed663218b/server/package.json#L13'] },
@@ -257,9 +257,9 @@ export const reviewedFossProviders: Record<FossProviderId, ReviewedFossProvider>
     project: 'PrivateBin', sourceUrl: 'https://github.com/PrivateBin/PrivateBin', reviewedSourceUrl: 'https://github.com/PrivateBin/PrivateBin/tree/802b834509628a94a376112ea6561914741d649e',
     license: 'Zlib', licenseEvidenceUrls: ['https://github.com/PrivateBin/PrivateBin/blob/2.1.1/LICENSE.md'],
     selfHostingEvidenceUrl: 'https://github.com/PrivateBin/PrivateBin/wiki/Installation', maintenanceEvidenceUrl: 'https://github.com/PrivateBin/PrivateBin/commits/master/',
-    artifactReference: 'utilibre-privatebin:2.1.1-802b83450962@sha256:95d4a7ef121809772bbae5021badc46f0188361677da1e4aa41bc56cddb63f9d',
+    artifactReference: 'utilibre-busybox:20261220-ebb379e80820@sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae',
     installedVersion: '2.1.1', integration: 'container', reviewStatus: 'deployed', reviewDocument: 'docs/updates.md',
-    role: 'public-application', maintainer: 'independent-upstream', selfHostable: true, reviewedOn: '2026-11-06',
+    role: 'public-application', maintainer: 'independent-upstream', selfHostable: true, reviewedOn: '2026-12-21',
   },
 };
 

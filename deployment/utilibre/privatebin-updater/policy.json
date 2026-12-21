@@ -24,45 +24,45 @@
   "reviewedRuntimeTransition": {
     "approved": true,
     "archiveSha256": "5b8e6600b03b2a0cd945de1508a636eeb43390afb6ccbba9712b1c4cd44aa5f0",
-    "deployedAt": "2026-12-12T02:59:13.808390+00:00",
+    "deployedAt": "2026-12-21T02:20:43.767833+00:00",
     "evidence": {
       "deployment": {
-        "path": "privatebin-runtime-20261212-TEBb1zQH/deployment.json",
-        "sha256": "865d831caae5ee039f2db9d5acfd2bc58d3538202eb7cfa9a589b8f8e124df84"
+        "path": "six-20261221-0200/privatebin/deployment.json",
+        "sha256": "d10878ba1e5dda5c5cb8ad2c8b5d8dcdf049ed01bab5eb9b580cd5b8c839ff4f"
       },
       "native": {
-        "path": "privatebin-runtime-20261212-TEBb1zQH/native.json",
-        "sha256": "91778dbe7f3819256e49373292f8dc353879f30afe1a86f2fe71bdccf8f4ee60"
+        "path": "six-20261221-0200/privatebin/native.json",
+        "sha256": "f5d7a1d840d3fa2a4946544cb9995b65a188540347c567bd98c19a4dc7b4a1ae"
       },
       "runtimeBuild": {
-        "path": "privatebin-runtime-20261212-TEBb1zQH/signed.json",
-        "sha256": "2f2fc895ffa84030a1cde0b86978efd2c2a592c202c28f4b53b267b4f50e55a1"
+        "path": "six-20261221-0200/privatebin/runtimeBuild.json",
+        "sha256": "d75abf066b1b4e7fe43e06309610c4ab7eb72acc51cccda5e81201972146facd"
       },
       "runtimeConsumer": {
-        "path": "privatebin-runtime-20261212-TEBb1zQH/runtime-consumer.json",
-        "sha256": "c940a469d37ef0ceaf8616cb3e1e84aefa32a91d23e4f0e0b8e046cac29761b2"
+        "path": "six-20261221-0200/privatebin/runtimeConsumer.json",
+        "sha256": "59e177004a5d6fd887f7aa3e425c1881e7fe67b76e3fc9dc673cb0f57ea19e8c"
       },
       "runtimeScan": {
-        "path": "privatebin-runtime-20261212-TEBb1zQH/scan-diff.json",
-        "sha256": "de9a26e4b446572b3cf614b0aec3c9bcb4516f7fd5a0a42953dabf819a1d345c"
+        "path": "six-20261221-0200/privatebin/scan.json",
+        "sha256": "a77db9aa38518541e1e32ce38ae1e1fa606dab9bcea5f0947e9a70139269a7b9"
       },
       "sourceReplay": {
-        "path": "privatebin-runtime-20261212-TEBb1zQH/source-replay.json",
-        "sha256": "0189b741681b74a88f8cdae1169a0e06c8f2529e9b608a87c975d30171754b15"
+        "path": "six-20261221-0200/privatebin/sourceReplay.json",
+        "sha256": "f0096ed62afdfda7da89fcabc047e9b3bcaa5a565e68a32b0d15896236f0bf26"
       }
     },
-    "image": "sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9",
+    "image": "sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae",
     "payloadHashes": {
       "/srv/lib/Controller.php": "854be44d1cc07d837fcc397f1c21a24ffe80c012cbab8f7e403446988f51da5c",
       "/srv/tpl/bootstrap5-utilibre.php": "0f89c81214cc605ece521188200b020aa55343c2d2b9901c79a8df2b0cd22b16",
       "/usr/share/doc/privatebin/utilibre-release.json": "7de3b0e0b7906312c6e463d19ec407e92f749d1439bde4452f19757962e59aa7"
     },
-    "previousImage": "sha256:501307362705d33441a68c9edd1fabb86830427f534d1f63d3040055f17cdaf9",
-    "purpose": "Signed Alpine BusyBox packages and authenticated Symfony filesystem update on PrivateBin 2.1.1.",
+    "previousImage": "sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9",
+    "purpose": "Signed Alpine BusyBox runtime packages only. PrivateBin 2.1.1 application and vendor files are unchanged.",
     "revision": "802b834509628a94a376112ea6561914741d649e",
     "version": "2.1.1"
   },
-  "runtimeImage": "sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9",
+  "runtimeImage": "sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae",
   "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
   "scannerVersion": "0.76.2",
   "schemaVersion": 1,

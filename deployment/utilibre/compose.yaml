@@ -170,7 +170,7 @@ services:
     logging: *default-logging
 
   privatebin:
-    image: sha256:ebb379e80820d3d1f0a801502415c81511ee82be35cb957cc1dffad2a0917db9
+    image: sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae
     user: "65534:82"
     restart: unless-stopped
     read_only: true

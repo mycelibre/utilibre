@@ -11,7 +11,7 @@ x-bounded: &bounded
 services:
   opengist:
     <<: *bounded
-    image: utilibre-stateless-opengist-opengist:chi-20261213
+    image: utilibre-busybox:20261220-b20839d639ec
     user: '1000:1000'
     cpus: 1.0
     mem_limit: 512m
