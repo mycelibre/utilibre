@@ -206,3 +206,47 @@ its existing native template/configuration integration, with a separate tested
 temporary-state preservation procedure; it adds no application patch.
 
 Evidence: `/opt/utilibre/reports/queue-completion-20261009/source-patches-final.json`.
+
+## Kittygram recovery, 20 December 2026
+
+Keep the existing Kittygram patch in place. The follow-up
+`deployment/community/kittygram-recovery.patch` depends on it. Run the
+following as an unprivileged user with read access to the pinned upstream
+Git repository and a new private work directory on disk in `$work`.
+
+```sh
+export TMPDIR="$work"
+python3 -B scripts/audit-source-patches.py \
+  --prepare deployment/community/kittygram-recovery.patch --output "$work/replay"
+```
+
+The replay produces immutable blobs indexed by SHA-256. For the image context
+use the five changed Lua paths from the difference between the two Kittygram
+recipes' `after` arrays in `deployment/maintenance/source-replay.v1.json`.
+Materialize only these five new blobs at their relative paths, with no links
+or extra files. Create sorted `before` and `after` files in sha256sum format
+for those paths from the respective recipes. Include only the two Alpine
+3.23 main x86_64 SQLite packages pinned in the Dockerfile. Validate the
+original image and its BusyBox repair per the December 20 release record.
+The parent tag in this Dockerfile must resolve to the locally verified
+image, with the original runtime configuration. Never pull it by tag.
+
+```sh
+docker build --network=none --pull=false \
+  -f deployment/community/Dockerfile.kittygram-recovery \
+  --iidfile "$work/kittygram.id" "$work/context"
+docker run --rm --network=none --read-only --pull=never --cap-drop=ALL \
+  --user=65534:65534 --security-opt=no-new-privileges --pids-limit=32 \
+  --memory=256m --cpus=1 --entrypoint=/usr/local/openresty/luajit/bin/luajit \
+  -v "$PWD/deployment/community/kittygram-recovery.test.lua:/test.lua:ro" \
+  "$(cat "$work/kittygram.id")" /test.lua /app
+```
+
+Repeat all five suites from the November 6 public source archive against
+the candidate with that same sandbox. Pass `/app/lib/instagram/web/user/grid.lua`
+to CACHE-REUSE and `/app` to the others. Require a fresh exact-image package
+comparison, isolated homepage and gateway checks, and the complete matching
+source offer before release. Keep the separately running Valkey instance
+and the existing firewall rules. A local cooldown or a failed optional write
+must never trigger an extra provider request. Scope any rollback to the
+previous application and gateway pins and source link. Keep both archives.

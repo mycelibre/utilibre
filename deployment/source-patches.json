@@ -148,6 +148,16 @@
     "removeWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images."
   },
   {
+    "patch": "deployment/community/kittygram-recovery.patch",
+    "source": "/opt/utilibre/community-src/kittygram-utilibre-p1",
+    "revision": "5931c21c0990d4b216e97166dd78c03c9965567a",
+    "prerequisites": [
+      "deployment/community/kittygram-source.patch"
+    ],
+    "purpose": "Keep shared pauses bounded, isolate optional cache failures and count fixed delivery outcomes.",
+    "removeWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images."
+  },
+  {
     "patch": "deployment/community/libremdb-private-source.patch",
     "source": "/opt/utilibre/community-src/libremdb-fork",
     "revision": "b233f4e24acfb4afbe55b7c13798832ca8068086",

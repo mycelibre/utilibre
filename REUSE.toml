@@ -3171,6 +3171,7 @@ SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
 [[annotations]]
 path = [
   "deployment/community/kittygram-source.patch",
+  "deployment/community/kittygram-recovery.patch",
 ]
 SPDX-FileCopyrightText = ["Kittygram contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"

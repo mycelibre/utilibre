@@ -7,27 +7,39 @@ import {postDelivery} from './check-kittygram-delivery.mjs';
 const now = Date.parse('2026-12-20T01:02:00Z');
 const date = '2026-12-19';
 
-test('reads only four daily aggregate fields without probing a profile', () => {
+const blankDetails = '\n'.repeat(5);
+const empty = {limited: 0, missing: 0, denied: 0, unavailable: 0, other: 0, unclassified: 0};
+test('reads only fixed daily aggregate fields without probing a profile', () => {
   let calls = 0;
   const report = postDelivery(now, (command, args, options) => {
     calls++;
     assert.equal(command, 'docker');
     assert.deepEqual(args, ['exec', 'utilibre-kittygram-cache-1', 'valkey-cli', '--raw',
-      'HMGET', 'kg:delivery:20261219', 'posts_fresh', 'posts_cached', 'posts_stale', 'posts_failed']);
+      'HMGET', 'kg:delivery:20261219', 'posts_fresh', 'posts_cached', 'posts_stale', 'posts_failed',
+      'failure_limited', 'failure_missing', 'failure_denied', 'failure_unavailable', 'failure_other']);
     assert.ok(options.timeout <= 5000 && options.maxBuffer <= 1024);
-    return '32\n46\n43\n7075\n';
+    return '32\n46\n43\n7075\n' + blankDetails;
   });
   assert.equal(calls, 1);
   assert.deepEqual(report, {date, fresh: 32, cached: 46, stale: 43, failed: 7075,
-    total: 7196, status: 'majority-failed'});
-  assert.deepEqual(postDelivery(now, () => '3\n\n1\n\n'),
-    {date, fresh: 3, cached: 0, stale: 1, failed: 0, total: 4, status: 'observed'});
+    failures: {...empty, unclassified: 7075}, total: 7196, status: 'majority-failed'});
+  assert.deepEqual(postDelivery(now, () => '3\n\n1\n\n' + blankDetails),
+    {date, fresh: 3, cached: 0, stale: 1, failed: 0, total: 4, failures: empty, status: 'observed'});
+});
+
+test('preserves partial-day counts and rejects inconsistent or malformed detail', () => {
+  const read = fields => postDelivery(now, () => '10\n\n\n17\n' + fields + '\n');
+  assert.deepEqual(read('1\n2\n3\n4\n5').failures,
+    {limited: 1, missing: 2, denied: 3, unavailable: 4, other: 5, unclassified: 2});
+  for (const fields of ['9\n9\n\n\n', 'x\n1\n2\n3\n4', '3\n2\n1']) {
+    assert.deepEqual(read(fields), {date, status: 'unknown'});
+  }
 });
 
 test('missing, malformed and failed reads never produce a clean observation or leak output', () => {
   for (const reply of ['\n\n\n\n', '0\n0\n0\n0\n', '1\n2\n3\n', 'x\n2\n3\n4\n',
     '0\n2\n3\n-1\n', '1\n2\n3\n4\nprivate\n', '1\n2\n3\n4']) {
-    assert.deepEqual(postDelivery(now, () => reply), {date, status: 'unknown'});
+    assert.deepEqual(postDelivery(now, () => reply + blankDetails), {date, status: 'unknown'});
   }
   assert.deepEqual(postDelivery(now, () => { throw Error('private'); }), {date, status: 'unknown'});
 });

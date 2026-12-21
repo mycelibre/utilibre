@@ -66,6 +66,14 @@ and failed counts over multiple complete days before changing the label.
 Kuma's homepage probe measures reachability only. Keep the upstream cooldown
 and ntfy limits. Check retry behavior before interpreting HTTP 429 as abuse.
 
+The December 20 Kittygram repair also counts failed post lookups by fixed
+category. Limited includes local waits and remote rate limits. Missing
+includes invalid shortcodes and unavailable content. Denied covers blocked
+or private responses. Unavailable includes transient network failures.
+Other covers unexpected errors. Unclassified preserves earlier observations
+that lack detail. These are requests, including bots. They cannot establish
+a visitor count or the cause of an individual failure.
+
 ## Search landing pages — 17 December 2026
 
 The December 17 Search Console export ends December 15. Use it as a baseline.

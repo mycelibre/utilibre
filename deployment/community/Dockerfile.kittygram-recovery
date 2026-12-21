@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Parent is the offline BusyBox repair of the December 7 Kittygram image.
+# Use the context described in docs/source-patches.md. No live cache or env.
+FROM utilibre-busybox:20261220-c9cc20dc93ec
+USER 0
+WORKDIR /app
+RUN --mount=type=bind,target=/inputs,ro \
+    set -eu; sha256sum -c /inputs/before; \
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = "3.23"; \
+    test "$(cat /etc/apk/arch)" = "x86_64"; \
+    cd /inputs; set -- ./sqlite-3.54.1-r1.apk ./sqlite-libs-3.54.1-r1.apk; \
+    echo "1956b709a3e001062d01cc52e55f885ab5c96da58e9f8f47d44090a0c2351896  $1" | sha256sum -c -; \
+    echo "803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9  $2" | sha256sum -c -; \
+    apk --no-network verify "$@"; \
+    inventory() { awk '/^P:/{p=substr($0,3)} /^V:/{print p,substr($0,3)}' /lib/apk/db/installed | LC_ALL=C sort; }; \
+    expected=$(inventory | awk '$1=="sqlite" || $1=="sqlite-libs" {if ($2!="3.53.4-r0") exit 1; $2="3.54.1-r1"; n++} {print} END {if(n!=2) exit 1}'); \
+    apk --no-network --repositories-file /dev/null --no-cache add --upgrade "$@"; \
+    test "$(inventory)" = "$expected"
+COPY --chmod=0644 lib/*.lua /app/lib/
+COPY --chmod=0644 lib/instagram/web/*.lua /app/lib/instagram/web/
+USER 65534:65534
+RUN --mount=type=bind,target=/inputs,ro \
+    set -eu; sha256sum -c /inputs/after; \
+    test "$(sqlite3 :memory: 'create table probe (v text); insert into probe values (123); select v from probe;')" = 123

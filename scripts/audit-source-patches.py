@@ -88,7 +88,7 @@ def file_states(repo, tree, names, env):
 
 
 def reconstruct(row, records, expected=None, prepare=None):
-    if shutil.disk_usage('/tmp').free < 2 * 1024**3:
+    if shutil.disk_usage(tempfile.gettempdir()).free < 2 * 1024**3:
         raise RuntimeError('Insufficient disposable-space headroom')
     source = Path(row['source'])
     if not source.is_absolute() or not (source / '.git').exists():
@@ -105,7 +105,7 @@ def reconstruct(row, records, expected=None, prepare=None):
     identity = {'patch': row['patch'], 'revision': row['revision'], 'origin': origin, 'sequence': patches}
     if expected is not None and any(expected.get(k) != v for k, v in identity.items()):
         raise ValueError('Input or patch sequence differs from reviewed replay lock')
-    with tempfile.TemporaryDirectory(prefix='utilibre-patch-audit-', dir='/tmp') as directory:
+    with tempfile.TemporaryDirectory(prefix='utilibre-patch-audit-') as directory:
         candidate = Path(directory) / 'source'
         # Do not clone/fetch packs or inherit source hooks/configuration. The
         # disposable object store reads pinned source objects through Git's

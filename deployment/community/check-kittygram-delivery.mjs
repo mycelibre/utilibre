@@ -5,7 +5,9 @@
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 
-const fields = ['posts_fresh', 'posts_cached', 'posts_stale', 'posts_failed'];
+const categories = ['limited', 'missing', 'denied', 'unavailable', 'other'];
+const fields = ['posts_fresh', 'posts_cached', 'posts_stale', 'posts_failed',
+  ...categories.map(name => 'failure_' + name)];
 
 export function postDelivery(now = Date.now(), run = execFileSync) {
   const date = new Date(now - 86400000).toISOString().slice(0, 10);
@@ -18,12 +20,16 @@ export function postDelivery(now = Date.now(), run = execFileSync) {
     const values = reply.split('\n');
     if (values.pop() !== '' || values.length !== fields.length ||
         !values.every(v => /^(?:[0-9]{1,12})?$/.test(v))) return unknown;
-    const [fresh, cached, stale, failed] = values.map(Number);
+    const [fresh, cached, stale, failed, ...counts] = values.map(Number);
     const total = fresh + cached + stale + failed;
-    if (!total) return unknown;
+    const unclassified = failed - counts.reduce((sum, count) => sum + count, 0);
+    if (!total || unclassified < 0) return unknown;
+    // Older counters and observations before a mid-day rollout lack details.
+    const failures = Object.fromEntries(categories.map((name, i) => [name, counts[i]]));
+    failures.unclassified = unclassified;
     // This is a review signal only. Stale posts are usable fallback copies.
     // Even a clean sample cannot certify profiles, media or upstream access.
-    return {date, fresh, cached, stale, failed, total,
+    return {date, fresh, cached, stale, failed, total, failures,
       status: failed > total / 2 ? 'majority-failed' : 'observed'};
   } catch {
     return unknown;
