@@ -28,7 +28,7 @@ services:
   web:
     <<: *app
     # Copy-only revision; SMTP and jobs retain the same native processing build.
-    image: utilibre-node-tar-newsletters-web:caddyfix-20261213
+    image: utilibre-busybox:20261220-ecac10d5a619
     restart: unless-stopped
     networks:
       data: {ipv4_address: 172.29.132.10}
@@ -39,7 +39,7 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   smtp:
     <<: *app
-    image: utilibre-node-tar-newsletters-mail:caddyfix-20261213
+    image: utilibre-busybox:20261220-26a556fdd13e
     restart: "no"
     networks:
       data: {ipv4_address: 172.29.132.20}
@@ -56,14 +56,14 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   jobs:
     <<: *app
-    image: utilibre-node-tar-newsletters-mail:caddyfix-20261213
+    image: utilibre-busybox:20261220-26a556fdd13e
     restart: unless-stopped
     networks:
       data: {ipv4_address: 172.29.132.30}
     command: [node, build/application.mjs, /configuration.mjs, --type, backgroundJobWorker]
     depends_on: {initialize: {condition: service_completed_successfully}}
   gateway:
-    image: utilibre-nginx-1309:f57bceee8db100e0
+    image: utilibre-busybox:20261220-ad66a18d1375
     restart: unless-stopped
     user: '101:101'
     read_only: true

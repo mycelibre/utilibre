@@ -28,7 +28,7 @@ services:
     networks: {isolated: {ipv4_address: 172.29.118.20}, egress: {ipv4_address: 172.29.119.20}}
   gateway:
     <<: *limits
-    image: utilibre-nginx-1309:f57bceee8db100e0
+    image: utilibre-busybox:20261220-ad66a18d1375
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
     cpus: 0.25

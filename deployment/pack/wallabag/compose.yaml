@@ -1,7 +1,7 @@
 name: utilibre-wallabag
 services:
   app:
-    image: utilibre-wallabag:composer-dec12-20261212-v4
+    image: utilibre-busybox:20261220-02adbc519ae2
     restart: 'no'
     read_only: true
     user: '4007:4007'
@@ -59,7 +59,7 @@ services:
     volumes: ['./squid.conf:/etc/squid/squid.conf:ro']
     networks: {isolated: {ipv4_address: 172.29.155.3}, ingress: {ipv4_address: 172.29.154.3}}
   web:
-    image: utilibre-maintenance-wallabag-web:busybox-r32-20261212
+    image: utilibre-busybox:20261220-1c2c839bedcb
     restart: 'no'
     depends_on: [app, proxy]
     read_only: true
