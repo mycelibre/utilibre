@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareCondition } from './compare-kernel-review.mjs';
+import { compareCondition, ksmbdReviewKeys } from './compare-kernel-review.mjs';
 
 const record = {
   status: 'no-recorded-fix', service: 'Debian kernel', advisory: 'example',
@@ -62,4 +62,23 @@ test('mismatched evidence never transfers between subjects, versions or scopes',
   for (const change of [{ service: 'other' }, { status: 'fixed' }]) {
     assert.throws(() => compareCondition({ ...record, ...change }, prior(reason), facts));
   }
+});
+
+test('ksmbd mitigation depends on the reviewed boot, control and exact advisory', () => {
+  const digest = '2'.repeat(64);
+  const kernel = { sha256: digest, binding: { package: 'linux-image-example', sourceVersion: '1' } };
+  const row = { scope: 'host-running-kernel', artifact: 'host-running-kernel@sha256:' + digest,
+    package: kernel.binding.package, installed: '1', id: 'CVE-2026-143060', key: 'key' };
+  const controls = { blocked: new Set(['ksmbd']), smbPortsUnused: true };
+  const verify = (fields = {}, state = {}) =>
+    ksmbdReviewKeys(digest, [{ ...row, ...fields }], kernel, { ...controls, ...state });
+  assert.deepEqual(verify(), ['key']);
+  for (const drift of [{ id: 'other' }, { artifact: 'previous-boot' }, { installed: '2' },
+    { package: 'linux-libc-dev' }, { scope: 'host-os' }, { status: 'not-rechecked' }]) {
+    assert.deepEqual(verify(drift), []);
+  }
+  assert.deepEqual(verify({}, { blocked: new Set() }), []);
+  assert.deepEqual(verify({}, { smbPortsUnused: false }), []);
+  assert.deepEqual(ksmbdReviewKeys(digest, [row, row], kernel, controls), []);
+  assert.deepEqual(ksmbdReviewKeys('3'.repeat(64), [row], kernel, controls), []);
 });

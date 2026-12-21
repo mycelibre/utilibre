@@ -11,7 +11,7 @@ import {collectSandboxSources,denoLockPath} from './sandbox-inventory/collect.mj
 import {sourceScanStatus} from './sandbox-inventory/source-scan-status.mjs';
 import {scanRunningKernel} from './running-kernel.mjs';
 const exec=promisify(execFile), root=fileURLToPath(new URL('../../',import.meta.url));
-const directory='/var/lib/utilibre-maintenance', cache='/var/cache/utilibre-security';
+const directory='/var/lib/utilibre-maintenance', defaultCache='/var/cache/utilibre-security';
 const binary='/opt/utilibre/maintenance/bin/trivy';
 const env={...process.env,TRIVY_DISABLE_TELEMETRY:'true',TRIVY_SKIP_VERSION_CHECK:'true',GOMAXPROCS:'2',GOMEMLIMIT:'1GiB'};
 const authentikDigest='sha256:ab9b4e8cc4ab3f8d1198d2db6aeea66bafea1963b3f2843589e0d163f97d9849';
@@ -43,7 +43,8 @@ export function scannerManifestName(file){
  if(/^(auth|linkding)-python-requirements\.txt$/.test(name))return 'requirements.txt';
  return name==='security-package-lock.json'?'package-lock.json':name;
 }
-export function registryFallback(item){
+export function registryFallback(item,allowNetwork=true){
+ if(allowNetwork!==true)return null;
  // Docker's local OCI export of this exact image lacks its config blob. Do not
  // resolve a moving tag or infer another image is equivalent to the running one.
  const reviewed=[
@@ -89,7 +90,7 @@ async function command(program,args,timeout=600000){
  catch(error){await writeFile(directory+'/security-last-error.log',String(error.stderr||error.message).slice(0,64000),{mode:0o600});throw Error('Bounded security-review command failed; private diagnostic retained.');}
 }
 async function atomic(file,data){await writeFile(file+'.tmp',JSON.stringify(data,null,2)+'\n',{mode:0o600});await rename(file+'.tmp',file);}
-export async function run({refreshDatabase=true}={}){
+export async function run({refreshDatabase=true,cache=defaultCache,scratchRoot=directory}={}){
  if(typeof refreshDatabase!=='boolean')throw Error('refreshDatabase must be boolean');
  await mkdir(directory,{recursive:true,mode:0o700});await mkdir(cache,{recursive:true,mode:0o700});
  const started=Date.now(),report={date:new Date().toISOString(),status:'running',scanner:'unverified',images:[],sources:[],limitations:['No exploitation or reachability proof. Findings require review; patched vendored code may need evidence-backed exceptions.','Image scans do not inspect mounted user data or a container writable layer.','Source-lock checks cover the listed code manifests, not every minified browser bundle.','Host Go tools have embedded dependency inventory; unmanaged Node uses vendor release/advisory review, not a complete embedded native-library SBOM.','Grist supplements image scans with a runtime-bound Deno release-source lock and shipped Pyodide wheel metadata. This is not a linked Rust-crate SBOM and does not inventory native Python/WASM components. See deployment/maintenance/sandbox-inventory/README.md.','Separate Caddy/Proxmox hosts are outside this VM scan.']};
@@ -120,7 +121,7 @@ export async function run({refreshDatabase=true}={}){
   const inventory=imageInventory(rows);
   report.expectedImages=inventory.length;report.containers=inventory.reduce((n,i)=>n+i.containers.length,0);
   if(report.containers!==ids.length)throw Error('Production container inventory changed during inspection');
-  scratch=await mkdtemp(directory+'/security-scratch-');
+  scratch=await mkdtemp(path.join(scratchRoot,'security-scratch-'));
   const flags=['--disable-telemetry','--cache-dir',cache,'--scanners','vuln','--offline-scan','--skip-db-update','--skip-java-db-update','--parallel','1','--timeout','8m','--no-progress','--list-all-pkgs','--format','json'];
   async function scan(kind,target,extra=[]){
    const output=path.join(scratch,'scan.json');
@@ -131,7 +132,7 @@ export async function run({refreshDatabase=true}={}){
   for(const item of inventory){
    try{const result=await scan('image',item.id,['--image-src','docker']);report.images.push({...item,status:imageScanStatus(result),method:'local-image',...result});}
    catch{
-    const fallback=registryFallback(item);
+    const fallback=registryFallback(item,refreshDatabase);
     try{
      if(!fallback)throw Error('No reviewed fallback');
      const result=await scan('image',fallback,['--image-src','remote','--sbom-sources','']);
@@ -194,4 +195,9 @@ export async function run({refreshDatabase=true}={}){
  if(report.status!=='checked')process.exitCode=1;
  return report;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run();
+export function scanOptions(args,environment=process.env){
+ if(!args.length)return {};
+ if(args.length!==1||args[0]!=='--offline')throw Error('Usage: security-review.mjs [--offline]');
+ return {refreshDatabase:false,cache:environment.TRIVY_CACHE_DIR||defaultCache,scratchRoot:environment.TMPDIR||directory};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run(scanOptions(process.argv.slice(2)));

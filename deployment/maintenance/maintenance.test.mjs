@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {imageInventory,summarize,registryFallback,scannerManifestName,imageScanStatus,inventoryFormat,diskPreflight,failureSummary} from './security-review.mjs';
+import {imageInventory,summarize,registryFallback,scanOptions,scannerManifestName,imageScanStatus,inventoryFormat,diskPreflight,failureSummary} from './security-review.mjs';
 import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,privatebinUpdateIssues,cryptpadStartupIssues} from './report-health.mjs';
 import {validateDecision,applyDecisions} from './triage.mjs';
 import {findingsQueue,retainUnrechecked,recheckedTarget,queueCounts} from './build-queue.mjs';
@@ -216,6 +216,9 @@ test('registry fallback cannot silently scan another image or registry',()=>{
  const id='sha256:ab9b4e8cc4ab3f8d1198d2db6aeea66bafea1963b3f2843589e0d163f97d9849';
  const item={id,references:['ghcr.io/goauthentik/server:2026.8.3']};
  assert.equal(registryFallback(item),'ghcr.io/goauthentik/server@'+id);
+ assert.equal(registryFallback(item,false),null);
+ assert.deepEqual(scanOptions(['--offline'],{TRIVY_CACHE_DIR:'/cache',TMPDIR:'/work'}),{refreshDatabase:false,cache:'/cache',scratchRoot:'/work'});
+ assert.throws(()=>scanOptions(['--offlne']),/Usage/);
  assert.equal(registryFallback({...item,id:'sha256:'+'0'.repeat(64)}),null);
  assert.equal(registryFallback({...item,references:['evil.invalid/server:2026.8.3']}),null);
  const rss='sha256:967194b8f73a1251b2a566f91b457bc872c1bbaf343827a455ade760b9693bf6';

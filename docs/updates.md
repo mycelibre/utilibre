@@ -1506,3 +1506,18 @@ recording a decision preserves the comparison for that scan. The forecast
 groups accepted reviews expiring in the next seven days by UTC date.
 Recheck applicability before expiry. The summary cannot extend a review,
 change escalation timing, close a finding or authorize a release.
+
+### Recurring Alpine repairs
+
+The daily queue builder writes a private `busybox` plan alongside the
+unchanged individual findings. It groups BusyBox, busybox-binsh and ssl_client
+by exact running image and lists every consumer. The weekly digest includes
+only totals. The [operator procedure](records/maintenance-2026-12-21.md)
+shows how to check the prepared layers and separately assess one pair offline.
+Unsupported fixes and mixed review states stay visible for manual work.
+Neither the plan nor a comparison changes decisions or deploys anything.
+
+The weekly digest also summarizes the previous UTC day's Kittygram post
+delivery counters, distinguishing fresh, cached, stale and failed responses.
+Missing counters are unknown. This reads existing aggregate data and makes
+no provider request. Homepage availability alone cannot measure post delivery.

@@ -8,7 +8,7 @@ export function validateDecision(value,now=Date.now()){
  if(typeof value.reason!=='string'||value.reason.trim().length<20||value.reason.length>1200)throw Error('An evidence-backed reason (20–1200 characters) is required');
  const expiry=Date.parse(value.expiresAt);
  if(!Number.isFinite(expiry)||expiry<=now||expiry>now+30*86400000)throw Error('Review expiry must be in the next 30 days');
- if(value.condition!==undefined&&(!value.condition||Object.keys(value.condition).sort().join(',')!=='kind,sha256'||!['superseded-go-v1','shadow-runtime-v1'].includes(value.condition.kind)||!/^[a-f0-9]{64}$/.test(value.condition.sha256)))throw Error('Unsupported or malformed review condition');
+ if(value.condition!==undefined&&(!value.condition||Object.keys(value.condition).sort().join(',')!=='kind,sha256'||!['superseded-go-v1','shadow-runtime-v1','ksmbd-boot-v1','gathio-direct-v1'].includes(value.condition.kind)||!/^[a-f0-9]{64}$/.test(value.condition.sha256)))throw Error('Unsupported or malformed review condition');
  return {key:value.key,status:value.status,reason:value.reason.trim(),expiresAt:new Date(expiry).toISOString(),reviewedAt:new Date(now).toISOString(),...(value.condition?{condition:{...value.condition}}:{})};
 }
 // Operator-reviewed exact decisions only. Validate the entire set before any

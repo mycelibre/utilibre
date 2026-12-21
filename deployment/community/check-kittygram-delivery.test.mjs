@@ -2,12 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {postDelivery} from './check-kittygram-delivery.mjs';
+import {postDelivery, deliverySummary} from './check-kittygram-delivery.mjs';
 
 const now = Date.parse('2026-12-20T01:02:00Z');
 const date = '2026-12-19';
 
 const blankDetails = '\n'.repeat(5);
+test('operator summary distinguishes upstream success, fallback copies and missing data', () => {
+  const summary = totals => deliverySummary(postDelivery(now, () => totals + blankDetails));
+  assert.match(summary('1\n2\n3\n9\n'), /9 failures in 15 requests, with 1 fresh, 2 cached and 3 stale deliveries. Most requests failed.*9 other or unclassified/);
+  assert.match(summary('\n1\n2\n\n'), /No fresh delivery observed/);
+  assert.match(summary('invalid'), /could not be measured/);
+  assert.doesNotMatch(summary('2\n\n\n\n'), /Most requests failed|No fresh/);
+});
 const empty = {limited: 0, missing: 0, denied: 0, unavailable: 0, other: 0, unclassified: 0};
 test('reads only fixed daily aggregate fields without probing a profile', () => {
   let calls = 0;

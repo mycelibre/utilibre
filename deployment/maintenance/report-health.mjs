@@ -70,12 +70,15 @@ export function queueContext(queue,now=Date.now()){
  const b=queueBreakdown(queue,now),c=b.counts;
  const days=Object.entries(b.expiryDaysUTC).map(([day,count])=>day+' ('+count+')');
  const current=queue.status==='current'?'':'Coverage is incomplete. ';
+ const plan=queue.busybox;
+ const grouped=queue.status==='current'&&plan?.status==='planned'&&plan.scanDate===queue.scanDate;
  return [
   `${current}${b.pending} open records cover ${b.distinctIds} advisory IDs, including ${b.criticalIds} critical IDs. ${b.multipleTargets} IDs occur on multiple targets.`,
   `Of these records, ${c.expired} have expired reviews, ${c.replacement} follow artifact changes and ${c.repeat} repeat on the same target.`,
   c.unknown?'New findings cannot be counted reliably. '+c.unknown+' records lack comparison data.':
    `${c.firstSeen} records and ${b.firstSeenIds} advisory IDs are new compared with the previous complete scan.`,
   `${c.confirmed} records are confirmed and ${c.unverified} await a new check.`,
+  ...(grouped?[`BusyBox preparation groups ${plan.units.reduce((n,x)=>n+x.keys.length,0)} records into ${plan.units.length} image repairs. ${plan.blocked.length} other images need manual review. No release is approved by this plan.`]:[]),
   `${b.expiringWeek} accepted reviews expire within seven days.`+(days.length?' UTC dates and counts are '+days.join(', ')+'.':''),
  ];
 }

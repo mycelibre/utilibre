@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {readDecisions} from './decision-ledger.mjs';
 import {applyDecisions,validateDecision} from './triage.mjs';
 import {collectRunningKernel} from './running-kernel.mjs';
+import {busyboxQueue} from './alpine-final/busybox-queue.mjs';
 const directory='/var/lib/utilibre-maintenance';
 // Counts describe scanner occurrences, not unique vulnerabilities or exploits.
 // Keep unresolved/revalidation work separate from retained raw observations.
@@ -46,6 +47,9 @@ export function kernelCoverageReport(report,currentIdentity){
  return {...report,status:'incomplete',sources:[...(report.sources||[]).filter(x=>x.scope!=='host-running-kernel'),
   {name:'host-running-kernel',scope:'host-running-kernel',status:'failed',note:'Running kernel is missing, changed or unverified; a fresh kernel scan is required.'}]};
 }
+export function findingKey(artifact,id,name,installed){
+ return createHash('sha256').update([artifact,id,name,installed].join('\n')).digest('hex');
+}
 export function findingsQueue(report,previous={items:[]},now=new Date().toISOString()){
  const old=new Map((previous.items||[]).map(x=>[x.key,x]));const found=new Map();
  const continuity=new Map();
@@ -61,7 +65,7 @@ export function findingsQueue(report,previous={items:[]},now=new Date().toISOStr
  for(const t of targets)for(const f of t.findings||[]){
   // Same package in multiple paths/layers is one target finding, not many incidents.
   const artifact=t.sha256?`${t.name}@sha256:${t.sha256}`:t.name;
-  const key=createHash('sha256').update([artifact,f.id,f.package,f.installed].join('\n')).digest('hex');
+  const key=findingKey(artifact,f.id,f.package,f.installed);
   if(found.has(key))continue;
   // Rebuilding an image must reopen exact-image decisions, not restart the
   // deadline for unchanged vulnerable packages serving the same application.
@@ -128,6 +132,12 @@ export async function run(){
    }else if(value.kind==='shadow-runtime-v1'){
     const {verifyShadowReview}=await import('./shadow-runtime-condition.mjs');
     keys=verifyShadowReview(value.sha256,queue.items);
+   }else if(value.kind==='ksmbd-boot-v1'){
+    const {verifyKsmbdReview}=await import('./compare-kernel-review.mjs');
+    keys=await verifyKsmbdReview(value.sha256,queue.items);
+   }else if(value.kind==='gathio-direct-v1'){
+    const {verifyDirectReview}=await import('./gathio-js-20261216/direct-condition.mjs');
+    keys=verifyDirectReview(value.sha256,queue.items);
    }
    for(const key of keys)verifiedConditions.add(value.sha256+':'+key);
    verified=keys.length>0;
@@ -135,6 +145,7 @@ export async function run(){
   queue.reviewConditions.push({...value,verified});
  }
  queue.items=reviewedItems(queue.items,decisions,Date.now(),verifiedConditions);
+ queue.busybox=busyboxQueue(queue,report);
  await writeFile(directory+'/security-queue.json.tmp',JSON.stringify(queue,null,2)+'\n',{mode:0o600});await rename(directory+'/security-queue.json.tmp',directory+'/security-queue.json');
  const counts=queueCounts(queue.items);
  console.log(`Private review queue (${queue.status}): ${counts.packageTargetRecords} raw package/target records; ${counts.CRITICAL.raw} critical / ${counts.HIGH.raw} high raw. Awaiting review, including replacement-image revalidation: ${counts.CRITICAL.needsReview} critical / ${counts.HIGH.needsReview} high. These are not unique vulnerabilities or a security clearance.`);

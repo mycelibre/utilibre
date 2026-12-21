@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {execFile} from 'node:child_process';import {promisify} from 'node:util';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {execFile} from 'node:child_process';import {promisify} from 'node:util';
 import {validateBatch} from './triage.mjs';import {findingsQueue} from './build-queue.mjs';
 const now=Date.now(),date=new Date(now-1000).toISOString();
 const one={key:'a'.repeat(64),status:'mitigated',reason:'Synthetic exact fixture with reviewed repair evidence.',expiresAt:new Date(now+86400000).toISOString()};
@@ -11,7 +11,8 @@ test('incomplete or historical observations cannot qualify',()=>{assert.throws((
 test('CLI rejects the whole invalid batch, then records valid reviews once without altering scan',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'utilibre-triage-batch-'));
  try{
-  for(const file of ['triage.mjs','build-queue.mjs','decision-ledger.mjs']){const text=await readFile(new URL(file,import.meta.url),'utf8');await writeFile(join(dir,file),text.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));}
+  await mkdir(join(dir,'alpine-final'));
+  for(const file of ['triage.mjs','build-queue.mjs','decision-ledger.mjs','alpine-final/busybox-queue.mjs']){const text=await readFile(new URL(file,import.meta.url),'utf8');await writeFile(join(dir,file),text.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));}
   const kernelIdentity='a'.repeat(64);
   await writeFile(join(dir,'running-kernel.mjs'),`export async function collectRunningKernel(){return {sha256:${JSON.stringify(kernelIdentity)}};}`);
   const scan={date,completedAt:date,status:'checked',host:{status:'checked',findings:['one','two'].map(id=>({id,package:'fixture',installed:'1',severity:'HIGH'}))},images:[],sources:[{name:'host-running-kernel',scope:'host-running-kernel',status:'checked',sha256:kernelIdentity,findings:[]}]};

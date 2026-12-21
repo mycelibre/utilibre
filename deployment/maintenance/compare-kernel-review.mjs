@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Mycelibre contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Compare previously reviewed conditions after the Dec 17 boot. Read only.
-// Never emits ledger decisions or carries earlier findings forward as resolved.
+// Read-only evidence. The comparison never creates or extends a decision.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -87,6 +86,27 @@ function hostControls() {
   const coreOutputDisabled = read('/proc/sys/kernel/core_pattern').trim() === '|/bin/false'
     && read('/proc/sys/fs/suid_dumpable').trim() === '0';
   return { blocked, smbPortsUnused, coreOutputDisabled };
+}
+
+// The conditional review is limited to one kernel advisory and one boot.
+// Loading by a privileged operator remains possible. Missing evidence, a
+// changed boot or a changed control must reopen the review during queue rebuild.
+export function ksmbdReviewKeys(digest, items, kernel, facts) {
+  if (digest !== kernel.sha256 || !facts.blocked.has('ksmbd') || facts.smbPortsUnused !== true) return [];
+  const rows = items.filter(item => item.scope === 'host-running-kernel'
+    && item.id === 'CVE-2026-143060' && item.status !== 'not-rechecked'
+    && item.artifact === 'host-running-kernel@sha256:' + digest
+    && item.package === kernel.binding.package && item.installed === kernel.binding.sourceVersion);
+  return rows.length === 1 ? [rows[0].key] : [];
+}
+
+export async function verifyKsmbdReview(digest, items) {
+  const kernel = await collectRunningKernel();
+  const current = pinned('/boot/config-' + kernel.binding.release, kernel.binding.configSha256);
+  assert.match(current, /^CONFIG_SMB_SERVER=m$/m);
+  const facts = hostControls();
+  assert.equal((await collectRunningKernel()).sha256, kernel.sha256);
+  return ksmbdReviewKeys(digest, items, kernel, facts);
 }
 
 async function compare() {

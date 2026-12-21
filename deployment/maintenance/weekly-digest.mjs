@@ -3,6 +3,7 @@ import {readFile,writeFile,rename} from 'node:fs/promises';
 import {statfsSync} from 'node:fs';
 import {sendOperatorMail} from './mail.mjs';
 import {queueContext} from './report-health.mjs';
+import {postDelivery,deliverySummary} from '../community/check-kittygram-delivery.mjs';
 const directory='/var/lib/utilibre-maintenance';
 async function read(name){try{return JSON.parse(await readFile(directory+'/'+name,'utf8'));}catch{return null;}}
 const filesystem=statfsSync('/opt/utilibre');
@@ -25,6 +26,7 @@ const body=[
  `Upstream report: ${upstream?.date||'UNAVAILABLE'}; providers: ${upstream?.providers??'unknown'}.`,
  `Vulnerability review: ${security?.date||'UNAVAILABLE'}; ${findings.length} package/target findings (${severe.length} high/critical); ${overdue.length} past their triage target.`,
  ...queueContext(security),
+ deliverySummary(postDelivery()),
  `Daily synthetic tasks: ${journeys?.status||'UNAVAILABLE'} (${journeys?.date||'unknown'}).`,
  `Weekly representative restore: ${recovery?.status||'UNAVAILABLE'} (${recovery?.date||'unknown'}).`,
  `Root disk has ${diskFreeGiB.toFixed(1)} GiB free (${diskChange}). ` +

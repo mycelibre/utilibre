@@ -36,6 +36,18 @@ export function postDelivery(now = Date.now(), run = execFileSync) {
   }
 }
 
+export function deliverySummary(report) {
+  if (report.status === 'unknown') return 'Kittygram post delivery could not be measured for the previous UTC day.';
+  const {date, fresh, cached, stale, failed, total, failures} = report;
+  const result = report.status === 'majority-failed' ? 'Most requests failed.' :
+    fresh === 0 ? 'No fresh delivery observed.' : '';
+  return [
+    `Kittygram posts on ${date} UTC had ${failed} failures in ${total} requests, with ${fresh} fresh, ${cached} cached and ${stale} stale deliveries.`,
+    result,
+    failed ? `Of the failures, ${failures.limited} were limited, ${failures.denied} denied, ${failures.unavailable} unavailable, ${failures.missing} missing and ${failures.other + failures.unclassified} other or unclassified.` : '',
+  ].filter(Boolean).join(' ');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const report = postDelivery();
   console.log(JSON.stringify(report));

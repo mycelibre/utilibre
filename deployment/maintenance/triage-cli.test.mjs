@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFile} from 'node:child_process';
@@ -9,7 +9,8 @@ import {promisify} from 'node:util';
 test('record CLI completes its circular queue rebuild without touching the live ledger',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'utilibre-triage-test-'));
  try{
-  for(const name of ['triage.mjs','build-queue.mjs','decision-ledger.mjs']){
+  await mkdir(join(dir,'alpine-final'));
+  for(const name of ['triage.mjs','build-queue.mjs','decision-ledger.mjs','alpine-final/busybox-queue.mjs']){
    const source=await readFile(new URL(name,import.meta.url),'utf8');
    await writeFile(join(dir,name),source.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));
   }
