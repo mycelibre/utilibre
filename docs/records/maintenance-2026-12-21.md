@@ -417,3 +417,98 @@ against `penpot/checked.json`, `gnupg/evidence.json`, `npm/proof.json`,
 Inspect `pollaris/replay/` for the repeat test and each staged role's
 `verified.json` and `pair.json` for the image comparisons. The full queue
 gate remains open until the outstanding items receive review.
+
+## Follow-up at 23:46 UTC
+
+The refreshed offline scan covered 118 images, 109 declared source inputs
+and the host. The 181 running containers included 95 with passing Docker
+health checks and 86 without them. The database timestamp was 07:15 UTC.
+There were no public endpoint checks in this follow-up.
+
+### Deployment and remaining work
+
+Six of the seven previously staged candidates went live. See `cf63ef7`
+and `d40d610` together for the final pins. Mumble kept its previous
+image because five established connections were still present. Recheck
+for an idle window before cutover. Its SQLite backup, restore, rollback,
+reopen and silent transport tests passed in isolation.
+
+| Target | Paired matches | Verification |
+| --- | ---: | --- |
+| 13ft | 213 → 211 | Local response and firewall boundary |
+| Unfurl | 213 → 211 | Listener readiness, one startup request and boundary checks |
+| Priviblur | 456 → 454 | Local robots response with the existing cache retained |
+| BreezeWiki | 590 → 588 | Local homepage |
+| Redlib | 53 → 51 | Version and local settings with normal startup authentication |
+| Addy database | 121 → 119 | Restore and rollback rehearsal, schema and mount checks, TLS 1.2 and 1.3, read-only application query |
+| Mumble, held | 219 → 217 | No live sessions opened |
+| Family Chess, staged | 213 → 211 | Native fixture |
+| Forms, staged | 298 → 296 | In-memory SQLite and SVG rendering only |
+| Beaver Habit Tracker, staged | 215 → 213 | Isolated root returned 307 |
+| TRIP, staged | 216 → 214 | Isolated root returned 200 |
+
+Each pair used one frozen scanner snapshot. Validate the parent manifest
+and candidate configuration as described above. No new advisory and
+package pair appeared. The four additional staging trials used disposable
+storage. Check persistence, startup behavior, rollback, scan freshness
+and the live request budget before activating a candidate. The Redlib
+settings check did not exercise Reddit content. No production migration
+or cache purge was performed.
+
+### Native evidence and review
+
+Use the read-only XML checker on the maintenance host with the current
+completed queue, Docker inspection access and read access to the named
+containers' package files. The first invocation measures open rows. The
+second measures eligible unconditional mitigations within 24 hours of
+expiry. Neither changes the queue or extends a deadline.
+
+```sh
+tool=deployment/maintenance/native-final/xml-payload.mjs
+node --test deployment/maintenance/native-final/xml-payload.test.mjs
+node "$tool"
+node "$tool" --recheck-due
+```
+
+Check the output against the authenticated package and source records
+before making any decision. The tool checks the narrow and wide Expat
+providers and the private Penpot libxml2 copies where applicable. These
+are file measurements. They cannot establish which library a process
+has mapped or whether an unrelated advisory is fixed.
+
+The six replacements removed 12 raw high matches. Four were already
+excluded by component, leaving eight previously open rows removed by
+the software changes. Newly generated keys were reviewed against
+the new artifacts. Matching version strings alone were insufficient.
+The review retained earlier expiry limits for unchanged components
+and left 136 previously reviewed rows open, including 135 prior risk
+decisions. A change of image never grants a fresh risk acceptance.
+
+| Queue | Critical | High | Medium | Low | Unknown | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw before | 41 | 2,299 | 6,522 | 5,776 | 880 | 15,518 |
+| Raw after | 41 | 2,287 | 6,522 | 5,776 | 880 | 15,506 |
+| Open before | 0 | 556 | 3,995 | 3,468 | 689 | 8,708 |
+| Open after | 0 | 397 | 3,975 | 3,534 | 689 | 8,595 |
+
+All 41 raw critical matches remain visible under 31 mitigations and
+10 exclusions. Two FreshRSS critical mitigations and 25 expiring XML
+mitigations received fresh evidence. Another 36 high decisions are due
+December 22. Of the 397 open highs, 72 have a scanner-listed fix.
+The full review gate still fails.
+
+Private evidence is under `continue-20261221-2309/` in the maintenance
+directory. Compare `before.json`, `after-raw.json`, `after-scan.json` and
+`final-security-queue.json`. Inspect `shadow/`, `current/`, `stage/` and
+`all-bindings.json` for release and candidate checks. The three
+`reviews*.json` files link exact keys to evidence. See `bindings.json`,
+`xml-active.json`, `xml-due.json`, `fresh-xml.json`, `native-source.json`,
+`xlib-active.json`, `headers.json`, `dpkg-runtime.json`, `pip-active.json`,
+`evidence/setuptools-successor-payload.json`, `kerberos.json`,
+`git-recheck.json` and `gzip-active.json`.
+
+Git and gzip relied on retained package inventories because the old
+binary archives were absent. MIT Kerberos used the previous signature
+evidence, a fresh source download matching the pinned digest, build
+metadata, native payloads and 15 isolated checks. The current sqv policy
+rejected the historical key certification. No policy override was used.
