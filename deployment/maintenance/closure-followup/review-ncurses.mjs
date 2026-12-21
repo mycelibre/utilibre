@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import cp from 'node:child_process';
 import assert from 'node:assert/strict';
+import {checkedPayload} from './ncurses-payload.mjs';
 import {createHash} from 'node:crypto';
 import {freshScan,overlayRows,followOverlaySpecs} from '../review-native-backports.mjs';
 import {authenticateArchive,payloadManifest,validatePayload} from '../vendor-leaves-final/dhi-proof.mjs';
@@ -56,7 +57,9 @@ for(const item of q.items){
   assert.equal(sha(fs.readFileSync(deb)),s.checksum);
   if(s.suite==='trixie')authenticateArchive(fs.readFileSync(dir+'/ncurses-dhi/package-index.txt','utf8'),'ncurses-bin',s.version,s.checksum);
   if(!manifests.has(s.checksum)){
-   const temp=fs.mkdtempSync('/dev/shm/utilibre-ncurses-proof-');
+   const scratch=fs.realpathSync(process.env.TMPDIR || '/var/tmp/codex');
+   assert(scratch==='/var/tmp/codex'||scratch.startsWith('/var/tmp/codex/'),'Use disk scratch under /var/tmp/codex');
+   const temp=fs.mkdtempSync(scratch+'/ncurses-proof-'+new Date().toISOString().slice(0,10)+'-');
    try{
     run('dpkg-deb',['-x',deb,temp]);
     // Minimal base images intentionally omit documentation through dpkg
@@ -73,7 +76,11 @@ for(const item of q.items){
    const command=(p,a)=>isHost?run(p,a):run('docker',['exec',name,p,...a]);
    assert.equal(command('dpkg-query',['-W','-f=${Version}','ncurses-bin']),s.version);
    const observed=expected.map(f=>f.type==='file'?{...f,sha256:command('sha256sum',['--',f.path]).split(/\s+/)[0]}:{...f,target:command('readlink',['--',f.path])});
-   observations.push({name,payloadSha256:validatePayload(expected,observed)});
+   const payloadSha256=validatePayload(expected,observed);
+   const pin=checkedPayload(item,{package:item.package,installed:s.version,
+    records:observed.map(f=>f.type==='file'?{...f,type:'regular'}:f)});
+   assert.equal(pin.archive,s.checksum);assert.equal(pin.manifest,payloadSha256);
+   observations.push({name,payloadSha256});
   }
   const reason=`CVE-2025-69720 fixed in the exact installed ncurses-bin ${s.version} CLI payload, not a source-package version waiver. Every shipped executable/symlink matches authenticated DHI or checksum-pinned native Bookworm backport; documentation is outside this payload claim. Original and patched Debian 12/13 infocmp tested with identical synthetic long CSI input: old aborts on overflow, repaired binary passes; terminal export/import also passes. Library ABI and app files unchanged. Live image ${item.artifact}; package SHA256 ${s.checksum}. https://invisible-island.net/ncurses/NEWS.html#index-t20251213 . Receipts: closure-followup-20261012/ncurses-regression.json and ncurses-review.json. Raw scanner records and other CVEs retained.`;
   decisions.push(validateDecision({key:item.key,status:'mitigated',reason,expiresAt:new Date(Date.now()+7*86400000).toISOString()}));

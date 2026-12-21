@@ -17,14 +17,32 @@ export const pins={
 };
 export const version=p=>['gnupg','gnupg-l10n'].includes(p)?'2.4.7-21+deb13u1':current;
 export const names=['utilibre-expanded-penpot-exporter-1','utilibre-expanded-penpot-frontend-1'];
+export const exporter5='sha256:aa7035d1ac21cfa7cc02ee0ac9b534f742c2e127048e1101d88d55016edb17d6';
+export const version5='2.4.7-21+deb13u1+dhi5';
+export const pins5={
+  "dirmngr": "e6e00c78ccb2685e24831511bcf849ba299cee5e117d2112a3ef837bddb6c821",
+  "gnupg-l10n": "b728537da54bdc3603cf72346e63e516597a49fb8443e5d9d2ff78cc909934b4",
+  "gnupg-utils": "32f48919538685ccfdb21d964d5416099036f6d5b2ac8169fcd3b012d695059c",
+  "gnupg": "bf74802544d81bd818d5558bb20c482dad51430aa49f414332467b8d36a99c72",
+  "gpg-agent": "b2250a871f313d13a147686c1cf3b81d523b3f710967522020c90a2f9f27a489",
+  "gpg-wks-client": "b52aea09c5173b4614179e83b0999d7cbd2ff067ba0e1c93da9c3558f5bd8f67",
+  "gpg": "d39362cb416d403943bbb52a04b255aa9d45b7b933942f53c7f4304ac66ca5cb",
+  "gpgconf": "562fea711a271f84a8678944b04b37c90dbeda0015653f4b078d26a1ff5d6547",
+  "gpgsm": "705909619ba29be1cf70dde0e0bb78458977debca6785724a615b84336ba9790",
+  "gpgv": "11a093a8307856f4cb76d5f39c06f98f47108a8d67169127825e070a6894b481"
+};
+export const expectedVersion=i=>i.artifact===exporter5?version5:version(i.package);
+export const expectedPin=i=>(i.artifact===exporter5?pins5:pins)[i.package];
 export function eligible(i){return i?.id==='CVE-2026-24882'&&i.type==='debian'&&i.scope==='runtime-image'&&i.status==='needs-review'&&
  /^sha256:[a-f0-9]{64}$/.test(i.artifact)&&i.targetName===i.artifact&&Array.isArray(i.containers)&&i.containers.length===1&&names.includes(i.containers[0])&&
  Object.hasOwn(pins,i.package)&&(i.containers[0]===names[0]||i.package==='gpgv')&&
- (i.installed===version(i.package)||(i.package==='gpgv'&&i.installed==='2.4.7-21+deb13u1+dhi'+(i.containers[0]===names[0]?'3':'2')));}
+ (i.artifact===exporter5?
+   i.containers[0]===names[0]&&Object.hasOwn(pins5,i.package)&&i.installed===version5:
+   i.installed===version(i.package)||(i.package==='gpgv'&&i.installed==='2.4.7-21+deb13u1+dhi'+(i.containers[0]===names[0]?'3':'2')));}
 export function prove(i,p){
  assert(eligible(i),'Finding outside the reviewed CVE/package/runtime scope');
  assert.equal(p.image,i.artifact);assert.equal(p.container,i.containers[0]);assert.equal(p.package,i.package);
- assert.equal(p.actualVersion,version(i.package));assert.equal(p.archiveSha256,pins[i.package]);
+ assert.equal(p.actualVersion,expectedVersion(i));assert.equal(p.archiveSha256,expectedPin(i));
  assert.equal(p.authenticatedIndex,true);assert.equal(p.payloadExact,true);assert(p.fileCount>0);assert(/^[a-f0-9]{64}$/.test(p.inventorySha256));
  assert.equal(p.tpmInstalled,false);assert.deepEqual(p.tpmPaths,[]);assert.equal(p.tpmSearchComplete,true);
  if(i.installed!==p.actualVersion){assert.equal(i.package,'gpgv');assert.equal(p.residual?.version,i.installed);assert(/^[a-f0-9]{64}$/.test(p.residual.sha256));}

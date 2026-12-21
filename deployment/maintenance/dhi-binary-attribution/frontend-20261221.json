@@ -1,0 +1,54 @@
+{
+  "role": "utilibre-expanded-penpot-frontend-1",
+  "image": "sha256:845e95031386b67641bc39a6d29655f4896958698dcc26057f877d24d9379315",
+  "packages": {
+    "apt": {
+      "stale": "3.0.3+dhi1",
+      "actual": "3.0.4+dhi0",
+      "fragment": "2d2e77a6439625f276da9de15ca623a9162411e44c673cdb034e4f37b759fbf8",
+      "sha256": "d5517cd417608e681987233d9694f8f72b94c36d916a41df4988ca796961c7d4"
+    },
+    "libapt-pkg7.0": {
+      "stale": "3.0.3+dhi1",
+      "actual": "3.0.4+dhi0",
+      "fragment": "e308a2004cf53609956887d8fdd9a0eac61edca45bf22c09f8d0bd11b3c8c9db",
+      "sha256": "781179c72afb51bccbd44ca5c7483e903410488e645bfbeea1cb1c733ffce132"
+    },
+    "libc6": {
+      "stale": "2.41-12+deb13u3+dhi1",
+      "actual": "2.41-12+deb13u6+dhi0",
+      "fragment": "643a572c560ee77c4f42f6223fdec3ada08ffd5bb2001ce696c878b1e1d5d047",
+      "sha256": "fc76e49b6e4e9b07d7efc9415d8438e9fd48bfa358e7051672203ff2e4af8dfe"
+    },
+    "libc-bin": {
+      "stale": "2.41-12+deb13u3+dhi1",
+      "actual": "2.41-12+deb13u6+dhi0",
+      "fragment": "ff26497e4ef088c6b1f13a28fa00111ce8f18c0fefbcbecf3064deb28f63d1cf",
+      "sha256": "0f6f08e6f14b3148a280185617c1d47dc996ad9e38520361637886fb5ede3e73"
+    },
+    "libpcre2-8-0": {
+      "stale": "10.46-1~deb13u1+dhi1",
+      "actual": "10.46-1~deb13u3+dhi0",
+      "fragment": "41a05cffc7aa452ba56d34c0ca174a35756aed007efa06e9fb04dcdba5d3e91f",
+      "sha256": "6305d7bf47bbbfa79b68d49e76794030d9672daca0a630ffc7adfeb03dfd422a"
+    },
+    "libssl3t64": {
+      "stale": "3.5.6-1~deb13u2+dhi0",
+      "actual": "3.5.10-1~deb13u1",
+      "fragment": "2f19839c059a11468ff90a32d8028c4a91e4399946b5ca4279c89824908e7363",
+      "sha256": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031"
+    },
+    "openssl": {
+      "stale": "3.5.6-1~deb13u2+dhi0",
+      "actual": "3.5.10-1~deb13u1",
+      "fragment": "d2a2c2421e04072f318ec320c7356de6437c1b89e89aa874c23e11de0aa70b85",
+      "sha256": "e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890"
+    },
+    "openssl-provider-legacy": {
+      "stale": "3.5.6-1~deb13u2+dhi0",
+      "actual": "3.5.10-1~deb13u1",
+      "fragment": "452a14e37567312eec92da6cf46bf346c7976f746d3f5681f0481c3e06147639",
+      "sha256": "15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda"
+    }
+  }
+}

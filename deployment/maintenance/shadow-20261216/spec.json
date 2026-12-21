@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "advisory": "CVE-2026-150246",
-  "purpose": "Upgrade only the installed Debian shadow pair on the matching amd64 image.",
+  "purpose": "Upgrade only the installed Debian or Ubuntu shadow pair on the matching amd64 image.",
   "approval": "isolated-trial-only",
   "deployPermission": false,
   "installerSha256": {
@@ -58,6 +58,23 @@
           "version": "1:4.17.5-0+deb13u1+dhi0",
           "sha256": "1dc86b43b98b2dc621c9f90b7f2c14ca2e793bbf4bb0ce28f607547577dd9daa",
           "filename": "pool/trixie/main/p/pa/passwd_1:4.17.5-0+deb13u1+dhi0/passwd_4.17.5-0+deb13u1+dhi0_amd64.deb"
+        }
+      }
+    },
+    "noble": {
+      "metadata": "noble-security",
+      "signedRelease": "df87ee63b43c05b0f26fb0ed088a37e9b7e927ee667d4c3934e399ded20470f5",
+      "packageIndex": "bbf90267c1264ce8aeddfd326852d6e6e7da48f73ee9b8b4cb74844d931aa727",
+      "packages": {
+        "login": {
+          "version": "1:4.13+dfsg1-4ubuntu3.4",
+          "sha256": "6b746d6b5a1181d3b966edcaa7c7fa7cdeda5049153ba6f41cfeedae973616b0",
+          "filename": "pool/main/s/shadow/login_4.13+dfsg1-4ubuntu3.4_amd64.deb"
+        },
+        "passwd": {
+          "version": "1:4.13+dfsg1-4ubuntu3.4",
+          "sha256": "58a25490f051a4e0d40407d908d619c60c0dfecf23fa6bc1fb8af3c93227a892",
+          "filename": "pool/main/s/shadow/passwd_4.13+dfsg1-4ubuntu3.4_amd64.deb"
         }
       }
     }
@@ -350,6 +367,39 @@
       "installer": "debian-runtime-refresh",
       "services": [
         "records-candlr"
+      ]
+    },
+    "sha256:0a051b2aa863a6cd8e575a23dee00171d8c7eabff346e0a88d1aafc09601e440": {
+      "artifact": "sha256:c4ae28d96456e6c7951d37c6db132a8772e410aa33252aa3205348bdfe5998c5",
+      "suite": "noble",
+      "runtimeUser": "redlib",
+      "statusSha256": "af961a0afb2618df1d7eec3cf71d6c7825154ed75d2cbf0230b872681692081b",
+      "oldVersion": "1:4.13+dfsg1-4ubuntu3.2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "public-utility-redlib"
+      ]
+    },
+    "sha256:175044cd2cce62048912224b5d36701a1abff41a76eb5086cf8a7f3e8e28948f": {
+      "artifact": "sha256:3be5f87cba664c10ea81d70be2736dd8e417f651adfc7b12c3b0e8b1f4d41b3a",
+      "suite": "noble",
+      "runtimeUser": "root",
+      "statusSha256": "528842e627a218a60253c885c775255b60fbd6b20de631e56d50825178dcb152",
+      "oldVersion": "1:4.13+dfsg1-4ubuntu3.2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "mumble-mumble"
+      ]
+    },
+    "sha256:9058ff7fe508d42e17d4d20bcbfb7751b9064026309283746835022cac0be7f7": {
+      "artifact": "sha256:49075fef0fded487b707e94650f6360f1a8066a693e33d25f8b1a1e2369aba28",
+      "suite": "noble",
+      "runtimeUser": "root",
+      "statusSha256": "326a9c75c4b24c5df27be0a5be59e6f45bd378463bb62c19cd9fac7272a652e5",
+      "oldVersion": "1:4.13+dfsg1-4ubuntu3.2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "addy-db"
       ]
     }
   }

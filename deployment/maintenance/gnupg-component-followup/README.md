@@ -83,3 +83,18 @@ The evidence generator does not edit shared policy, existing inventory modules, 
 runtime metadata, or the ledger. Keep the bounded negative policy tests when
 renewing or retiring the evidence. No new public service or source patch was
 introduced, so no production release or rollback is needed.
+
+## Additional exporter build, December 2026
+
+For the pinned DHI5 exporter, set `UTILIBRE_DHI5_ARCHIVES` to an absolute
+private directory containing the authenticated `Packages.gz` and the ten
+corresponding binary archives. Recheck the vendor signature on InRelease
+and the index digest before use. Set `TMPDIR` under `/var/tmp/codex`.
+Run `node review.mjs` here after a current offline fleet assessment.
+
+One dependency directory is unreadable from the exporter process. For this
+exact unmounted image, the reviewer therefore searches installation paths
+through the host's process filesystem with `find -P`. It checks container
+identity, PID and mounts before and after the search. No privilege change
+inside the container is needed. A failed search must leave the row open.
+Check skipped entries and every proposal before applying any decisions.

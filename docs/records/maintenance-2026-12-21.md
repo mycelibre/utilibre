@@ -304,3 +304,116 @@ root. See `php/` and `gh/` for release receipts, `components.json`,
 for the scoped reviews. Use `gh/final-security.json` and
 `gh/final-security-queue.json` for the latest results. Keep earlier scans
 as historical evidence.
+
+## Pollaris release and subsequent reviews, 06:23 UTC scan
+
+Revision `49e8271` replaced SQLite 3.53.4-r0 with 3.54.1-r1 in the
+Pollaris PHP web and scheduler images. Both running processes mapped the
+new library. The database and gateway retained their original container
+identities. The web service was briefly unavailable while the worker was
+stopping. The operator started the already-created replacement web container
+during the wait. The normal release checks then passed. For a future
+cutover, bring the new web process to readiness before waiting for a worker
+to drain. Check that the two versions may run together first.
+
+### Offline reproduction
+
+Use a private working directory on disk under `/var/tmp/codex/`. Keep
+`TMPDIR` inside it. Supply the previously authenticated Alpine 3.23 x86_64
+`sqlite-libs-3.54.1-r1.apk` alone in `$PACKAGES`. The Dockerfile checks the
+archive hash, signature, original package state and PHP SQLite behavior.
+The local parent reference must resolve to the pinned ID. Preload the
+PostgreSQL fixture image from the existing Pollaris test. Choose fresh
+local tags for both builds. Run one build at a time.
+
+```sh
+set -eu
+tools=deployment/maintenance/alpine-final
+base=utilibre-busybox:20261220-eb5cb96dd7df
+test "$(docker image inspect --format '{{.Id}}' "$base")" = \
+  sha256:6f66e6118c5935beb05e37d74f7b9840025ba62edf3301ff0c397b4d50ee43db
+: "${PACKAGES:?}" "${TMPDIR:?}"
+out=$(mktemp -d "$TMPDIR/pollaris.XXXXXXXX")
+tag=utilibre-pollaris:replay-$(basename "$out")
+for n in 1 2
+do
+  free -g
+  test "$(free -g | awk '/Mem:/{ print $7 }')" -ge 8
+  docker build --network none --pull=false --no-cache \
+    -f "$tools/Dockerfile.sqlite-libs" --build-arg "PARENT=$base" \
+    --build-arg RUNTIME_USER=82:82 -t "$tag-$n" "$PACKAGES"
+done
+python3 "$tools/verify-pollaris.py" "$tag-1" "$tag-2" > "$out/build.json"
+node deployment/maintenance/php-20261022/check-pollaris.mjs --sqlite-20261221 "$out"
+```
+
+The two local builds had different image IDs. PHP-FPM, application and
+configuration file hashes, package versions and the replacement library
+matched across both. The native test uses two browser sessions, a
+disposable PostgreSQL database and synthetic data for creation, guest
+voting, export, management-token rejection, deletion and worker startup.
+Both runs recorded zero external browser requests. Keep the paired image
+assessment and approval steps separate.
+
+### Debian and Ubuntu candidate checks
+
+The [shadow package planner](../../deployment/maintenance/shadow-20261216/prepare.py)
+now accepts three Ubuntu Noble manifests alongside the existing Debian
+inputs. Reuse the [unprivileged offline procedure](follow-up-2026-12-16.md)
+with the vendor-specific signed indexes and the two exact package files.
+Noble uses `login` and `passwd` from `noble-security`. Trixie uses
+`login.defs` and `passwd`. Recheck signature, freshness, architecture,
+package versions and digests before each new preparation.
+
+After scanning each complete image with the same offline assessment
+snapshot, run the following command using the exact parent OCI manifest.
+It checks both raw reports against the existing adapter and rejects
+additional changes or missing matches. A continuing finding must retain
+every field apart from the two pinned packages' installed versions.
+
+```sh
+trial=deployment/maintenance/shadow-20261216
+python3 "$trial/check_pair.py" "$MANIFEST" \
+    "$BEFORE/assessment.json" "$AFTER/assessment.json"
+(cd "$trial" && python3 -m unittest -q)
+```
+
+The printed candidate config digest must match the candidate manifest's
+config descriptor. A multi-platform index ID can differ. Independently
+check archive payloads, package inventory, application behavior, review
+decisions and rollback. This comparison cannot approve a release.
+
+| Isolated candidate | Raw before → after | Additional evidence |
+| --- | ---: | --- |
+| Redlib | 53 → 51 | Version check only. No Reddit requests. |
+| Mumble | 219 → 217 | SQLite restore, silent encrypted loopback, rollback and reopen |
+| Addy database | 121 → 119 | Backup restore, TLS, logical equality, rollback and reopen |
+| 13ft | 204 → 202 | Six mocked fetch tests |
+| Unfurl | 204 → 202 | Loopback redirects, header-only requests and request bound |
+| Priviblur | 447 → 445 | 57 routes loaded. No Tumblr traffic. |
+| BreezeWiki | 581 → 579 | Loopback homepage and identical rendered text image |
+
+All seven remain staged. Before activation, confirm service-specific live
+checks, preserve the namespace firewall supervisors for 13ft and Unfurl,
+and review each replacement image's inherited components. Priviblur must
+keep its existing cache. Keep the Redlib authentication step and any real
+Mumble sessions or Addy connections within an explicitly approved budget.
+
+### Reconciliation
+
+The refreshed queue contains 15,215 raw rows. The Pollaris replacement
+removed 11 matches, including four high matches. One of those four already
+had a component exclusion, so only three open high rows disappeared.
+Another 230 rows received seven-day decisions, including 83 high rows.
+The open count is 8,405 (557 high, 4,009 medium, 3,447 low, 392 unknown).
+The 41 raw critical matches remain under 31 mitigations and 10 exclusions.
+No candidate savings are included.
+
+The private evidence directory is `patches-20261221-0557/` under the
+maintenance root. Compare `before.json`, `postscan-raw.json`, `postscan.json`
+and `final-security-queue.json`. Check `reviews.json` and `reviews-2.json`
+against `penpot/checked.json`, `gnupg/evidence.json`, `npm/proof.json`,
+`otphp-closure-review.json`, `ncurses-evidence.json` and `perl.json`.
+Inspect `pollaris/replay/` for the repeat test and each staged role's
+`verified.json` and `pair.json` for the image comparisons. The full queue
+gate remains open until the outstanding items receive review.

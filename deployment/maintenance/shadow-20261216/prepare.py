@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan locked Debian upgrades against an exported image. No daemon or installation."""
+"""Plan locked Debian and Ubuntu upgrades against an exported image without installation."""
 import argparse
 import hashlib
 import json
@@ -13,7 +13,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 INSTALLERS = {"debian-runtime-refresh": HERE.parent / "Dockerfile.debian-runtime-refresh",
               "cryptpad": HERE / "cryptpad.sh"}
-PACKAGES = {"bookworm": ("login", "passwd"), "trixie": ("login.defs", "passwd"),
+PACKAGES = {"bookworm": ("login", "passwd"), "noble": ("login", "passwd"),
+            "trixie": ("login.defs", "passwd"),
             "trixie-dhi": ("login.defs", "passwd")}
 
 

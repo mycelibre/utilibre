@@ -18,6 +18,21 @@ class ShadowPlans(unittest.TestCase):
     def test_exact_upgrade(self):
         check_plan(self.plan, self.target, self.packages)
 
+    def test_noble_pair_cannot_use_bookworm_inputs(self):
+        spec = json.loads((HERE / "spec.json").read_bytes())
+        packages = spec["suites"]["noble"]["packages"]
+        rows = [r for r in spec["targets"].values() if r["suite"] == "noble"]
+        self.assertCountEqual([r["services"] for r in rows],
+                              [["public-utility-redlib"], ["mumble-mumble"], ["addy-db"]])
+        for row in rows:
+            plan = self.plan.replace("login.defs", "login").replace("[all]", "[amd64]")
+            plan = plan.replace("1:1", row["oldVersion"]).replace("1:2", packages["passwd"]["version"])
+            check_plan(plan, row, packages)
+            with self.assertRaises(ValueError):
+                check_plan(plan, row, spec["suites"]["bookworm"]["packages"])
+            with self.assertRaises(ValueError):
+                check_plan(plan.replace("Inst login ", "Inst login.defs "), row, packages)
+
     def test_vendor_archives_are_separate(self):
         spec = json.loads((HERE / "spec.json").read_bytes())
         vendor = spec["suites"]["trixie-dhi"]["packages"]
@@ -76,7 +91,7 @@ class ShadowPlans(unittest.TestCase):
     def test_trial_scope_and_installers(self):
         spec = json.loads((HERE / "spec.json").read_bytes())
         self.assertIs(spec["deployPermission"], False)
-        self.assertEqual(len(spec["targets"]), 26)
+        self.assertEqual(len(spec["targets"]), 29)
         # Rebuilding only the frontend must preserve the locked Debian database.
         original = spec["targets"]["sha256:64014ef97f636cb7168445b452a2478f4b7e37d90bf61a27e96e79c03d4427e2"]
         frontend = "sha256:871ec18281c1ace189b9dc5946e3db4f5b4d0c9be7c3edddb4ca67147f131659"

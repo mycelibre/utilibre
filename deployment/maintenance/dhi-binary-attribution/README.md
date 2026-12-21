@@ -78,3 +78,28 @@ the absence of Archive::Tar or systemd-homed from the specific package. This
 package attribution is independent of later Xvfb changes. Five current records
 passed; the raw scan and affected sibling packages remain unchanged. The new
 negative test rejects altered lineage, package payload and unlisted images.
+
+## Penpot frontend, 21 December 2026
+
+The separate `frontend-20261221.json` lock ties eight exact archive hashes to
+one running frontend and its stale dpkg fragments. Put the authenticated
+archives in a private directory as `<binary-package-name>.deb`. Use a private
+`TMPDIR` beneath `/var/tmp/codex`. From this directory run
+
+```sh
+python3 -IB frontend.py "$ARCHIVES" > "$TMPDIR/frontend-evidence.json"
+python3 -m unittest -q
+```
+
+The helper checks the active dpkg entries and reuses the glibc archive
+reader, which excludes documentation, manual pages and lintian files.
+Every other file and link must match. Every nginx process must map the
+exact libc, OpenSSL and PCRE library inodes on the measured device.
+A changed process set or deleted mapping invalidates the run. The same
+version label with a different archive hash is insufficient.
+
+Review the output manually against the same scanned image, sole consumer
+and exact obsolete package version. Check that the Debian version without
+the vendor suffix reaches the listed fix using `dpkg --compare-versions`.
+Keep records without a listed fix, unmatched packages and current-version
+findings open. No metadata or ledger is edited by this helper.
