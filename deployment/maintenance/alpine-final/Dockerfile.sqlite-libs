@@ -13,6 +13,10 @@ RUN --mount=type=bind,target=/packages,ro \
         digest=62a785ac27234323eff314f85dde8ab5f90b5a85874d7823e796707a77b209e5 ;; \
       3.22/1000:1000) prior=3.49.2-r1; version=3.49.2-r2; \
         digest=bd383950552f89e622e097e76427c5eaabd6073547adf0a2d459b794f19f587d ;; \
+      3.23/82:82) prior=3.53.4-r0; version=3.54.1-r1; \
+        digest=803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9; \
+        echo 'df9e90b91a63fbe46e32ccd8ed58d360f5af7111c185bb0511ee193685397e9d  /etc/apk/world' | sha256sum -c -; \
+        echo '4f41ca970f63941068607ec672d47a0cad0760745448107a05b7153b4ae64609  /lib/apk/db/installed' | sha256sum -c - ;; \
       *) exit 2 ;; \
     esac; \
     pkg="./sqlite-libs-$version.apk"; \
@@ -22,6 +26,22 @@ RUN --mount=type=bind,target=/packages,ro \
     expected=$(inventory | awk -v old="$prior" -v new="$version" \
       '$1=="sqlite-libs" {if ($2!=old) exit 1; $2=new; n++} {print} END {if(n!=1) exit 1}'); \
     apk --no-network --repositories-file /dev/null --no-cache add --upgrade "$pkg"; \
+    if [ "$RUNTIME_USER" = '82:82' ]; then \
+        grep -q '^sqlite-libs><Q1' /etc/apk/world; \
+        sed -i '/^sqlite-libs><Q1/d' /etc/apk/world; \
+        echo 'df9e90b91a63fbe46e32ccd8ed58d360f5af7111c185bb0511ee193685397e9d  /etc/apk/world' | sha256sum -c -; \
+        test ! -e /usr/lib/libsqlite3.so.3.53.4; \
+    fi; \
     test "$(inventory)" = "$expected"
 USER ${RUNTIME_USER}
-RUN python3 -IB -c 'import sqlite3; db=sqlite3.connect(":memory:"); db.executescript("create table t(v text); insert into t values (123);"); assert db.execute("select v from t").fetchone()==("123",); assert db.execute("pragma integrity_check").fetchone()==("ok",); assert any("/libsqlite3.so" in line for line in open("/proc/self/maps"))'
+RUN if [ "$RUNTIME_USER" = '82:82' ]; then \
+      php -r '$db = new PDO("sqlite::memory:"); \
+        $db->exec("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (123)"); \
+        if ($db->query("SELECT v FROM t")->fetchColumn() !== 123 || \
+            $db->query("PRAGMA integrity_check")->fetchColumn() !== "ok" || \
+            $db->query("SELECT sqlite_version()")->fetchColumn() !== "3.54.1" || \
+            SQLite3::version()["versionString"] !== "3.54.1" || \
+            !str_contains(file_get_contents("/proc/self/maps"), "/usr/lib/libsqlite3.so.3.54.1")) exit(1);'; \
+    else \
+      python3 -IB -c 'import sqlite3; db=sqlite3.connect(":memory:"); db.executescript("create table t(v text); insert into t values (123);"); assert db.execute("select v from t").fetchone()==("123",); assert db.execute("pragma integrity_check").fetchone()==("ok",); assert any("/libsqlite3.so" in line for line in open("/proc/self/maps"))'; \
+    fi
