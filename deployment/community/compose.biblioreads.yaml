@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   biblioreads:
     <<: *runtime
-    image: utilibre-biblioreads:nodefix-20261213
+    image: utilibre-busybox:20261220-c0832c22f491
     user: "1000:1000"
     mem_limit: 768m
     tmpfs:

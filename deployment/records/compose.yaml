@@ -65,7 +65,7 @@ services:
       ingress: {ipv4_address: 172.29.159.12}
   bookplate:
     <<: *runtime
-    image: utilibre-bookplate:nodefix-20261213
+    image: utilibre-busybox:20261220-b33349daacf9
     user: '1000:1000'
     cpus: 1
     mem_limit: 768m

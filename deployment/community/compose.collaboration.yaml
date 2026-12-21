@@ -3,7 +3,7 @@ services:
   wbo:
     ulimits: {core: 0}
     profiles: [pilot]
-    image: utilibre-stateless-collaboration-pilot-wbo:js-security-20261207-70cbc0a7d953
+    image: utilibre-busybox:20261220-b5823bc1b130
     build:
       context: ./wbo/runtime-2.18.33
       dockerfile: Dockerfile

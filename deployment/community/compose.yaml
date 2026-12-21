@@ -44,7 +44,7 @@ services:
     ulimits: {core: 0}
     memswap_limit: 256m
     <<: *runtime
-    image: utilibre-busybox:20261220-49ac98b0a390
+    image: utilibre-crypto-community-ntfy:josefix-20261213
     user: "1000:1000"
     command: [serve]
     volumes: ["./ntfy.yml:/etc/ntfy/server.yml:ro"]
