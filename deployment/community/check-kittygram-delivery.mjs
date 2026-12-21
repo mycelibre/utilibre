@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mycelibre contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A homepage heartbeat cannot tell whether the reader delivered a post.
-// Read only the previous UTC day's counters already emitted by delivery_metrics.
+// Read only aggregate counters already emitted by delivery_metrics.
 import {execFileSync} from 'node:child_process';
 import {readFileSync, statSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -9,19 +9,42 @@ import {pathToFileURL} from 'node:url';
 const categories = ['limited', 'missing', 'denied', 'unavailable', 'other'];
 const fields = ['posts_fresh', 'posts_cached', 'posts_stale', 'posts_failed',
   ...categories.map(name => 'failure_' + name)];
+const metadata = ['attempted', 'valid_data', 'rate_limited', 'denied', 'failed',
+  'other_response', 'suppressed_cooldown', 'suppressed_budget', 'suppressed_unavailable'];
+
+function counters(date, names, run) {
+  const reply = run('docker', ['exec', 'utilibre-kittygram-cache-1', 'valkey-cli',
+    '--raw', 'HMGET', 'kg:delivery:' + date.replaceAll('-', ''), ...names],
+  {encoding: 'utf8', timeout: 5000, maxBuffer: 1024, stdio: ['ignore', 'pipe', 'pipe']});
+  // Absent hash fields are blank. A missing hash must never look healthy.
+  const values = reply.split('\n');
+  if (values.pop() !== '' || values.length !== names.length ||
+      !values.every(v => /^(?:[0-9]{1,12})?$/.test(v))) throw Error('Invalid counter reply');
+  return values.map(Number);
+}
+
+// Metadata requests cover multiple routes. Local refusals never reach the provider.
+export function metadataToday(now = Date.now(), run = execFileSync) {
+  const date = new Date(now).toISOString().slice(0, 10);
+  const unknown = {date, status: 'unknown'};
+  try {
+    const [attempted, valid, limited, denied, failed, other, cooldown, budget, unavailable] =
+      counters(date, metadata.map(name => 'metadata_' + name), run);
+    // Attempts and results increment separately. Missing outcomes can include in-flight calls.
+    const unclassified = attempted - valid - limited - denied - failed - other;
+    if (unclassified < 0 || !(attempted + cooldown + budget + unavailable)) return unknown;
+    return {date, status: 'observed', attempted, outcomes: {valid, limited, denied, failed, other, unclassified},
+      suppressed: {cooldown, budget, unavailable}};
+  } catch {
+    return unknown;
+  }
+}
 
 export function postDelivery(now = Date.now(), run = execFileSync) {
   const date = new Date(now - 86400000).toISOString().slice(0, 10);
   const unknown = {date, status: 'unknown'};
   try {
-    const reply = run('docker', ['exec', 'utilibre-kittygram-cache-1', 'valkey-cli',
-      '--raw', 'HMGET', 'kg:delivery:' + date.replaceAll('-', ''), ...fields],
-    {encoding: 'utf8', timeout: 5000, maxBuffer: 1024, stdio: ['ignore', 'pipe', 'pipe']});
-    // Absent hash fields are blank. A missing hash must never look healthy.
-    const values = reply.split('\n');
-    if (values.pop() !== '' || values.length !== fields.length ||
-        !values.every(v => /^(?:[0-9]{1,12})?$/.test(v))) return unknown;
-    const [fresh, cached, stale, failed, ...counts] = values.map(Number);
+    const [fresh, cached, stale, failed, ...counts] = counters(date, fields, run);
     const total = fresh + cached + stale + failed;
     const unclassified = failed - counts.reduce((sum, count) => sum + count, 0);
     if (!total || unclassified < 0) return unknown;
@@ -95,6 +118,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const args = process.argv.slice(2);
   let report = {status: 'unknown'};
   if (!args.length) report = postDelivery();
+  else if (args.length === 1 && args[0] === '--metadata') report = metadataToday();
   else if (args.length === 1 && args[0] === '--baseline') {
     const now = Date.now();
     const today = postDelivery(now + 86400000);

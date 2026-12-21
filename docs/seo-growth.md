@@ -72,6 +72,15 @@ and failed counts over multiple complete days before changing the label.
 Kuma's homepage probe measures reachability only. Keep the upstream cooldown
 and ntfy limits. Check retry behavior before interpreting HTTP 429 as abuse.
 
+Run `node deployment/community/check-kittygram-delivery.mjs --metadata` to
+diagnose the current UTC day. It reads nine existing aggregate counters once
+from the local cache. Compare upstream attempts and outcomes with local
+cooldown, request budget and guard availability counts. A request can still
+be in flight or lack a recorded outcome. These totals cover multiple routes,
+so keep them separate from post deliveries and visitor counts. Exit 0 means
+the counters were readable even if every call was suppressed. Exit 2 means
+missing or inconsistent evidence. Leave the upstream limits in place.
+
 The December 20 Kittygram repair also counts failed post lookups by fixed
 category. Limited includes local waits and remote rate limits. Missing
 includes invalid shortcodes and unavailable content. Denied covers blocked

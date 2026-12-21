@@ -17,11 +17,63 @@ const ncursesSiblings=new Set(['libncursesw6','libncurses6','libncurses-dev','li
 // splits homed into its own package. Still check each installed file inventory;
 // never waive systemd-homed or a package actually containing that component.
 const homedSiblings=new Set(['libsystemd0','libudev1','udev','systemd-timesyncd','systemd-resolved','libnss-myhostname','libnss-resolve','libpam-systemd','systemd-sysv','systemd','libsystemd-shared','systemd-cryptsetup','libnss-systemd']);
+// The first two fixes change the KDC executable. The last two change
+// libkrb5 itself, even though a KDC is involved in the advisory description.
+const kerberosComponents = new Map([
+ ['CVE-2026-137717', ['cfe13f2', 'src/kdc/kdc_preauth.c']],
+ ['CVE-2026-131918', ['3b1a94f', 'src/kdc/kdc_util.c']],
+ ['CVE-2026-144714', ['eddd55a', 'src/lib/krb5/krb/walk_rtree.c']],
+ ['CVE-2026-144713', ['944dcae', 'src/lib/krb5/os/localauth.c and localauth_rule.c']],
+]);
+const kerberosLibraries = new Map([
+ ['libgssapi-krb5-2', 'libgssapi_krb5.so.2.2'], ['libgssrpc4t64', 'libgssrpc.so.4.2'],
+ ['libk5crypto3', 'libk5crypto.so.3.1'], ['libkadm5clnt-mit12', 'libkadm5clnt_mit.so.12.0'],
+ ['libkrb5-3', 'libkrb5.so.3.3'], ['libkrb5support0', 'libkrb5support.so.0.1'],
+]);
+
+function kerberosEvidence(item, files) {
+ const [commit, component] = kerberosComponents.get(item.id);
+ const kdc = component.startsWith('src/kdc/');
+ if (item.type === 'alpine' && item.package === 'krb5-libs') {
+  if (!kdc || !files.includes('/usr/lib/libkrb5.so.3') || !files.includes('/usr/lib/libkrb5.so.3.3') ||
+      !files.every(p => /^\/usr\/lib\/(?:lib(?:gssapi_krb5|gssrpc|k5crypto|kadm5(?:clnt|srv)_mit|kdb5|krad|krb5|krb5support)\.so\.\d+(?:\.\d+)?|krb5\/plugins\/(?:kdb\/db2|preauth\/(?:otp|spake|test)|tls\/k5tls)\.so)$/.test(p))) return null;
+ } else {
+  const lib = kerberosLibraries.get(item.package);
+  if (!['debian', 'ubuntu'].includes(item.type) || !lib || (!kdc && item.package === 'libkrb5-3')) return null;
+  const base = '/usr/lib/x86_64-linux-gnu/';
+  const doc = '/usr/share/doc/' + item.package;
+  const allowed = new Set(['/.', '/usr', '/usr/lib', base.slice(0,-1), base + lib,
+   base + lib.slice(0,lib.lastIndexOf('.')), '/usr/share', '/usr/share/doc', doc,
+   ...['README.Debian','README.gz','changelog.Debian.gz','copyright'].map(name => doc + '/' + name),
+   '/usr/share/lintian', '/usr/share/lintian/overrides', '/usr/share/lintian/overrides/' + item.package]);
+  if (item.package === 'libgssapi-krb5-2') {
+   for (const p of ['/etc','/etc/gss','/etc/gss/mech.d']) allowed.add(p);
+  }
+  if (item.package === 'libkrb5-3') {
+   for (const p of ['','/plugins','/plugins/libkrb5','/plugins/preauth','/plugins/preauth/spake.so']) {
+    allowed.add(base + 'krb5' + p);
+   }
+  }
+  if (!files.includes(base + lib) || !files.includes(base + lib.slice(0,lib.lastIndexOf('.'))) ||
+      !files.every(p => allowed.has(p))) return null;
+ }
+ return {component, source:'https://github.com/krb5/krb5/commit/' + commit,
+  checkSeparately:kdc ? 'krb5kdc' : 'libkrb5.so.3'};
+}
+
 // Evidence for an operator only. Keep this out of absentComponent() and the
 // decision writer. A sibling package (notably sqlite3 in Kuma) may need repair.
 export function binaryScopeEvidence(item, files) {
- if (item?.type !== 'debian' || !Array.isArray(files) || new Set(files).size !== files.length ||
+ if (!item || !Array.isArray(files) || new Set(files).size !== files.length ||
      files.some(path => typeof path !== 'string')) return null;
+ if (kerberosComponents.has(item.id)) return kerberosEvidence(item, files);
+ if (item.type === 'alpine' && item.id === 'CVE-2026-119586' && item.package === 'sqlite-libs' &&
+     files.length === 2 && files.includes('/usr/lib/libsqlite3.so.0') &&
+     files.some(p => /^\/usr\/lib\/libsqlite3\.so\.3\.(?:53\.4|54\.1)$/.test(p))) {
+  return {component:'SQLite .recover shell', packagePayload:'shared library',
+   checkSeparately:'/usr/bin/sqlite3'};
+ }
+ if (item.type !== 'debian') return null;
  if (item.id === 'CVE-2026-119586' && item.package === 'libsqlite3-0') {
   const lib = '/usr/lib/x86_64-linux-gnu/libsqlite3.so.';
   const allowed = new Set(['/.','/usr','/usr/lib','/usr/lib/x86_64-linux-gnu','/usr/share',

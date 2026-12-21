@@ -127,3 +127,44 @@ test('SQLite and minimal shadow evidence cannot create sibling decisions', () =>
   }
  }
 });
+
+test('KDC evidence keeps the real Kerberos library under review for library changes', () => {
+ const base = '/usr/lib/x86_64-linux-gnu/';
+ const provider = [base+'libkrb5.so.3',base+'libkrb5.so.3.3'];
+ const other = [base+'libkrb5support.so.0',base+'libkrb5support.so.0.1'];
+ const alpine = ['/usr/lib/libkrb5.so.3','/usr/lib/libkrb5.so.3.3','/usr/lib/krb5/plugins/kdb/db2.so'];
+ for (const id of ['CVE-2026-137717','CVE-2026-131918','CVE-2026-144713','CVE-2026-144714']) {
+  const kdc = ['CVE-2026-137717','CVE-2026-131918'].includes(id);
+  const a = {type:'alpine',package:'krb5-libs',id};
+  assert.equal(Boolean(binaryScopeEvidence(a,alpine)),kdc);
+  assert.equal(binaryScopeEvidence(a,[...alpine,'/usr/sbin/krb5kdc']),null);
+  for (const type of ['ubuntu','debian']) {
+   const i = {type,package:'libkrb5support0',id};
+   const evidence = binaryScopeEvidence(i,other);
+   assert.equal(evidence.checkSeparately,kdc ? 'krb5kdc' : 'libkrb5.so.3');
+   assert.equal(Boolean(binaryScopeEvidence({...i,package:'libkrb5-3'},provider)),kdc);
+   assert.equal(binaryScopeEvidence({...i,package:'krb5-kdc'},other),null);
+   assert.equal(absentComponent(i,other),null);
+   for (const extra of ['/usr/sbin/krb5kdc',...provider,other[0],'/usr/lib/../sbin/tool']) {
+    assert.equal(binaryScopeEvidence(i,[...other,extra]),null);
+   }
+   for (const sample of [[],[other[1]],provider,alpine]) assert.equal(binaryScopeEvidence(i,sample),null);
+   assert.equal(binaryScopeEvidence({...i,type:'alpine'},other),null);
+   assert.equal(binaryScopeEvidence({...i,id:'CVE-2026-144715'},other),null);
+  }
+ }
+});
+
+test('Alpine SQLite shell evidence rejects the executable and unexpected package contents', () => {
+ const item = {id:'CVE-2026-119586',type:'alpine',package:'sqlite-libs'};
+ for (const version of ['3.53.4','3.54.1']) {
+  const files = ['/usr/lib/libsqlite3.so.0','/usr/lib/libsqlite3.so.'+version];
+  assert.equal(binaryScopeEvidence(item,files).checkSeparately,'/usr/bin/sqlite3');
+  assert.equal(absentComponent(item,files),null);
+  for (const patch of [{type:'debian'},{package:'sqlite'},{id:'CVE-2026-119373'}]) {
+   assert.equal(binaryScopeEvidence({...item,...patch},files),null);
+  }
+  for (const bad of [[files[0]],[...files,'/usr/bin/sqlite3'],[files[0],files[0]],
+   [files[0],'/usr/lib/libsqlite3.so.3.54.2']]) assert.equal(binaryScopeEvidence(item,bad),null);
+ }
+});

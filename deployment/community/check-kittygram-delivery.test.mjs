@@ -2,10 +2,40 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {postDelivery, deliverySummary, postDeliveryWindow} from './check-kittygram-delivery.mjs';
+import {postDelivery, deliverySummary, postDeliveryWindow, metadataToday} from './check-kittygram-delivery.mjs';
 
 const now = Date.parse('2026-12-20T01:02:00Z');
 const date = '2026-12-19';
+
+test('one local read separates attempted metadata requests from local suppression', () => {
+  let calls = 0;
+  const report = metadataToday(now, (binary, args, options) => {
+    calls++;
+    assert.equal(binary, 'docker');
+    assert.deepEqual(args, ['exec', 'utilibre-kittygram-cache-1', 'valkey-cli', '--raw', 'HMGET',
+      'kg:delivery:20261220', 'metadata_attempted', 'metadata_valid_data', 'metadata_rate_limited',
+      'metadata_denied', 'metadata_failed', 'metadata_other_response', 'metadata_suppressed_cooldown',
+      'metadata_suppressed_budget', 'metadata_suppressed_unavailable']);
+    assert.ok(options.timeout <= 5000 && options.maxBuffer <= 1024);
+    return '21\n9\n3\n5\n2\n1\n4361\n4\n7\n';
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(report, {date: '2026-12-20', status: 'observed', attempted: 21,
+    outcomes: {valid: 9, limited: 3, denied: 5, failed: 2, other: 1, unclassified: 1},
+    suppressed: {cooldown: 4361, budget: 4, unavailable: 7}});
+});
+
+test('a full cooldown can suppress every attempt, while missing or inconsistent data stays unknown', () => {
+  const sample = metadataToday(now, () => '\n\n\n\n\n\n42\n\n\n');
+  assert.equal(sample.attempted, 0);
+  assert.equal(sample.suppressed.cooldown, 42);
+  const unknown = {date: '2026-12-20', status: 'unknown'};
+  for (const reply of ['\n'.repeat(9), '1\n2\n' + '\n'.repeat(7), '1\n-2\n' + '\n'.repeat(7),
+    '2\n' + '\n'.repeat(7), 'invalid\n' + '\n'.repeat(8), '1\n'.repeat(10)]) {
+    assert.deepEqual(metadataToday(now, () => reply), unknown);
+  }
+  assert.deepEqual(metadataToday(now, () => { throw Error('private'); }), unknown);
+});
 
 test('a follow-up includes the rest of the starting day, full days and the partial current day', () => {
   const baseline = {time: new Date(now).toISOString(),
