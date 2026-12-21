@@ -132,7 +132,8 @@ After operator approval, `3d71111` pinned the two application images tested
 in `11b4487`. At 03:57 UTC, the installer replaced only Kittygram and
 Structables. The other 179 running containers kept their IDs, including
 Kittygram's cache and gateway. All 95 configured health checks passed.
-The 21 shared BusyBox candidates above remain staged.
+At this point the 21 shared BusyBox candidates were still staged.
+Their subsequent rollout is recorded below.
 
 The public checks used six of eight approved HTTPS GETs. Both homepages
 and both source downloads returned 200. The archive checksums matched.
@@ -183,3 +184,45 @@ These checks validate existing, time-limited decisions only. They cannot
 grant or renew a review. Changed or missing evidence reopens it at queue
 rebuild. No live security probe, service change or notification is part of
 the review checks.
+
+## Alpine rollout and follow-up
+
+The six releases from `b83965b` through `ac6721c` replaced 88 containers.
+The inventory below uses the 02:45 UTC baseline, which predates the
+Kittygram and Structables release. The earlier Structables replacement
+is included in the mixed group and excluded from the 88.
+
+| Original image group | Fully replaced | Partly replaced | Held | Containers replaced in these waves |
+|---|---:|---:|---:|---:|
+| 21 staged | 17 | 0 | 4 | 60 |
+| 22 individually reviewed | 19 | 1 | 2 | 28 |
+
+Freetar and Wikimore also received the SQLite layer. For PostgreSQL the
+engine binaries matched their predecessors. Each of the 11 database
+containers had a native backup and an isolated logical restore test.
+Those tests omitted ownership and ACLs. Retain the separate role backups.
+Unfurl was rolled back and verified after its first readiness check.
+The retry passed after waiting for the scheduled health check.
+
+Eleven consumers retained their original images. Seven require a plan to
+preserve volatile state. For the other four, inspect the startup migrations
+and rehearse recovery before seeking approval. Preserve existing service
+boundaries. Check all consumers again before changing a shared image.
+Regenerate the plan from a current scan and repeat candidate checks when
+inputs or assessment freshness change. Never apply an old batch wholesale.
+
+The 04:47 UTC offline scan checked all 118 images, 109 source inputs and
+the host. All 181 containers matched the scanned inventory and all 95
+configured health checks passed. The 36 permitted public checks used
+ordinary local pages or static files. They all returned HTTP 200.
+Public HTTP success does not establish that an upstream service is working.
+Use the [Kittygram delivery observations](../seo-growth.md) for that service.
+
+The private evidence directory under the maintenance root is
+`fleet-20261221-0403/`. Use the 71 successful receipts under `wave1/`
+through `wave6/`, the Unfurl rollback receipt, `held/checked.json`,
+`pg.log`, `public-get.jsonl`, `final-security.json` and
+`final-security-queue.json`. The operator report and container CSV
+record the scope and evidence hashes. Keep backups and private evidence
+off the public site. A decision only applies to its recorded scope until
+expiry. The queue retains raw matches independently of decisions.
