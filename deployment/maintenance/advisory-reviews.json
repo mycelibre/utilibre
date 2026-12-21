@@ -23294,15 +23294,17 @@
   },
   "gathio": {
     "version": "1.6.7-p2",
-    "reviewedAt": "2026-12-15",
+    "reviewedAt": "2026-12-21",
     "containers": {
-      "/utilibre-gathio-gathio-1": "sha256:b131e3116fa07d72df604768e2584b04c4893ba0f5bad895252daf421cf9cc86"
+      "/utilibre-gathio-gathio-1": "sha256:7ee2d7ec87eefd799c6d77a6795235851f5d0c866b28ede9aa68e3f56bbd7527"
     },
     "files": {
-      "/home/ubuntu/freetools/deployment/calendar/compose.gathio.yaml": "2f8d9781095509f8f3d6dee7891d50bff78de4cf7955d62cf37f8345770939ae",
-      "/home/ubuntu/freetools/deployment/calendar/gathio/security-20261215.patch": "015cd8122ea62ad5a61c838a8b3a0ee2719ec4af093f4b05cb91cf29da527dfd"
+      "/home/ubuntu/freetools/deployment/calendar/compose.gathio.yaml": "a8ac766480d73bf79af073d82d215edaa35c5b8c842fd25057ae6aa47ee72602",
+      "/home/ubuntu/freetools/deployment/calendar/gathio/security-20261215.patch": "015cd8122ea62ad5a61c838a8b3a0ee2719ec4af093f4b05cb91cf29da527dfd",
+      "/home/ubuntu/freetools/deployment/maintenance/gathio-js-20261216/source-update.patch": "48a89b0ce4448428bc53a7da59b7751fb1351191be4b3ea9346756b7674aa36b",
+      "/home/ubuntu/freetools/deployment/calendar/gathio/database-20261221.patch": "8f8038bc2a556a2a5359604c1e147d2d574f05eeced5801aa9b09d950be6d369"
     },
-    "runtimeEvidence": "2026-12-15: Gathio 1.6.7 base plus privacy patch and security-20261215 backport; image utilibre-gathio:mongodb-srv-20261215-security; build and 17 unit tests passed; live event page 200 and old unattend route 302.",
+    "runtimeEvidence": "2026-12-21. Gathio 1.6.7-p2 with direct FerretDB and Mongoose 6.13.14. Six compiled files touched by the December 15 repairs match the previous deployment byte for byte. All 17 tests and isolated event, image, ICS and restore checks passed. This covers the three Gathio advisories only.",
     "advisories": [
       {
         "id": "GHSA-2843-35jf-gff8",

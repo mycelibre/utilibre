@@ -1,6 +1,6 @@
 {
   "approvalScope": "existing recorded patches only; no build/deploy/security clearance",
-  "ledgerSha256": "f0027627eca71994f414a5fb751622a6122e1897c6195100ed6c96b306b33711",
+  "ledgerSha256": "9519e9d4fb74dc168e08f9b477956709e6b1b239301a87ac2a85e46a89802ffc",
   "recipes": [
     {
       "after": [
@@ -2907,6 +2907,418 @@
         {
           "path": "deployment/community/kittygram-recovery.patch",
           "sha256": "c1902c04f123325e037ea4b8e5f8d0eb936025f2bea49159c0ef714e53d0bdbd",
+          "zeroContext": false
+        }
+      ],
+      "sideEffects": "disposable Git objects and explicit private report/candidate only",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "after": [
+        {
+          "mode": "100644",
+          "path": ".dockerignore",
+          "sha256": "a0e69848b2c2d79f0dddd7e1aa3908d070e460a16b3f0f2b65d32786ad151db8"
+        },
+        {
+          "mode": "100644",
+          "path": "Dockerfile.utilibre",
+          "sha256": "3184505ccc58bb566998c041936092b68ee86c67d12cf37ccf9fe1a8886b5617"
+        },
+        {
+          "mode": "100644",
+          "path": "UTILIBRE-LUA-PACKAGES.txt",
+          "sha256": "0aad79891cee11912f49f338ee82d102359caba1f7ff3d12f752c02930311965"
+        },
+        {
+          "mode": "100644",
+          "path": "UTILIBRE-SOURCE.txt",
+          "sha256": "0daa8ecf283bde76cee4e34a77edb2ff6cb8912ad02333d64890393db0549306"
+        },
+        {
+          "mode": "100644",
+          "path": "app.lua",
+          "sha256": "3e87a6bb484bd94ef327c3cce092627bce3cd81dee275669f71c7cbecf800b81"
+        },
+        {
+          "mode": "100644",
+          "path": "conf/cache.lua",
+          "sha256": "075050d439d21e5b077763cb171e216b394745cb66724618c315ff91867f08a7"
+        },
+        {
+          "mode": "100644",
+          "path": "config.example.lua",
+          "sha256": "0a9c134715a21d6b0b559fc81091994a41fbfe025b47f68e6f061759d9bf9fca"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/additions-firewall.sh",
+          "sha256": "a9ffe9926152e5ad79511578117387009877abde5434b988b1c73e019ed77222"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/compose.kittygram.yaml",
+          "sha256": "e53ce10c6ee08af099d4fadadf4d803c7f1c5216a9d6b41964643d778ddf02b4"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/firewall.sh",
+          "sha256": "50d9502314f3ba6e37ba5ee94a05973116eb12cc7265eaa505ed6766b008099f"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/init-kittygram.mjs",
+          "sha256": "530f1693762e6e54b75c3aae47cb7bffb210629a43423e9843e6399535eca869"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/kittygram-gateway.conf",
+          "sha256": "dca4d7755875133e7c72be25b5f93709c5f18b852d67067c8f6e9fb872699cfa"
+        },
+        {
+          "mode": "100644",
+          "path": "i18n/en.lua",
+          "sha256": "3552d00e96f9ee6974c855930fa4ce3f5c4525639499f5c0132379c22b5c8ddb"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/cache.lua",
+          "sha256": "a5d9e42bf7fad57c21ca27e847881cdaee387142693db2f46e335bf35eea7a73"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/delivery_metrics.lua",
+          "sha256": "869bf719e3a721341ac7051d24a199d6275c3f51d40eaac7690c9293cc867432"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/helpers.lua",
+          "sha256": "dc4b8af0fa0c63eeba178abc94cdbdf2e6f79280b527bd4f1c70b87713f7144b"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/http.lua",
+          "sha256": "4679a88608bdb6720c40f0d0c67bc1bcf68c03491d83c615322196c58296d177"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/get_post.lua",
+          "sha256": "d24498944d659df90f62c5ea05a85fa88e89ca892949041fc18beadae8076ad8"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/graphql.lua",
+          "sha256": "f19ad0d4838027a40b8df44a062a56dffe68e690a8ce2b4bbfa533545c69f8c8"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/html.lua",
+          "sha256": "59d1cf14dc2f8041b323497b9ffb273aef9c872bb01040238c7269fe17b42c8f"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user.lua",
+          "sha256": "e283031675af503024d7aca3ac689613cce138dfa9b208d6c56206d036db38f8"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/grid.lua",
+          "sha256": "01cf80d1a333a926023da7bd7b373dd7076aa98197b576f1b7820c8fc5c71ad4"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/info.lua",
+          "sha256": "016dfc4cead4b5a9f4b812ee847a95e142712052582c333e0296a868a2773def"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instance_fallback.lua",
+          "sha256": "b6ad7c63c9eda1e8ecc6b35a6c07ddea61ab2ad6a3e49f07c5e8968eb1553f76"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/media_proxy.lua",
+          "sha256": "a82fc74f0937beef9990d0b88f5e589c4729ae5b5c0a26a346aeba795f7a98e5"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/search_input.lua",
+          "sha256": "b4751a02ee5e0ec374883dd468834f8e423051dc081c40caee194b4b6fd1a290"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/upstream_guard.lua",
+          "sha256": "6d82cacaba7dd65794404367b8b3f89331d3030ca61cddf0640cf7046bee1592"
+        },
+        {
+          "mode": "100644",
+          "path": "nginx.example.conf",
+          "sha256": "33714f42dc0c7073be993ea74656565eb66fa267d77c4a7c51a78f66e74dc1ce"
+        },
+        {
+          "mode": "100644",
+          "path": "views/error.etlua",
+          "sha256": "c955fb013c09a932e090373bee7a0a1f51bef32ffe84a25e0c13cb07a6e79a10"
+        },
+        {
+          "mode": "100644",
+          "path": "views/index.etlua",
+          "sha256": "1a4d5ac633cee993b02738c59bf08b3c334d2627f20f631061ec9bbbef899503"
+        },
+        {
+          "mode": "100644",
+          "path": "views/post.etlua",
+          "sha256": "19ae1f6b2fc9f0e2d63cf133348450f590e1043ee472a9b44620fb265f2a0c67"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search.etlua",
+          "sha256": "7dc0270122ba69a27672d3fdb2d2476ee9d22607c6708588d98eb73143240831"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search_form.etlua",
+          "sha256": "0eb942b73cf4ab9da109ae0352ce8226eadefc267f2294a5f3472585e4fddf14"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search_results.etlua",
+          "sha256": "de0b3ec73355be8cefce8e1ec623a2519ec0d8b959827f305ecf5b14acabacb0"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/error_card.etlua",
+          "sha256": "56508c854e787cf622bedafbd2ad09be869388505f5d4a010d5f81dae3c525e9"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/post_card.etlua",
+          "sha256": "d70ee8138f64d2b4f69af2524521e1e4d6dfe5e2600c07c557cd7293b6a7d340"
+        }
+      ],
+      "approval": "existing-ledger-reconstruction-only",
+      "baselineTree": "726bedac851fc466921192fa2ad3fa140c2d1d89",
+      "before": [
+        {
+          "mode": "100644",
+          "path": ".dockerignore",
+          "sha256": "0fc5e33ac18ac364491630ebf7366bc168b80241198b8901642a78f7ef1fd565"
+        },
+        {
+          "mode": null,
+          "path": "Dockerfile.utilibre",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "UTILIBRE-LUA-PACKAGES.txt",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "UTILIBRE-SOURCE.txt",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "app.lua",
+          "sha256": "39cb307d93aad179e1af7d1ff9ca5b87550caa3dbfddaf6fcbfc9ec5764b3d60"
+        },
+        {
+          "mode": "100644",
+          "path": "conf/cache.lua",
+          "sha256": "35592e8efbd6c81fef838be052cecdad743ea760ad94cce11cf731089681f0c5"
+        },
+        {
+          "mode": "100644",
+          "path": "config.example.lua",
+          "sha256": "ce7ecfef6409bdb0dea65935c0f295cd2021229f9ae2e56f9fddec17cb19e6ea"
+        },
+        {
+          "mode": null,
+          "path": "deployment/additions-firewall.sh",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/compose.kittygram.yaml",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/firewall.sh",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/init-kittygram.mjs",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/kittygram-gateway.conf",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "i18n/en.lua",
+          "sha256": "30e455249fbbb61483c56d52cfd224296d55699877adfb1ff2762c56bdcdeb04"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/cache.lua",
+          "sha256": "f776bc95e0d50c7337436feb06f60cb6f901199d8d0d26b867f0770c12e5c469"
+        },
+        {
+          "mode": null,
+          "path": "lib/delivery_metrics.lua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "lib/helpers.lua",
+          "sha256": "38430466709baad4bc7211fa6d18ce145acd8004f4b7ed1dc8324ed53a12cc1b"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/http.lua",
+          "sha256": "de1c3ac91461c0f0100d6f33a4a5d290970cfa22f055456e47c519e7b1879987"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/get_post.lua",
+          "sha256": "c48911360a495a4dfd4949081ac1f9e83b5bbd1f899664ada200e1393fa1ea13"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/graphql.lua",
+          "sha256": "3f79211b76dcd16498d531d1bccf9268cf8f059a8702b02628e348c66b116646"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/html.lua",
+          "sha256": "0cfaad22492304ad991582a1f627668d096eadcf2c290857e4347df341fb965a"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user.lua",
+          "sha256": "262f73165863fe8f1120038a21100ee5dd9f15d5d8cfcad20fc9651ca957e9ba"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/grid.lua",
+          "sha256": "fe18e1e56364eeefeb9de3d8aff5e6dc0e0439d45d1175e62753c6a5f87a6601"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/info.lua",
+          "sha256": "5bf27de9fbe8293c0908eed9dc3e8e658d2fea061e5ac30e8343a9023e01cf6d"
+        },
+        {
+          "mode": null,
+          "path": "lib/instance_fallback.lua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "lib/media_proxy.lua",
+          "sha256": "cbef3786dd236feb53b2e261978b53fab32dfb126b1402d4d702ab1b9ff440d1"
+        },
+        {
+          "mode": null,
+          "path": "lib/search_input.lua",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "lib/upstream_guard.lua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "nginx.example.conf",
+          "sha256": "6c673fd9cbfa379c59b43898be5fffbae755e68e1bac275f595bc2d22b245006"
+        },
+        {
+          "mode": "100644",
+          "path": "views/error.etlua",
+          "sha256": "535bee2030983279bb088227a9ae84bca320d790c106c597b64b2ff242052377"
+        },
+        {
+          "mode": "100644",
+          "path": "views/index.etlua",
+          "sha256": "c8d788b33b3d4bf34235633e6cb799007342b07a3e1aa9f3f7521aa64e0694f7"
+        },
+        {
+          "mode": "100644",
+          "path": "views/post.etlua",
+          "sha256": "3703821778376841a3190954e04493826014d0ffc8cdf4a6e4241188a0c05412"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search.etlua",
+          "sha256": "8e2a2db98d3179018de634540ec614a2447c64bd087c646a11e539283cebe148"
+        },
+        {
+          "mode": null,
+          "path": "views/search_form.etlua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "views/search_results.etlua",
+          "sha256": "3ef02607c4f1542eaa17dacb1d67d731ade327a18e66da975b6e04693fe09e3b"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/error_card.etlua",
+          "sha256": "58f4d01a0958fbbe1d1867396b73978ec2a983e48426971c7710a89227102323"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/post_card.etlua",
+          "sha256": "4d25e5bb05cb5866e763645672672ae970e7502b104a177d7fd3a3e2827b03f0"
+        }
+      ],
+      "behavioralEvidence": "historical leads only; not rerun by reconstruction",
+      "candidateTree": "cf6b0ab3992772daefcc83d5595adca71c6fbf6a",
+      "category": "existing-fix; see purpose, not presumed security",
+      "component": "kittygram-utilibre-p1",
+      "deployPermission": false,
+      "id": "patch-f1faf4325f42706b",
+      "identifiers": [],
+      "migration": "not executed; use original service release procedure",
+      "network": "none",
+      "origin": "https://codeberg.org/irelephant/kittygram.git",
+      "patch": "deployment/community/kittygram-comments.patch",
+      "privileges": "unprivileged",
+      "purpose": "Keep cached posts readable without automatic comment requests and avoid waiting for a refresh lock during a shared pause.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "service-behavior-before-release",
+        "fresh-candidate-security-before-release"
+      ],
+      "retireWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images.",
+      "reviewBasis": [
+        "deployment/source-patches.json"
+      ],
+      "revision": "5931c21c0990d4b216e97166dd78c03c9965567a",
+      "rollback": "source reversal verified, not persistent-data rollback",
+      "scope": "source only; shared runtime impacts require service release review",
+      "sequence": [
+        {
+          "path": "deployment/community/kittygram-source.patch",
+          "sha256": "78446ec6e0636de48009ff0308f740c4b8a88ec01aaab6eeefc8db64a63edef6",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/community/kittygram-recovery.patch",
+          "sha256": "c1902c04f123325e037ea4b8e5f8d0eb936025f2bea49159c0ef714e53d0bdbd",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/community/kittygram-comments.patch",
+          "sha256": "068f37ad655ae527b114eb81c29797758a348c6d748ed892e641e6b23e9ae0f1",
           "zeroContext": false
         }
       ],
@@ -15535,6 +15947,263 @@
         {
           "path": "deployment/maintenance/gathio-js-20261216/source-update.patch",
           "sha256": "48a89b0ce4448428bc53a7da59b7751fb1351191be4b3ea9346756b7674aa36b",
+          "zeroContext": false
+        }
+      ],
+      "sideEffects": "disposable Git objects and explicit private report/candidate only",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "after": [
+        {
+          "mode": "100644",
+          "path": "Dockerfile",
+          "sha256": "07565dc98a8ff4f551b21437ad53e7391c797e11eb884d45554d371da8f2f340"
+        },
+        {
+          "mode": "100644",
+          "path": "package.json",
+          "sha256": "2d99bef4c547b8888fc8f803a31ad5fa1a066d829164227fa91e957988da76fc"
+        },
+        {
+          "mode": "100644",
+          "path": "patches/mongodb@4.17.2.patch",
+          "sha256": "314e4d8e3a8574bf70afe9fd5fffce9636005f84df26aeb8d9ebd31bb5680db0"
+        },
+        {
+          "mode": "100644",
+          "path": "pnpm-lock.yaml",
+          "sha256": "c7a4d298820213b985e1310a1571671b61d99173b61955a7c0f589c0d58e9c12"
+        },
+        {
+          "mode": "100644",
+          "path": "pnpm-workspace.yaml",
+          "sha256": "6991e9093fefdd83053f7633ccbcf1bad15e761a561feca9382c12352b66e7cf"
+        },
+        {
+          "mode": "100644",
+          "path": "src/activitypub.ts",
+          "sha256": "ed26719ca7a51854daa6e7080b752565506bedbc526fdfc803eaf2d2355d6a59"
+        },
+        {
+          "mode": "100755",
+          "path": "src/app.ts",
+          "sha256": "1d192a762299f5b831f694120a60b80430db9aae95efe3b077c150aba57db46d"
+        },
+        {
+          "mode": "100644",
+          "path": "src/helpers.ts",
+          "sha256": "521bf704145de1a52c02ecc9f2033e052fff3fdc6ce8f0685fc03fc5b2beaf3a"
+        },
+        {
+          "mode": "100644",
+          "path": "src/lib/activitypub.ts",
+          "sha256": "5471017176674c93c580be30ee9457de25a20d1a8aa514c249cbd253db34ba0e"
+        },
+        {
+          "mode": "100644",
+          "path": "src/lib/activitypub/templates.ts",
+          "sha256": "d4389b4780cc5f8c129c1a2240f6b57736a9c276aed2c598b7af8fc1b8dc18ad"
+        },
+        {
+          "mode": "100644",
+          "path": "src/lib/importIcs.ts",
+          "sha256": "4ba9dc234041418189ff64cf20be089731fbe9fe4d377f41be8ef2a4f8216a67"
+        },
+        {
+          "mode": "100755",
+          "path": "src/routes.js",
+          "sha256": "d54f4bc64823f4dd23160c5ede659d36caf045128ad34a13ce90db1d743e7333"
+        },
+        {
+          "mode": "100644",
+          "path": "src/routes/event.ts",
+          "sha256": "faca5f11af86b3f595b7b93b4e9409508f9f8b878935cc29ef38d6328b2b30d2"
+        },
+        {
+          "mode": "100644",
+          "path": "src/routes/frontend.ts",
+          "sha256": "18cab5996730e95a34451925b5c90d28073864233e83f0dba32957b9d6832ed2"
+        },
+        {
+          "mode": "100644",
+          "path": "src/routes/group.ts",
+          "sha256": "9e0f1c20ec1f8ca1f3a8229800d555f65e642fd07cb217bbd833c1ffcfa5d71d"
+        },
+        {
+          "mode": "100755",
+          "path": "src/start.ts",
+          "sha256": "f327d01907dc2779fc95ecc83446adfa504a661f3f8cd581639b43f224be8e89"
+        },
+        {
+          "mode": "100644",
+          "path": "src/util/generator.ts",
+          "sha256": "5b00a40277f54be78e041c4f5e36958278eb672d262f3c40985a0d0b4c075743"
+        },
+        {
+          "mode": "100755",
+          "path": "views/event.handlebars",
+          "sha256": "356bda6109f8ee902f828fb83cf3c9f5402f2ee06d9adc7db1390893c60facb8"
+        },
+        {
+          "mode": "100755",
+          "path": "views/layouts/main.handlebars",
+          "sha256": "a827bc76e9f522362e6334d15337ecdc6538e64a3642b6665b7ff3e71b05ac3a"
+        }
+      ],
+      "approval": "existing-ledger-reconstruction-only",
+      "baselineTree": "200cbfaadb4d4e482bc8d7cf9c46a7dcac47e566",
+      "before": [
+        {
+          "mode": "100644",
+          "path": "Dockerfile",
+          "sha256": "a9f906bd86d4163df5318c61f39641c3e6e1bedb20f9da515c17d424b219e496"
+        },
+        {
+          "mode": "100644",
+          "path": "package.json",
+          "sha256": "8f8e2a2686c1c0a552669cac1193417c3dc598ef729e0557f8b74724feb427f3"
+        },
+        {
+          "mode": null,
+          "path": "patches/mongodb@4.17.2.patch",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "pnpm-lock.yaml",
+          "sha256": "667ad31079e890b80e38d1b588ca6506cb95141e7bda1336877653c70e9418bc"
+        },
+        {
+          "mode": "100644",
+          "path": "pnpm-workspace.yaml",
+          "sha256": "409db100e457ef6ffc70c7a669c21f67a54c6ee72b76087c1bbf725c08db0761"
+        },
+        {
+          "mode": "100644",
+          "path": "src/activitypub.ts",
+          "sha256": "7f47e9c4db4e8a16cff7acf0c216a65a4f4badfe3fa55c287f80953586045462"
+        },
+        {
+          "mode": "100755",
+          "path": "src/app.ts",
+          "sha256": "b63a55a28debbffc5a00e7e6043a71ae6b20b9e8c5a6ff6324397c0b47ba4ef7"
+        },
+        {
+          "mode": "100644",
+          "path": "src/helpers.ts",
+          "sha256": "327bd6905ab1f606f7ffcd9076534a6dc992c23f6d6f933787230b83db8731ba"
+        },
+        {
+          "mode": "100644",
+          "path": "src/lib/activitypub.ts",
+          "sha256": "cf3c79c6703a9f4b2404a6ec5fe4fe098855b99b01c35a6cac6f693473a98da7"
+        },
+        {
+          "mode": "100644",
+          "path": "src/lib/activitypub/templates.ts",
+          "sha256": "d78fa414fc175e7980bff570339903870083961a57c7a1d91afec20c6ab60fc8"
+        },
+        {
+          "mode": "100644",
+          "path": "src/lib/importIcs.ts",
+          "sha256": "4b6a29d8c403680bdc129864ff7991a6df408a7b275f0d793c6d0ffb7a49a7eb"
+        },
+        {
+          "mode": "100755",
+          "path": "src/routes.js",
+          "sha256": "610c9ccd20da00a441156d3ce63ee1bceb6869b4e7d0410c4effbaf4daa4a227"
+        },
+        {
+          "mode": "100644",
+          "path": "src/routes/event.ts",
+          "sha256": "25c03d4211b9d3f9fded0a93e4727d7c3fbb83673b3e617d37d2d1b4e8cbd300"
+        },
+        {
+          "mode": "100644",
+          "path": "src/routes/frontend.ts",
+          "sha256": "43c8cbaa936f0a85379acbe5dc919ac795c7276af0c4d6328861d956e31c398e"
+        },
+        {
+          "mode": "100644",
+          "path": "src/routes/group.ts",
+          "sha256": "a0d0d6a25206d27d64e12c24e12bfd4ce487f7f7004f76a04dd22b5aed56df6d"
+        },
+        {
+          "mode": "100755",
+          "path": "src/start.ts",
+          "sha256": "10890d8b19ffc4949975161dde20ddfd7346b6a5d8fa788c295e12054e97e19c"
+        },
+        {
+          "mode": "100644",
+          "path": "src/util/generator.ts",
+          "sha256": "28ed655fb397dd94908f31d329ededf50c1ca33fa7e165cf7552128856eb8fe9"
+        },
+        {
+          "mode": "100755",
+          "path": "views/event.handlebars",
+          "sha256": "53304d7ca342c0b407711bdd6a23222531e1045d17940611419307a8c69c2d0f"
+        },
+        {
+          "mode": "100755",
+          "path": "views/layouts/main.handlebars",
+          "sha256": "cefeee755ae25007534da483a27b9db8c91a32f94ff176319b77df3f149e2726"
+        }
+      ],
+      "behavioralEvidence": "historical leads only; not rerun by reconstruction",
+      "candidateTree": "9432ce28852d35ae98e06f81c36189de8c65a652",
+      "category": "existing-fix; see purpose, not presumed security",
+      "component": "gathio",
+      "deployPermission": false,
+      "id": "patch-79d512865b137433",
+      "identifiers": [],
+      "migration": "not executed; use original service release procedure",
+      "network": "none",
+      "origin": "https://github.com/lowercasename/gathio.git",
+      "patch": "deployment/calendar/gathio/database-20261221.patch",
+      "privileges": "unprivileged",
+      "purpose": "Use Mongoose 6.13.14 with the existing MongoDB driver backport and allow a single direct local database connection only.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "service-behavior-before-release",
+        "fresh-candidate-security-before-release"
+      ],
+      "retireWhen": "Upstream and the frozen production install preserve these fixes and pass the event, image, calendar, locale and restore checks.",
+      "reviewBasis": [
+        "deployment/source-patches.json"
+      ],
+      "revision": "98a5e9b719120e2f3e72f712a78c97fba1eff8e7",
+      "rollback": "source reversal verified, not persistent-data rollback",
+      "scope": "source only; shared runtime impacts require service release review",
+      "sequence": [
+        {
+          "path": "deployment/calendar/gathio/privacy-security.patch",
+          "sha256": "60be5894c07d05171fb68a245ceb1cbaedfe0354294c9e8c62a533453730c459",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/releases-20261112/gathio/source-update.patch",
+          "sha256": "f84f3f9cec15c8cb97889e161c83cd386995152c0156d97e9e7712b0b76b451b",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/gathio-js-20261207/source-update.patch",
+          "sha256": "56b84b5a8db31c4d97e3eab6dc5013dd1a3e3720e97d56bea59ef9b2e6f50392",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/calendar/gathio/security-20261215.patch",
+          "sha256": "015cd8122ea62ad5a61c838a8b3a0ee2719ec4af093f4b05cb91cf29da527dfd",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/maintenance/gathio-js-20261216/source-update.patch",
+          "sha256": "48a89b0ce4448428bc53a7da59b7751fb1351191be4b3ea9346756b7674aa36b",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/calendar/gathio/database-20261221.patch",
+          "sha256": "bb8f349ec8633fc341bb83934caa206675e92c9c0a77bfef48fd2bf0c2c5638d",
           "zeroContext": false
         }
       ],

@@ -1,0 +1,140 @@
+diff --git a/app.lua b/app.lua
+index fdc0e52..018a295 100644
+--- a/app.lua
++++ b/app.lua
+@@ -109,7 +109,7 @@ app:get("/", function(self)
+ end)
+
+ local function show_post(self)
+-    local post, comments = instagram.get_post(self.params.shortcode, self.params.cursor)
++    local post, comments = instagram.get_post(self.params.shortcode, self.params.cursor, self.params.comments == "1", upstream_guard.remaining())
+
+     if post.has_errors then
+         return render_error(self, post)
+diff --git a/lib/instagram/web/get_post.lua b/lib/instagram/web/get_post.lua
+index 6671d1b..99e064d 100644
+--- a/lib/instagram/web/get_post.lua
++++ b/lib/instagram/web/get_post.lua
+@@ -16,7 +16,15 @@ local function unavailable_comments()
+     return errors.upstream_unavailable { message = "Comments are temporarily unavailable; the post is still shown." }
+ end
+
+-local function safe_comments(id, cursor)
++local function safe_comments(id, cursor, requested)
++    -- Reopening a cached post must not spend a provider request on comments.
++    -- Inline comments and explicit pagination remain available as before.
++    if not cursor and not requested then
++        local ok, comments = pcall(cache.query_item, "ig:comments:" .. id .. ":initial")
++        if ok and type(comments) == "table" and not comments.has_errors
++            and type(comments.items) == "table" then return comments end
++        return { has_errors = true, deferred = true }
++    end
+     local ok, comments = pcall(get_comments, id, cursor)
+     if ok and type(comments) == "table" and (comments.has_errors or type(comments.items) == "table") then return comments end
+     return unavailable_comments()
+@@ -50,7 +58,7 @@ local function remember_post(post, shortcode)
+     })
+ end
+
+-local function get_post_graphql_shortcode(shortcode, comments_cursor)
++local function get_post_graphql_shortcode(shortcode, comments_cursor, requested)
+     local post
+     local post_query = cache.query_item("ig:shortcode:" .. shortcode)
+     if public_post(post_query, shortcode) then
+@@ -74,12 +82,12 @@ local function get_post_graphql_shortcode(shortcode, comments_cursor)
+         remember_post(post, shortcode)
+     end
+
+-    local comments = safe_comments(post.id, comments_cursor)
++    local comments = safe_comments(post.id, comments_cursor, requested)
+
+     return post, comments, public_post(post_query, shortcode) and "cached" or "fresh"
+ end
+
+-local function get_post_graphql_media_id(shortcode, comments_cursor)
++local function get_post_graphql_media_id(shortcode, comments_cursor, requested)
+     local post, initial_comments
+     local post_query = cache.query_item("ig:shortcode:" .. shortcode)
+     if public_post(post_query, shortcode) then
+@@ -115,7 +123,7 @@ local function get_post_graphql_media_id(shortcode, comments_cursor)
+
+     local comments
+     if comments_cursor or not initial_comments then
+-        comments = safe_comments(post.id, comments_cursor)
++        comments = safe_comments(post.id, comments_cursor, requested)
+     elseif initial_comments then
+         comments = initial_comments
+     end
+@@ -123,7 +131,7 @@ local function get_post_graphql_media_id(shortcode, comments_cursor)
+     return post, comments, public_post(post_query, shortcode) and "cached" or "fresh"
+ end
+
+-local function fetch_post(shortcode, comments_cursor)
++local function fetch_post(shortcode, comments_cursor, requested, delay)
+     if type(shortcode) ~= "string" or #shortcode < 1 or #shortcode > 64
+         or not shortcode:match("^[a-zA-Z0-9_-]+$") then
+         return errors.not_found { message = "Post shortcode is invalid." }
+@@ -132,7 +140,18 @@ local function fetch_post(shortcode, comments_cursor)
+     local key = "ig:shortcode:" .. shortcode
+     local cached = cache.query_item(key)
+     if public_post(cached, shortcode) then
+-        return cached, safe_comments(cached.id, comments_cursor), "cached"
++        return cached, safe_comments(cached.id, comments_cursor, requested), "cached"
++    end
++
++    -- During a shared pause a cache miss cannot be refreshed. Return a
++    -- permitted fallback without locking workers or issuing a second lookup.
++    if delay and delay > 0 then
++        local stale = cache.stale_post(shortcode)
++        if stale then return stale, unavailable_comments(), "stale" end
++        metrics.record("metadata_suppressed_cooldown")
++        local err = errors.ratelimited { message = "Instagram requests are paused temporarily." }
++        err.retry_after = delay
++        return err
+     end
+
+     -- Deduplicate simultaneous cold requests across Nginx workers without
+@@ -142,7 +161,7 @@ local function fetch_post(shortcode, comments_cursor)
+     if not elapsed then
+         local ready = cache.query_item(key)
+         if public_post(ready, shortcode) then
+-            return ready, safe_comments(ready.id, comments_cursor), "cached"
++            return ready, safe_comments(ready.id, comments_cursor, requested), "cached"
+         end
+         local stale = cache.stale_post(shortcode)
+         if stale then return stale, unavailable_comments(), "stale" end
+@@ -155,7 +174,7 @@ local function fetch_post(shortcode, comments_cursor)
+     if config.web_session and config.web_session.cookies and config.web_session.use_for and config.web_session.use_for.comments then
+         fetch = get_post_graphql_shortcode
+     end
+-    local ok, post, comments, source = pcall(fetch, shortcode, comments_cursor)
++    local ok, post, comments, source = pcall(fetch, shortcode, comments_cursor, requested)
+     lock:unlock()
+     if not ok or type(post) ~= "table" then
+         return errors.unknown { message = "Instagram returned an unsupported post response." }
+@@ -171,8 +190,8 @@ local function fetch_post(shortcode, comments_cursor)
+     return post, comments, source
+ end
+
+-return function(shortcode, comments_cursor)
+-    local post, comments, source = fetch_post(shortcode, comments_cursor)
++return function(shortcode, comments_cursor, requested, delay)
++    local post, comments, source = fetch_post(shortcode, comments_cursor, requested, delay)
+     if type(post) == "table" and not post.has_errors and source then
+         metrics.record("posts_" .. source)
+     else
+diff --git a/views/widgets/post_card.etlua b/views/widgets/post_card.etlua
+index e8fb526..b331875 100644
+--- a/views/widgets/post_card.etlua
++++ b/views/widgets/post_card.etlua
+@@ -52,7 +52,9 @@
+             <% if comments then %>
+                 <h2><%= strings.post.comments %></h2>
+                 <div class="comments">
+-                    <% if comments.has_errors then %>
++                    <% if comments.deferred then %>
++                        <a class="next-button" href="<%= "/p/" .. post.shortcode .. "?comments=1" %>"><%= strings.post.comments %> →</a>
++                    <% elseif comments.has_errors then %>
+                         <p><%= strings.post.error_loading_comments .. ((comments.error_info or {}).message or "Unknown error") %></p>
+                     <% else %>
+                         <% for _, comment in ipairs(comments.items) do %>

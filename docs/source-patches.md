@@ -250,3 +250,71 @@ source offer before release. Keep the separately running Valkey instance
 and the existing firewall rules. A local cooldown or a failed optional write
 must never trigger an extra provider request. Scope any rollback to the
 previous application and gateway pins and source link. Keep both archives.
+
+## Gathio and Kittygram, December 21
+
+The source ledger contains two additional ordered repairs. Run
+`scripts/audit-source-patches.py` in the same disk-backed workspace as
+the preceding repair. For a full source checkout, start at the recorded
+revision and apply each prerequisite in order, followed by the named patch.
+Check the lock's file hashes. The corresponding archives contain applied
+source, so skip that step when starting from those.
+
+### Gathio
+
+Use the Gathio database patch in `deployment/calendar/gathio`. The updated
+frozen lock includes the original MongoDB 4.17.2 backport. The database URL
+must use the single internal FerretDB alias on port 27017 or the loopback
+test endpoint, the gathio user and database and a URL-safe password. No
+SRV discovery, external hosts, alternate ports, options or replica lists are
+accepted. Keep credentials outside the build. Do not copy production data.
+
+For the bounded image update, verify that the reviewed December 21 parent
+`utilibre-gathio:20261221-1cc4d65eacc5` resolves locally to
+`sha256:74855d467bcd641637062c383a87389b4565cfe23c6d45606bcfbefc9cd59bf0`.
+Use the npm registry packages typescript 5.9.3 and mongoose 6.13.14 after
+signature and integrity checks. The helper also verifies the exact files.
+Run the following from the repository with paths to those inputs, the
+fully patched source and an empty private work area on disk.
+
+```sh
+dir=deployment/calendar/gathio
+node "$dir/prepare-database.mjs" "$source" "$typescript/lib/typescript.js" \
+  "$packages/mongoose-6.13.14.tgz" "$work/context"
+docker build --network=none --pull=false -f "$dir/Dockerfile.database-20261221" \
+  --iidfile "$work/image" "$work/context"
+image=$(cat "$work/image")
+docker run -i --rm --network none --read-only --pull=never --cap-drop=ALL \
+  --security-opt no-new-privileges --pids-limit=32 --memory=256m --cpus=1 \
+  --entrypoint node "$image" --input-type=module - --direct-20261221 \
+  <deployment/maintenance/gathio-js-20261216/check-runtime.mjs
+node deployment/maintenance/go-closure/check-ferretdb.mjs --app-image="$image"
+```
+
+The last check uses the installed database image IDs to create a disposable
+stack with fictional credentials, events and images. Set TMPDIR to a new
+private work directory under /var/tmp/codex. Retain the current verified
+backup before release. The service uses no new schema or data migration.
+The scanner still matches the MongoDB package version. Keep its separate
+review open. The startup restriction is specific to this installation.
+
+### Kittygram
+
+Start with the December 20 tree and apply `kittygram-comments.patch`.
+The corresponding source includes the seven synthetic suites. For the
+incremental Docker build use `deployment/community/Dockerfile.kittygram-comments`
+with only app.lua, lib/instagram/web/get_post.lua and
+views/widgets/post_card.etlua at those relative paths. Verify that the
+local recovery parent still resolves to
+`sha256:7e99575e9bf2a77a8e4ea60fea0139c5a6b27d5c370fc7cec114f4bbe6eeb822`.
+Use the same isolated Docker options as the earlier recovery. Run LuaJIT
+on each test with /app as its argument, except CACHE-REUSE, which takes
+/app/lib/instagram/web/user/grid.lua. Finally run
+`python3 -B deployment/community/check-kittygram-cache.py "$image" "$cache_image"`
+with both exact image IDs. It uses a fresh Valkey and fictional posts.
+
+A cached post can show cached comments immediately. If comments have expired,
+the reader may load them explicitly. A shared pause returns an eligible saved
+copy or the remaining wait time without waiting on the refresh lock. The
+two-hour maximum, provider budget and progressive pauses stay unchanged.
+Keep the degraded notice until actual delivery improves across complete days.

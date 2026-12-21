@@ -158,6 +158,17 @@
     "removeWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images."
   },
   {
+    "patch": "deployment/community/kittygram-comments.patch",
+    "source": "/opt/utilibre/community-src/kittygram-utilibre-p1",
+    "revision": "5931c21c0990d4b216e97166dd78c03c9965567a",
+    "prerequisites": [
+      "deployment/community/kittygram-source.patch",
+      "deployment/community/kittygram-recovery.patch"
+    ],
+    "purpose": "Keep cached posts readable without automatic comment requests and avoid waiting for a refresh lock during a shared pause.",
+    "removeWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images."
+  },
+  {
     "patch": "deployment/community/libremdb-private-source.patch",
     "source": "/opt/utilibre/community-src/libremdb-fork",
     "revision": "b233f4e24acfb4afbe55b7c13798832ca8068086",
@@ -957,6 +968,20 @@
       "deployment/calendar/gathio/security-20261215.patch"
     ],
     "purpose": "Reconstruct the isolated Gathio trial. Update templates, glob and i18next, keep ICS parsing local and preserve the deployed driver backport and four runtime package corrections. Release is pending independent review.",
+    "removeWhen": "Upstream and the frozen production install preserve these fixes and pass the event, image, calendar, locale and restore checks."
+  },
+  {
+    "patch": "deployment/calendar/gathio/database-20261221.patch",
+    "source": "/opt/utilibre/calendar-src/gathio",
+    "revision": "98a5e9b719120e2f3e72f712a78c97fba1eff8e7",
+    "prerequisites": [
+      "deployment/calendar/gathio/privacy-security.patch",
+      "deployment/maintenance/releases-20261112/gathio/source-update.patch",
+      "deployment/maintenance/gathio-js-20261207/source-update.patch",
+      "deployment/calendar/gathio/security-20261215.patch",
+      "deployment/maintenance/gathio-js-20261216/source-update.patch"
+    ],
+    "purpose": "Use Mongoose 6.13.14 with the existing MongoDB driver backport and allow a single direct local database connection only.",
     "removeWhen": "Upstream and the frozen production install preserve these fixes and pass the event, image, calendar, locale and restore checks."
   },
   {

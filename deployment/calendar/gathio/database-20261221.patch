@@ -1,0 +1,70 @@
+diff --git a/package.json b/package.json
+index 7ae9fbc..de14b5c 100644
+--- a/package.json
++++ b/package.json
+@@ -52,7 +52,7 @@
+     "marked": "^12.0.2",
+     "moment": "^2.31.0",
+     "moment-timezone": "^0.5.48",
+-    "mongoose": "6.13.13",
++    "mongoose": "6.13.14",
+     "multer": "2.5.0",
+     "nanoid": "^5.1.16",
+     "niceware": "^3.0.0",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index afe5dd6..b0b9ca3 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -121,8 +121,8 @@ importers:
+         specifier: ^0.5.48
+         version: 0.5.48
+       mongoose:
+-        specifier: 6.13.13
+-        version: 6.13.13
++        specifier: 6.13.14
++        version: 6.13.14
+       multer:
+         specifier: 2.5.0
+         version: 2.5.0
+@@ -2107,8 +2107,8 @@ packages:
+     resolution: {integrity: sha512-mLV7SEiov2LHleRJPMPrK2PMyhXFZt2UQLC4VD4pnth3jMjYKHhtqfwwkkvS/NXuo/Fp3vbhaNcXrIDaLRb9Tg==}
+     engines: {node: '>=12.9.0'}
+
+-  mongoose@6.13.13:
+-    resolution: {integrity: sha512-cOejrboAXJiYEOloY8YEfNElNbpeAPNMgCsnTdxSOQJzC1k0lqTCv7PAJJzjvxNWkctSMzhYHFbzdz1JXnHnUQ==}
++  mongoose@6.13.14:
++    resolution: {integrity: sha512-dmHzBNESZcSrF7Wu6OK/qCu4OyqnA7OGxUayvJHXr+tCngUkuAg6bcb17fbJ1AZmwc4lwxTL+2i6dJEjkyWXEw==}
+     engines: {node: '>=12.0.0'}
+
+   mpath@0.9.0:
+@@ -5297,7 +5297,7 @@ snapshots:
+       '@aws-sdk/credential-providers': 3.1148.0
+       '@mongodb-js/saslprep': 1.6.0
+
+-  mongoose@6.13.13:
++  mongoose@6.13.14:
+     dependencies:
+       bson: 4.7.2
+       kareem: 2.5.1
+diff --git a/src/start.ts b/src/start.ts
+index 85ae5c3..9fed7a3 100755
+--- a/src/start.ts
++++ b/src/start.ts
+@@ -4,7 +4,16 @@ import app from "./app.js";
+
+ const config = getConfig();
+
+-mongoose.connect(config.database.mongodb_url);
++// This deployment uses one private FerretDB endpoint. Do not allow
++// SRV discovery, multiple hosts or URI options from configuration.
++const database = config.database.mongodb_url;
++if (
++  typeof database !== "string" ||
++  !/^mongodb:\/\/gathio:[A-Za-z0-9._~-]+@(?:mongo|ferretdb|127\.0\.0\.1):27017\/gathio$/.test(database)
++) {
++  throw new Error("Gathio requires its configured internal database");
++}
++mongoose.connect(database, { directConnection: true });
+ mongoose.Promise = global.Promise;
+ mongoose.connection
+   .on("connected", () => {

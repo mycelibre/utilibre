@@ -47,7 +47,31 @@ const localParser = createRequire(app.resolve('ical/ical.js'));
 assert.throws(() => localParser.resolve('request'), { code: 'MODULE_NOT_FOUND' });
 assert.equal(typeof app('ical/ical.js').parseICS, 'function');
 
-const mongoose = dependency(app, 'mongoose', '6.13.13');
+const direct = process.argv.includes('--direct-20261221');
+const mongoose = dependency(app, 'mongoose', direct ? '6.13.14' : '6.13.13');
+if (direct) {
+  // Exercise the guard from the exact entry point without opening sockets.
+  const source = readFileSync('dist/start.js', 'utf8');
+  assert.equal(digest('dist/start.js'), '0375bde30964309c69f138e6d253ee98bf824584fc2c649d9b7fa7d356476480');
+  const start = source.slice(source.indexOf('const database ='), source.indexOf('mongoose.Promise'));
+  let calls = 0;
+  function check(mongodb_url) {
+    vm.runInNewContext(start, {
+      config: { database: { mongodb_url } },
+      mongoose: { connect(value, options) {
+        assert.equal(value, mongodb_url);
+        assert.equal(options.directConnection, true);
+        calls++;
+      } },
+    }, { timeout: 500 });
+  }
+  for (const host of ['mongo', 'ferretdb', '127.0.0.1']) check('mongodb://gathio:fixture@' + host + ':27017/gathio');
+  for (const url of [undefined, 'mongodb+srv://example.invalid/gathio', 'mongodb://gathio:fixture@example.invalid:27017/gathio',
+    'mongodb://gathio:fixture@mongo:27017/gathio?replicaSet=other','mongodb://gathio:fixture@mongo:27017,ferretdb:27017/gathio']) {
+    assert.throws(() => check(url), /configured internal database/);
+  }
+  assert.equal(calls, 3);
+}
 const driver = dependency(mongoose.require, 'mongodb', '4.17.2');
 // Preserve the existing backport byte for byte. This is not a new advisory decision.
 const expected = {

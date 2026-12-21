@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Context contains only the three patched files, relative to /app.
+FROM utilibre-kittygram:recovery-20261220
+WORKDIR /app
+RUN echo '5a9ffcc33d46e77e1c1893a0a5a532bb1208a1ad507d78d5b7043021a5ae5457  app.lua' | sha256sum -c - && \
+    echo 'a998fc16821f800a1df10ae37207c1b5eec9dffc343fbf0fdfe914fdd221e68d  lib/instagram/web/get_post.lua' | sha256sum -c - && \
+    echo '6b6430b29c5747a4dcef35ccfb0420e73a2b57de40d9482e5135d94217392ffc  views/widgets/post_card.etlua' | sha256sum -c -
+COPY --chmod=0644 app.lua ./
+COPY --chmod=0644 lib/instagram/web/get_post.lua lib/instagram/web/
+COPY --chmod=0644 views/widgets/post_card.etlua views/widgets/
+RUN echo '3e87a6bb484bd94ef327c3cce092627bce3cd81dee275669f71c7cbecf800b81  app.lua' | sha256sum -c - && \
+    echo 'd24498944d659df90f62c5ea05a85fa88e89ca892949041fc18beadae8076ad8  lib/instagram/web/get_post.lua' | sha256sum -c - && \
+    echo 'd70ee8138f64d2b4f69af2524521e1e4d6dfe5e2600c07c557cd7293b6a7d340  views/widgets/post_card.etlua' | sha256sum -c -

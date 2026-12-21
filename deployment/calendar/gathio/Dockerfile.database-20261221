@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The signed mongoose tarball and startup module are prepared offline.
+FROM utilibre-gathio:20261221-1cc4d65eacc5
+USER 0
+RUN --mount=type=bind,target=/inputs,ro \
+    set -eu; \
+    echo 'be7f573c09df73536fd9fcc3750db98b33bab0c511cff944b1482142ac1d05d4  package.json' | sha256sum -c -; \
+    echo 'fe93efcd38e7ea4c595071d9f127ae25e0b660bc384543546f496a10f3eb5576  dist/start.js' | sha256sum -c -; \
+    echo '5dd22deaf27939a239332469e702787ea3ce134f0e121fa7705b8c7f1f3da19f  dist/start.js.map' | sha256sum -c -; \
+    echo '2ff965bf3a433c89422546254c4a11889a8d91ccb8a424c1daf280e0c6b06285  /inputs/mongoose.tgz' | sha256sum -c -; \
+    echo '0375bde30964309c69f138e6d253ee98bf824584fc2c649d9b7fa7d356476480  /inputs/dist/start.js' | sha256sum -c -; \
+    echo 'e54ede743d77d70003485944d6251e1a2e63ec260643d89b7c8d75c615bed384  /inputs/dist/start.js.map' | sha256sum -c -; \
+    echo '2d99bef4c547b8888fc8f803a31ad5fa1a066d829164227fa91e957988da76fc  /inputs/package.json' | sha256sum -c -; \
+    node -e 'const p=require("./package.json");p.dependencies.mongoose="6.13.14";require("node:assert/strict").deepEqual(p,require("/inputs/package.json"))'; \
+    cd node_modules; old=.pnpm/mongoose@6.13.13; new=.pnpm/mongoose@6.13.14; \
+    test "$(readlink mongoose)" = "$old/node_modules/mongoose"; test ! -e "$new"; \
+    mkdir package; tar xzf /inputs/mongoose.tgz -C package --strip-components=1; \
+    node -e 'const a=require("./mongoose/package.json"), b=require("./package/package.json"),assert=require("node:assert/strict");assert.equal(b.name,"mongoose");assert.equal(b.version,"6.13.14");assert.deepEqual(a.dependencies,b.dependencies)'; \
+    mv "$old" "$new"; rm -rf "$new/node_modules/mongoose"; mv package "$new/node_modules/mongoose"; \
+    ln -sfn "$new/node_modules/mongoose" mongoose; \
+    test "$(grep -cF '6.13.13' .pnpm/lock.yaml)" = 4; \
+    sed -i -e 's/6\.13\.13/6.13.14/g' -e 's|sha512-cOejrboAXJiYEOloY8YEfNElNbpeAPNMgCsnTdxSOQJzC1k0lqTCv7PAJJzjvxNWkctSMzhYHFbzdz1JXnHnUQ==|sha512-dmHzBNESZcSrF7Wu6OK/qCu4OyqnA7OGxUayvJHXr+tCngUkuAg6bcb17fbJ1AZmwc4lwxTL+2i6dJEjkyWXEw==|' .pnpm/lock.yaml; \
+    grep -Fq 'sha512-dmHzBNESZcSrF7Wu6OK/qCu4OyqnA7OGxUayvJHXr+tCngUkuAg6bcb17fbJ1AZmwc4lwxTL+2i6dJEjkyWXEw==' .pnpm/lock.yaml; \
+    cd ..; cp /inputs/package.json .; cp /inputs/dist/start.js /inputs/dist/start.js.map dist/; chmod 644 package.json dist/start.js dist/start.js.map
+USER 1000:1000
+RUN node --check dist/start.js && node -e 'require("node:assert/strict").equal(require("mongoose").version,"6.13.14")'
