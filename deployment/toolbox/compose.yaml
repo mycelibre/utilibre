@@ -25,7 +25,7 @@ x-source: &source /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
 services:
   bentopdf:
     <<: *static
-    image: utilibre-nginx-1309:41df958c03fe4df3
+    image: utilibre-busybox:20261220-ff7402d5fcfd
     build:
       context: /opt/utilibre/pack-static/bentopdf-2.8.11-p1
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.bentopdf
@@ -37,7 +37,7 @@ services:
       - *source
   vert:
     <<: *static
-    image: utilibre-nginx-1309:c3e9e17d9024ca7a
+    image: utilibre-busybox:20261220-3e80a8511e4c
     build:
       context: ${TOOLBOX_SOURCE_ROOT:-/opt/utilibre/src}/vert
       dockerfile: ${TOOLBOX_CONFIG_ROOT:-/home/ubuntu/freetools/deployment/toolbox}/Dockerfile.vert
@@ -70,7 +70,7 @@ services:
       - *source
   ittools:
     <<: *static
-    image: utilibre-nginx-1309:5e6b4001a525bb62
+    image: utilibre-busybox:20261220-042fa88d5827
     build:
       context: .
       dockerfile: Dockerfile.ittools
@@ -81,7 +81,7 @@ services:
       - *source
   hatsh:
     <<: *static
-    image: utilibre-hatsh:nginx-1.30.9-busybox-r32
+    image: utilibre-busybox:20261220-ba82c0e78d88
     build:
       context: ${TOOLBOX_SOURCE_ROOT:-/opt/utilibre/src}/hatsh
       dockerfile: ${TOOLBOX_CONFIG_ROOT:-/home/ubuntu/freetools/deployment/toolbox}/Dockerfile.hatsh
@@ -95,7 +95,7 @@ services:
       - *source
   drawio:
     <<: *static
-    image: utilibre-nginx-1309:d72ddc6f13341191
+    image: utilibre-busybox:20261220-7fbcb935dfb5
     build: {context: ., dockerfile: Dockerfile.drawio}
     ports: ["${APP_BIND_IP:?Set APP_BIND_IP}:3111:8080"]
     volumes:
@@ -105,7 +105,7 @@ services:
       - *source
   miniqr:
     <<: *static
-    image: utilibre-nginx-1309:7ffb9f6a71b41ed8-busybox
+    image: utilibre-busybox:20261220-fafa6535fdd9
     build:
       context: ${TOOLBOX_SOURCE_ROOT:-/opt/utilibre/src}/mini-qr
       dockerfile: ${TOOLBOX_CONFIG_ROOT:-/home/ubuntu/freetools/deployment/toolbox}/Dockerfile.miniqr

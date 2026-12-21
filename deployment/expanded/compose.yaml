@@ -16,7 +16,7 @@ x-runtime: &runtime
 services:
   jupyterlite:
     <<: *runtime
-    image: utilibre-nginx-1309:a76bc5d39b249d1a-busybox
+    image: utilibre-busybox:20261220-577187723c10
     read_only: true
     user: "101:101"
     volumes:
@@ -37,7 +37,7 @@ services:
   # Rollback: compose.whisper-withdrawn.yaml restores the previous 410 notice.
   whisper:
     <<: *runtime
-    image: utilibre-nginx-1309:522b33d395e62426-busybox
+    image: utilibre-busybox:20261220-9ceb749adebc
     entrypoint: [nginx, -g, 'daemon off;']
     read_only: true
     user: "101:101"

@@ -40,7 +40,7 @@ services:
       - '10.10.1.43:3239:3239'
     networks: [static, ingress]
   glyphr:
-    image: utilibre-nginx-1309:9d8e7a54c653eda7-busybox
+    image: utilibre-busybox:20261220-b9bb50a1a0b6
     restart: unless-stopped
     read_only: true
     user: '101:101'

@@ -1,7 +1,7 @@
 name: utilibre-openresume
 services:
   web:
-    image: utilibre-nginx-1309:be985fe7686faaa7-busybox
+    image: utilibre-busybox:20261220-3bc0da439425
     restart: unless-stopped
     user: '101:101'
     entrypoint: [nginx, -g, 'daemon off;']
