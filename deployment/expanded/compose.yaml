@@ -339,7 +339,7 @@ services:
 
   penpot-valkey:
     <<: *runtime
-    image: utilibre-crypto-services-valkey:openssl-20261207-6f29531b6043
+    image: utilibre-busybox:20261220-fa161b1276cb
     read_only: true
     user: "999:1000"
     command: [valkey-server, --save, "", --appendonly, "no", --maxmemory, 128mb, --maxmemory-policy, noeviction, --loglevel, warning]

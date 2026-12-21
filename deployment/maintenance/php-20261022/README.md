@@ -204,3 +204,47 @@ recovery. Source publication preserves its previous archive/index separately.
 - [Debian CVE-2026-109618](https://security-tracker.debian.org/tracker/CVE-2026-109618)
 - [Debian CVE-2026-109619](https://security-tracker.debian.org/tracker/CVE-2026-109619)
 - [Alpine 3.23 php84 package](https://pkgs.alpinelinux.org/package/v3.23/community/x86_64/php84)
+
+## 21 December 2026 follow-up
+
+The December profile covers RSS-Bridge, FreshRSS and Wallabag. It leaves the
+October inputs intact. The [December lock](inputs.20261221.json) lists the
+eight advisory IDs, three maintained parent image IDs, exact package versions
+and 53 artifact hashes. Use the same architecture and suite for each parent.
+
+Use the signed Debian security indexes for Bookworm and Trixie and the signed
+Alpine 3.24 community packages for x86_64. Retain the package files named in
+the lock under `/var/lib/utilibre-maintenance/php-20261221/<key>/packages/`.
+Check the Debian InRelease signature and validity, the Packages.xz hash in
+InRelease, and each package hash in Packages before retention. Check the
+Alpine signatures with the maintained image's apk keys. The December builder
+only accepts local files matching the lock. Never substitute a later release.
+Check available memory before each build and use a disk-backed task directory.
+
+```sh
+export TMPDIR=/var/tmp/codex/php-20261221
+mkdir -p -m 700 "$TMPDIR"
+base=deployment/maintenance/php-20261022
+node --test "$base/checks.test.mjs"
+free -g
+node "$base/build.mjs" --december-2026 rssbridge freshrss wallabag
+node "$base/check-rssbridge.mjs" --december-2026
+FRESHRSS_TEST_REPORT_DIR=/var/lib/utilibre-maintenance/php-20261221/freshrss \
+  node "$base/check-freshrss.mjs"
+node "$base/check-native.mjs" --december-2026 wallabag
+```
+
+The comparison pins both sides of six vendor file changes. RSS-Bridge and
+Wallabag receive updated php.ini comments. FreshRSS keeps both active INI
+files, gains two inactive distribution copies and receives Debian's Apache
+denial of plaintext PHP file access in user directories. Any other change to
+regular files under the checked roots fails the build. The image configuration,
+extension set and unrelated package versions must match the maintained parent.
+The repeat run rechecks the local candidate without fetching or rebuilding it.
+
+Run the paired offline assessments in scripts/assess-repair-candidate.py
+against both image IDs with the same snapshot. Check the application test
+receipts and review any remaining matches, including prior backports, for
+the exact new images. The historical October deployment command does not
+apply to the December profile. Keep the existing private data, network
+rules, supervisors and service-specific rollback checks.

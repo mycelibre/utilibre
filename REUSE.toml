@@ -761,6 +761,7 @@ path = [
   "deployment/maintenance/openldap-followup/bases.json",
   "deployment/maintenance/pairdrop-ws-rtc.json",
   "deployment/maintenance/php-20261022/inputs.v1.json",
+  "deployment/maintenance/php-20261022/inputs.20261221.json",
   "deployment/maintenance/php-20261022/status.v1.json",
   "deployment/maintenance/python-bookworm-followup/repair.json",
   "deployment/maintenance/python-bookworm-followup/sdk-packages.json",

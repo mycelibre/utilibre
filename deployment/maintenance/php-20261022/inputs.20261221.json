@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "advisories": [
+    "CVE-2024-8928",
+    "CVE-2026-128988",
+    "CVE-2026-150185",
+    "CVE-2026-150630",
+    "CVE-2026-150691",
+    "CVE-2026-150739",
+    "CVE-2026-151070",
+    "CVE-2026-151113"
+  ],
+  "inputs": {
+    "rssbridge": {
+      "base": "sha256:325439a8d0ca0247f7b9bc08a5cddf7e40a9b3f4f95c5088d75e2cf723f57cfb",
+      "manager": "deb",
+      "version": "8.2.37-1~deb12u1",
+      "packageHashes": {
+        "php8.2-cli_8.2.37-1~deb12u1_amd64.deb": "dc93b4902795612257c3b8abc4326e5a3f3d74ca7d12f45e4d14fc067916a8e4",
+        "php8.2-common_8.2.37-1~deb12u1_amd64.deb": "9097069a7fcb6d571f83e2a98291a6a5c4131ffe21aed5a1f8ac27d0406089d2",
+        "php8.2-curl_8.2.37-1~deb12u1_amd64.deb": "f2eea749ab79fa6bfcd741b7af7f3740ba409fd1e1c5f9387f86c12f0e8a7e94",
+        "php8.2-fpm_8.2.37-1~deb12u1_amd64.deb": "7fbcd695f9740283d5bc0009583318185643376221bae1b00b57ecb252c11ac0",
+        "php8.2-intl_8.2.37-1~deb12u1_amd64.deb": "d462290ef84a334913fd7b5e3d00777d808f631270f3aeeaaa094b1f6c6db521",
+        "php8.2-mbstring_8.2.37-1~deb12u1_amd64.deb": "070396b93cc5e3a0f3ddf3fb09334245439f50fcd0a74255388586977e44ec98",
+        "php8.2-opcache_8.2.37-1~deb12u1_amd64.deb": "1e0867e56ce603e9e4211dd7fc0159b61e856902da6a0eb140b84fb22d3c2e07",
+        "php8.2-readline_8.2.37-1~deb12u1_amd64.deb": "865d7cd2391009e12d1b0a1440a6735920b7b5eed57ec85ba4d76639e30a86a4",
+        "php8.2-sqlite3_8.2.37-1~deb12u1_amd64.deb": "eac908482a058491e8ca3c65a98908978a5d2274834fcbd62de088d630162580",
+        "php8.2-xml_8.2.37-1~deb12u1_amd64.deb": "2c9d1cea80d5075837709b64b12d4644f53220ae7e70d761ce4aa7bcf23c19a9",
+        "php8.2-zip_8.2.37-1~deb12u1_amd64.deb": "2e998be45423d558d3ff51a0a665f5bb9060ad23709a9c8203c847690102d321"
+      },
+      "vendorFiles": {
+        "/etc/php/8.2/cli/php.ini": [
+          "9db81c1ad02d372fdb0603f9a689ae9e37e1b651f3c50d2203fa89910281861e",
+          "ecc2320f082cb95f51b0a772ae928d7e8dc466ad85aeab3f4bdc5a549c07ff16"
+        ],
+        "/etc/php/8.2/fpm/php.ini": [
+          "1c71eca1257608ae92892cd03cb3f6c5d886a6a23328b9b77c81e46289403d7b",
+          "4ba9f46dee623768f1f01f9268224a13f182d2e4e090ceec08f77304d248d2c0"
+        ]
+      }
+    },
+    "freshrss": {
+      "base": "sha256:5100074592c2cf5d2165e00e49292be8673774dad4cfbdb0922ffdb7c5e69df5",
+      "manager": "deb",
+      "version": "8.4.29-1~deb13u1",
+      "packageHashes": {
+        "libapache2-mod-php8.4_8.4.29-1~deb13u1_amd64.deb": "4776a293a4e3970f8097890551ac6b1316197cd8fea5641c9106123086859ddd",
+        "php8.4-cli_8.4.29-1~deb13u1_amd64.deb": "1c414e78f365810da04f8423ac57ce95f2bfda03b5cb6b0fabb8b339e3fa6bd8",
+        "php8.4-common_8.4.29-1~deb13u1_amd64.deb": "6f3c13aa602490b24925fdc376e3219df156a5e8929f9f6792a1abec4436716a",
+        "php8.4-curl_8.4.29-1~deb13u1_amd64.deb": "b94098c5070c06be729fe1426ce3d7df697fbb370e3f720e9dcd6f23f2655b99",
+        "php8.4-gmp_8.4.29-1~deb13u1_amd64.deb": "30e7b19cbeb078af0c061df34ccb6845104a0cf5ff45737d1138e85fa61e531d",
+        "php8.4-intl_8.4.29-1~deb13u1_amd64.deb": "27918dff29c2bab15d872a3b791d0f067d64f4053fe309660906db781dc91a4d",
+        "php8.4-mbstring_8.4.29-1~deb13u1_amd64.deb": "e014b0ae7c55df5b80edbf17525ece01c7331a0fc492630b1abf653e3d85773e",
+        "php8.4-mysql_8.4.29-1~deb13u1_amd64.deb": "be07cd2aacfe1ce4ee3ae726905a544d33b959ea2a3a32b6bdf08ac96cd93c23",
+        "php8.4-opcache_8.4.29-1~deb13u1_amd64.deb": "ae7c84d1db236f6532267a00d4b4f5da52d916449fde7e69bbb1c7a8c8d58004",
+        "php8.4-pgsql_8.4.29-1~deb13u1_amd64.deb": "90482c90945724efe603b4e4b61954ae5b412d0d4f96198da3512a387d52c420",
+        "php8.4-readline_8.4.29-1~deb13u1_amd64.deb": "950de062f74fa4d3977f1c83505c933c04b96895b6acc88ab88521be7bea0d5b",
+        "php8.4-sqlite3_8.4.29-1~deb13u1_amd64.deb": "c25e3dbd3fe20b0699b20aa4121b7811476caf23bcd0e1f37dfea1a7be6b0cae",
+        "php8.4-xml_8.4.29-1~deb13u1_amd64.deb": "4d54d02b57f27f4a15475d33145fbace0e795a6b8c3f0feeda7261028f20f8f6",
+        "php8.4-zip_8.4.29-1~deb13u1_amd64.deb": "d429408a92035bbe89cd8c9eaafa2fc10ce47c3111976907f83599fe58fbeb0d"
+      },
+      "vendorFiles": {
+        "/etc/apache2/mods-available/php8.4.conf": [
+          "7587fbbf2b8162b4f5888bf30ae6707b84d532995af47a011a2ed957535d53db",
+          "dcd5950733210a8b2fdf2b0bf1ade4228059e23109f3a76e75c35a80c260be64"
+        ],
+        "/etc/php/8.4/apache2/php.ini.ucf-dist": [
+          null,
+          "8216dc5a5008d800dd733a7dbbbe6337dab702dcd5c10de6dc0b886991b93ada"
+        ],
+        "/etc/php/8.4/cli/php.ini.ucf-dist": [
+          null,
+          "59be2fbf4491309358a785df7a91017e2ec856eff9d896df8b81856a0a837e94"
+        ]
+      }
+    },
+    "wallabag": {
+      "base": "sha256:021b7022d716c67e38034b28cfc85339caedd7fa5f85ef913621255ba26be198",
+      "manager": "apk",
+      "version": "8.4.29-r0",
+      "packageHashes": {
+        "php84-8.4.29-r0.apk": "de9c8f6177b1bc8d301ea74f06a144e891fd31b4f139f96c95e31399bc33ec33",
+        "php84-bcmath-8.4.29-r0.apk": "f16ab2cf9e89b27b28f7fb0bb3b889be2c915c2f361945349a78e19ccb794de7",
+        "php84-common-8.4.29-r0.apk": "3bc7d1a2cecb7aba645ee4259ed10b7746bc3109af819381e2a3eb8f36060353",
+        "php84-ctype-8.4.29-r0.apk": "247399063a885782df3bd14032c0fe0c2885f9a6726b73cda5f381955bd7364e",
+        "php84-curl-8.4.29-r0.apk": "1307b39c11ed47b43323c2a5aa0dacd825fcc60ea8a09cc8f57229ef0a50750f",
+        "php84-dom-8.4.29-r0.apk": "df2a8f3ff4a280ead3793e4080ffcb1625c87badb7eb35a99c5b81522482ec89",
+        "php84-fileinfo-8.4.29-r0.apk": "d79c86ee2b7a641a00e395c1fc00f449870f21707d5226432150cbea17530131",
+        "php84-fpm-8.4.29-r0.apk": "e96384a5baf0542d80f60f3ae5c37b23d10e46fc7550443cc56d3c24a993e585",
+        "php84-gd-8.4.29-r0.apk": "779e37a5ce77e6c3ca23c651352de9c29b4d8695d7d86b9e171db0f35657a8b4",
+        "php84-gettext-8.4.29-r0.apk": "d8bd61796b82d420359bcc12758f6dc448ae2373868193e47dd7e3cdfda66376",
+        "php84-iconv-8.4.29-r0.apk": "3d2cd6f0ce0aa66a4e4a51d3679c96c027246d48d77ffa762907b941a09193b5",
+        "php84-intl-8.4.29-r0.apk": "5a42f19838382ca8c462f3bbd3889e8d57cb34cba176bc20ee583a3babb36ea9",
+        "php84-mbstring-8.4.29-r0.apk": "de271b206465a6c55cb72dee9edc527ff646de177978709749309a4b6e419d5e",
+        "php84-opcache-8.4.29-r0.apk": "0dc3d79432287d08b92e76c6d1df9701d7110609e6dca47dd1242aef1c00e531",
+        "php84-openssl-8.4.29-r0.apk": "b74426e3c5d92e0f63ba0d4f5c7df7daded0bce9b0f96c0fc929eb1c23dc9760",
+        "php84-pdo-8.4.29-r0.apk": "be749f504fd11199cee425f165d2ee6a98c794e5f0ff45a42c0b263788d41bee",
+        "php84-pdo_sqlite-8.4.29-r0.apk": "ad5e2b7268228f2fd15138677d79b3c5026efcb7fb176808472089a9e5445e3e",
+        "php84-phar-8.4.29-r0.apk": "93c497412c4539ccb5cc82a913d85f025afb44d1a3eedca29a236713ab95723d",
+        "php84-session-8.4.29-r0.apk": "74d2cae2fb1365c95d99ccb52c2843a4a16d11fb974bde6f907adb0d9756c265",
+        "php84-simplexml-8.4.29-r0.apk": "721f4b9ec762ffe0ff85e55c2bb2a51cece4f625285d865b873d678b25ebea23",
+        "php84-sockets-8.4.29-r0.apk": "548d2167de0ee25727d8b96f4de7cc01162f665b258fbae7321ac892646f520e",
+        "php84-sodium-8.4.29-r0.apk": "55767c005f8ab1846e96ea7aa3c4db532d10ff5d1640ea4dd628c0967bce747f",
+        "php84-tidy-8.4.29-r0.apk": "2bd329f4f114c7dac2e622d7ab5da8a81461c8eab566030a163c960ed4d4247a",
+        "php84-tokenizer-8.4.29-r0.apk": "97669cf200f17b0065500d534b5d8936cad4c23f45319a8db94930263fc1f588",
+        "php84-xml-8.4.29-r0.apk": "77b2b77966550207c03f5abfc5aff0d0d463ae76fc1db420729fa598cc0dec1e",
+        "php84-xmlreader-8.4.29-r0.apk": "be6f0fef2f52bfd1596e9d6f29385fcda1cd0e73cb31d88bc7e6c8a248e32f21",
+        "php84-xmlwriter-8.4.29-r0.apk": "3d90cb1a4c3465d90a16743106148c7d111a55feebc5e1fdcf04cf98138a3adf",
+        "php84-zip-8.4.29-r0.apk": "a575c51ce4653001fbe4fa2ba195bcf9f4d103ce3b21537d8a6d3542cbaf9688"
+      },
+      "vendorFiles": {
+        "/etc/php84/php.ini": [
+          "2db2074bb226d94cd84da2a632da9e1ff7fcb90ac38163ab6334694ea2f0b7f5",
+          "bbae1bcb68533c0f0c1331dcc1bd1542d70e044e69103439eff93c1a52eaa9ab"
+        ]
+      }
+    }
+  }
+}

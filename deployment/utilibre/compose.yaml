@@ -81,7 +81,7 @@ services:
     logging: *default-logging
 
   freshrss:
-    image: utilibre-freshrss:perl-regexec1-d270968113dc
+    image: utilibre-freshrss:php-security-20261221
     init: true
     restart: unless-stopped
     <<: *default-security

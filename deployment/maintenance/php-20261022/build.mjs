@@ -3,12 +3,19 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import cp from 'node:child_process';
-import {specs,output,candidate,advisories} from './specs.mjs';
+import {specs as previous,output as previousOutput,candidate as previousTag,advisories as previousAdvisories} from './specs.mjs';
+import {scratchDirectory, PHP_DECEMBER_OUTPUT, reviewedTree, selectRefresh} from './checks.mjs';
 import {sha256 as sha,verifyInputs,verifyPackageDelta} from './checks.mjs';
 process.umask(0o077);
-const keys=process.argv.slice(2);assert(keys.length&&new Set(keys).size===keys.length&&keys.every(k=>specs.some(s=>s.key===k)));
+const refresh=process.argv[2]==='--december-2026';
+const manifest=JSON.parse(fs.readFileSync(new URL(refresh?'./inputs.20261221.json':'./inputs.v1.json',import.meta.url)));
+const specs=refresh?selectRefresh(previous,manifest):previous;
+const output=refresh?PHP_DECEMBER_OUTPUT:previousOutput;
+const candidate=refresh?s=>'utilibre-'+s.key+':php-security-20261221':previousTag;
+const advisories=refresh?manifest.advisories:previousAdvisories;
+const keys=process.argv.slice(refresh?3:2);assert(keys.length&&new Set(keys).size===keys.length&&keys.every(k=>specs.some(s=>s.key===k)));
 fs.mkdirSync(output,{recursive:true,mode:0o700});
-const publishedInputs=JSON.parse(fs.readFileSync(new URL('./inputs.v1.json',import.meta.url))).inputs;
+const publishedInputs=manifest.inputs;
 let diagnostic=output+'/build-error.log';
 const run=(exe,args,options={})=>{try{return cp.execFileSync(exe,args,{encoding:'utf8',timeout:180000,maxBuffer:24*1024**2,stdio:['pipe','pipe','pipe'],...options});}catch(e){fs.writeFileSync(diagnostic,String(e.stdout||'')+String(e.stderr||''));throw Error('Candidate operation failed; private diagnostic: '+diagnostic);}};
 const docker=(...args)=>run('docker',args);
@@ -23,6 +30,10 @@ function appHash(s,id){
  // Validate roots before entering the pipeline: a failed test on its left-hand
  // side must not be masked by a successful sha256sum on empty input.
  native(id,'sh',['-ec',`for d in ${s.roots.join(' ')}; do test -d "$d"; done`]);
+ if(refresh){
+  const files=native(id,'sh',['-ec',`find ${s.roots.join(' ')} -type f -print0 | xargs -0 sha256sum`]);
+  return reviewedTree(files,publishedInputs[s.key].vendorFiles,id===s.base?0:1);
+ }
  return native(id,'sh',['-ec',`for d in ${s.roots.join(' ')}; do find "$d" -type f ! -name '*.apk-new' -exec sha256sum {} +; done | sort | sha256sum`]).trim();
 }
 const check=`$e=get_loaded_extensions();sort($e); $s="Fictional café, año 123";if(json_decode(json_encode([$s]),true)!==[$s])exit(2);if(preg_match('/café/u',$s)!==1)exit(3);if(!password_verify($s,password_hash($s,PASSWORD_DEFAULT)))exit(4);$r=["version"=>PHP_VERSION,"extensions"=>$e,"jsonRegexPassword"=>true];if(extension_loaded("openssl")){$iv=random_bytes(16);$key=random_bytes(32);$ct=openssl_encrypt($s,"aes-256-cbc",$key,OPENSSL_RAW_DATA,$iv);if(openssl_decrypt($ct,"aes-256-cbc",$key,OPENSSL_RAW_DATA,$iv)!==$s)exit(5);$r["crypto"]=true;}if(extension_loaded("dom")){$d=new DOMDocument();if(!$d->loadXML("<fictional>café</fictional>",LIBXML_NONET)||$d->documentElement->textContent!=="café")exit(6);$r["xml"]=true;}if(extension_loaded("curl"))$r["curl"]=curl_version()["version"];echo json_encode($r);`;
@@ -43,12 +54,13 @@ for(const key of keys){
   assert.deepEqual(JSON.parse(native(next.Id,s.php,['-r',check])),b.normalAfter);
   console.log(key+': existing exact candidate reverified; no download, rebuild or activation');continue;
  }
- const scratch=fs.mkdtempSync('/tmp/utilibre-php-packages-');fs.chmodSync(scratch,0o755);fs.mkdirSync(scratch+'/packages',{mode:0o755});
+ const scratch=scratchDirectory('packages');fs.chmodSync(scratch,0o755);fs.mkdirSync(scratch+'/packages',{mode:0o755});
  // Keep download evidence and archives outside application trees. Downloaded
  // packages are verified by the native signed repository/package mechanism.
  try{
   const retained=fs.existsSync(dir+'/inputs.json')?JSON.parse(fs.readFileSync(dir+'/inputs.json')):null;
   const locked=publishedInputs[key]||retained;
+  if(refresh)assert(locked&&fs.existsSync(dir+'/packages'),'December replay requires local pinned packages');
   if(locked&&fs.existsSync(dir+'/packages')){
    const payloads=Object.fromEntries(fs.readdirSync(dir+'/packages').map(n=>[n,fs.readFileSync(dir+'/packages/'+n)]));
    verifyInputs(s,locked,payloads);for(const[n,bytes]of Object.entries(payloads))fs.writeFileSync(scratch+'/packages/'+n,bytes);
@@ -79,12 +91,14 @@ for(const key of keys){
   const install=s.manager==='apk'?'apk add --no-network /tmp/utilibre-php-packages/*.apk':'DEBIAN_FRONTEND=noninteractive dpkg --force-confold --install /tmp/utilibre-php-packages/*.deb && test -z "$(dpkg --audit)"';
   const file=`FROM ${s.base}\n${base.Config.User?'USER 0\n':''}COPY packages/ /tmp/utilibre-php-packages/\nRUN ${install} && rm -r /tmp/utilibre-php-packages\n${restore}`;
   fs.writeFileSync(dir+'/Dockerfile',file);fs.writeFileSync(scratch+'/Dockerfile',file);
+  const available=Number(fs.readFileSync('/proc/meminfo','utf8').match(/^MemAvailable:\s+(\d+)/m)[1]);
+  assert(available>=9*1024**2,'Insufficient available RAM');
   run('docker',['build','--network','none','--pull=false','--memory','512m','--cpu-period','100000','--cpu-quota','100000','-t',candidate(s),scratch],{env:{...process.env,DOCKER_BUILDKIT:'0'}});
   const next=inspect(candidate(s));assert.deepEqual(next.Config,base.Config,'Runtime image configuration changed');
   const after=packages(s,next.Id);verifyPackageDelta(s,before,after,chosen);
   assert.equal(appHash(s,next.Id),sourceHash,'Application or existing configuration changed');
   const normalAfter=JSON.parse(native(next.Id,s.php,['-r',check]));assert.equal(normalAfter.version,s.version.split('-')[0]);assert.deepEqual({...normalAfter,version:undefined},{...normalBefore,version:undefined});
-  const receipt={date:new Date().toISOString(),...s,candidate:candidate(s),imageId:next.Id,advisories,packages:chosen,packageHashes:hashes,normalBefore,normalAfter,applicationHash:sourceHash,configurationUnchanged:true,applicationUnchanged:true,unrelatedPackagesUnchanged:true,passed:true,deployed:false,limitations:['Native runtime checks are not an exploit test or a complete application workflow. Application checks and release approval are separate.']};
-  fs.writeFileSync(dir+'/build.json',JSON.stringify(receipt,null,2)+'\n');console.log(key+': candidate '+normalAfter.version+'; application/configuration/unrelated packages unchanged');
- }finally{assert(scratch.startsWith('/tmp/utilibre-php-packages-'));fs.rmSync(scratch,{recursive:true,force:true});}
+  const receipt={date:new Date().toISOString(),...s,candidate:candidate(s),imageId:next.Id,advisories,packages:chosen,packageHashes:hashes,normalBefore,normalAfter,applicationHash:sourceHash,configurationUnchanged:!refresh,reviewedVendorFiles:publishedInputs[key]?.vendorFiles,applicationUnchanged:true,unrelatedPackagesUnchanged:true,passed:true,deployed:false,limitations:['Native runtime checks are not an exploit test or a complete application workflow. Application checks and release approval are separate.']};
+  fs.writeFileSync(dir+'/build.json',JSON.stringify(receipt,null,2)+'\n');console.log(key+': candidate '+normalAfter.version+'; application and unrelated packages unchanged, configuration verified');
+ }finally{fs.rmSync(scratch,{recursive:true,force:true});}
 }

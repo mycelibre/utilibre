@@ -34,3 +34,43 @@ test('missing PHP module, unrelated upgrade, removal or addition is rejected',()
  const removed={...after};delete removed.unrelated;assert.throws(()=>verifyPackageDelta(spec,before,removed,selected));
  assert.throws(()=>verifyPackageDelta(spec,before,{...after,new:{origin:'other',version:'1'}},selected));
 });
+
+import fs from 'node:fs';
+import {reviewedTree,selectRefresh} from './checks.mjs';
+import {specs} from './specs.mjs';
+
+test('December PHP refresh selects exactly the three maintained images with locked package sets',()=>{
+ const manifest=JSON.parse(fs.readFileSync(new URL('./inputs.20261221.json',import.meta.url)));
+ const picked=selectRefresh(specs,manifest);
+ assert.equal(picked.length,3);
+ assert.equal(new Set(manifest.advisories).size,8);
+ for(const s of picked){
+  const files=manifest.inputs[s.key].packageHashes;
+  assert.equal(Object.keys(files).length,{rssbridge:11,freshrss:14,wallabag:28}[s.key]);
+  assert(Object.values(files).every(h=>/^[a-f0-9]{64}$/.test(h)));
+  assert.notEqual(s.base,specs.find(p=>p.key===s.key).base);
+ }
+ const wrong=structuredClone(manifest);
+ wrong.inputs.freshrss.version='8.4.28-1~deb13u1';
+ assert.throws(()=>selectRefresh(specs,wrong));
+ delete manifest.inputs.wallabag;
+ assert.throws(()=>selectRefresh(specs,manifest));
+});
+test('reviewed PHP configuration changes compare both sides and reject unrelated application changes',()=>{
+ const a='a'.repeat(64),b='b'.repeat(64),path='/etc/php84/php.ini';
+ const delta={[path]:[a,b]},f=a+'  /app/index.php\n';
+ const before=f+a+'  '+path+'\n',after=f+b+'  '+path+'\n';
+ assert.equal(reviewedTree(before,delta,0),reviewedTree(after,delta,1));
+ assert.notEqual(reviewedTree(after.replace(a,b),delta,1),reviewedTree(before,delta,0));
+ for(const invalid of [f,before,after+f,'bogus\n'+after])assert.throws(()=>reviewedTree(invalid,delta,1));
+ assert.throws(()=>reviewedTree(after,{'/app/index.php':[a,b]},1));
+ assert.throws(()=>reviewedTree(f,{[path]:[null,b]},0));
+});
+test('only the two locked new ucf distribution copies can be absent before the refresh',()=>{
+ const a='a'.repeat(64),b='b'.repeat(64),path='/etc/php/8.4/cli/php.ini.ucf-dist';
+ const file=a+'  /etc/php/8.4/cli/php.ini\n',updated=file+b+'  '+path+'\n';
+ const delta={[path]:[null,b]};
+ assert.equal(reviewedTree(file,delta,0),reviewedTree(updated,delta,1));
+ assert.throws(()=>reviewedTree(updated,delta,0));
+ assert.throws(()=>reviewedTree(file,delta,1));
+});
