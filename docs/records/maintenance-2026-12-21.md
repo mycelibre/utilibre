@@ -126,6 +126,34 @@ successful `nginx-onion.json` retry, `k-native.log`, `s-unit`,
 configuration and corresponding source for rollback. These results grant
 no deployment permission.
 
+## Kittygram and Structables release
+
+After operator approval, `3d71111` pinned the two application images tested
+in `11b4487`. At 03:57 UTC, the installer replaced only Kittygram and
+Structables. The other 179 running containers kept their IDs, including
+Kittygram's cache and gateway. All 95 configured health checks passed.
+The 21 shared BusyBox candidates above remain staged.
+
+The public checks used six of eight approved HTTPS GETs. Both homepages
+and both source downloads returned 200. The archive checksums matched.
+The Structables project returned eight steps. A step image had the expected
+JPEG header and content type. Kittygram's homepage linked the new archive. No Instagram
+lookup was made. Keep the degraded notice until real post delivery recovers.
+
+The same offline snapshot found zero package matches in the running
+Kittygram image (58 packages) and Structables image (43 packages).
+The older Structables image had 19 matches. The fleet queue is separate.
+
+Private receipts and previous files are under
+`/var/lib/utilibre-maintenance/activate-readers-20261221-0353/`.
+Use the `k-` and `s-` release receipts, running-image assessments,
+previous archives and old Compose files for review. The final Structables
+archive differs from the staged archive only in its Compose image pin.
+For a rollback, verify the previous image and source checksums, restore the
+matching source offer and pin, then recreate just the affected service
+using its original Compose project and environment file. Recheck the
+local health, source and network boundaries. Leave the cache intact.
+
 ## Fleet scanning
 
 The fleet scanner also supports an explicit `--offline` run under the normal
