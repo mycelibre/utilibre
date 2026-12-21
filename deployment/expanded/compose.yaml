@@ -88,7 +88,7 @@ services:
 
   wiki-gateway:
     <<: *runtime
-    image: utilibre-nginx-1309:f57bceee8db100e0
+    image: utilibre-busybox:20261220-ad66a18d1375
     read_only: true
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]

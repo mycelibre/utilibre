@@ -1,7 +1,7 @@
 name: utilibre-livecodes
 services:
   static:
-    image: utilibre-nginx-1309:f57bceee8db100e0
+    image: utilibre-busybox:20261220-ad66a18d1375
     pull_policy: never
     entrypoint: [nginx, -g, 'daemon off;']
     restart: unless-stopped

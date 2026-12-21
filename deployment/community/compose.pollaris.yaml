@@ -42,7 +42,7 @@ services:
       mail: {ipv4_address: 172.29.84.11}
   gateway:
     <<: *runtime
-    image: utilibre-nginx-1309:2c6a5f8492ce94e5-busybox
+    image: utilibre-busybox:20261220-80eea95990b9
     user: "101:101"
     volumes:
       - ./pollaris-gateway.conf:/etc/nginx/nginx.conf:ro

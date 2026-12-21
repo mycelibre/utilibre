@@ -19,7 +19,7 @@ services:
       binternet: {ipv4_address: 172.29.85.10}
   gateway:
     <<: *runtime
-    image: utilibre-nginx-1309:9ed4696e6cd39815-busybox
+    image: utilibre-busybox:20261220-795348d5523b
     user: "101:101"
     ports: ["10.10.1.43:3150:8080"]
     volumes:

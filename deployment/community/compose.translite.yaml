@@ -21,7 +21,7 @@ services:
       translate: {ipv4_address: 172.29.89.10}
   gateway:
     <<: *runtime
-    image: utilibre-nginx-1309:61c1cbc0d612f0ec-busybox
+    image: utilibre-busybox:20261220-cc4d77c9a8ac
     user: "101:101"
     ports: ["10.10.1.43:3152:8080"]
     volumes:

@@ -19,7 +19,7 @@ services:
       application: {ipv4_address: 172.29.86.10}
   gateway:
     <<: *runtime
-    image: utilibre-nginx-1309:85f5c9fcba0e7191-busybox
+    image: utilibre-busybox:20261220-6ccb63f34465
     user: "101:101"
     entrypoint: ["/bin/sh", "/usr/local/bin/binternet-onion-start.sh"]
     stop_signal: SIGQUIT

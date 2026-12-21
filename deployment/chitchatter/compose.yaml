@@ -18,7 +18,7 @@ services:
       timeout: 5s
       retries: 3
   gateway:
-    image: utilibre-nginx-1309:f57bceee8db100e0
+    image: utilibre-busybox:20261220-ad66a18d1375
     entrypoint: [nginx, -g, 'daemon off;']
     restart: unless-stopped
     read_only: true

@@ -44,7 +44,7 @@ services:
     ulimits: {core: 0}
     memswap_limit: 64m
     <<: *runtime
-    image: utilibre-nginx-1309:f57bceee8db100e0
+    image: utilibre-busybox:20261220-ad66a18d1375
     user: "101:101"
     mem_limit: 64m
     logging: {driver: none}
