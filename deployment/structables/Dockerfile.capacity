@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+FROM utilibre-sqlite:20261221-8472043fe2d9
+WORKDIR /app
+RUN printf '%s\n' '5be3866b39d64bc553f7ee7e7abec8dd0fc9ddf7fb739c1b77621e00e36387d0  source/src/structables/main.py' \
+    'dfa44e4679566a3ea94bc11e6dca45f0f1d748ba8e50a7aa35b7e36ffc61d9f3  source/src/structables/config.py' \
+    '8a8d216b56d2bc64368fe59a15363b2d730019f4ca19955e42bc1a51b8469b12  source/src/structables/utils/helpers.py' \
+    '50f27e3ba2cc7b454ad12be5219d6e16a5d50d7585cfe8c068406393d997882f  source/src/structables/routes/contest.py' \
+    'ce06421ae77c91f33d862c6e159853c0a7cda0887c7eebd9e2d12963f3d48b18  wsgi.py' | sha256sum -c -
+COPY --chmod=0644 source/src/structables/main.py source/src/structables/main.py
+COPY --chmod=0644 source/src/structables/config.py source/src/structables/config.py
+COPY --chmod=0644 source/src/structables/utils/helpers.py source/src/structables/utils/helpers.py
+COPY --chmod=0644 source/src/structables/routes/contest.py source/src/structables/routes/contest.py
+COPY --chmod=0644 wsgi.py wsgi.py
+RUN printf '%s\n' '8e0dbd502d758bf44af8c1c79adbb59178e452905d6a080aa27c82771869e19a  source/src/structables/main.py' \
+    'a916d08497c0b9fdef3ec452ca3263d942349fc0b302a8bd2f54f561ac14288f  source/src/structables/config.py' \
+    '92514cb58d0492962addd99b409590bf0912112acccafb12d333f5b4fba88d85  source/src/structables/utils/helpers.py' \
+    'e48900a02ad719e18d2bcd4dfca98bffdd8524f357e7eccce4aa05d9c789c981  source/src/structables/routes/contest.py' \
+    'b62107e93174e7951e9be86a958ed2bf0fa62c51b3c287b1968684b15f7f8cf9  wsgi.py' | sha256sum -c -
+CMD ["gunicorn", "--bind=0.0.0.0:8002", "--workers=3", "--threads=1", "--timeout=35", "--graceful-timeout=5", "--backlog=16", "--max-requests=200", "--max-requests-jitter=20", "--worker-tmp-dir=/tmp", "--access-logfile=/dev/null", "--error-logfile=/dev/null", "wsgi:app"]

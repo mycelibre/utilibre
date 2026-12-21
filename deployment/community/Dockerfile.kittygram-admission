@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+FROM utilibre-kittygram:comments-20261221
+WORKDIR /app
+RUN printf '%s\n' 'fc2526730fc0a85a0211560bf6ac9711b87d069d38c24ed49abf4cc3ccd1e914  lib/instagram/web/api.lua' \
+    '59d1cf14dc2f8041b323497b9ffb273aef9c872bb01040238c7269fe17b42c8f  lib/instagram/web/html.lua' \
+    'e283031675af503024d7aca3ac689613cce138dfa9b208d6c56206d036db38f8  lib/instagram/web/user.lua' \
+    '01cf80d1a333a926023da7bd7b373dd7076aa98197b576f1b7820c8fc5c71ad4  lib/instagram/web/user/grid.lua' \
+    '5165e81337602a8c7e0922e78a2ff302a79b6f990e75fa4acc7c3e8f03a2ca9b  lib/instagram/web/user/timeline.lua' \
+    '6d82cacaba7dd65794404367b8b3f89331d3030ca61cddf0640cf7046bee1592  lib/upstream_guard.lua' \
+    '0c8928231b39981e73062a83a1d3e67d065b3cfd8e78da02ec60caf43f51a1a6  static/base.css' \
+    'a98429f7a55036d0354bcb06b74c4237f1e6834ac086876dd21e5551d780b848  views/user.etlua' \
+    '23a7c330339421bf9609444122bc9af1daccf1e6aef7bc86d8b01c3f5425332a  views/widgets/grid_item.etlua' | sha256sum -c -
+COPY --chmod=0644 lib/instagram/web/api.lua lib/instagram/web/api.lua
+COPY --chmod=0644 lib/instagram/web/html.lua lib/instagram/web/html.lua
+COPY --chmod=0644 lib/instagram/web/user.lua lib/instagram/web/user.lua
+COPY --chmod=0644 lib/instagram/web/user/grid.lua lib/instagram/web/user/grid.lua
+COPY --chmod=0644 lib/instagram/web/user/timeline.lua lib/instagram/web/user/timeline.lua
+COPY --chmod=0644 lib/upstream_guard.lua lib/upstream_guard.lua
+COPY --chmod=0644 static/base.css static/base.css
+COPY --chmod=0644 views/user.etlua views/user.etlua
+COPY --chmod=0644 views/widgets/grid_item.etlua views/widgets/grid_item.etlua
+RUN printf '%s\n' '595bec34d48424ee6103b42abf9097821efe518919cb221a47994fdc4d8df5b5  lib/instagram/web/api.lua' \
+    '1610c5a9edd178e2d7f26cdfac4a8da04c67166a46c3f7ec8c7406772ae56bad  lib/instagram/web/html.lua' \
+    'a18df5a42e74e46916185711c8a2ce697064fc98aebca12889fc014900e7471a  lib/instagram/web/user.lua' \
+    'b3babac54660a8810d0c9e3e0edd9ca03bb0d76fbf5d651a47d809db7844a220  lib/instagram/web/user/grid.lua' \
+    'e4966f4a0fd2f305228ef9bc3d6698a49d5c215d91a2969ee68f94d410f4147b  lib/instagram/web/user/timeline.lua' \
+    'd0cbb0ae0f1fbd62e4d4ae7a65a76d838e6567c5adcf1494f4453cf09d28ec8c  lib/upstream_guard.lua' \
+    '6e7ea92b1804c1fa7f71a66aa421ec1518c0e7f52bd865ca84596cc2d36cf3c4  static/base.css' \
+    'ab7833551a1c395ab527d19fa61c80524d373d8fe625dd2b492f51f556f52444  views/user.etlua' \
+    '483645a4a6ccbf4400e2c163f0428da26fe43e8a0ed2ed826c83322a0600b553  views/widgets/grid_item.etlua' | sha256sum -c -

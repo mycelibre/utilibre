@@ -7,14 +7,44 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {busyboxQueue,packages,profile,versions} from './busybox-queue.mjs';
-import {checkPair,replay} from './busybox-replay.mjs';
+import {checkPair,consumers,replay} from './busybox-replay.mjs';
 import {queueContext} from '../report-health.mjs';
-import {deltaSummary} from './busybox-assess.mjs';
+import {checkSize,deltaSummary} from './busybox-assess.mjs';
 import {findingKey} from '../build-queue.mjs';
 
 const image='sha256:'+'1'.repeat(64),candidate='sha256:'+'2'.repeat(64);
 const names=['utilibre-a','utilibre-b'],prior='1.37.0-r32',version=versions['3.24'];
 const date='2026-12-21T02:00:00Z',now=Date.parse(date);
+test('container removal retries a complete snapshot once and never accepts incomplete rows',()=>{
+ const first='a'.repeat(64),second='b'.repeat(64);
+ let calls=0;
+ const transient=cmd=>{
+  calls++;
+  if(cmd==='ps')return calls===1?first+'\n'+second:second;
+  if(calls===2)throw Error('local-docker-check-failed');
+  return second+' '+image+' /fixture';
+ };
+ assert.deepEqual(consumers(transient).get(image),['fixture']);
+ assert.equal(calls,4);
+ calls=0;
+ assert.throws(()=>consumers(cmd=>{
+  if(cmd==='ps')return first;
+  calls++;throw Error('local-docker-check-failed');
+ }),/local-docker-check-failed/);
+ assert.equal(calls,2);
+ for(const row of [first+' '+image+' /a',second+' '+image+' /b\n'+first+' '+image+' /a','invalid']){
+  assert.throws(()=>consumers(cmd=>cmd==='ps'?first+'\n'+second:row),/invalid-container-list/);
+ }
+});
+test('bound Docker image size separately from the scanner archive limit',()=>{
+ checkSize(1321749415,'image');
+ checkSize(369487360,'archive');
+ checkSize(1024**3,'archive');
+ for(const [size,kind] of [[1024**3+1,'archive'],[2*1024**3+1,'image'],[1,'unknown'],
+  [0,'image'],[-1,'archive'],[1.1,'archive'],[NaN,'image'],[Infinity,'image']]){
+  assert.throws(()=>checkSize(size,kind),/unsupported size/);
+ }
+});
 test('a moving tag is rejected before any Docker or scanner invocation',()=>{
  const file=fileURLToPath(new URL('./busybox-assess.mjs',import.meta.url));
  const out=spawnSync(process.execPath,[file,'--parent','private:latest','--inventory','private',

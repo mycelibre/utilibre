@@ -9,7 +9,27 @@ case "$task_service" in wikimore|freetar|structables) ;; *) echo 'Unsupported se
 case "$task_candidate:$task_target" in /*:/*) ;; *) echo 'Use absolute paths' >&2; exit 1;; esac
 [ -d "$task_candidate/source/.git" ] || { echo 'Prepared source missing' >&2; exit 1; }
 (cd "$task_root/deployment/$task_service" && sha256sum -c inputs.sha256 >/dev/null)
-git -C "$task_candidate/source" apply --reverse --check "$task_root/deployment/$task_service/upstream.patch"
+if [ "$task_service" = structables ]; then
+    # Both patches touch helpers.py. Reverse them in sequence on a private
+    # index and check the whole tree, leaving the prepared checkout intact.
+    (
+        cd "$task_candidate/source"
+        [ "$(git rev-parse HEAD)" = 2f6b7965b2427d4d57d65388bd5fd7f0a4358661 ]
+        [ -z "$(git ls-files --others)" ]
+        index_dir=$(mktemp -d "$task_candidate/.structables-index.XXXXXXXX")
+        trap 'rm -f "$index_dir/index" "$index_dir/index.lock"; rmdir "$index_dir"' EXIT
+        export GIT_INDEX_FILE="$index_dir/index"
+        git read-tree HEAD
+        git -c core.hooksPath=/dev/null add -u
+        [ "$(git write-tree)" = 2f723cafd41edb33262d46de69fa031538b3280f ]
+        for patch in lazy-start.patch upstream.patch; do
+            git apply --cached --reverse --whitespace=nowarn "$task_root/deployment/structables/$patch"
+        done
+        [ "$(git write-tree)" = "$(git rev-parse 'HEAD^{tree}')" ]
+    )
+else
+    git -C "$task_candidate/source" apply --reverse --check "$task_root/deployment/$task_service/upstream.patch"
+fi
 case "$task_service" in
     wikimore)
         [ -f "$task_candidate/leaflet/LICENSE" ] || { echo 'Leaflet license missing' >&2; exit 1; }

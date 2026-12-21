@@ -1,9 +1,12 @@
 """Deployment policy around the complete upstream Flask application."""
 import base64
+import fcntl
 import hashlib
 import logging
+import os
 import re
 from pathlib import Path
+from time import sleep
 from urllib.parse import parse_qs, urlsplit
 
 import nh3
@@ -11,6 +14,7 @@ from flask import abort, request, send_from_directory
 from markupsafe import Markup
 from structables.main import app
 from structables.safe_http import validate_url
+from structables.utils.data import maybe_update_data
 
 logging.disable(logging.CRITICAL)
 app.config.update(MAX_CONTENT_LENGTH=4096, MAX_FORM_MEMORY_SIZE=4096)
@@ -49,6 +53,25 @@ CSP = ("default-src 'none'; script-src " + ' '.join(hashes or ["'none'"]) + "; "
        "form-action 'self'; frame-ancestors 'none'")
 
 
+def reader_slot():
+    # Two upstream readers across all sync workers, including worker recycling.
+    # Empty files on the container's private tmpfs. The kernel drops the lock
+    # even if Gunicorn kills a worker mid-stream. Never unlink a live inode.
+    for index in range(2):
+        fd = os.open(f'/tmp/structables-reader-{index}',
+                     os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        handle = os.fdopen(fd, 'rb+')
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return handle
+        except BlockingIOError:
+            handle.close()
+        except OSError:
+            handle.close()
+            raise
+    return None
+
+
 @app.before_request
 def request_boundary():
     search_post = request.method == 'POST' and request.path == '/search'
@@ -61,6 +84,47 @@ def request_boundary():
         abort(400)
     if request.path.startswith(('/cron', '/iframe')):
         abort(404)
+    if request.endpoint in (None, 'health', 'source', 'static', 'privacypolicy'):
+        return
+    slot = reader_slot()
+    # A browser can request several pictures at once. Give quick streams
+    # up to 100 ms to finish, without queuing behind a slow transfer.
+    if slot is None and request.endpoint == 'route_proxy':
+        for _ in range(5):
+            sleep(0.02)
+            slot = reader_slot()
+            if slot is not None:
+                break
+    if slot is None:
+        return 'Reader busy. Please retry shortly.\n', 503, {
+            'Retry-After': '5', 'Cache-Control': 'no-store'}
+    request.environ['utilibre.reader'] = slot
+    # The homepage already refreshes this list. Other consumers may be
+    # visited first, without a homepage visit or an import-time request.
+    if request.endpoint in ('route_projects', 'route_circuits', 'route_workshop',
+                            'route_craft', 'route_design', 'route_cooking',
+                            'route_living', 'route_outside', 'route_teachers'):
+        maybe_update_data(app)
+
+
+def bounded_reader(environ, start_response):
+    response = None
+    try:
+        response = flask_wsgi(environ, start_response)
+        for chunk in response:
+            yield chunk
+    finally:
+        try:
+            if hasattr(response, 'close'):
+                response.close()
+        finally:
+            slot = environ.pop('utilibre.reader', None)
+            if slot is not None:
+                slot.close()
+
+
+flask_wsgi = app.wsgi_app
+app.wsgi_app = bounded_reader
 
 
 @app.after_request

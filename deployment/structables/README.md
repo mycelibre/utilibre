@@ -10,12 +10,24 @@ behavior, not a Utilibre credential service.
 ## Rebuild and verify
 
 Run `sh deployment/structables/prepare.sh /absolute/new/candidate`.
-It verifies exact source and integration hashes, applies the reviewed patch
+It verifies exact source and integration hashes, applies the reviewed patches
 without fallback, downloads hash-pinned wheels and exact Alpine security
 updates, builds with networking
 disabled, then runs offline tests. It never deploys. The existing daily
 maintenance inventory reads the catalogue provider; the existing image scanner
 covers running containers. No new scheduler or LLM is involved.
+
+The full build above is a source test. For the December 21 incremental
+candidate keep the existing BusyBox and SQLite repairs. The parent of
+`Dockerfile.capacity` must resolve locally to
+`sha256:6aa46a15da96a3e9f3e562ca2200a36da98445ee215b32e20cb3964346690a0d`.
+The [maintenance record](../../docs/records/maintenance-2026-12-21.md)
+identifies the package sequence. Stop on drift. Copy only `wsgi.py` and
+the four paths named by `lazy-start.patch` from the patched checkout
+under `source/` into the build context. The Dockerfile checks each input
+and output. Use `docker build --network=none --pull=false` and repeat both
+the policy test and `sh deployment/structables/check-capacity.sh "$image"`
+on the resulting image ID. A successful build grants no release approval.
 
 Python's official Alpine image is digest-pinned. Runtime dependencies are
 Flask, BeautifulSoup, Markdown2, Gunicorn and their locked dependencies. The
@@ -38,6 +50,10 @@ record its identity/date and do not call an archived scan current clearance.
   native JSON cache entries to 32/worker and reuse to 15 minutes, sanitize
   upstream HTML through nh3, remove request-bearing traceback output, and
   recognize the upstream's `embedType: NONE` as an ordinary step image.
+- `lazy-start.patch` moves search configuration discovery and project
+  refresh out of worker startup. Search retries discovery after five
+  minutes if the provider is unavailable. Neither startup nor health
+  needs an upstream response.
 - `safe_http.py`: HTTPS host allowlist, no environmental proxy or redirects,
   ten-second socket timeout, eight-MiB response bound. Exact known upstream
   hosts only; no arbitrary host fetches or visitor headers are forwarded.
@@ -63,8 +79,13 @@ journey and portal activation are recorded in
 Validate with `docker compose --env-file .env -f deployment/structables/compose.yaml config --quiet`.
 The service binds only `PRIVATE_BIND_IP`; no wildcard, database or cache port.
 Use the existing edge-only firewall policy. Runtime budget: 384 MiB, one CPU,
-64 PIDs, two synchronous Gunicorn workers, backlog 16 and 35-second worker
-timeout. These are safety limits, not a capacity promise. `/healthz` makes no
+64 PIDs, backlog 16 and 35-second worker timeout. The capacity candidate
+uses three synchronous Gunicorn workers. Two file locks on the private
+container tmpfs cap simultaneous upstream readers at two, including streamed
+responses. The third worker can serve local requests or return 503 with
+a five-second retry delay. Pictures can wait up to 100 ms for a free slot.
+The capacity test holds two streams open, checks overload and health, then
+confirms service resumes. `/healthz` measures local readiness and makes no
 upstream query. Media caching is disabled; JSON memory is ephemeral, with no
 content backup. Browser history/downloads/theme and source-provider retention
 are separate. No registration or uploads are offered.

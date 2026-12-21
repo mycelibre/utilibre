@@ -56,17 +56,30 @@ function docker(...args){
   timeout:60000,maxBuffer:16*1024**2,encoding:'utf8',stdio:['ignore','pipe','pipe']});}
  catch{throw Error('local-docker-check-failed');}
 }
-function consumers(){
- const ids=docker('ps','-aq','--no-trunc').trim().split(/\s+/);
- check(ids.every(id=>/^[a-f0-9]{64}$/.test(id)),'invalid-container-list');
- const rows=docker('container','inspect','--format','{{.Image}} {{.Name}}',...ids).trim().split('\n');
- const result=new Map();
- for(const line of rows){
-  const [id,name]=line.split(' /');
-  if(!result.has(id))result.set(id,[]);
-  result.get(id).push(name);
+export function consumers(command=docker){
+ // Disposable containers may exit between ps and inspect. Discard the
+ // entire failed read and retry once. Never salvage partial output.
+ for(let attempt=0;attempt<2;attempt++){
+  const ids=command('ps','-aq','--no-trunc').trim().split(/\s+/);
+  check(new Set(ids).size===ids.length&&ids.every(id=>/^[a-f0-9]{64}$/.test(id)),'invalid-container-list');
+  let rows;
+  try{
+   rows=command('container','inspect','--format','{{.Id}} {{.Image}} {{.Name}}',...ids).trim().split('\n');
+  }catch(error){
+   if(attempt||error.message!=='local-docker-check-failed')throw error;
+   continue;
+  }
+  check(rows.length===ids.length,'invalid-container-list');
+  const result=new Map();
+  for(const [index,line] of rows.entries()){
+   const match=/^([a-f0-9]{64}) (sha256:[a-f0-9]{64}) \/([\w][\w.-]*)$/.exec(line);
+   check(match&&match[1]===ids[index],'invalid-container-list');
+   const [, ,id,name]=match;
+   if(!result.has(id))result.set(id,[]);
+   result.get(id).push(name);
+  }
+  return result;
  }
- return result;
 }
 function readPackages(id){
  return docker('run','--rm','--pull=never','--network=none','--read-only','--cap-drop=ALL',

@@ -169,6 +169,18 @@
     "removeWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images."
   },
   {
+    "patch": "deployment/community/kittygram-admission.patch",
+    "source": "/opt/utilibre/community-src/kittygram-utilibre-p1",
+    "revision": "5931c21c0990d4b216e97166dd78c03c9965567a",
+    "prerequisites": [
+      "deployment/community/kittygram-source.patch",
+      "deployment/community/kittygram-recovery.patch",
+      "deployment/community/kittygram-comments.patch"
+    ],
+    "purpose": "Reserve one recovery request after a shared pause, preserve cache deadlines and expose already available captions on public profiles.",
+    "removeWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images."
+  },
+  {
     "patch": "deployment/community/libremdb-private-source.patch",
     "source": "/opt/utilibre/community-src/libremdb-fork",
     "revision": "b233f4e24acfb4afbe55b7c13798832ca8068086",
@@ -807,6 +819,16 @@
     "revision": "2f6b7965b2427d4d57d65388bd5fd7f0a4358661",
     "prerequisites": [],
     "purpose": "Structables: bounded allowlisted HTTPS fetches, no redirects, sanitized upstream HTML, bounded native JSON cache. Companion safe_http.py and wsgi.py plus lockfile and tests are in deployment/structables.",
+    "removeWhen": "Reviewed upstream release provides equivalent transport/content controls and passes the offline policy and live reading checks."
+  },
+  {
+    "patch": "deployment/structables/lazy-start.patch",
+    "source": "/var/lib/utilibre-maintenance/reference-readers-20261124/structables/source",
+    "revision": "2f6b7965b2427d4d57d65388bd5fd7f0a4358661",
+    "prerequisites": [
+      "deployment/structables/upstream.patch"
+    ],
+    "purpose": "Keep startup and local health independent of the provider. Discover search settings only on demand. Requires the matching Structables WSGI capacity limits and tests.",
     "removeWhen": "Reviewed upstream release provides equivalent transport/content controls and passes the offline policy and live reading checks."
   },
   {

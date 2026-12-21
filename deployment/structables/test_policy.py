@@ -46,8 +46,9 @@ class WebTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Startup fetches fail closed; import never contacts an upstream here.
-        with patch.object(safe_http, 'urlopen', side_effect=URLError('offline fixture')):
+        with patch.object(safe_http, "urlopen", side_effect=URLError("offline fixture")) as fetch:
             import wsgi
+        fetch.assert_not_called()
         cls.wsgi = wsgi
         cls.client = wsgi.app.test_client()
 
@@ -59,6 +60,76 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.client.get('/iframe/?url=https://example.org').status_code, 404)
         self.assertEqual(self.client.get('/proxy/?url=http://127.0.0.1/').status_code, 400)
         self.assertEqual(self.client.get('/utilibre-source/etc/passwd').status_code, 404)
+
+    def test_capacity_includes_stream_and_releases_on_disconnect(self):
+        slots = [self.wsgi.reader_slot(), self.wsgi.reader_slot()]
+        self.assertTrue(all(slots))
+        try:
+            self.assertEqual(self.client.get('/healthz').data, b'ok\n')
+            self.assertEqual(self.client.get('/cron/').status_code, 404)
+            self.assertEqual(self.client.post('/search', json={}).status_code, 400)
+            with patch('structables.routes.main.project_list') as search:
+                busy = self.client.post('/search', data={'q': 'fixture'})
+                self.assertEqual(busy.status_code, 503)
+                self.assertEqual(busy.headers['Retry-After'], '5')
+                self.assertEqual(busy.headers['Cache-Control'], 'no-store')
+                search.assert_not_called()
+            slots.pop().close()
+            with patch('structables.routes.main.project_list', return_value=iter([b'a', b'b'])):
+                stream = self.client.post('/search', data={'q': 'fixture'}, buffered=False)
+                self.assertEqual(stream.status_code, 200)
+                self.assertIsNone(self.wsgi.reader_slot())
+                stream.close()
+                self.assertEqual(self.client.post('/search', data={'q': 'fixture'}).status_code, 200)
+        finally:
+            for slot in slots:
+                slot.close()
+
+    def test_search_discovery_backs_off_and_recovers(self):
+        from structables.utils import helpers
+        from werkzeug.exceptions import ServiceUnavailable
+        with patch.dict(self.wsgi.app.config, TYPESENSE_API_KEY=None), \
+                patch.dict(self.wsgi.app.extensions, search_retry=0), \
+                patch.object(helpers, 'monotonic', return_value=100) as now, \
+                patch.object(helpers, 'get_typesense_api_key', side_effect=[None, 'fixture']) as fetch:
+            for _ in range(2):
+                with self.assertRaises(ServiceUnavailable):
+                    helpers.search_key(self.wsgi.app)
+            self.assertEqual(fetch.call_count, 1)
+            now.return_value = 400
+            self.assertEqual(helpers.search_key(self.wsgi.app), 'fixture')
+            self.assertEqual(helpers.search_key(self.wsgi.app), 'fixture')
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_media_burst_and_early_close(self):
+        body = Response(b'x' * 131072)
+        body.headers = {'content-type': 'image/png'}
+        first, second = self.wsgi.reader_slot(), self.wsgi.reader_slot()
+        try:
+            with patch.object(self.wsgi, 'sleep', side_effect=lambda _: first.close()) as wait, \
+                    patch.dict(self.wsgi.app.config, CACHE_ENABLED=False), \
+                    patch('structables.routes.proxy.urlopen', return_value=body) as fetch:
+                media = self.client.get('/proxy/', query_string={
+                    'url': 'https://content.instructables.com/F00/example.png'})
+                self.assertEqual(media.status_code, 200)
+                self.assertEqual(media.mimetype, 'image/png')
+                self.assertEqual(media.headers['Content-Security-Policy'], "default-src 'none'; sandbox")
+                wait.assert_called_once_with(0.02)
+                fetch.assert_called_once()
+                self.assertIsNone(self.wsgi.reader_slot())
+                media.close()
+                self.assertTrue(body.closed)
+                with self.wsgi.reader_slot():
+                    self.assertIsNone(self.wsgi.reader_slot())
+        finally:
+            first.close()
+            second.close()
+
+    def test_direct_projects_visit_refreshes_on_demand(self):
+        with patch.object(self.wsgi, 'maybe_update_data') as refresh, \
+                patch('structables.routes.category.project_list', return_value='ok'):
+            self.assertEqual(self.client.get('/projects/', follow_redirects=True).data, b'ok')
+            refresh.assert_called_once_with(self.wsgi.app)
 
     def test_article_sanitizing(self):
         result = str(self.wsgi.clean_html('<p>Keep instructions <strong>bold</strong></p><script>alert(1)</script><img src="https://tracker.invalid/pixel"><a href="javascript:alert(1)">link</a>'))

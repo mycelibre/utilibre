@@ -13,7 +13,44 @@ def docker(*args):
     return subprocess.check_output(['docker', *args], text=True, timeout=40).strip()
 
 
-def run(image, cache_image):
+def check_admission(app, redis, fetch, user):
+    profile = dict(user, display_name='Public fixture', is_private=False,
+                   followers=3, following=1, media_count=1)
+    grid = dict(items=[dict(shortcode='Grid1', caption='Public <script>test</script>',
+                            thumbnail=user['profile_picture'])])
+    assert redis('SET', 'ig:user:test', json.dumps(profile), 'EX', '90') == 'OK'
+    assert redis('SET', 'ig:grid:all:test:latest', json.dumps(grid), 'EX', '90') == 'OK'
+    page = fetch('/test')
+    assert page.startswith('HTTP/1.1 200') and 'Public &lt;script&gt;' in page
+    assert '<script>test</script>' not in page
+    profile['is_private'] = True
+    redis('SET', 'ig:user:test', json.dumps(profile), 'EX', '90')
+    private = fetch('/test')
+    assert private.startswith('HTTP/1.1 200') and 'Grid1' not in private and 'Public &lt;' not in private
+    assert fetch('/test?after=invalid').startswith('HTTP/1.1 404')
+    assert fetch('/missing/reels?view=timeline').startswith('HTTP/1.1 503')
+    assert not redis('GET', 'kg:upstream:budget')
+
+    # Run the candidate's actual atomic scripts against this disposable cache.
+    code = docker('exec', app, 'cat', '/app/lib/upstream_guard.lua')
+    scripts = dict(re.findall(r'local (\w+) = \[\[(.*?)\]\]', code, re.S))
+    assert redis('EVAL', scripts['admit'], '0').splitlines()[0] == '0'
+    redis('DEL', 'kg:upstream:pause')
+    assert redis('EVAL', scripts['reject'], '0', '3601') == '3601'
+    redis('DEL', 'kg:upstream:pause')  # Simulate the end of the fixture pause.
+    assert redis('EVAL', scripts['admit'], '0').splitlines() == ['1', '0', 'allowed']
+    denied = redis('EVAL', scripts['admit'], '0').splitlines()
+    assert denied[0] == '0' and 0 < int(denied[1]) <= 30 and denied[2] == 'cooldown'
+    assert fetch('/p/AnotherMiss').startswith('HTTP/1.1 503')
+    assert redis('GET', 'kg:upstream:budget') == '1'
+    assert redis('EVAL', scripts['reset'], '0') == '1'
+    assert redis('EXISTS', 'kg:upstream:trial', 'kg:upstream:strikes') == '0'
+    assert redis('EVAL', scripts['admit'], '0').splitlines()[0] == '1'
+
+
+def run(image, cache_image, mode=None):
+    if mode not in (None, '--admission'):
+        raise ValueError('Unknown test selection')
     if not __debug__ or not all(re.fullmatch(r'sha256:[0-9a-f]{64}', i) for i in [image, cache_image]):
         raise ValueError('Run with assertions enabled and two exact local image IDs')
     ids = []
@@ -76,8 +113,11 @@ def run(image, cache_image):
         page = fetch('/p/Missing123')
         assert page.startswith('HTTP/1.1 503') and 'retry-after:' in page.lower()
         assert not redis('GET', 'kg:upstream:budget')
+        if mode:
+            check_admission(app, redis, fetch, user)
         print(json.dumps(dict(image=image, cache=cache_image, template=True, deferred=True,
-                              cachedComments=True, stale=True, pause=True, providerRequests=0)))
+                              cachedComments=True, stale=True, pause=True,
+                              admission=bool(mode), providerRequests=0)))
     finally:
         for cid in reversed(ids):
             subprocess.run(['docker', 'rm', '-f', cid], stdout=subprocess.DEVNULL, check=True)

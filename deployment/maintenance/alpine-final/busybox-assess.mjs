@@ -3,7 +3,7 @@
 // Explicit, offline assessment of ONE prepared pair. Only the existing
 // sandboxed adapter parses image archives. No tags, builds or deployment.
 import {spawnSync} from 'node:child_process';
-import {mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,statfsSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,statfsSync,statSync,writeFileSync} from 'node:fs';
 import {isDeepStrictEqual,parseArgs} from 'node:util';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {replayCurrent} from './busybox-replay.mjs';
@@ -18,6 +18,12 @@ function command(tool,args,accepted=[0]){
 }
 function assess(...args){
  command('python3',['-B',adapter,...args],args[0]==='scan'?[0,2]:[0]);
+}
+// Docker can export compressed layers. Bound local export separately from
+// the adapter's unchanged 1 GiB limit for the actual saved archive.
+export function checkSize(bytes,kind){
+ const limit=kind==='image'?2*1024**3:kind==='archive'?1024**3:0;
+ if(!Number.isSafeInteger(bytes)||bytes<=0||bytes>limit)throw Error('unsupported size');
 }
 export function deltaSummary(pair,before,after,delta){
  if(!before.snapshotSha256||before.snapshotSha256!==after.snapshotSha256||
@@ -58,9 +64,11 @@ function run(){
   try{
    const docker=(...args)=>command('docker',['--host','unix:///var/run/docker.sock',...args]);
    const size=Number(docker('image','inspect','--format','{{.Size}}',id));
-   if(!Number.isSafeInteger(size)||size<=0||size>1024**3)throw Error('unsupported size');
+   checkSize(size,'image');
    const file=dir+'/artifact.tar';
    docker('image','save','--output',file,id);
+   phase=stage+' archive limit';
+   checkSize(statSync(file).size,'archive');
    phase=stage+' sandboxed scan';
    assess('scan','--snapshot',v.snapshot,'--sandbox-binary',v.sandbox,'--context','refreshed',
     '--expected-type','image','--input',file,'--output',v.output+'/'+stage);

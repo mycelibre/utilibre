@@ -1,0 +1,107 @@
+--- a/src/structables/main.py
++++ b/src/structables/main.py
+@@ -4,7 +4,6 @@
+
+ from .config import Config
+ from .routes import init_routes
+-from .utils.data import maybe_update_data
+
+ # Configure logging
+ logger = logging.getLogger(__name__)
+@@ -14,8 +13,7 @@
+
+ logger.debug("Initializing routes")
+ init_routes(app)
+-logger.debug("Performing initial data update")
+-maybe_update_data(app)
++app.global_ibles = {"/projects": []}
+
+
+ def main():
+--- a/src/structables/config.py
++++ b/src/structables/config.py
+@@ -3,8 +3,6 @@
+ import tempfile
+ from pathlib import Path
+
+-from .utils.helpers import get_typesense_api_key
+-
+ logger = logging.getLogger(__name__)
+
+
+@@ -16,7 +14,7 @@
+     UNSAFE = os.environ.get("STRUCTABLES_UNSAFE")
+     PRIVACY_FILE = os.environ.get("STRUCTABLES_PRIVACY_FILE")
+     THEME = os.environ.get("STRUCTABLES_THEME", "auto")
+-    TYPESENSE_API_KEY = get_typesense_api_key()
++    TYPESENSE_API_KEY = None
+
+     # Cache settings
+     CACHE_ENABLED = os.environ.get("STRUCTABLES_CACHE_ENABLED", "true").lower() not in (
+--- a/src/structables/utils/helpers.py
++++ b/src/structables/utils/helpers.py
+@@ -1,6 +1,7 @@
+ import logging
+ import math
+ import re
++from time import monotonic
+ from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlsplit, urlunsplit
+ from ..safe_http import urlopen
+
+@@ -64,6 +65,19 @@
+         logger.error(f"Error getting Typesense API key: {e!s}")
+
+
++def search_key(app):
++    # Defer public search configuration discovery until a search needs it.
++    key = app.config.get("TYPESENSE_API_KEY")
++    if not key and monotonic() >= app.extensions.get("search_retry", 0):
++        app.extensions["search_retry"] = monotonic() + 300
++        key = get_typesense_api_key()
++        if key:
++            app.config["TYPESENSE_API_KEY"] = key
++    if not key:
++        abort(503)
++    return key
++
++
+ def unslugify(slug):
+     """Return a list of possible original titles for a slug.
+
+@@ -437,7 +451,7 @@
+         app,
+         url,
+         headers={
+-            "x-typesense-api-key": app.config["TYPESENSE_API_KEY"],
++            "x-typesense-api-key": search_key(app),
+         },
+         max_age=24 * 60 * 60,
+     )
+@@ -503,7 +517,7 @@
+         f"Searching projects: query='{query}', filter='{filter_by}', page={page}, per_page={per_page}"
+     )
+
+-    projects_headers = {"x-typesense-api-key": app.config["TYPESENSE_API_KEY"]}
++    projects_headers = {"x-typesense-api-key": search_key(app)}
+
+     request_args = {
+         "q": query,
+--- a/src/structables/routes/contest.py
++++ b/src/structables/routes/contest.py
+@@ -5,7 +5,7 @@
+ from flask import abort, render_template, request, url_for
+
+ from ..utils.cache import get_cached_json
+-from ..utils.helpers import proxy, thumbnail
++from ..utils.helpers import proxy, search_key, thumbnail
+
+ logger = logging.getLogger(__name__)
+
+@@ -74,6 +74,6 @@
+
+     def get_entries(contest):
+         base_url = "https://www.instructables.com/api_proxy/search/collections/projects/documents/search"
+-        headers = {"x-typesense-api-key": app.config["TYPESENSE_API_KEY"]}
++        headers = {"x-typesense-api-key": search_key(app)}
+         page, per_page = 1, 100
+         all_entries = []

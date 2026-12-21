@@ -15,4 +15,4 @@ COPY safe_http.py /app/source/src/structables/safe_http.py
 COPY wsgi.py /app/wsgi.py
 ENV PYTHONPATH=/app/source/src
 USER 65532:65532
-CMD ["gunicorn", "--bind=0.0.0.0:8002", "--workers=2", "--threads=1", "--timeout=35", "--graceful-timeout=5", "--backlog=16", "--max-requests=200", "--max-requests-jitter=20", "--worker-tmp-dir=/tmp", "--access-logfile=/dev/null", "--error-logfile=/dev/null", "wsgi:app"]
+CMD ["gunicorn", "--bind=0.0.0.0:8002", "--workers=3", "--threads=1", "--timeout=35", "--graceful-timeout=5", "--backlog=16", "--max-requests=200", "--max-requests-jitter=20", "--worker-tmp-dir=/tmp", "--access-logfile=/dev/null", "--error-logfile=/dev/null", "wsgi:app"]

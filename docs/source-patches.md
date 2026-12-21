@@ -317,4 +317,32 @@ A cached post can show cached comments immediately. If comments have expired,
 the reader may load them explicitly. A shared pause returns an eligible saved
 copy or the remaining wait time without waiting on the refresh lock. The
 two-hour maximum, provider budget and progressive pauses stay unchanged.
+
+### Kittygram recovery after provider pauses, December 21
+
+The follow-up `deployment/community/kittygram-admission.patch` depends on
+the comments patch. Replay the complete sequence with
+`scripts/audit-source-patches.py --prepare deployment/community/kittygram-admission.patch --output "$work/replay"`.
+Use an empty context and copy the nine changed files from the exact replay
+blobs at the paths in `Dockerfile.kittygram-admission`. Verify that the
+local comments parent is
+`sha256:64bf2eaee260b8e81de3517bb2a80d7d015b9a80efe5b411a337e7f2fdf5da8b`.
+Build with `--network=none --pull=false`. The Dockerfile checks both sides
+of each change. Retain all seven previous Lua suites and add
+`kittygram-admission.test.lua` with the same LuaJIT invocation. Run
+`python3 -B deployment/community/check-kittygram-cache.py "$image" "$cache_image" --admission`
+against local image IDs. It uses a disposable, isolated Valkey instance.
+
+The first genuine request after a rejection gets a 30-second recovery
+slot. A valid JSON response can end it early. Local refusals do not start
+a fresh provider pause. HTML and API requests check the shared wait before
+spending their own quotas. No timer sends trial traffic. The original
+budget and cache maximum ages still apply. Public profile grids can expand
+captions already present in the page. A caption does not count as a
+delivered post. A cold post can still fail while Instagram limits access.
+
+Before any release, prepare the complete matching source offer from the
+earlier archive, the replayed files, the full patch chain, build rules and
+tests. Retain the previous archive, exact Compose settings and image. Change
+only Kittygram's image and source notice. Keep the existing cache and gateway.
 Keep the degraded notice until actual delivery improves across complete days.

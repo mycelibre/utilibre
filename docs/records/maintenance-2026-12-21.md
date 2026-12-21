@@ -87,6 +87,47 @@ Exit 1 blocks assessment, including for unavailable or stale inputs. No
 exit status grants release approval. A scan must be less than 24 hours old
 and its database less than 48 hours old.
 
+The wrapper allows up to 2 GiB of logical image size and enforces the
+scanner's 1 GiB limit on the exported file. Docker can retain compressed
+layers. If a temporary container exits between listing and inspecting,
+replay discards the failed read and tries one complete inventory again.
+Missing or mismatched rows still fail. Keep the final consumer check.
+
+## Follow-up candidates, isolated checks only
+
+The 02:45 UTC inventory produced 21 exact candidate pairs covering 64
+containers. The paired scans found 958 package occurrences before and 640
+after. The 318 removals were 129 high, 126 medium and 63 low. No new matches
+appeared. The 22 images with mixed review states remain separate. The
+candidate scanner used Trivy 0.75.0 with the reviewed December 20 snapshot.
+The fleet queue uses a different engine and still requires its own review.
+
+All 47 Nginx candidate configurations passed `nginx -t` with networking
+disabled, including the 42 consumers of the shared gateway parent. Only
+verified repository configuration files were copied, with synthetic local
+names and an empty socket directory for the onion gateway. This checks
+configuration syntax. Service journeys, shared release approval, rollout
+and public checks remain separate.
+
+The [Kittygram follow-up](../source-patches.md#kittygram-recovery-after-provider-pauses-december-21)
+passed the eight Lua suites and the isolated template and cache tests.
+The [Structables candidate](../../deployment/structables/README.md)
+reproduced the timeout on the old image and passed the same test under
+two slow readers. The package sequence for that candidate starts at
+`8472043fe2d9`, applies the reviewed Alpine 3.24 BusyBox r35 layer
+`5b196d3d5af7`, then the SQLite 3.54.1-r1 layer `6aa46a15da96` using
+`Dockerfile.sqlite-libs` with user `65532:65532`. The capacity layer
+preserves those updates. Structables is outside the 21-pair totals.
+
+The private evidence directory is `repair-20261221-0313` under the maintenance
+directory. See `verified-comparisons.json`, `nginx-results.json` with the
+successful `nginx-onion.json` retry, `k-native.log`, `s-unit`,
+`s-concurrent`, `k-delta/` and `s-final-delta/`. Retain the previous image,
+configuration and corresponding source for rollback. These results grant
+no deployment permission.
+
+## Fleet scanning
+
 The fleet scanner also supports an explicit `--offline` run under the normal
 security-review lock with an existing `TRIVY_CACHE_DIR` and private `TMPDIR`.
 This updates the private fleet report. It skips both database refresh and

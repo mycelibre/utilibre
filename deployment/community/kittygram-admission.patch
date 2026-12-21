@@ -1,0 +1,304 @@
+--- a/lib/instagram/web/api.lua
++++ b/lib/instagram/web/api.lua
+@@ -120,6 +120,13 @@
+ -- This assumes the same ratelimits as graphql.
+ local function request(endpoint, params, purpose)
+     --See comments at graphql.lua on ratelimits.
++    local pause = require("lib.upstream_guard").remaining()
++    if pause > 0 then
++        require("lib.delivery_metrics").record("metadata_suppressed_cooldown")
++        local err = errors.ratelimited { message = "Instagram requests are paused temporarily." }
++        err.retry_after = pause
++        return err
++    end
+     local request_count = web_state:incr("api:" .. endpoint.path, 1, 0, WINDOW_LENGTH)
+     if request_count > REQUEST_LIMIT and config.ratelimits.cooldown_on_ratelimit then
+         return errors.ratelimited {
+@@ -163,6 +170,14 @@
+     if not request then
+         return errors.network_error { blob = err }
+     end
++    -- Admission can change between the precheck and transport. A local
++    -- refusal must never start another provider-level cooldown.
++    if request.utilibre_suppressed then
++        local failure = request.status == 429 and errors.ratelimited or errors.upstream_unavailable
++        local result = failure { message = "This instance is waiting before its next request." }
++        result.retry_after = tonumber(request.headers["retry-after"]) or 60
++        return result
++    end
+     if config.include_debug_headers then
+         ngx_resp.add_header("X-Kg-Debug-Endpoints", endpoint.path)
+     end
+--- a/lib/instagram/web/html.lua
++++ b/lib/instagram/web/html.lua
+@@ -138,6 +138,13 @@
+
+ -- The pattern paramter is used mostly for ratelimit tracking.
+ local function html_request(url, pattern, skip_processing)
++    local pause = require("lib.upstream_guard").remaining()
++    if pause > 0 then
++        require("lib.delivery_metrics").record("metadata_suppressed_cooldown")
++        local err = errors.ratelimited { message = "Instagram requests are paused temporarily." }
++        err.retry_after = pause
++        return err
++    end
+     local request_count = web_state:incr("html:" .. pattern, 1, 0, WINDOW_LENGTH)
+     if request_count > REQUEST_LIMIT and config.ratelimits.cooldown_on_ratelimit then
+         return errors.ratelimited {
+@@ -159,6 +166,14 @@
+     if not request then
+         return errors.network_error { blob = err }
+     end
++    -- Admission can change between the precheck and transport. A local
++    -- refusal must never start another provider-level cooldown.
++    if request.utilibre_suppressed then
++        local failure = request.status == 429 and errors.ratelimited or errors.upstream_unavailable
++        local result = failure { message = "This instance is waiting before its next request." }
++        result.retry_after = tonumber(request.headers["retry-after"]) or 60
++        return result
++    end
+
+     if request.status == 302 then
+         cooldown(pattern)
+--- a/lib/instagram/web/user.lua
++++ b/lib/instagram/web/user.lua
+@@ -18,7 +18,8 @@
+         end
+
+         local request = html_request(request_url, "/%s")
+-        if not request.has_errors and request.data then
++        if request.has_errors then return request end
++        if request.data then
+             page_data = request.data
+             user_id = page_data["user_id"]
+         end
+@@ -26,6 +27,9 @@
+
+     local posts
+     if feed_type == "reels" then
++        if not user_id or user_id == ngx.null then
++            return errors.upstream_unavailable { message = "Reel profile information is unavailable." }
++        end
+         posts = timeline.get_reel_timeline(user_id, cursor, page_data)
+     elseif feed_type == "all" then
+         local timeline_posts, derived_user_id = timeline.get_timeline(username, cursor, page_data)
+@@ -64,6 +68,18 @@
+         }
+     end
+
++    if cursor then
++        local ok, value = pcall(function()
++            return require("cjson").decode(require("lapis.util.encoding").decode_base64(cursor))
++        end)
++        if not ok or type(value) ~= "table" or type(value.cursor) ~= "string"
++            or value.cursor == "" or value.cursor == "latest" then
++            return errors.not_found { message = "Invalid profile cursor." }
++        end
++        if feed_view == "grid" and value.kind == "timeline" then
++            return get_timeline_user(username, cursor, feed_type, true)
++        end
++    end
+     if feed_view == "grid" then
+         local grid_user = get_grid(username, cursor, feed_type)
+         if check_ratelimit(grid_user) or check_ratelimit(grid_user.info) or check_ratelimit(grid_user.grid) then
+--- a/lib/instagram/web/user/grid.lua
++++ b/lib/instagram/web/user/grid.lua
+@@ -16,7 +16,9 @@
+     local grid_cache_query = cache.query_item(grid_key)
+     local user_cache_query = cache.query_item(user_key)
+
+-    if user_cache_query ~= ngx.null then
++    local user_hit = type(user_cache_query) == "table" and not user_cache_query.has_errors
++    local grid_hit = type(grid_cache_query) == "table" and not grid_cache_query.has_errors
++    if user_hit then
+         user = user_cache_query
+     else
+         local query, doc_id = graphql.queries.anon_user_info(username)
+@@ -27,7 +29,8 @@
+         })
+     end
+
+-    if grid_cache_query ~= ngx.null then
++    if user.has_errors then return user end
++    if grid_hit then
+         grid = grid_cache_query
+     else
+         if feed_type == "reels" then
+@@ -51,12 +54,8 @@
+         return grid
+     end
+
+-    if user.has_errors then
+-        return user
+-    end
+-
+-    cache.cache_item(grid_key, grid, "cursored_timeline")
+-    cache.cache_item(user_key, user, "user_info")
++    if not grid_hit then cache.cache_item(grid_key, grid, "cursored_timeline") end
++    if not user_hit then cache.cache_item(user_key, user, "user_info") end
+
+     return { info = user, grid = grid }
+ end
+@@ -64,7 +63,15 @@
+ local function get_user_grid(username, cursor, feed_type)
+     local decoded_cursor, grid, user
+     if cursor then
+-        decoded_cursor = json.decode(encoding.decode_base64(cursor))
++        local ok, value = pcall(function() return json.decode(encoding.decode_base64(cursor)) end)
++        if not ok or type(value) ~= "table" or type(value.cursor) ~= "string"
++            or value.cursor == "" or value.cursor == "latest"
++            or (type(value.id) ~= "string" and type(value.id) ~= "number")
++            or (value.page_data ~= nil and type(value.page_data) ~= "table") then
++            return errors.not_found { message = "Invalid grid cursor." }
++        end
++        if value.kind ~= "grid" then return errors.not_found { message = "Invalid grid cursor." } end
++        decoded_cursor = value
+         return paginate_grid(username, decoded_cursor.id, decoded_cursor.cursor, decoded_cursor.page_data, feed_type)
+     end
+
+--- a/lib/instagram/web/user/timeline.lua
++++ b/lib/instagram/web/user/timeline.lua
+@@ -6,7 +6,7 @@
+ local json = require("cjson")
+ local user_db = require("models.users")
+
+-local function derive_id_from_timeline(posts, username)
++local function derive_id_from_timeline(posts, username, cached)
+     local user_id
+     if posts[1] then
+         local first_post = posts[1]
+@@ -17,7 +17,7 @@
+                 if string.lower(coauthor.username) == string.lower(username) then
+                     user_id = coauthor.id
+                 end
+-                user_db.save_user(coauthor)
++                if not cached then user_db.save_user(coauthor) end
+             end
+             -- if a user id is not set, then use the id of the user who owns the post itself.
+             if not user_id then
+@@ -25,7 +25,7 @@
+             end
+         else
+             user_id = first_post.user.id
+-            user_db.save_user(first_post.user)
++            if not cached then user_db.save_user(first_post.user) end
+         end
+     end
+
+@@ -42,8 +42,13 @@
+     local key = "ig:timeline:" .. username .. ":" .. (decoded_cursor or "latest")
+
+     local timeline_query = cache.query_item(key)
+-    if timeline_query ~= ngx.null then
+-        return timeline_query
++    if type(timeline_query) == "table" then
++        if timeline_query.has_errors then return timeline_query end
++        if type(timeline_query.items) == "table" then
++            local ok, id = pcall(derive_id_from_timeline, timeline_query.items, username, true)
++            if ok then return timeline_query, id end
++            return timeline_query
++        end
+     end
+
+     local payload, doc_id = graphql.queries.user_posts(username, 20, decoded_cursor)
+--- a/lib/upstream_guard.lua
++++ b/lib/upstream_guard.lua
+@@ -10,6 +10,12 @@
+ if count >= 100 then
+     return {0, math.max(1, redis.call('TTL', 'kg:upstream:budget')), 'budget'}
+ end
++-- After a provider rejection, let only one real request try first.
++-- SET and the budget increment run in this same atomic Valkey script.
++if redis.call('EXISTS', 'kg:upstream:strikes') == 1
++    and not redis.call('SET', 'kg:upstream:trial', '1', 'NX', 'EX', 30) then
++    return {0, math.max(1, redis.call('TTL', 'kg:upstream:trial')), 'cooldown'}
++end
+ local n = redis.call('INCR', 'kg:upstream:budget')
+ if n == 1 then redis.call('EXPIRE', 'kg:upstream:budget', 660) end
+ return {1, 0, 'allowed'}
+@@ -26,7 +32,7 @@
+ ]]
+ local reset = [[-- utilibre:success
+ if redis.call('EXISTS', 'kg:upstream:pause') == 0 then
+-    redis.call('DEL', 'kg:upstream:strikes')
++    redis.call('DEL', 'kg:upstream:strikes', 'kg:upstream:trial')
+ end
+ return 1
+ ]]
+@@ -58,7 +64,11 @@
+     local ok, value = pcall(function()
+         local redis = get_redis()
+         if not redis then return nil end
+-        return redis:ttl("kg:upstream:pause")
++        local pause = redis:ttl("kg:upstream:pause")
++        if type(pause) == "number" and pause == -2 then
++            return redis:ttl("kg:upstream:trial")
++        end
++        return pause
+     end)
+     return ok and type(value) == "number" and value >= 0 and math.max(1, value) or 0
+ end
+--- a/static/base.css
++++ b/static/base.css
+@@ -366,7 +366,7 @@
+     position: relative;
+ }
+
+-.grid-item:hover {
++.grid-item a:hover {
+     filter: brightness(50%);
+ }
+
+@@ -379,7 +379,18 @@
+     aspect-ratio: 1 / 1.7;
+     object-fit: cover;
+     width: 100%;
+-    height: 100%;
++    height: auto;
++}
++.grid-caption {
++    overflow-wrap: anywhere;
++}
++.grid-caption summary {
++    cursor: pointer;
++    padding: .5rem;
++}
++.grid-caption p {
++    white-space: pre-wrap;
++    margin: .5rem;
+ }
+
+ .grid-icon .icon {
+--- a/views/user.etlua
++++ b/views/user.etlua
+@@ -50,7 +50,7 @@
+     <% elseif user.grid then %>
+         <div class="grid">
+             <% for _, item in ipairs(user.grid.items) do  %>
+-                <% render("views.widgets.grid_item", { item = item }) %>
++                <% render("views.widgets.grid_item", { item = item, show_text = user.info.is_private == false and not user.info.has_errors }) %>
+             <% end %>
+         </div>
+         <% if user.grid.cursor then %>
+--- a/views/widgets/grid_item.etlua
++++ b/views/widgets/grid_item.etlua
+@@ -1,6 +1,6 @@
+ <% local helpers = require("lib.helpers") %>
+
+-<span class="grid-item">
++<div class="grid-item">
+     <a href="<%= "/p/" .. item.shortcode %>">
+         <img src="<%= helpers.proxy_url(item.thumbnail) %>" alt="<%= item.alt_text or "" %>">
+         <% if item.kind then %>
+@@ -11,4 +11,10 @@
+             <% end %>
+         <% end %>
+     </a>
+-</span>
++    <% if show_text and type(item.caption) == "string" and item.caption ~= "" then %>
++        <details class="grid-caption">
++            <summary>Caption</summary>
++            <p dir="auto"><%= item.caption %></p>
++        </details>
++    <% end %>
++</div>

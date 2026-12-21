@@ -1,6 +1,6 @@
 {
   "approvalScope": "existing recorded patches only; no build/deploy/security clearance",
-  "ledgerSha256": "9519e9d4fb74dc168e08f9b477956709e6b1b239301a87ac2a85e46a89802ffc",
+  "ledgerSha256": "41c7e5e7209f2f1cef6b179e8dc6cd70fc5974f94052e077cb78713692ab011f",
   "recipes": [
     {
       "after": [
@@ -3319,6 +3319,473 @@
         {
           "path": "deployment/community/kittygram-comments.patch",
           "sha256": "068f37ad655ae527b114eb81c29797758a348c6d748ed892e641e6b23e9ae0f1",
+          "zeroContext": false
+        }
+      ],
+      "sideEffects": "disposable Git objects and explicit private report/candidate only",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "after": [
+        {
+          "mode": "100644",
+          "path": ".dockerignore",
+          "sha256": "a0e69848b2c2d79f0dddd7e1aa3908d070e460a16b3f0f2b65d32786ad151db8"
+        },
+        {
+          "mode": "100644",
+          "path": "Dockerfile.utilibre",
+          "sha256": "3184505ccc58bb566998c041936092b68ee86c67d12cf37ccf9fe1a8886b5617"
+        },
+        {
+          "mode": "100644",
+          "path": "UTILIBRE-LUA-PACKAGES.txt",
+          "sha256": "0aad79891cee11912f49f338ee82d102359caba1f7ff3d12f752c02930311965"
+        },
+        {
+          "mode": "100644",
+          "path": "UTILIBRE-SOURCE.txt",
+          "sha256": "0daa8ecf283bde76cee4e34a77edb2ff6cb8912ad02333d64890393db0549306"
+        },
+        {
+          "mode": "100644",
+          "path": "app.lua",
+          "sha256": "3e87a6bb484bd94ef327c3cce092627bce3cd81dee275669f71c7cbecf800b81"
+        },
+        {
+          "mode": "100644",
+          "path": "conf/cache.lua",
+          "sha256": "075050d439d21e5b077763cb171e216b394745cb66724618c315ff91867f08a7"
+        },
+        {
+          "mode": "100644",
+          "path": "config.example.lua",
+          "sha256": "0a9c134715a21d6b0b559fc81091994a41fbfe025b47f68e6f061759d9bf9fca"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/additions-firewall.sh",
+          "sha256": "a9ffe9926152e5ad79511578117387009877abde5434b988b1c73e019ed77222"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/compose.kittygram.yaml",
+          "sha256": "e53ce10c6ee08af099d4fadadf4d803c7f1c5216a9d6b41964643d778ddf02b4"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/firewall.sh",
+          "sha256": "50d9502314f3ba6e37ba5ee94a05973116eb12cc7265eaa505ed6766b008099f"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/init-kittygram.mjs",
+          "sha256": "530f1693762e6e54b75c3aae47cb7bffb210629a43423e9843e6399535eca869"
+        },
+        {
+          "mode": "100644",
+          "path": "deployment/kittygram-gateway.conf",
+          "sha256": "dca4d7755875133e7c72be25b5f93709c5f18b852d67067c8f6e9fb872699cfa"
+        },
+        {
+          "mode": "100644",
+          "path": "i18n/en.lua",
+          "sha256": "3552d00e96f9ee6974c855930fa4ce3f5c4525639499f5c0132379c22b5c8ddb"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/cache.lua",
+          "sha256": "a5d9e42bf7fad57c21ca27e847881cdaee387142693db2f46e335bf35eea7a73"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/delivery_metrics.lua",
+          "sha256": "869bf719e3a721341ac7051d24a199d6275c3f51d40eaac7690c9293cc867432"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/helpers.lua",
+          "sha256": "dc4b8af0fa0c63eeba178abc94cdbdf2e6f79280b527bd4f1c70b87713f7144b"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/http.lua",
+          "sha256": "4679a88608bdb6720c40f0d0c67bc1bcf68c03491d83c615322196c58296d177"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/api.lua",
+          "sha256": "595bec34d48424ee6103b42abf9097821efe518919cb221a47994fdc4d8df5b5"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/get_post.lua",
+          "sha256": "d24498944d659df90f62c5ea05a85fa88e89ca892949041fc18beadae8076ad8"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/graphql.lua",
+          "sha256": "f19ad0d4838027a40b8df44a062a56dffe68e690a8ce2b4bbfa533545c69f8c8"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/html.lua",
+          "sha256": "1610c5a9edd178e2d7f26cdfac4a8da04c67166a46c3f7ec8c7406772ae56bad"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user.lua",
+          "sha256": "a18df5a42e74e46916185711c8a2ce697064fc98aebca12889fc014900e7471a"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/grid.lua",
+          "sha256": "b3babac54660a8810d0c9e3e0edd9ca03bb0d76fbf5d651a47d809db7844a220"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/info.lua",
+          "sha256": "016dfc4cead4b5a9f4b812ee847a95e142712052582c333e0296a868a2773def"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/timeline.lua",
+          "sha256": "e4966f4a0fd2f305228ef9bc3d6698a49d5c215d91a2969ee68f94d410f4147b"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instance_fallback.lua",
+          "sha256": "b6ad7c63c9eda1e8ecc6b35a6c07ddea61ab2ad6a3e49f07c5e8968eb1553f76"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/media_proxy.lua",
+          "sha256": "a82fc74f0937beef9990d0b88f5e589c4729ae5b5c0a26a346aeba795f7a98e5"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/search_input.lua",
+          "sha256": "b4751a02ee5e0ec374883dd468834f8e423051dc081c40caee194b4b6fd1a290"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/upstream_guard.lua",
+          "sha256": "d0cbb0ae0f1fbd62e4d4ae7a65a76d838e6567c5adcf1494f4453cf09d28ec8c"
+        },
+        {
+          "mode": "100644",
+          "path": "nginx.example.conf",
+          "sha256": "33714f42dc0c7073be993ea74656565eb66fa267d77c4a7c51a78f66e74dc1ce"
+        },
+        {
+          "mode": "100644",
+          "path": "static/base.css",
+          "sha256": "6e7ea92b1804c1fa7f71a66aa421ec1518c0e7f52bd865ca84596cc2d36cf3c4"
+        },
+        {
+          "mode": "100644",
+          "path": "views/error.etlua",
+          "sha256": "c955fb013c09a932e090373bee7a0a1f51bef32ffe84a25e0c13cb07a6e79a10"
+        },
+        {
+          "mode": "100644",
+          "path": "views/index.etlua",
+          "sha256": "1a4d5ac633cee993b02738c59bf08b3c334d2627f20f631061ec9bbbef899503"
+        },
+        {
+          "mode": "100644",
+          "path": "views/post.etlua",
+          "sha256": "19ae1f6b2fc9f0e2d63cf133348450f590e1043ee472a9b44620fb265f2a0c67"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search.etlua",
+          "sha256": "7dc0270122ba69a27672d3fdb2d2476ee9d22607c6708588d98eb73143240831"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search_form.etlua",
+          "sha256": "0eb942b73cf4ab9da109ae0352ce8226eadefc267f2294a5f3472585e4fddf14"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search_results.etlua",
+          "sha256": "de0b3ec73355be8cefce8e1ec623a2519ec0d8b959827f305ecf5b14acabacb0"
+        },
+        {
+          "mode": "100644",
+          "path": "views/user.etlua",
+          "sha256": "ab7833551a1c395ab527d19fa61c80524d373d8fe625dd2b492f51f556f52444"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/error_card.etlua",
+          "sha256": "56508c854e787cf622bedafbd2ad09be869388505f5d4a010d5f81dae3c525e9"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/grid_item.etlua",
+          "sha256": "483645a4a6ccbf4400e2c163f0428da26fe43e8a0ed2ed826c83322a0600b553"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/post_card.etlua",
+          "sha256": "d70ee8138f64d2b4f69af2524521e1e4d6dfe5e2600c07c557cd7293b6a7d340"
+        }
+      ],
+      "approval": "existing-ledger-reconstruction-only",
+      "baselineTree": "726bedac851fc466921192fa2ad3fa140c2d1d89",
+      "before": [
+        {
+          "mode": "100644",
+          "path": ".dockerignore",
+          "sha256": "0fc5e33ac18ac364491630ebf7366bc168b80241198b8901642a78f7ef1fd565"
+        },
+        {
+          "mode": null,
+          "path": "Dockerfile.utilibre",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "UTILIBRE-LUA-PACKAGES.txt",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "UTILIBRE-SOURCE.txt",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "app.lua",
+          "sha256": "39cb307d93aad179e1af7d1ff9ca5b87550caa3dbfddaf6fcbfc9ec5764b3d60"
+        },
+        {
+          "mode": "100644",
+          "path": "conf/cache.lua",
+          "sha256": "35592e8efbd6c81fef838be052cecdad743ea760ad94cce11cf731089681f0c5"
+        },
+        {
+          "mode": "100644",
+          "path": "config.example.lua",
+          "sha256": "ce7ecfef6409bdb0dea65935c0f295cd2021229f9ae2e56f9fddec17cb19e6ea"
+        },
+        {
+          "mode": null,
+          "path": "deployment/additions-firewall.sh",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/compose.kittygram.yaml",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/firewall.sh",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/init-kittygram.mjs",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "deployment/kittygram-gateway.conf",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "i18n/en.lua",
+          "sha256": "30e455249fbbb61483c56d52cfd224296d55699877adfb1ff2762c56bdcdeb04"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/cache.lua",
+          "sha256": "f776bc95e0d50c7337436feb06f60cb6f901199d8d0d26b867f0770c12e5c469"
+        },
+        {
+          "mode": null,
+          "path": "lib/delivery_metrics.lua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "lib/helpers.lua",
+          "sha256": "38430466709baad4bc7211fa6d18ce145acd8004f4b7ed1dc8324ed53a12cc1b"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/http.lua",
+          "sha256": "de1c3ac91461c0f0100d6f33a4a5d290970cfa22f055456e47c519e7b1879987"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/api.lua",
+          "sha256": "fc2526730fc0a85a0211560bf6ac9711b87d069d38c24ed49abf4cc3ccd1e914"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/get_post.lua",
+          "sha256": "c48911360a495a4dfd4949081ac1f9e83b5bbd1f899664ada200e1393fa1ea13"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/graphql.lua",
+          "sha256": "3f79211b76dcd16498d531d1bccf9268cf8f059a8702b02628e348c66b116646"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/html.lua",
+          "sha256": "0cfaad22492304ad991582a1f627668d096eadcf2c290857e4347df341fb965a"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user.lua",
+          "sha256": "262f73165863fe8f1120038a21100ee5dd9f15d5d8cfcad20fc9651ca957e9ba"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/grid.lua",
+          "sha256": "fe18e1e56364eeefeb9de3d8aff5e6dc0e0439d45d1175e62753c6a5f87a6601"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/info.lua",
+          "sha256": "5bf27de9fbe8293c0908eed9dc3e8e658d2fea061e5ac30e8343a9023e01cf6d"
+        },
+        {
+          "mode": "100644",
+          "path": "lib/instagram/web/user/timeline.lua",
+          "sha256": "5165e81337602a8c7e0922e78a2ff302a79b6f990e75fa4acc7c3e8f03a2ca9b"
+        },
+        {
+          "mode": null,
+          "path": "lib/instance_fallback.lua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "lib/media_proxy.lua",
+          "sha256": "cbef3786dd236feb53b2e261978b53fab32dfb126b1402d4d702ab1b9ff440d1"
+        },
+        {
+          "mode": null,
+          "path": "lib/search_input.lua",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "lib/upstream_guard.lua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "nginx.example.conf",
+          "sha256": "6c673fd9cbfa379c59b43898be5fffbae755e68e1bac275f595bc2d22b245006"
+        },
+        {
+          "mode": "100644",
+          "path": "static/base.css",
+          "sha256": "0c8928231b39981e73062a83a1d3e67d065b3cfd8e78da02ec60caf43f51a1a6"
+        },
+        {
+          "mode": "100644",
+          "path": "views/error.etlua",
+          "sha256": "535bee2030983279bb088227a9ae84bca320d790c106c597b64b2ff242052377"
+        },
+        {
+          "mode": "100644",
+          "path": "views/index.etlua",
+          "sha256": "c8d788b33b3d4bf34235633e6cb799007342b07a3e1aa9f3f7521aa64e0694f7"
+        },
+        {
+          "mode": "100644",
+          "path": "views/post.etlua",
+          "sha256": "3703821778376841a3190954e04493826014d0ffc8cdf4a6e4241188a0c05412"
+        },
+        {
+          "mode": "100644",
+          "path": "views/search.etlua",
+          "sha256": "8e2a2db98d3179018de634540ec614a2447c64bd087c646a11e539283cebe148"
+        },
+        {
+          "mode": null,
+          "path": "views/search_form.etlua",
+          "sha256": null
+        },
+        {
+          "mode": "100644",
+          "path": "views/search_results.etlua",
+          "sha256": "3ef02607c4f1542eaa17dacb1d67d731ade327a18e66da975b6e04693fe09e3b"
+        },
+        {
+          "mode": "100644",
+          "path": "views/user.etlua",
+          "sha256": "a98429f7a55036d0354bcb06b74c4237f1e6834ac086876dd21e5551d780b848"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/error_card.etlua",
+          "sha256": "58f4d01a0958fbbe1d1867396b73978ec2a983e48426971c7710a89227102323"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/grid_item.etlua",
+          "sha256": "23a7c330339421bf9609444122bc9af1daccf1e6aef7bc86d8b01c3f5425332a"
+        },
+        {
+          "mode": "100644",
+          "path": "views/widgets/post_card.etlua",
+          "sha256": "4d25e5bb05cb5866e763645672672ae970e7502b104a177d7fd3a3e2827b03f0"
+        }
+      ],
+      "behavioralEvidence": "deployment/community/kittygram-admission.test.lua and check-kittygram-cache.py --admission. Offline only. Release checks are separate.",
+      "candidateTree": "9e6ab742a10f40e1b11439240caba7eea1308d35",
+      "category": "existing-fix; see purpose, not presumed security",
+      "component": "kittygram-utilibre-p1",
+      "deployPermission": false,
+      "id": "patch-539abdb13795a6f0",
+      "identifiers": [],
+      "migration": "not executed; use original service release procedure",
+      "network": "none",
+      "origin": "https://codeberg.org/irelephant/kittygram.git",
+      "patch": "deployment/community/kittygram-admission.patch",
+      "privileges": "unprivileged",
+      "purpose": "Reserve one recovery request after a shared pause, preserve cache deadlines and expose already available captions on public profiles.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "service-behavior-before-release",
+        "fresh-candidate-security-before-release"
+      ],
+      "retireWhen": "Use an upstream release or native configuration providing the same behavior; rerun its security/privacy and workflow checks, then drop this patch and rebuild from the new pin. Preserve published source for old images.",
+      "reviewBasis": [
+        "deployment/source-patches.json"
+      ],
+      "revision": "5931c21c0990d4b216e97166dd78c03c9965567a",
+      "rollback": "source reversal verified, not persistent-data rollback",
+      "scope": "Source replay only. No activation or source publication.",
+      "sequence": [
+        {
+          "path": "deployment/community/kittygram-source.patch",
+          "sha256": "78446ec6e0636de48009ff0308f740c4b8a88ec01aaab6eeefc8db64a63edef6",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/community/kittygram-recovery.patch",
+          "sha256": "c1902c04f123325e037ea4b8e5f8d0eb936025f2bea49159c0ef714e53d0bdbd",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/community/kittygram-comments.patch",
+          "sha256": "068f37ad655ae527b114eb81c29797758a348c6d748ed892e641e6b23e9ae0f1",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/community/kittygram-admission.patch",
+          "sha256": "c81fe0c4b878170c38665c06114c221b80192ad82851c585e33b936a23bdcf63",
           "zeroContext": false
         }
       ],
@@ -13757,6 +14224,163 @@
         {
           "path": "deployment/structables/upstream.patch",
           "sha256": "950de75a7398373ec1ea6bbefa942afd9483782de09beea30e591e3ffcf7045f",
+          "zeroContext": false
+        }
+      ],
+      "sideEffects": "disposable Git objects and explicit private report/candidate only",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "after": [
+        {
+          "mode": "100644",
+          "path": "src/structables/config.py",
+          "sha256": "a916d08497c0b9fdef3ec452ca3263d942349fc0b302a8bd2f54f561ac14288f"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/main.py",
+          "sha256": "8e0dbd502d758bf44af8c1c79adbb59178e452905d6a080aa27c82771869e19a"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/routes/contest.py",
+          "sha256": "e48900a02ad719e18d2bcd4dfca98bffdd8524f357e7eccce4aa05d9c789c981"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/routes/main.py",
+          "sha256": "823cd41f570b40dc72ed1f9612b6fa93d103a09b6f943813c8c274e0413b6238"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/routes/proxy.py",
+          "sha256": "cad90672e6da48017860d49fd9b91b598d0a21d0914e8d225c6709e2523f6f00"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/article.html",
+          "sha256": "00707b0212a58903bea559f026284df223f37291484014a7b0f7cc6d18a22683"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/contest.html",
+          "sha256": "8e7c419265ab76a543fff1f69dc1d900217d9f776ba1bad0fc220f36a48f12f4"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/iframe.html",
+          "sha256": "aa2530fe994a61e153aae618a07f23a07586b44937158d0385b270c671013964"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/privacypolicy.html",
+          "sha256": "e3fe714bb1c7c3bb9f5b12dda4c4cf809153c0b9f0cb6431c45dcf17d3d221ef"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/utils/cache.py",
+          "sha256": "de43b8577a7077c8b59f300773b5396945fb03c4b546415e90f9ed7a64484f7e"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/utils/helpers.py",
+          "sha256": "92514cb58d0492962addd99b409590bf0912112acccafb12d333f5b4fba88d85"
+        }
+      ],
+      "approval": "existing-ledger-reconstruction-only",
+      "baselineTree": "8ce69dde2463cd0810355547bf85c9e2203d3221",
+      "before": [
+        {
+          "mode": "100644",
+          "path": "src/structables/config.py",
+          "sha256": "dfa44e4679566a3ea94bc11e6dca45f0f1d748ba8e50a7aa35b7e36ffc61d9f3"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/main.py",
+          "sha256": "5be3866b39d64bc553f7ee7e7abec8dd0fc9ddf7fb739c1b77621e00e36387d0"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/routes/contest.py",
+          "sha256": "50f27e3ba2cc7b454ad12be5219d6e16a5d50d7585cfe8c068406393d997882f"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/routes/main.py",
+          "sha256": "6968322736d6e377c46ba51a29b1144df15bab1c78a92936704a300a5d459260"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/routes/proxy.py",
+          "sha256": "076a9896f6a859316eb69b8bbb418576b11bec487fe60c01e63860453a9cf58f"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/article.html",
+          "sha256": "5b1bf55862f4684ab9602654e9149057d67d49d93a8d7c76c6e1c47aad3a5b34"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/contest.html",
+          "sha256": "088fee0102831fcb2483aee57d258b2fc435108329fb7e56e985e3db6d683d4c"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/iframe.html",
+          "sha256": "3ea43626fad6ad9db8e44a4db930f179c5475c6e75584cf7db824c8856cc11a1"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/templates/privacypolicy.html",
+          "sha256": "9f87219cb3b72e96eebb4fbde3e2399ac69a604bb6c64052e750129b94311045"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/utils/cache.py",
+          "sha256": "c49220194045b822eee5cff9996881e271855d26277e05820d024fab0c813098"
+        },
+        {
+          "mode": "100644",
+          "path": "src/structables/utils/helpers.py",
+          "sha256": "c895566047586ab81e650bf473917f7dfa7a5fc622f5e68c26962628b19dbda1"
+        }
+      ],
+      "behavioralEvidence": "deployment/structables/test_policy.py and check-capacity.sh. Offline only. Release checks are separate.",
+      "candidateTree": "2f723cafd41edb33262d46de69fa031538b3280f",
+      "category": "existing-fix; see purpose, not presumed security",
+      "component": "source",
+      "deployPermission": false,
+      "id": "patch-dc477639fed513e6",
+      "identifiers": [],
+      "migration": "not executed; use original service release procedure",
+      "network": "none",
+      "origin": "https://git.private.coffee/PrivateCoffee/structables.git",
+      "patch": "deployment/structables/lazy-start.patch",
+      "privileges": "unprivileged",
+      "purpose": "Keep startup and local health independent of the provider. Discover search settings only on demand. Requires the matching Structables WSGI capacity limits and tests.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "service-behavior-before-release",
+        "fresh-candidate-security-before-release"
+      ],
+      "retireWhen": "Reviewed upstream release provides equivalent transport/content controls and passes the offline policy and live reading checks.",
+      "reviewBasis": [
+        "deployment/source-patches.json"
+      ],
+      "revision": "2f6b7965b2427d4d57d65388bd5fd7f0a4358661",
+      "rollback": "source reversal verified, not persistent-data rollback",
+      "scope": "Source replay only. No activation or source publication.",
+      "sequence": [
+        {
+          "path": "deployment/structables/upstream.patch",
+          "sha256": "950de75a7398373ec1ea6bbefa942afd9483782de09beea30e591e3ffcf7045f",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/structables/lazy-start.patch",
+          "sha256": "1ad66f7ad4b0979ba09649a503f5b9df2fbba0a6139d1a3fc00c67828f69264d",
           "zeroContext": false
         }
       ],

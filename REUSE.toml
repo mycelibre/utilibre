@@ -1320,6 +1320,7 @@ SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
 path = [
   "deployment/calendar/gathio/privacy-security.patch",
   "deployment/calendar/gathio/security-20261215.patch",
+  "deployment/calendar/gathio/database-20261221.patch",
   "deployment/maintenance/gathio-js-20261207/source-update.patch",
   "deployment/maintenance/releases-20261112/gathio/source-update.patch",
 ]
@@ -3172,6 +3173,8 @@ SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
 path = [
   "deployment/community/kittygram-source.patch",
   "deployment/community/kittygram-recovery.patch",
+  "deployment/community/kittygram-comments.patch",
+  "deployment/community/kittygram-admission.patch",
 ]
 SPDX-FileCopyrightText = ["Kittygram contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
@@ -3233,6 +3236,7 @@ SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
 [[annotations]]
 path = [
   "deployment/structables/upstream.patch",
+  "deployment/structables/lazy-start.patch",
 ]
 SPDX-FileCopyrightText = ["Private.coffee", "Structables contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"
