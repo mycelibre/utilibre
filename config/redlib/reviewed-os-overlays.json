@@ -18,5 +18,10 @@
     "receipt": "/var/lib/utilibre-maintenance/redlib-overlay-review-20261215/c4ae28d9-release.json",
     "sha256": "146d1987843667f8ae85c4b000692e4c2d9b2b4fa4f52a1f52c95c21073e8429",
     "image": "sha256:c4ae28d96456e6c7951d37c6db132a8772e410aa33252aa3205348bdfe5998c5"
+  },
+  {
+    "receipt": "/var/lib/utilibre-maintenance/continue-20261221-2309/redlib-release.json",
+    "sha256": "5d470ec99d98a182fdbdbe2b932857ade344e994f2078783ddaf99c82d3aaf0f",
+    "image": "sha256:3e9a5401c9f34d5d5fd027cbf9879b98f9b699830b2af32c65829c258485fead"
   }
 ]
