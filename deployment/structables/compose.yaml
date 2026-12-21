@@ -1,7 +1,7 @@
 name: utilibre-structables
 services:
   structables:
-    image: utilibre-structables:sqlite-3541-4f5284c6f48a
+    image: utilibre-structables:capacity-review-c900ad7a656d
     restart: unless-stopped
     user: '65532:65532'
     read_only: true
