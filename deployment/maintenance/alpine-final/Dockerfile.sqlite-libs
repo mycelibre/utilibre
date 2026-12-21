@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Apply only to the reviewed Alpine BusyBox candidates. Pass their original user.
+ARG PARENT
+FROM ${PARENT}
+ARG RUNTIME_USER
+USER 0
+RUN --mount=type=bind,target=/packages,ro \
+    set -eu; cd /packages; \
+    test "$(cat /etc/apk/arch)" = x86_64; \
+    case "$(cut -d. -f1,2 /etc/alpine-release)/$RUNTIME_USER" in \
+      3.24/65532:65532) prior=3.54.1-r0; version=3.54.1-r1; \
+        digest=62a785ac27234323eff314f85dde8ab5f90b5a85874d7823e796707a77b209e5 ;; \
+      3.22/1000:1000) prior=3.49.2-r1; version=3.49.2-r2; \
+        digest=bd383950552f89e622e097e76427c5eaabd6073547adf0a2d459b794f19f587d ;; \
+      *) exit 2 ;; \
+    esac; \
+    pkg="./sqlite-libs-$version.apk"; \
+    echo "$digest  $pkg" | sha256sum -c -; \
+    apk --no-network verify "$pkg"; \
+    inventory() { awk '/^P:/{p=substr($0,3)} /^V:/{print p,substr($0,3)}' /lib/apk/db/installed | LC_ALL=C sort; }; \
+    expected=$(inventory | awk -v old="$prior" -v new="$version" \
+      '$1=="sqlite-libs" {if ($2!=old) exit 1; $2=new; n++} {print} END {if(n!=1) exit 1}'); \
+    apk --no-network --repositories-file /dev/null --no-cache add --upgrade "$pkg"; \
+    test "$(inventory)" = "$expected"
+USER ${RUNTIME_USER}
+RUN python3 -IB -c 'import sqlite3; db=sqlite3.connect(":memory:"); db.executescript("create table t(v text); insert into t values (123);"); assert db.execute("select v from t").fetchone()==("123",); assert db.execute("pragma integrity_check").fetchone()==("ok",); assert any("/libsqlite3.so" in line for line in open("/proc/self/maps"))'

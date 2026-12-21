@@ -22,9 +22,67 @@ export function reportIssues(name,report,hours,now=Date.now()){
  }
  return issues;
 }
+function pendingItems(queue,now){
+ return queue.items.filter(x=>!(['mitigated','not-affected'].includes(x.status)&&Date.parse(x.decision?.expiresAt)>now));
+}
+
+// Separate explanations for the review workload from the alert fingerprint.
+// Repeated package and target observations still require individual review.
+export function queueBreakdown(queue,now=Date.now()){
+ const pending=pendingItems(queue,now);
+ const counts={firstSeen:0,replacement:0,expired:0,repeat:0,unverified:0,confirmed:0,unknown:0};
+ const ids=new Map(),criticalIds=new Set(),newIds=new Set();
+ const expiryDays=new Map();
+ let expiringWeek=0;
+ for(const x of queue.items){
+  if(['mitigated','not-affected'].includes(x.status)){
+   const remaining=Date.parse(x.decision?.expiresAt)-now;
+   if(remaining>0&&remaining<=7*86400000){
+    const day=new Date(now+remaining).toISOString().slice(0,10);
+    expiryDays.set(day,(expiryDays.get(day)||0)+1);
+    expiringWeek++;
+   }
+  }
+ }
+ for(const x of pending){
+  if(x.id){
+   if(!ids.has(x.id))ids.set(x.id,new Set());
+   if(x.artifact)ids.get(x.id).add(x.artifact);
+   if(x.severity==='CRITICAL')criticalIds.add(x.id);
+  }
+  if(x.status==='not-rechecked')counts.unverified++;
+  else if(x.status==='confirmed')counts.confirmed++;
+  else if(Date.parse(x.priorReviewExpiredAt)<=now||
+      (['mitigated','not-affected'].includes(x.status)&&Date.parse(x.decision?.expiresAt)<=now))counts.expired++;
+  else if(x.observation==='replacement')counts.replacement++;
+  else if(x.observation==='first-seen'){
+   counts.firstSeen++;
+   if(x.id&&x.firstAdvisory===true)newIds.add(x.id);
+  }else if(x.observation==='repeat')counts.repeat++;
+  else counts.unknown++;
+ }
+ return {pending:pending.length,counts,expiringWeek,expiryDaysUTC:Object.fromEntries([...expiryDays].sort()),distinctIds:ids.size,criticalIds:criticalIds.size,
+  firstSeenIds:newIds.size,multipleTargets:[...ids.values()].filter(set=>set.size>1).length};
+}
+
+export function queueContext(queue,now=Date.now()){
+ if(!Array.isArray(queue?.items))return [];
+ const b=queueBreakdown(queue,now),c=b.counts;
+ const days=Object.entries(b.expiryDaysUTC).map(([day,count])=>day+' ('+count+')');
+ const current=queue.status==='current'?'':'Coverage is incomplete. ';
+ return [
+  `${current}${b.pending} open records cover ${b.distinctIds} advisory IDs, including ${b.criticalIds} critical IDs. ${b.multipleTargets} IDs occur on multiple targets.`,
+  `Of these records, ${c.expired} have expired reviews, ${c.replacement} follow artifact changes and ${c.repeat} repeat on the same target.`,
+  c.unknown?'New findings cannot be counted reliably. '+c.unknown+' records lack comparison data.':
+   `${c.firstSeen} records and ${b.firstSeenIds} advisory IDs are new compared with the previous complete scan.`,
+  `${c.confirmed} records are confirmed and ${c.unverified} await a new check.`,
+  `${b.expiringWeek} accepted reviews expire within seven days.`+(days.length?' UTC dates and counts are '+days.join(', ')+'.':''),
+ ];
+}
+
 export function queueIssues(queue,scan,now=Date.now()){
  if(!queue||!Array.isArray(queue.items)||queue.scanDate!==(scan.completedAt||scan.date))return ['Security triage queue is missing, stale or incomplete'];
- const pending=queue.items.filter(x=>!(['mitigated','not-affected'].includes(x.status)&&Date.parse(x.decision?.expiresAt)>now));
+ const pending=pendingItems(queue,now);
  const critical=pending.filter(x=>x.severity==='CRITICAL').length,high=pending.filter(x=>x.severity==='HIGH').length;
  const overdue=pending.filter(x=>Date.parse(x.reviewBy)<now).length;
  const issues=queue.status==='current'?[]:['Security triage queue is incomplete; unverified targets remain open'];

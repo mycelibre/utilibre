@@ -338,6 +338,18 @@ def scan_pair(previous, candidate, run, policy):
     return security
 
 
+def isolated_regressions(run, env):
+    """Run synthetic checks independently of the available Docker address pools."""
+    require(shutil.which('nsenter') and shutil.which('socat'), 'PrivateBin tests require nsenter and socat')
+    with tempfile.TemporaryDirectory(prefix='fixtures-', dir=run) as temp:
+        fixtures = {**env, 'PRIVATEBIN_TEST_NETWORK': 'none', 'TMPDIR': temp,
+                    'UTILIBRE_TEST_REPORT_DIR': str(run)}
+        for name in ['deployment/utilibre/tests/check-privatebin-uploads.mjs',
+                     'deployment/utilibre/tests/check-privatebin-upgrade.mjs',
+                     'deployment/utilibre/privatebin-discovery/check.mjs']:
+            command(['node', ROOT / name], timeout=480, env=fixtures, log=run / (Path(name).stem + '.log'))
+
+
 def prepare(upstream, previous, run, policy, previous_version):
     require(shutil.disk_usage(STATE).free >= policy['minimumFreeGiB'] * 1024**3, 'Insufficient preparation headroom')
     data = get('https://codeload.github.com/PrivateBin/PrivateBin/tar.gz/' + upstream['revision'])
@@ -394,10 +406,7 @@ def prepare(upstream, previous, run, policy, previous_version):
         finally:
             command(['docker', 'rm', cid])
         env['PRIVATEBIN_PREVIOUS_CONFIG'] = str(run / 'previous-config')
-    for name in ['deployment/utilibre/tests/check-privatebin-uploads.mjs',
-                 'deployment/utilibre/tests/check-privatebin-upgrade.mjs',
-                 'deployment/utilibre/privatebin-discovery/check.mjs']:
-        command(['node', ROOT / name], timeout=480, env=env, log=run / (Path(name).stem + '.log'))
+    isolated_regressions(run, env)
     record['testsPassedAt'] = now()
     save(run / 'candidate.json', record)
     return record

@@ -1485,3 +1485,24 @@ In the same change, update the catalog version, privacy/security/resource
 facts, exact source/digest manifest, notices, and public source offer. A stale
 license notice or version card is a failed update even when the container is
 healthy.
+
+## Reading security alerts and the weekly digest
+
+Start with the number of open records, the number of distinct advisory IDs
+and how many IDs affect multiple targets. One library can account for many
+records. Prioritize shared fixes, then verify every affected artifact separately.
+
+The existing private notifications now explain why records remain open.
+Unverified observations and confirmed findings are counted separately.
+A previously accepted exact review that has timed out is counted as expired.
+For the remaining observations, an unchanged target is a repeat. A changed
+artifact with the same advisory, installed package version and service keeps
+its original deadline and requires a new review. A new record may still
+refer to an advisory already present on another target.
+
+Newness is relative to the preceding complete scan. A missing or incomplete
+baseline leaves unmatched records unclassified. Rebuilding the queue after
+recording a decision preserves the comparison for that scan. The forecast
+groups accepted reviews expiring in the next seven days by UTC date.
+Recheck applicability before expiry. The summary cannot extend a review,
+change escalation timing, close a finding or authorize a release.

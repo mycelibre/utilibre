@@ -34,6 +34,29 @@ def transition_fixture():
 
 
 class PolicyTests(unittest.TestCase):
+    def test_regressions_do_not_allocate_networks_or_change_live_environment(self):
+        env = {'PRIVATEBIN_TEST_IMAGE': NEW, 'PRIVATEBIN_PREVIOUS_IMAGE': OLD}
+        with tempfile.TemporaryDirectory() as work, patch.object(m.shutil, 'which', return_value='/fixture'), \
+                patch.object(m, 'command') as run:
+            m.isolated_regressions(Path(work), env)
+            self.assertEqual(len(run.call_args_list), 3)
+            for call in run.call_args_list:
+                self.assertNotIn('--public', call.args[0])
+                config = call.kwargs['env']
+                self.assertEqual(config['PRIVATEBIN_TEST_NETWORK'], 'none')
+                self.assertEqual(config['UTILIBRE_TEST_REPORT_DIR'], work)
+                self.assertEqual(Path(config['TMPDIR']).parent, Path(work))
+                self.assertFalse(Path(config['TMPDIR']).exists())
+                self.assertEqual(config['PRIVATEBIN_PREVIOUS_IMAGE'], OLD)
+        self.assertNotIn('PRIVATEBIN_TEST_NETWORK', env)
+
+    def test_missing_isolation_dependency_does_not_fall_back_to_bridge(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(m.shutil, 'which', return_value=None), \
+                patch.object(m, 'command') as run:
+            with self.assertRaises(RuntimeError):
+                m.isolated_regressions(Path(work), {})
+            run.assert_not_called()
+
     def test_reviewed_runtime_reconciliation_and_repeat(self):
         policy, installed, source, hashes = transition_fixture()
         record, changed = m.reconciliation_record(policy, installed, NEW, source, hashes)

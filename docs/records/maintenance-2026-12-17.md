@@ -267,3 +267,34 @@ Spanish homepage discovery. OpenGist passed the native Git compatibility
 test on both the previous and candidate images. These disposable tests
 made no changes to live pastes or repositories. Both releases still need
 their service-specific approval and live verification.
+
+## December 21 follow-up
+
+Offline comparisons of 37 original and replacement image pairs used one
+pinned scanner and one advisory snapshot from December 20. The original
+images had 647 package matches including 273 high. The replacements had
+five matches, one critical and four medium. Gathio still needs review of
+the MongoDB driver backport and Mongoose. DeGoog still needs review of
+three css-what matches. Package totals across this subset cannot establish
+the current production count.
+
+Within that group, 20 static services went from 300 matches to zero.
+Isolated checks compared application bytes, routes, server configuration
+and headers. A trial change of the 20 image references across six Compose
+files reversed byte for byte. It was never applied to the live definitions.
+The remaining services have different levels of coverage. In particular,
+local provider simulations and native checks leave external behavior open.
+
+For the four Python images requiring SQLite, use
+[`Dockerfile.sqlite-libs`](../../deployment/maintenance/alpine-final/Dockerfile.sqlite-libs)
+with the reviewed local BusyBox image as `PARENT`. Match its image ID
+and `RUNTIME_USER` first. The supported x86_64 combinations are Alpine 3.24
+with `65532:65532` and Alpine 3.22 with `1000:1000`. Use a context containing
+the exact sqlite-libs APK named in the recipe, with `--network=none` and
+`--pull=false`. The build verifies the digest, package signature, prior
+version, package inventory delta and Python SQLite linkage. Compare the
+complete image configuration and parent layers before testing the candidate.
+
+The guarded PrivateBin updater repeated all 24 synthetic checks in network
+isolation. No application deployment or exception renewal was part of this
+follow-up.

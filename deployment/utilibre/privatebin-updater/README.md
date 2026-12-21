@@ -191,3 +191,14 @@ reviewed snapshot hash in `policy.json` was advanced after this comparison.
 This changes the updater's advisory gate, not PrivateBin's image, access,
 retention or upload settings. The private comparison snapshot is retained under
 `/var/lib/utilibre-privatebin-updater/`.
+
+## Synthetic tests during preparation
+
+The updater uses the existing `PRIVATEBIN_TEST_NETWORK=none` mode for the
+upload, upgrade and homepage tests. Install `nsenter` and `socat` on the
+worker and allow access to the disposable test container's network namespace.
+Missing prerequisites stop preparation. This avoids allocating another
+Docker subnet. The browser reaches only the isolated fixture over loopback.
+The temporary files live under the private run directory, where the updater
+also keeps the three test logs. Standalone tests can still select bridge
+mode. These test settings leave the release gates and live network intact.

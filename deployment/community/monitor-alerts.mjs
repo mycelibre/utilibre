@@ -4,7 +4,7 @@
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,statfsSync,statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
-import {reportIssues,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
 import {uncoveredServices} from './external-kuma/generate.mjs';
@@ -18,6 +18,7 @@ function saveAlertState(state){
   renameSync(`${file}.tmp`,file);
 }
 const issues=[];
+let securityContext=[];
 async function json(path){
   const response=await fetch(`http://127.0.0.1:3135/api/status-page/${path}`,{signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('Monitoring API unavailable');
@@ -86,7 +87,14 @@ for(const [file,name,hours,unit]of [
  try{
   const report=JSON.parse(readFileSync('/var/lib/utilibre-maintenance/'+file,'utf8'));
   issues.push(...reportIssues(name,report,hours));
-  if(file==='security.json')issues.push(...queueIssues(JSON.parse(readFileSync('/var/lib/utilibre-maintenance/security-queue.json','utf8')),report));
+  if(file==='security.json'){
+   const queue=JSON.parse(readFileSync('/var/lib/utilibre-maintenance/security-queue.json','utf8'));
+   const alerts=queueIssues(queue,report);
+   issues.push(...alerts);
+   // Context belongs in an existing notification only. It must not change
+   // escalation, repeat timing or recovery detection.
+   if(alerts.length&&queue.scanDate===(report.completedAt||report.date))securityContext=queueContext(queue);
+  }
  }
  catch{issues.push(`${name}: report unavailable`);}
 }
@@ -204,7 +212,7 @@ if(releasesEnabled&&!checkOnly&&!test){
 }
 if(!checkOnly&&(test||due||recovered)){
   const subject=test?'Utilibre monitoring test':issues.length?'Utilibre service attention needed':'Utilibre monitoring recovered';
-  const body=test?'Verified monitoring mail test. The host checks public-service heartbeats and disk/memory every five minutes. This does not independently detect a complete VM outage.':issues.length?issues.join('\n'):'Previously reported monitor/resource issues have cleared.';
+  const body=test?'Verified monitoring mail test. The host checks public-service heartbeats and disk/memory every five minutes. This does not independently detect a complete VM outage.':issues.length?[...issues,...securityContext].join('\n'):'Previously reported monitor/resource issues have cleared.';
   try{sendOperatorMail(subject,body)}
   catch{console.error('Monitoring email delivery failed; state not acknowledged.');process.exit(1)}
   if(!test){alertedFingerprint=issues.length?fingerprint:'';alertedUrgent=issues.length?observation.urgent:false;sentAt=Date.now();lastMailAt=sentAt}

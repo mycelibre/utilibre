@@ -266,3 +266,78 @@ test('PrivateBin update monitoring catches missed runs and holds without daily m
  assert(privatebinUpdateIssues({...ok,completedAt:'invalid'},now).length);
  assert(privatebinUpdateIssues({...ok,status:'failed'},now).length);
 });
+
+test('review context distinguishes repeated targets, replacements and newly observed IDs',async()=>{
+ const {queueBreakdown,queueContext}=await import('./report-health.mjs');
+ const item={id:'A',package:'tool',installed:'1',severity:'CRITICAL'};
+ const image=(id,name,findings)=>({id,containers:[name],findings,status:'checked'});
+ const at=n=>new Date(now+n).toISOString();
+ const previous=findingsQueue({status:'checked',completedAt:at(0),images:[
+  image('one','public',[item]),image('two','private',[item]),image('retired','retired',[{...item,id:'C'}]),
+ ]},undefined,at(0));
+ const report={status:'checked',completedAt:at(1000),images:[
+  image('one','public',[item]),image('two-new','private',[item]),
+  image('three','other',[item,{...item,id:'B'},{...item,id:'C'}]),image('four','another',[{...item,id:'B'}]),
+ ]};
+ const queue=findingsQueue(report,previous,at(2000));
+ const result=queueBreakdown(queue,now);
+ assert.deepEqual(result.counts,{firstSeen:4,repeat:1,replacement:1,expired:0,unverified:0,unknown:0,confirmed:0});
+ assert.equal(result.firstSeenIds,1);
+ assert.equal(result.distinctIds,3);
+ assert.equal(result.multipleTargets,2);
+ assert.equal(result.criticalIds,3);
+ assert.equal(queue.items[1].reviewBy,previous.items[1].reviewBy);
+ const replay=findingsQueue(report,queue,at(3000));
+ assert.deepEqual(queueBreakdown(replay,now),result);
+ assert(!queueContext(queue,now).join(' ').includes('private'));
+ assert.equal(queueBreakdown(findingsQueue(report,{...previous,status:'incomplete'})).counts.unknown,4);
+ const initial=findingsQueue(report);
+ assert.equal(queueBreakdown(initial).counts.unknown,6);
+ assert.match(queueContext(initial).join(' '),/lack comparison data/);
+ assert(!queueContext(initial).join(' ').includes('0 records and 0 advisory IDs are new'));
+});
+
+test('expired reviews never suppress findings and do not reset deadlines',async()=>{
+ const {reviewedItems}=await import('./build-queue.mjs');
+ const {queueBreakdown,queueContext}=await import('./report-health.mjs');
+ const at=n=>new Date(now+n).toISOString();
+ const item={key:'a'.repeat(64),id:'ADV',package:'x',severity:'HIGH',status:'needs-review',reviewBy:at(-5),observation:'repeat'};
+ const review={key:item.key,status:'mitigated',reason:'Operator-private review reason',reviewedAt:at(-2000),expiresAt:at(0)};
+ const accepted={...review,expiresAt:at(1000)};
+ const rows=reviewedItems([item],[review],now);
+ assert.equal(rows[0].status,'needs-review');
+ assert.equal(rows[0].reviewBy,item.reviewBy);
+ assert(!JSON.stringify(rows).includes('Operator-private'));
+ assert.equal(queueBreakdown({items:rows},now).counts.expired,1);
+ const queue={status:'current',scanDate:at(0),items:reviewedItems([item],[accepted],now)};
+ assert.equal(queueBreakdown(queue,now).expiringWeek,1);
+ assert.equal(queueBreakdown(queue,now).pending,0);
+ const scan={date:at(0)};
+ assert.deepEqual(queueIssues(queue,scan,now),[]);
+ const alerts=queueIssues(queue,scan,now+1000);
+ assert.equal(queueBreakdown(queue,now+1000).counts.expired,1);
+ assert.equal(queueBreakdown(queue,now+1000).expiringWeek,0);
+ assert(queueContext(queue,now+1000).length);
+ assert.deepEqual(queueIssues(queue,scan,now+1000),alerts);
+ assert.equal(alerts.length,2);
+ assert.equal(queueBreakdown({items:[{...item,status:'not-rechecked',priorReviewExpiredAt:at(-1)}]},now).counts.unverified,1);
+ assert.equal(queueBreakdown({items:[{...item,status:'confirmed'}]},now).counts.confirmed,1);
+ assert.equal(queueBreakdown({items:reviewedItems([item],[{...review,key:'b'.repeat(64)}],now)},now).counts.expired,0);
+ assert.equal(reviewedItems([item],[{...review,reason:''}],now)[0].priorReviewExpiredAt,undefined);
+ assert.deepEqual(queueContext(null),[]);
+});
+
+test('expiry forecast includes the seventh day and excludes invalid or unverified approvals',async()=>{
+ const {queueBreakdown,queueContext}=await import('./report-health.mjs');
+ const row=(delta,status='not-affected')=>({status,id:'A',decision:{expiresAt:new Date(now+delta).toISOString()}});
+ const week=7*86400000;
+ const queue={status:'incomplete',items:[row(week),row(week+1),row(100),row(300),row(-1),row(200,'not-rechecked'),
+  {status:'mitigated',id:'B',decision:{expiresAt:'invalid'}}]};
+ const b=queueBreakdown(queue,now);
+ assert.deepEqual(b.expiryDaysUTC,{'2026-10-11':2,'2026-10-18':1});
+ assert.equal(b.expiringWeek,3);
+ assert.equal(b.pending,3);
+ assert.equal(b.counts.expired,1);
+ assert.equal(b.counts.unverified,1);
+ assert.match(queueContext(queue,now).join(' '),/Coverage is incomplete/);
+});

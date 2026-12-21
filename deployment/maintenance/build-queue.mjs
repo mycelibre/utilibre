@@ -3,7 +3,7 @@ import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readDecisions} from './decision-ledger.mjs';
-import {applyDecisions} from './triage.mjs';
+import {applyDecisions,validateDecision} from './triage.mjs';
 import {collectRunningKernel} from './running-kernel.mjs';
 const directory='/var/lib/utilibre-maintenance';
 // Counts describe scanner occurrences, not unique vulnerabilities or exploits.
@@ -49,6 +49,9 @@ export function kernelCoverageReport(report,currentIdentity){
 export function findingsQueue(report,previous={items:[]},now=new Date().toISOString()){
  const old=new Map((previous.items||[]).map(x=>[x.key,x]));const found=new Map();
  const continuity=new Map();
+ const scanDate=report.completedAt||report.date;
+ const previousIds=new Set((previous.items||[]).map(row=>row.id));
+ const compared=Number.isFinite(Date.parse(previous.scanDate))&&Date.parse(previous.scanDate)<Date.parse(scanDate);
  const lineage=(scope,name,f)=>[scope,name,f.id,f.package,f.installed].join('\n');
  for(const item of previous.items||[])for(const name of item.scope==='runtime-image'?item.containers||[]:[item.targetName||item.artifact]){
   const key=lineage(item.scope,name,item),prior=continuity.get(key);
@@ -65,9 +68,33 @@ export function findingsQueue(report,previous={items:[]},now=new Date().toISOStr
   const seen=[old.get(key)?.firstSeen,...(t.scope==='runtime-image'?t.containers||[]:[t.name]).map(name=>continuity.get(lineage(t.scope,name,f)))].filter(x=>Number.isFinite(Date.parse(x)));
   const firstSeen=seen.length?new Date(Math.min(...seen.map(Date.parse))).toISOString():now;
   const hours={CRITICAL:24,HIGH:72,MEDIUM:168,LOW:720,UNKNOWN:168}[f.severity]||168;
-  found.set(key,{...f,key,firstSeen,lastSeen:now,reviewBy:new Date(Date.parse(firstSeen)+hours*3600000).toISOString(),owner:'admin@utilibre.org',status:'needs-review',scope:t.scope,artifact,targetName:t.name,containers:t.containers||[]});
+  // Classify observations once per scan. Recording a review reruns the
+  // builder on the same scan and must not erase the comparison.
+  const prior=old.get(key);
+  let observation='unknown';
+  if(compared){
+   if(prior)observation='repeat';
+   else if(seen.length)observation='replacement';
+   else if(previous.status==='current')observation='first-seen';
+  }else if(previous.scanDate===scanDate&&prior?.observation)observation=prior.observation;
+  const firstAdvisory=observation==='first-seen'&&(compared?!previousIds.has(f.id):prior?.firstAdvisory===true);
+  found.set(key,{...f,key,observation,firstAdvisory,firstSeen,lastSeen:now,reviewBy:new Date(Date.parse(firstSeen)+hours*3600000).toISOString(),owner:'admin@utilibre.org',status:'needs-review',scope:t.scope,artifact,targetName:t.name,containers:t.containers||[]});
  }
  return {date:now,scanDate:report.completedAt||report.date,status:report.status==='checked'?'current':'incomplete',items:[...found.values()],note:'Deadlines are operator triage targets, not guaranteed fixes. Entries are scanner findings, not proven exploits. A missing result in an incomplete scan never proves resolution.'};
+}
+// The aggregate summary never needs the operator's rationale. Preserve
+// only the expiry of a previously reviewed, exact key for private reporting.
+export function reviewedItems(items,decisions,now,verifiedConditions){
+ const history=new Map(decisions.map(d=>[d.key,d]));
+ return applyDecisions(items,decisions,now,verifiedConditions).map(row=>{
+  if(row.status!=='needs-review')return row;
+  const prior=history.get(row.key);
+  const expiry=Date.parse(prior?.expiresAt);
+  if(!['mitigated','not-affected'].includes(prior?.status)||
+     !(Date.parse(prior.reviewedAt)<expiry&&expiry<=now))return row;
+  try{validateDecision(prior,Date.parse(prior.reviewedAt));}catch{return row;}
+  return {...row,priorReviewExpiredAt:prior.expiresAt};
+ });
 }
 export async function run(){
  await mkdir(directory,{recursive:true,mode:0o700});
@@ -107,7 +134,7 @@ export async function run(){
   }catch{/* Missing evidence is not acceptance. */}
   queue.reviewConditions.push({...value,verified});
  }
- queue.items=applyDecisions(queue.items,decisions,Date.now(),verifiedConditions);
+ queue.items=reviewedItems(queue.items,decisions,Date.now(),verifiedConditions);
  await writeFile(directory+'/security-queue.json.tmp',JSON.stringify(queue,null,2)+'\n',{mode:0o600});await rename(directory+'/security-queue.json.tmp',directory+'/security-queue.json');
  const counts=queueCounts(queue.items);
  console.log(`Private review queue (${queue.status}): ${counts.packageTargetRecords} raw package/target records; ${counts.CRITICAL.raw} critical / ${counts.HIGH.raw} high raw. Awaiting review, including replacement-image revalidation: ${counts.CRITICAL.needsReview} critical / ${counts.HIGH.needsReview} high. These are not unique vulnerabilities or a security clearance.`);

@@ -1,7 +1,7 @@
 // Exercise public content and the Accept-Encoding regression on read-only roots.
 import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
-import { networkInterfaces } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { chromium } from '../../portal/node_modules/playwright-core/index.mjs';
 
 const isolated = process.argv[2] === '--loopback';
@@ -16,7 +16,7 @@ for (const encoding of ['gzip', 'identity']) {
   assert.match(response.headers.get('content-type'), /^text\/css/);
   assert.match(await response.text(), /font-family/);
 }
-const screenshots = await mkdtemp('/tmp/utilibre-gothub-check-');
+const screenshots = await mkdtemp(tmpdir() + '/utilibre-gothub-check-');
 const browser = await chromium.launch({ headless: true, executablePath: isolated ? process.env.CHROMIUM : undefined });
 try {
   for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['mobile', { width: 390, height: 844 }]]) {
