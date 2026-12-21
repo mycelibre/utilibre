@@ -226,3 +226,81 @@ through `wave6/`, the Unfurl rollback receipt, `held/checked.json`,
 record the scope and evidence hashes. Keep backups and private evidence
 off the public site. A decision only applies to its recorded scope until
 expiry. The queue retains raw matches independently of decisions.
+
+## Follow-up at 05:39 UTC
+
+The subsequent releases replaced six containers. The two empty stores
+and three PHP runtimes are pinned in `1ff0c99`. The GotHub reader is pinned
+in `d487832`. Commit `8f31a31` adds local diagnostics and package evidence
+checks. Of 181 running containers, all 95 with Docker health checks were
+healthy. The other 86 have no Docker health result. No production migration
+or cache purge was performed.
+
+### Replay and verification
+
+* Use the [PHP December instructions](../../deployment/maintenance/php-20261022/README.md)
+  and the exact source and package hashes. RSS-Bridge moved to PHP 8.2.37.
+  Wallabag and FreshRSS moved to 8.4.29. The three paired scans removed
+  795 matches with no new matches. The isolated applications passed. A
+  second preparation verified the same outputs without rebuilding.
+* The [empty store check](../../deployment/maintenance/alpine-final/empty-store.mjs)
+  pauses writes for a bounded interval and checks all logical databases
+  twice. It stops only an unchanged empty store. Test the exact old and
+  new servers with the nonempty and concurrent writer cases before use.
+  Do not stop a populated store or clear it to make this check pass.
+  Addy Redis and Penpot Valkey passed. Five memory-backed services and
+  four applications whose startup can change persistent data remain held.
+* For GotHub, start with the [p4 replay](follow-up-2026-12-16.md#gothub-p4-replay)
+  and its corresponding source offer. Apply the December 20 Alpine
+  BusyBox revision for 3.23 as a final layer. Check both the running
+  binary digest and the source archive digest. The image tag alone does
+  not identify the compiled dependencies. The final image ID is
+  `sha256:f5ef0b023ecfb0b243bb4d9356678c945442e2dc96c0e931721cd588cf7f5240`.
+  The final paired scan and the fleet scan found zero matches on that image.
+  Preserve the previous Compose pin, image and source offer together.
+  A rollback requires restoring all three. Check the source download, CSS,
+  indexing exclusion and About page through the local gateway.
+
+Run the additional GotHub test on a Linux Docker worker with Python 3,
+OpenSSL, iproute2 and nsenter. Set TMPDIR to a private task directory
+under /var/tmp/codex. Supply an operator-controlled public IPv4 address
+to simulate. The test only adds this address to loopback inside a disposable
+network namespace after confirming that it is separate and has no external
+interface. The TLS key stays in the test directory and is deleted on exit.
+
+```sh
+python3 deployment/maintenance/gothub-20261216/check-reader.py \
+  "${IMAGE_ID:?}" "${SIMULATED_OPERATOR_IPV4:?}"
+```
+
+This exercises repository details, README, file listing, raw file and
+missing-repository handling with local responses. Keep the existing
+loopback browser checks for styles and mobile layout. Neither check
+establishes live provider availability.
+
+### Interpreting the review
+
+The offline scan completed at 05:39:21 UTC. It checked 118 images, 109
+source inputs and 511 host packages. After the last review at 05:42 UTC,
+15,226 raw package and target matches remained, down by 849. The open
+queue fell by 1,917 to 8,645, including 643 high records. The 41 raw
+critical matches retain 31 mitigations and 10 exclusions. These are
+time-limited decisions and must be reassessed on change or expiry.
+
+The [binary scope helper](../../deployment/maintenance/review-binary-scope.mjs)
+supplies evidence for a reviewer. Match every consuming role to the
+current scan, inspect the package manifest and symlinks, and verify
+the actual payload. Keep the provider open when a sibling omits the
+affected component. In particular, two [Kerberos KDC](https://github.com/krb5/krb5/commit/cfe13f2)
+[changes](https://github.com/krb5/krb5/commit/3b1a94f) concern the daemon.
+The [realm traversal](https://github.com/krb5/krb5/commit/eddd55a)
+and [local authorization](https://github.com/krb5/krb5/commit/944dcae)
+changes concern libkrb5. The [SQLite recovery issue](https://security-tracker.debian.org/tracker/CVE-2026-119586)
+concerns the shell. The check never writes a decision.
+
+The private evidence directory is `fix-20261221-0458/` under the maintenance
+root. See `php/` and `gh/` for release receipts, `components.json`,
+`bindings.json`, `nginx.json`, `evidence/` and `curl-backports.json`
+for the scoped reviews. Use `gh/final-security.json` and
+`gh/final-security-queue.json` for the latest results. Keep earlier scans
+as historical evidence.
