@@ -79,7 +79,7 @@ services:
       ingress: {ipv4_address: 172.29.159.13}
   db:
     <<: *runtime
-    image: utilibre-gosu-go1275-records-db:go1.27.5-e3b36a5f01c1
+    image: utilibre-busybox:20261220-557539b3c2eb
     user: '70:70'
     cpus: 0.5
     mem_limit: 256m

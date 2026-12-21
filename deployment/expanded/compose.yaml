@@ -205,7 +205,7 @@ services:
 
   resume-db:
     <<: *runtime
-    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
+    image: utilibre-busybox:20261220-934da14ba75f
     read_only: true
     user: "70:70"
     environment:
@@ -319,7 +319,7 @@ services:
 
   penpot-db:
     <<: *runtime
-    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
+    image: utilibre-busybox:20261220-934da14ba75f
     read_only: true
     user: "70:70"
     environment:

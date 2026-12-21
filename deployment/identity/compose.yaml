@@ -58,7 +58,7 @@ x-authentik: &authentik
 services:
   postgresql:
     <<: *runtime
-    image: utilibre-gosu-go1275-records-db:go1.27.5-e3b36a5f01c1
+    image: utilibre-busybox:20261220-557539b3c2eb
     user: "70:70"
     environment:
       POSTGRES_DB: authentik

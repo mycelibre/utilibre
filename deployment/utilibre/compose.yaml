@@ -9,7 +9,7 @@ x-security: &default-security
 
 services:
   postgres:
-    image: utilibre-gosu-go-dec11-postgres:go1.27.5-8588944a6271
+    image: utilibre-busybox:20261220-934da14ba75f
     user: "70:70"
     restart: unless-stopped
     <<: *default-security
