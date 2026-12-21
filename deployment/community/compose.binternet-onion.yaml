@@ -39,7 +39,7 @@ services:
     depends_on: [binternet-onion]
   tor:
     <<: *runtime
-    image: utilibre-stateless-binternet-onion-tor:busybox-r31-20261212
+    image: utilibre-busybox:20261220-3e822c707fa4
     user: "101:101"
     mem_limit: 256m
     volumes:
