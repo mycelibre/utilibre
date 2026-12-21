@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mycelibre contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Build only after a successful offline plan. Context contains just the
-# three pinned vendor packages and their reviewed SHA256SUMS.
+# three pinned vendor packages and their reviewed SHA256SUMS. For the two
+# known stale world files supply the signed packages already installed too.
 ARG PARENT
 FROM ${PARENT}
 ARG RUNTIME_USER
@@ -18,6 +19,17 @@ RUN --mount=type=bind,target=/packages,ro \
     set -- "./busybox-$VERSION.apk" "./busybox-binsh-$VERSION.apk" "./ssl_client-$VERSION.apk"; \
     sha256sum -c SHA256SUMS; \
     test "$(sha256sum "$@")" = "$(cat SHA256SUMS)"; \
+    case "$BRANCH/$(sha256sum /etc/apk/world | cut -d' ' -f1)" in \
+      3.23/e13cfe9790f697e9ee482063aa3b579b80876036e1a841720a11c65db4ea445c) \
+        echo "102a23bd0406fe09627f6e2c202e64ce4a3a1f310c68e441b049b876506c124a  /lib/apk/db/installed" | sha256sum -c -; \
+        echo "53dd39ba2dff70c2252ea81ee727289341ea28735e8e2d4f3664f9e5e5c21763  ./libexpat-2.11.0-r0.apk" | sha256sum -c -; \
+        echo "93bc5308483fcc6566e0ccef79cc14bbf0f17360974794e28040f48b5763889b  ./nginx-1.28.3-r12.apk" | sha256sum -c -; \
+        set -- "$@" ./libexpat-2.11.0-r0.apk ./nginx-1.28.3-r12.apk ;; \
+      3.24/0694b5be56e7ac2659ce0f03751e8bf0b200447e24b4fc073d3bc8af2e7f903c) \
+        echo "d10c378dacfe23beed2e8ed589e58486e64f35b7c8c5e6af24309d65694e697b  /lib/apk/db/installed" | sha256sum -c -; \
+        echo "3779d8b0dfac33f82fd4ca0749318066e6beabe77cd788aa2d9f502e74a87b07  ./libexpat-2.11.0-r0.apk" | sha256sum -c -; \
+        set -- "$@" ./libexpat-2.11.0-r0.apk ;; \
+    esac; \
     apk --no-network verify "$@"; \
     inventory() { awk '/^P:/{p=substr($0,3)} /^V:/{print p,substr($0,3)}' /lib/apk/db/installed | LC_ALL=C sort; }; \
     before=$(inventory); \

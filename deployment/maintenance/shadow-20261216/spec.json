@@ -340,6 +340,17 @@
       "services": [
         "expanded-penpot-exporter"
       ]
+    },
+    "sha256:871ec18281c1ace189b9dc5946e3db4f5b4d0c9be7c3edddb4ca67147f131659": {
+      "artifact": "sha256:871ec18281c1ace189b9dc5946e3db4f5b4d0c9be7c3edddb4ca67147f131659",
+      "suite": "trixie",
+      "runtimeUser": "1000:1000",
+      "statusSha256": "e9a8ea80133c264801d7dce2f078b29037cba932880656bb431ceaeb60634461",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "records-candlr"
+      ]
     }
   }
 }

@@ -30,6 +30,12 @@ document and report adapter were retained. Offline comparison found the
 same package findings in the two portal images. Security review remains
 separate. These origin checks do not establish public crawlability.
 
+The weekly report checks the actual start and end dates of both 28-day
+windows against both December releases. February 14, 2027 is the earliest
+possible end date based on release dates alone. Move it later when the
+first confirmed recrawl for a page is later. Inspect each canonical page
+separately. A later report date cannot confirm a recrawl.
+
 ### Rebuild and follow-up
 
 - Keep the bilingual guide paths stable. The homepage links to the résumé,

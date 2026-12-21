@@ -1,4 +1,7 @@
 // Synthetic previous -> candidate compatibility check (legacy defaults retained). Never mounts production data.
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fixtureTarget, isolated} from '../tests/privatebin-network.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {mkdtemp, mkdir, chown, chmod, writeFile, readFile, rm} from 'node:fs/promises';
@@ -14,8 +17,8 @@ const candidateConfig=process.env.PRIVATEBIN_TEST_CONFIG || `${root}deployment/u
 assert(candidateConfig.startsWith('/')&&!candidateConfig.includes('..'));
 const password='Synthetic-only-árbol-🔐';
 const baseline='ed2291d';
-const report=await mkdtemp('/opt/utilibre/reports/privatebin-upgrade-');
-const temp=await mkdtemp('/tmp/utilibre-privatebin-compat-');
+const report=await mkdtemp(join(process.env.UTILIBRE_TEST_REPORT_DIR || '/opt/utilibre/reports', 'privatebin-upgrade-'));
+const temp=await mkdtemp(join(tmpdir(), 'utilibre-privatebin-compat-'));
 const name=`utilibre-privatebin-compat-${process.pid}`,network=`${name}-net`;
 const base='http://127.0.0.1:43219';
 const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',maxBuffer:1024**2,timeout:30000,stdio:['ignore','pipe','pipe']});
@@ -31,9 +34,9 @@ function cleanup(){return cleaning??=(async()=>{if(browser)await browser.close()
 process.once('SIGTERM',()=>{cleanup().finally(()=>process.exit(143));});
 async function start(image,config){
   const mounts=[['conf.php','/srv/cfg/conf.php'],['bootstrap5-utilibre.php','/srv/tpl/bootstrap5-utilibre.php'],['robots.txt','/var/www/robots.txt'],['manifest.json','/var/www/manifest.json'],['brand','/var/www/utilibre-brand'],['brand/favicon.ico','/var/www/favicon.ico'],['discovery-server.conf','/etc/nginx/server.d/utilibre-discovery.conf'],['discovery-location.conf','/etc/nginx/location.d/utilibre-discovery.conf'],['upload-limit.js','/var/www/js/utilibre-upload-limit.js'],['upload-guard.php','/srv/cfg/upload-guard.php'],['uploads.ini','/etc/php85/conf.d/zz-utilibre-uploads.ini'],['uploads-pool.conf','/etc/php85/php-fpm.d/zzz-utilibre-uploads.conf']].flatMap(([s,d])=>['-v',`${config}/${s}:${d}:ro`]);
-  docker('run','-d','--name',name,'--network',network,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--cpus','0.5','--memory','768m','--memory-swap','768m','--pids-limit','128','--log-driver','none','--tmpfs','/run:rw,exec,nosuid,nodev,size=16m,mode=0755,uid=65534,gid=82','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777','--tmpfs','/var/lib/nginx/tmp:rw,nosuid,nodev,noexec,size=128m,mode=0755,uid=65534,gid=82','-v',`${temp}/data:/srv/data`,...mounts,image);created=true;
-  const ip=JSON.parse(docker('inspect',name))[0].NetworkSettings.Networks[network].IPAddress;
-  bridge=spawn('socat',['TCP4-LISTEN:43219,bind=127.0.0.1,reuseaddr,fork,max-children=8',`TCP4:${ip}:8080`],{detached:true,stdio:'ignore'});
+  docker('run','-d','--name',name,'--network',isolated ? 'none' : network,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--cpus','0.5','--memory','768m','--memory-swap','768m','--pids-limit','128','--log-driver','none','--tmpfs','/run:rw,exec,nosuid,nodev,size=16m,mode=0755,uid=65534,gid=82','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777','--tmpfs','/var/lib/nginx/tmp:rw,nosuid,nodev,noexec,size=128m,mode=0755,uid=65534,gid=82','-v',`${temp}/data:/srv/data`,...mounts,image);created=true;
+  const target=fixtureTarget(JSON.parse(docker('inspect',name))[0],network);
+  bridge=spawn('socat',['TCP4-LISTEN:43219,bind=127.0.0.1,reuseaddr,fork,max-children=8',target],{detached:true,stdio:'ignore'});
   for(let n=0;n<30;n++){
     try{if((await fetch(base,{signal:AbortSignal.timeout(1000)})).ok)return;}catch{}
     await new Promise(r=>setTimeout(r,500));
@@ -68,7 +71,7 @@ try{
   execFileSync('tar',['-xf','-','-C',`${temp}/old`],{input:archive});
   previousConfig=`${temp}/old/deployment/utilibre/config/privatebin`;}
   assert(previousConfig.startsWith('/')&&!previousConfig.includes('..'));
-  docker('network','create','--internal',network);networkCreated=true;
+  if (!isolated) { docker('network','create','--internal',network); networkCreated=true; }
   browser=await chromium.launch();
   await start(previous,previousConfig);
   const writer=await page(),file=Buffer.from('Fictional pre-upgrade attachment. Árbol, año, 123.\n');

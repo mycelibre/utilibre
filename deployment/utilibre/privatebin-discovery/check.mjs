@@ -1,4 +1,7 @@
 // Disposable native instance only: no real paste data or full-stack backup.
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fixtureTarget, isolated} from '../tests/privatebin-network.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync,spawn} from 'node:child_process';
 import {mkdtemp,mkdir,chmod,readFile,writeFile,rm} from 'node:fs/promises';
@@ -9,8 +12,8 @@ const recipe=process.env.PRIVATEBIN_TEST_CONFIG ? process.env.PRIVATEBIN_TEST_CO
 const image=process.env.PRIVATEBIN_TEST_IMAGE || 'utilibre-privatebin:2.1.0-security-20261021-p2';
 assert(recipe.startsWith('/')&&!recipe.includes('..'));
 assert(/^(sha256:[a-f0-9]{64}|utilibre-privatebin:[\w.-]+)$/.test(image));
-const report=await mkdtemp('/opt/utilibre/reports/privatebin-discovery-');
-const temp=await mkdtemp('/opt/utilibre/privatebin-discovery-check-'),name='utilibre-privatebin-discovery-check',network=name+'-net';
+const report=await mkdtemp(join(process.env.UTILIBRE_TEST_REPORT_DIR || '/opt/utilibre/reports', 'privatebin-discovery-'));
+const temp=await mkdtemp(join(tmpdir(), 'privatebin-discovery-check-')),name='utilibre-privatebin-discovery-check',network=name+'-net';
 const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']});
 const base='http://127.0.0.1:43218';
 let bridge,browser,created=false,networkCreated=false;
@@ -21,11 +24,11 @@ process.once('SIGTERM',()=>{cleanup().finally(()=>process.exit(143));});
 try{
  await mkdir(temp+'/data');await chmod(temp,0o755);await chmod(temp+'/data',0o777);
  await writeFile(temp+'/data/.utilibre-temporary-volume','utilibre-privatebin-temporary-v1\n');await chmod(temp+'/data/.utilibre-temporary-volume',0o444);
- docker('network','create','--internal',network);networkCreated=true;
+ if (!isolated) { docker('network','create','--internal',network); networkCreated=true; }
  const mounts=[['conf.php','/srv/cfg/conf.php'],['bootstrap5-utilibre.php','/srv/tpl/bootstrap5-utilibre.php'],['robots.txt','/var/www/robots.txt'],['manifest.json','/var/www/manifest.json'],['brand','/var/www/utilibre-brand'],['brand/favicon.ico','/var/www/favicon.ico'],['discovery-server.conf','/etc/nginx/server.d/utilibre-discovery.conf'],['discovery-location.conf','/etc/nginx/location.d/utilibre-discovery.conf'],['upload-limit.js','/var/www/js/utilibre-upload-limit.js'],['upload-guard.php','/srv/cfg/upload-guard.php'],['uploads.ini','/etc/php85/conf.d/zz-utilibre-uploads.ini'],['uploads-pool.conf','/etc/php85/php-fpm.d/zzz-utilibre-uploads.conf']].flatMap(([file,target])=>['-v',recipe+file+':'+target+':ro']);
- docker('run','-d','--name',name,'--network',network,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--cpus','0.5','--memory','768m','--memory-swap','768m','--pids-limit','96','--log-driver','none','--tmpfs','/run:rw,exec,nosuid,nodev,size=16m,mode=0755,uid=65534,gid=82','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777','--tmpfs','/var/lib/nginx/tmp:rw,nosuid,nodev,noexec,size=128m,mode=0755,uid=65534,gid=82','-v',temp+'/data:/srv/data',...mounts,image);created=true;
- const ip=JSON.parse(docker('inspect',name))[0].NetworkSettings.Networks[network].IPAddress;
- bridge=spawn('socat',['TCP4-LISTEN:43218,bind=127.0.0.1,reuseaddr,fork,max-children=16',`TCP4:${ip}:8080`],{detached:true,stdio:'ignore'});
+ docker('run','-d','--name',name,'--network',isolated ? 'none' : network,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--cpus','0.5','--memory','768m','--memory-swap','768m','--pids-limit','96','--log-driver','none','--tmpfs','/run:rw,exec,nosuid,nodev,size=16m,mode=0755,uid=65534,gid=82','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777','--tmpfs','/var/lib/nginx/tmp:rw,nosuid,nodev,noexec,size=128m,mode=0755,uid=65534,gid=82','-v',temp+'/data:/srv/data',...mounts,image);created=true;
+ const target=fixtureTarget(JSON.parse(docker('inspect',name))[0],network);
+ bridge=spawn('socat',['TCP4-LISTEN:43218,bind=127.0.0.1,reuseaddr,fork,max-children=16',target],{detached:true,stdio:'ignore'});
  let ready=false;for(let n=0;n<25;n++){try{ready=(await fetch(base,{signal:AbortSignal.timeout(1000)})).ok}catch{}if(ready)break;await new Promise(r=>setTimeout(r,500))}assert(ready);
  docker('exec',name,'nginx','-t');docker('exec',name,'php','-l','/srv/tpl/bootstrap5-utilibre.php');
  browser=await chromium.launch();

@@ -76,7 +76,11 @@ class ShadowPlans(unittest.TestCase):
     def test_trial_scope_and_installers(self):
         spec = json.loads((HERE / "spec.json").read_bytes())
         self.assertIs(spec["deployPermission"], False)
-        self.assertEqual(len(spec["targets"]), 25)
+        self.assertEqual(len(spec["targets"]), 26)
+        # Rebuilding only the frontend must preserve the locked Debian database.
+        original = spec["targets"]["sha256:64014ef97f636cb7168445b452a2478f4b7e37d90bf61a27e96e79c03d4427e2"]
+        frontend = "sha256:871ec18281c1ace189b9dc5946e3db4f5b4d0c9be7c3edddb4ca67147f131659"
+        self.assertEqual(spec["targets"][frontend], {**original, "artifact": frontend})
         for key, path in INSTALLERS.items():
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), spec["installerSha256"][key])
             with self.assertRaises(ValueError):

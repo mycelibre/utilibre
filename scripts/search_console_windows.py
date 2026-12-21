@@ -43,7 +43,7 @@ LANDING_GUIDES = (
 WATCH = (*CHECKS, DRAW, *('https://www.utilibre.org/' + path for path in GUIDES),
          PORTAL, PORTAL + 'es/', 'https://redlib.utilibre.org/', 'https://jscad.utilibre.org/',
          'https://whiteboard.utilibre.org/', *(PORTAL + path for path in LANDING_GUIDES))
-RELEASE = '2026-12-17'
+RELEASES = (date(2026, 12, 17), date(2026, 12, 20))
 MAX_ZIP = 10 * 1024 * 1024
 MAX_ROWS = 1000
 
@@ -228,6 +228,26 @@ def collect(post, allowed, today, inspect=False):
                 inspections={url: inspect_url(post, url) for url in CHECKS} if inspect else None)
 
 
+def release_context(windows):
+    """Assess calendar coverage only. No inspection or indexing requests."""
+    end = date.fromisoformat(windows['month']['end'])
+    first = date.fromisoformat(windows['previousMonth']['start'])
+    notes = []
+    for release in RELEASES:
+        if end <= release:
+            notes.append(f'The data ends before the first full day after {release}.')
+        elif first <= release:
+            notes.append(f'The two 28-day periods include the {release} release or earlier dates.')
+    earliest = RELEASES[-1] + 56 * DAY
+    if end < earliest:
+        notes.append(f'Two full 28-day periods after both releases require data through at least {earliest}.')
+    else:
+        notes.append('Both 28-day periods fall after the releases.')
+    notes.append('For each page, start on the first complete Pacific day after its first confirmed recrawl. '
+                 'If that date is unknown, the comparison cannot measure the release.')
+    return notes
+
+
 def render(report):
     def row(label, m):
         if not m:
@@ -275,11 +295,8 @@ def render(report):
                 lines.append(row('Previous', prior['pages'].get(url)))
         if not keys:
             lines.append(row('No matching rows', None))
-    if current['end'] <= RELEASE:
-        lines += ['', 'This baseline predates the first full day after the December 17 release.']
-    elif current['start'] <= RELEASE:
-        lines += ['', 'This period overlaps the December 17 release.']
-    lines += ['', 'Compare equal periods after recrawl. A change in the figures alone cannot establish cause.',
+    lines += ['', '## Release timing', '', *('- ' + note for note in release_context(w)),
+              '', 'A change in the figures alone cannot establish cause.',
               '', '## Google index status', '']
     if report['inspections'] is None:
         lines.append('Unverified. Performance data cannot show which canonical Google selected.')

@@ -68,6 +68,26 @@ class SearchWindows(unittest.TestCase):
         self.assertIsNone(result['prior'])
         self.assertEqual(result['current']['start'], day(56))
 
+    def test_release_timing_uses_both_windows_and_never_promises_a_recrawl(self):
+        def notes(end):
+            windows = gsc.periods({(end - timedelta(days=i)).isoformat(): gsc.metrics(1, 1, 1)
+                                   for i in range(56)})
+            return ' '.join(gsc.release_context(windows))
+
+        before = gsc.render(self.export())
+        self.assertIn('first full day after 2026-12-17', before)
+        self.assertIn('first full day after 2026-12-20', before)
+        between = notes(date(2026, 12, 20))
+        self.assertIn('include the 2026-12-17 release', between)
+        self.assertIn('first full day after 2026-12-20', between)
+        partial = notes(date(2027, 2, 13))
+        self.assertIn('include the 2026-12-20 release', partial)
+        self.assertIn('through at least 2027-02-14', partial)
+        complete = notes(date(2027, 2, 14))
+        self.assertIn('Both 28-day periods fall after', complete)
+        self.assertIn('first confirmed recrawl', complete)
+        self.assertNotIn('include the', complete)
+
     def test_aggregate_compatibility(self):
         m = self.export()['windows']['week']
         path = self.path.with_suffix('.json')

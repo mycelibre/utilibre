@@ -182,3 +182,88 @@ output limits. Set TMPDIR to private disk-backed scratch before scanning.
 An image shared by several containers requires a release plan for each
 project, with exact pins, service checks and rollback. Package tests alone
 do not authorize activation.
+
+### December 21 verification
+
+The three-package repair built on each of the 68 image parents. For addy.io
+and Opengist supply the extra signed inputs from the matching case in
+`busybox-plan.sh` alongside the three BusyBox APKs. Keep SHA256SUMS at
+three entries. The installer checks the exceptional world and installed
+database hashes, verifies the additional APKs, and rejects any fourth
+package version change. PrivateBin's Compose pin was an image ID. Its local
+tag `utilibre-privatebin:busybox-r32-filesystem-8111` resolved to the same ID.
+Always recheck this before using the tag as a build input.
+
+The BusyBox-only portal image and the Kittygram gateway are running. The
+Kittygram application runs the additional [recovery overlay](../source-patches.md#kittygram-recovery-20-december-2026)
+over the BusyBox parent. Verify its parent index against
+`sha256:14711193f2112bbe0750e6fc26877eb4b16c6091e2795256231d33c0b4bd8a25`.
+The corresponding source is
+`/utilibre-source/kittygram-utilibre-recovery-20261220.tar.gz` on the
+Kittygram host. Portal and Kittygram retained their previous images.
+The gateway change applies only to Kittygram. Other consumers of its old
+image require their own checks. No change was made to the Valkey cache,
+edge configuration, provider rate limits or review decisions.
+
+| Component | Previous package matches | Replacement | State |
+| --- | ---: | ---: | --- |
+| Portal | 15 | 0 | Origin and 227 files verified |
+| Kittygram | 40 | 0 | 190 isolated tests, origin and source download verified |
+| Kittygram gateway | 15 | 0 | Local routes and network boundaries verified |
+| Candlr | 206 | 202 | Isolated trial only |
+
+These are comparisons of exact images under one offline advisory snapshot.
+They cannot be subtracted from the fleet queue. Keep the Kittygram notice
+until full-day outcomes support changing it. The December 20 UTC totals
+predate the rollout.
+
+### Candlr follow-up trial
+
+The December 17 frontend manifest is a second, separate target in
+`shadow-20261216/spec.json`. Its status database matches the original.
+Use the pinned Debian archives for passwd and login.defs. Run the existing
+`prepare.py` in a disconnected unprivileged workspace and use its output
+with `Dockerfile.debian-runtime-refresh` and runtime user 1000:1000.
+The combined candidate preserves 98 parent layers and the runtime config.
+The only package changes after the frontend overlay are the two Debian
+packages at 1:4.17.5-0+deb13u1. Account separation, login, reload, native
+export and deletion, mobile viewport, restore and rollback checks used
+only synthetic data. The scan found no Vite or semver matches. Six low
+observations moved to new package versions with the same package and
+advisory identifiers. There are 51 high, 72 medium, 68 low and 11 unknown
+matches left. A missing fixed version does not resolve a finding.
+
+Use `deployment/candlr/reconcile-source.py BASE FRONTEND INVENTORY OUTPUT`
+for the private trial source bundle. BASE is the existing 2.4.0-p1 archive,
+FRONTEND is the reviewed December 17 source supplement, and OUTPUT must be
+new. Generate INVENTORY from the exact isolated candidate, mapping each
+relative path to its SHA-256. Include regular files under
+`/app/backend/{app,alembic,scripts}` except .pyc files, backend/alembic.ini,
+backend/requirements.txt, frontend/package.json and frontend/package-lock.json.
+Strip the /app/ prefix. Record /etc/supervisor/conf.d/candlr.conf as
+supervisord.conf. The bundle preserves the original backend tests, removes
+the old frontend and includes the frontend replay and package installer.
+All 57 compared files matched and two bundle builds were byte-identical.
+Keep it private until review. No Candlr production migration or release
+was performed.
+
+### PrivateBin test network
+
+When Docker has no automatic subnet available, set
+`PRIVATEBIN_TEST_NETWORK=none` for the existing upload, upgrade and
+discovery scripts. Set TMPDIR and UTILIBRE_TEST_REPORT_DIR to existing
+private disk-backed directories. Supply the previous and candidate
+image IDs and checked configuration directories as in the updater.
+Enable the reverse compatibility test with
+`PRIVATEBIN_ROLLBACK_COMPAT_REQUIRED=1`. Run without `--public`.
+This mode requires nsenter and socat. The browser connects only to a
+loopback listener that forwards to the running fixture's own loopback
+interface. The bridge mode remains available for regular isolated workers.
+
+The December 21 PrivateBin candidate passed all three suites in that
+mode. The checks included a 25,000,000-byte attachment, decryption after
+an upgrade and after rollback, one-time reads, deletion and English and
+Spanish homepage discovery. OpenGist passed the native Git compatibility
+test on both the previous and candidate images. These disposable tests
+made no changes to live pastes or repositories. Both releases still need
+their service-specific approval and live verification.

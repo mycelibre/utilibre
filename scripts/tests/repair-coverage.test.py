@@ -60,7 +60,7 @@ class SourceReplayTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(result, again)
         self.assertTrue(result['exactOutputVerified'])
-        with tempfile.TemporaryDirectory(dir='/tmp') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             prepared = private_output(Path(directory) / 'candidate')
             source.reconstruct(row, self.records, expected, prepared)
             receipt = json.loads((prepared / 'candidate.json').read_text())
@@ -103,7 +103,7 @@ class ExecutionTests(unittest.TestCase):
             run([sys.executable, '-c', 'import sys;sys.stdout.write("x" * (9*1024**2))'])
 
     def test_report_overwrite_repo_path_and_symlink_are_rejected(self):
-        with tempfile.TemporaryDirectory(dir='/tmp') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             target = private_output(Path(directory) / 'report')
             self.assertEqual(target.stat().st_mode & 0o777, 0o700)
             with self.assertRaises(FileExistsError):
@@ -187,7 +187,7 @@ class AssessmentTests(unittest.TestCase):
             self.assertNotIn('/var/lib/utilibre', value)
 
     def test_unreviewed_sandbox_is_not_executed(self):
-        with tempfile.TemporaryDirectory(dir='/tmp') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / 'bwrap'
             binary.write_text('unreviewed fixture')
             with patch.object(security, 'run') as execute:
@@ -221,7 +221,7 @@ class AssessmentTests(unittest.TestCase):
                 run([sys.executable, '-I', '-c', 'print("x"*(8*1024**2))'], file_limit=256 * 1024**2)
 
     def test_evidence_binding_checks_raw_bytes_normalization_and_policy(self):
-        with tempfile.TemporaryDirectory(dir='/tmp') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             raw = root / 'raw.json'
             raw.write_text(json.dumps(self.sample()))
@@ -262,7 +262,7 @@ class AssessmentTests(unittest.TestCase):
             security.compare(first, second)
 
     def test_snapshot_tampering_is_rejected_with_synthetic_private_inputs(self):
-        with tempfile.TemporaryDirectory(dir='/tmp') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             cache = root / 'cache'
             for name in security.DB_FILES:
