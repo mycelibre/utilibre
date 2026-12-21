@@ -12,7 +12,7 @@ x-runtime: &runtime
 services:
   translite:
     <<: *runtime
-    image: utilibre-stateless-translite-translite:busybox-r32-20261212
+    image: utilibre-busybox:20261220-6c3cc29c2077
     user: "65534:65534"
     environment:
       ENABLED_ENGINES: google,deepl,yandex,ddg

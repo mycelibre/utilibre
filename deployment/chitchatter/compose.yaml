@@ -1,7 +1,7 @@
 name: utilibre-chitchatter
 services:
   tracker:
-    image: utilibre-chitchatter-tracker:ip-address-10.7.4-20261211
+    image: utilibre-busybox:20261220-8b2583c974b0
     build: {context: ., dockerfile: Dockerfile.tracker}
     restart: unless-stopped
     read_only: true

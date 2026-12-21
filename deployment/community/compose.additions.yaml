@@ -16,7 +16,7 @@ services:
     # Compatibility service key; LRCLIB replaces the stateless Dumb image here.
     # This preserves the protected network address and existing Caddy target.
     <<: *runtime
-    image: utilibre-stateless-additions-dumb:openssl-20261207-cde3404efb03
+    image: utilibre-busybox:20261220-6d9b47e73aca
     user: "65532:65532"
     environment: {PORT: "5555"}
     networks:
@@ -63,7 +63,7 @@ services:
     depends_on: [mezzo]
   fmd:
     <<: *runtime
-    image: utilibre-fmd:busybox-r32-df8ba625
+    image: utilibre-busybox:20261220-adc3f87b006d
     user: "1000:1000"
     command: [--config, /etc/fmd-server/config.yml, --web-dir, /opt/utilibre-web]
     volumes:

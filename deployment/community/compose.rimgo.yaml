@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   rimgo:
     <<: *runtime
-    image: utilibre-go-dec11-rimgo:go1.26.12-xnet0.64.0-60e2a2257d61
+    image: utilibre-busybox:20261220-248a0cb5e664
     user: "65534:65534"
     mem_limit: 384m
     environment:

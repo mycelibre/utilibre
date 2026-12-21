@@ -1,7 +1,7 @@
 name: utilibre-freetar
 services:
   freetar:
-    image: utilibre-freetar:sqlite-3541-e8a2495e1242
+    image: utilibre-sqlite:20261221-50b260df8d46
     restart: unless-stopped
     user: '65532:65532'
     read_only: true

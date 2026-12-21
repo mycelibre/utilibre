@@ -14,7 +14,7 @@ x-runtime: &runtime
 services:
   socket:
     <<: *runtime
-    image: utilibre-crypto-razzia-socket:openssl-20261207-d0a0289ff063
+    image: utilibre-busybox:20261220-43f2d3d9e38a
     volumes: ["/opt/utilibre/razzia-data:/app/config"]
     networks: [quiz]
     # Native connection messages contain client identifiers; do not retain them.
