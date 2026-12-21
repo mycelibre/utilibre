@@ -61,7 +61,7 @@ services:
 
   breezewiki:
     <<: *runtime
-    image: utilibre-glibc-u6:654aff2b89c1df7a
+    image: utilibre-expanded-breezewiki:trixie-shadow-20261221
     read_only: true
     user: "1000:1000"
     environment:

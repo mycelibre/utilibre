@@ -33,13 +33,28 @@ app_rule -A UTILIBRE-APP-OUT -d 127.0.0.1 -p tcp --dport 5000 -j ACCEPT
 app_rule -A UTILIBRE-APP-OUT -d 172.29.122.20 -p tcp --dport 3128 -j ACCEPT
 app_rule -A UTILIBRE-APP-OUT -j REJECT
 app_rule -C OUTPUT -j UTILIBRE-APP-OUT 2>/dev/null || app_rule -I OUTPUT 1 -j UTILIBRE-APP-OUT
-# Wait for the native upstream; avoid exposing a startup-only 502.
-ready=0
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
- if docker compose exec -T app python -c 'import urllib.request; o=urllib.request.build_opener(urllib.request.ProxyHandler({})); assert o.open("http://127.0.0.1:5000/",timeout=1).status==200' >/dev/null 2>&1; then ready=1; break; fi
- sleep 1
-done
-[ "$ready" = 1 ]
+# Wait in the app namespace. Only make one request and never follow a redirect.
+docker compose exec -T app python - <<'PY'
+import http.client
+import time
+from pathlib import Path
+
+for attempt in range(15):
+    rows = Path("/proc/net/tcp").read_text().splitlines()[1:]
+    if any(row.split()[1].endswith(":1388") and row.split()[3] == "0A" for row in rows):
+        break
+    time.sleep(1)
+else:
+    raise SystemExit("Unfurl did not listen on TCP 5000")
+
+connection = http.client.HTTPConnection("127.0.0.1", 5000, timeout=5)
+try:
+    connection.request("GET", "/")
+    if connection.getresponse().status != 200:
+        raise SystemExit("Unfurl readiness check failed")
+finally:
+    connection.close()
+PY
 # The gateway starts only after both network boundaries are present.
 docker compose up -d --no-deps gateway
 gateway_pid=$(namespace_pid gateway)

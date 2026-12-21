@@ -14,7 +14,7 @@ x-runtime: &runtime
 services:
   priviblur:
     <<: *runtime
-    image: utilibre-glibc-u6:priviblur-pip2631-20261212
+    image: utilibre-priviblur-priviblur:trixie-shadow-20261221
     user: "1000:1000"
     environment:
       PRIVIBLUR_ACCESS_LOG: "false"
