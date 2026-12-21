@@ -85,7 +85,7 @@ services:
     depends_on: [anonymousoverflow]
   gothub:
     <<: *runtime
-    image: utilibre-busybox:20261220-80f049036696
+    image: utilibre-gothub:20261221-6cb2a1270221
     restart: unless-stopped
     logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
     environment:
