@@ -55,9 +55,16 @@ tests and the normal release process even for a package-only layer.
 umask 077
 state=/var/lib/utilibre-maintenance
 tools=deployment/maintenance/alpine-final
-inventory="$state/rollout-20261221-0059/prepared-inventory.json"
+inventory="$state/six-20261221-0200/current-inventory.json"
 node "$tools/busybox-replay.mjs" "$inventory" > "$TMPDIR/replay.json"
 ```
+
+   The first replay detected a consumer change on the shared gateway.
+   Kittygram already ran the exact replacement. The revised private inventory
+   above records the original inventory hash and binds the remaining 42
+   consumers after checking all 43 against the scan and Docker. Do not edit
+   out a consumer merely to clear a mismatch. Reconcile any further change
+   with the release record and verify both image IDs first.
 
 5. Choose a verified full `sha256:` parent ID. For an optional separate
    assessment, set `PARENT`, `SNAPSHOT`, `SANDBOX` and `OUTPUT`. Use a
@@ -72,7 +79,8 @@ node "$tools/busybox-assess.mjs" --inventory "$inventory" \
   --output "$OUTPUT"
 ```
 
-The pair is checked again after the comparison. Exit 0 requires the exact
+Run the pair assessment separately from other Docker trials. The pair is
+checked again after the comparison. Exit 0 requires the exact
 expected removals and no new matches. Inspect `pair.json`, the retained raw
 reports and all remaining findings. Exit 2 signals an unexpected change.
 Exit 1 blocks assessment, including for unavailable or stale inputs. No

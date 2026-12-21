@@ -35,6 +35,7 @@ export function deltaSummary(pair,before,after,delta){
   added:delta.newlyDetected.length,removed:delta.noLongerDetected.length,
   status:expected?'compared-not-approved':'unexpected-delta',approval:false};
 }
+let phase='input checks';
 function run(){
  process.umask(0o077);
  const keys=['inventory','parent','snapshot','sandbox','output'];
@@ -45,11 +46,14 @@ function run(){
     !/^\/var\/lib\/utilibre-maintenance\/[A-Za-z0-9][A-Za-z0-9.-]*$/.test(v.output))throw Error('private directories required');
  const space=statfsSync(tmp);
  if(space.bavail*space.bsize<12*1024**3)throw Error('disk floor');
+ phase='initial image replay';
  const pair=replayCurrent(v.inventory,v.parent).verified[0];
  if(!pair)throw Error('replay blocked');
+ phase='private output creation';
  mkdirSync(v.output,{mode:0o700});
  const read=stage=>JSON.parse(readFileSync(v.output+'/'+stage+'/assessment.json','utf8'));
  for(const [stage,id] of [['old',pair.image],['new',pair.candidate]]){
+  phase=stage+' image export';
   const dir=mkdtempSync(tmp+'/busybox-');
   try{
    const docker=(...args)=>command('docker',['--host','unix:///var/run/docker.sock',...args]);
@@ -57,17 +61,21 @@ function run(){
    if(!Number.isSafeInteger(size)||size<=0||size>1024**3)throw Error('unsupported size');
    const file=dir+'/artifact.tar';
    docker('image','save','--output',file,id);
+   phase=stage+' sandboxed scan';
    assess('scan','--snapshot',v.snapshot,'--sandbox-binary',v.sandbox,'--context','refreshed',
     '--expected-type','image','--input',file,'--output',v.output+'/'+stage);
   }finally{rmSync(dir,{recursive:true,force:true});}
  }
+ phase='matched comparison';
  assess('compare','--before',v.output+'/old/assessment.json','--after',v.output+'/new/assessment.json','--output',v.output+'/comparison');
+ phase='final image replay';
  if(!isDeepStrictEqual(pair,replayCurrent(v.inventory,v.parent).verified[0]))throw Error('image drift');
+ phase='evidence checks';
  const summary=deltaSummary(pair,read('old'),read('new'),read('comparison'));
  writeFileSync(v.output+'/pair.json',JSON.stringify(summary,null,2)+'\n',{flag:'wx',mode:0o600});
  console.log(JSON.stringify(summary));
  if(summary.status==='unexpected-delta')process.exitCode=2;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- try{run();}catch{console.error('Assessment blocked. Check the exact parent, current queue, local inputs, disk and private assessment logs.');process.exitCode=1;}
+ try{run();}catch{console.error('Assessment blocked during '+phase+'. Check private inputs and assessment logs.');process.exitCode=1;}
 }

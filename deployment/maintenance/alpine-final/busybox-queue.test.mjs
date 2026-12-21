@@ -4,6 +4,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {busyboxQueue,packages,profile,versions} from './busybox-queue.mjs';
 import {checkPair,replay} from './busybox-replay.mjs';
 import {queueContext} from '../report-health.mjs';
@@ -13,6 +15,15 @@ import {findingKey} from '../build-queue.mjs';
 const image='sha256:'+'1'.repeat(64),candidate='sha256:'+'2'.repeat(64);
 const names=['utilibre-a','utilibre-b'],prior='1.37.0-r32',version=versions['3.24'];
 const date='2026-12-21T02:00:00Z',now=Date.parse(date);
+test('a moving tag is rejected before any Docker or scanner invocation',()=>{
+ const file=fileURLToPath(new URL('./busybox-assess.mjs',import.meta.url));
+ const out=spawnSync(process.execPath,[file,'--parent','private:latest','--inventory','private',
+  '--sandbox','private','--snapshot','private','--output','private'],{encoding:'utf8',env:{PATH:''}});
+ assert.equal(out.status,1);
+ assert.match(out.stderr,/blocked during input checks/);
+ assert.doesNotMatch(out.stderr,/private:latest/);
+ assert.equal(out.stdout,'');
+});
 function inputs(){
  const report={status:'checked',completedAt:date,database:{updatedAt:date},expectedImages:1,images:[{
   id:image,containers:[...names].reverse(),status:'checked',os:{family:'alpine',name:'3.24.2',inventory:'present'}}]};
