@@ -2,10 +2,43 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {postDelivery, deliverySummary} from './check-kittygram-delivery.mjs';
+import {postDelivery, deliverySummary, postDeliveryWindow} from './check-kittygram-delivery.mjs';
 
 const now = Date.parse('2026-12-20T01:02:00Z');
 const date = '2026-12-19';
+
+test('a follow-up includes the rest of the starting day, full days and the partial current day', () => {
+  const baseline = {time: new Date(now).toISOString(),
+    today: postDelivery(now + 86400000, () => '1\n2\n3\n4\n2\n\n\n\n\n')};
+  const dates = [];
+  const run = (binary, args) => {
+    assert.equal(binary, 'docker');
+    if (args[0] === 'inspect') return '2026-12-17T14:00:00Z\n';
+    assert.equal(args[4], 'HMGET');
+    dates.push(args[5]);
+    return '2\n2\n4\n7\n4\n\n1\n\n\n';
+  };
+  const report = postDeliveryWindow(baseline, run, () => now + 2 * 86400000);
+  assert.deepEqual(dates, ['kg:delivery:20261220', 'kg:delivery:20261221', 'kg:delivery:20261222']);
+  assert.deepEqual(report, {from: baseline.time, until: '2026-12-22T01:02:00.000Z',
+    fresh: 5, cached: 4, stale: 9, failed: 17, total: 35, status: 'observed',
+    failures: {limited: 10, missing: 0, denied: 3, unavailable: 0, other: 0, unclassified: 4}});
+});
+
+test('delivery windows reject cache restarts, resets, missing days and malformed baselines', () => {
+  const initial = '1\n2\n3\n4\n2\n\n\n\n\n';
+  const baseline = {time: new Date(now).toISOString(),
+    today: postDelivery(now + 86400000, () => initial)};
+  const read = (reply, boot = '2026-12-17T14:00:00Z', base = baseline) =>
+    postDeliveryWindow(base, (_, args) => args[0] === 'inspect' ? boot : reply, () => now + 1000);
+  const increased = '1\n2\n3\n8\n6\n\n\n\n\n';
+  assert.equal(read(increased).status, 'majority-failed');
+  for (const result of [read(initial), read(''), read('0\n2\n3\n10\n2\n\n\n\n\n'),
+    read(increased, '2026-12-20T01:02:00.500Z'), read(increased, 'invalid'),
+    read(increased, undefined, {}), read(increased, undefined, {...baseline, today: {...baseline.today, total: 1}})]) {
+    assert.deepEqual(result, {status: 'unknown'});
+  }
+});
 
 const blankDetails = '\n'.repeat(5);
 test('operator summary distinguishes upstream success, fallback copies and missing data', () => {

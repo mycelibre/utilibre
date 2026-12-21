@@ -80,6 +80,22 @@ Other covers unexpected errors. Unclassified preserves earlier observations
 that lack detail. These are requests, including bots. They cannot establish
 a visitor count or the cause of an individual failure.
 
+To follow a rollout from a specific time, save a baseline in a private
+maintenance directory. Run the second command again after 24 and 48 hours
+using that same file. Set `evidence` to an existing private directory.
+
+```sh
+umask 077
+node deployment/community/check-kittygram-delivery.mjs --baseline > "${evidence:?}/kitty-start.json"
+node deployment/community/check-kittygram-delivery.mjs --since "${evidence:?}/kitty-start.json"
+```
+
+The baseline command returns 0 when it can take a sample. The follow-up
+uses the daily exit codes above. It subtracts earlier requests on the first
+UTC day and includes each subsequent day once, up to 72 hours after baseline.
+A missing day, restarted cache, decreasing counter or empty interval yields
+`unknown`. An eviction and refill between samples can still hide a gap.
+
 ## Search landing pages — 17 December 2026
 
 The December 17 Search Console export ends December 15. Use it as a baseline.
