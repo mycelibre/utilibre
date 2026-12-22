@@ -247,7 +247,7 @@ services:
 
   penpot-backend:
     <<: *runtime
-    image: utilibre-penpot-backend:python-cli-3.13.16-109c44d4c446
+    image: utilibre-expanded-penpot-backend:shadow-20261222
     user: "1001:1001"
     environment:
       PENPOT_PUBLIC_URI: https://design.utilibre.org

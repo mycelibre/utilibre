@@ -202,3 +202,25 @@ Docker subnet. The browser reaches only the isolated fixture over loopback.
 The temporary files live under the private run directory, where the updater
 also keeps the three test logs. Standalone tests can still select bridge
 mode. These test settings leave the release gates and live network intact.
+
+### December 22 application backport
+
+The deployed 2.1.1 image includes the six upstream implementation files
+from [PrivateBin PR 2187](https://github.com/PrivateBin/PrivateBin/pull/2187).
+The signed tag still refers to the unmodified upstream release. The public
+receipt identifies the separate merge in `applicationBackport`.
+
+To reconstruct this layer, start with the exact base image in
+`policy.json` under `reviewedApplicationBackport`. Check the original
+SHA-256 for each path under `/srv/`. Fetch those six paths from the pinned
+merge in the upstream repository. Check every replacement against
+`changed` and install each at its original path as 65534:82, mode 0644.
+Check PHP syntax and run the paired scans and isolated upload and rollback
+fixtures on the resulting immutable image. A different image ID requires
+a new review.
+
+The updater checks all six installed files and stops on a new release or
+a runtime reconciliation. Review the signed successor for the fix before
+retiring this exception. Stage and verify the replacement in isolation,
+then update the deployed receipt, public receipt and policy together.
+Removing only the policy entry leaves the updater on hold.

@@ -34,6 +34,28 @@ def transition_fixture():
 
 
 class PolicyTests(unittest.TestCase):
+    def test_application_backport_requires_exact_release_and_payload(self):
+        paths = ('Model/Paste', 'Data/AbstractData', 'Data/Database', 'Data/Filesystem',
+                 'Data/GoogleCloudStorage', 'Data/S3Storage')
+        fix = {'image': NEW, 'version': '2.1.1', 'merge': 'f' * 40,
+               'files': {f'lib/{path}.php': {'changed': m.sha(b'fixture')} for path in paths}}
+        policy = {'reviewedApplicationBackport': fix}
+        record = dict(image=fix['image'], version=fix['version'], applicationBackport=fix['merge'])
+        with patch.object(m, 'command', return_value='fixture') as cmd:
+            m.check_backport(policy, record, record['image'], record['version'])
+            self.assertEqual(cmd.call_count, 6)
+            for image, version in [(OLD, record['version']), (record['image'], '2.1.2')]:
+                with self.assertRaises(m.ReviewRequired):
+                    m.check_backport(policy, record, image, version)
+            for unsafe in [{}, policy]:
+                cmd.return_value = 'changed'
+                with self.assertRaises(m.ReviewRequired):
+                    m.check_backport(unsafe, record, record['image'], record['version'])
+            del fix['files']['lib/Model/Paste.php']
+            cmd.return_value = 'fixture'
+            with self.assertRaises(m.ReviewRequired):
+                m.check_backport(policy, record, record['image'], record['version'])
+
     def test_regressions_do_not_allocate_networks_or_change_live_environment(self):
         env = {'PRIVATEBIN_TEST_IMAGE': NEW, 'PRIVATEBIN_PREVIOUS_IMAGE': OLD}
         with tempfile.TemporaryDirectory() as work, patch.object(m.shutil, 'which', return_value='/fixture'), \

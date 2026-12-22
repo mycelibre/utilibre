@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   grist:
     <<: *runtime
-    image: utilibre-grist:js-cumulative-20261212
+    image: utilibre-records-grist:shadow-20261222
     user: '1000:1000'
     cpus: 2
     mem_limit: 8g
@@ -96,7 +96,7 @@ services:
       retries: 10
   egress:
     <<: *runtime
-    image: utilibre-coreutils-13ft:proxy-b0fc2363e9ff
+    image: utilibre-13ft-proxy:shadow-20261222
     cpus: 0.25
     mem_limit: 128m
     memswap_limit: 128m

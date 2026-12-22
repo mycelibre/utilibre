@@ -383,17 +383,12 @@ selected zero for removal. The next upload must confirm the remote age
 limit in its receipt. Both daily timers are enabled. Hypervisor backups
 remain outside this check.
 
-Seven October generations totalling 2,032,261 bytes remain on hold.
-The three Family Chess databases match the available checksums, but
-their manifests also list missing SQLite sidecars. The two Donetick base
-databases pass SQLite integrity checks, but the backups have no manifest.
-SimpleLogin also lacks a manifest. The expanded snapshot has a configuration
-file outside its manifest. The available database checks do not establish
-a full recovery point. The operator should review these seven exceptions
-again by 23 December, confirm replacement coverage and document the
-disposition of the extra configuration file before any further removal.
-Until cleared, the local rotation reports a failure when it encounters
-these holds. The other eligible generations can still rotate.
+The first pass held seven October generations totaling 2,032,261 bytes.
+Three Family Chess manifests listed missing SQLite sidecars. Two Donetick
+databases passed integrity checks but had no manifests. SimpleLogin also
+lacked a manifest. The expanded snapshot included an extra configuration
+file. Rotation refused to remove any of these generations automatically.
+The [follow-up](#backup-exceptions) records their resolution.
 
 ## Five service releases
 
@@ -458,22 +453,114 @@ and no errors.
 There were 22 paired image assessments in this run. Only the five services
 in the table changed. The 13 Debian comparisons each confirmed two fewer
 advisory matches and six continuing records whose installed version
-changed. They still need service-specific release checks. Projects, ntfy,
-Addy and the shared Valkey deployment also remain on their prior images.
-The totals above exclude all potential improvements from staged images.
+changed. At that point 17 updates were staged. The totals above
+exclude the effect of those replacements.
 
-### Independent blockers
+## Follow-up releases on 22 December
 
-The Projects update remains on hold pending operator review of initial
-account setup. Verify the effect on existing sign-in and administrative
-permissions before changing the service. Test the backup and startup
-procedures together.
+The follow-up deployed 14 of those 17 remaining image updates, plus a
+separate PrivateBin application fix. The 15 updates replaced 18 containers
+because two proxy images serve five containers. The fleet inventory matched
+the expected changes. All 181 containers were running and all 95 configured
+health checks passed. These checks cover internal service health. No public
+traffic or user sessions were used for the tests.
 
-The PrivateBin updater stopped at the application advisory check at 09:05
-UTC. The [upstream advisory](https://github.com/PrivateBin/PrivateBin/security/advisories/GHSA-3q33-rc6j-j74q)
-covers 2.1.1 and lists no patched release at review time. Two simultaneous
-reads of a burn-after-reading paste can both succeed. Use a password and
-communicate it separately from the link. Treat the option as insufficient
-to guarantee a single reader. Check the next upstream fix before changing
-the approved advisory fingerprint. The updater failure is separate from
-the package scan.
+### Application fixes
+
+The [PrivateBin advisory](https://github.com/PrivateBin/PrivateBin/security/advisories/GHSA-3q33-rc6j-j74q)
+stopped the updater at 09:05 UTC. The scanner reported zero package findings
+on both PrivateBin images. It did not detect the application race in concurrent
+burn-after-reading requests. The new image carries the six implementation
+files from [the upstream fix](https://github.com/PrivateBin/PrivateBin/pull/2187)
+on 2.1.1. We checked the source and replacement hashes, PHP syntax, isolated
+paste and rollback behavior, the running files and the updater. The
+[updater instructions](../../deployment/utilibre/privatebin-updater/README.md)
+explain how to review a successor. Readers can still copy what they read.
+
+Projects now disables the administrative seed on routine SSO startup.
+The [installation instructions](../../deployment/projects/README.md)
+cover initialization on an empty installation. We tested both startup
+paths in isolation and checked a database backup before deployment.
+The account identities, SSO associations, password hashes, administrative
+permissions and schema matched across the replacement.
+
+### Other release checks
+
+- Addy passed the isolated mail fixtures. We checked the backup, migration
+  state, empty delivery queue, active mail services and firewall.
+- We checked Gathio with a disposable event and calendar export, then
+  checked the database dump, cluster identity, schema and extensions.
+  Penpot checks included an isolated database and profile request.
+- The other Debian updates covered RSS-Bridge, Uptime Kuma, KitchenOwl,
+  linkding, Grist, FreshRSS, RSSHub, the identity worker and the proxies
+  for 13ft, Unfurl, Records, TRIP and Wallabag. Unfurl rolled back during
+  a readiness check and passed on retry after waiting for its companion.
+- ntfy remains on its original container by operator request. Its
+  replacement passed an isolated publish and receive test. Plan for a
+  disconnect and loss of up to one hour of cached messages at restart.
+  The identity server had an open connection throughout the quiet check.
+  All four Valkey stores were populated. These three updates remain staged.
+
+### Backup exceptions
+
+The seven approved October holds were removed after replacement checks.
+The [retention record](../../deployment/storagebox/RETENTION.md) covers
+the separately preserved configuration and the clean inventory.
+The replacement checks covered two December recovery points per set,
+including manifests, recovery receipts and relevant database or archive
+checks. Family Chess covers configuration only. Expired guest games
+cannot be restored from these copies.
+
+### Scan and remaining work
+
+The 13:27 UTC scan used the same vulnerability database and scanner as
+the preceding pass. It covered the host, 118 running image IDs and the
+tracked inputs. Counts refer to package and target pairs. Several pairs
+can refer to one advisory.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Raw matches | 15,506 | 15,441 |
+| Raw critical | 41 | 41 |
+| Raw high | 2,429 | 2,389 |
+| Awaiting review | 8,007 | 8,378 |
+| Open critical | 0 | 0 |
+| Open high | 352 | 335 |
+| Open high with a listed fix | 73 | 43 |
+| Open medium | 3,724 | 3,899 |
+| Open low | 3,283 | 3,455 |
+| Open unknown | 648 | 689 |
+
+The 41 raw critical findings include 31 mitigations and 10 component
+exclusions. We rechecked source and runtime bindings, including the
+Grist Deno sandbox and the identity worker's libxml2 backport. The
+reviews retained the original deadlines for unchanged evidence. The
+new images reopened previously accepted risks and findings with
+insufficient evidence. The security queue check still fails. Temporary
+runtime decisions include an inactive sudo logging daemon and a SQL
+Server driver on the internal monitor with no SQL Server targets.
+Recheck those decisions before configuration changes or by 24 December
+at 00:37 UTC, whichever comes first.
+
+Of the 43 open high records with listed fixes, 35 cover running images
+and eight cover build inputs.
+
+- The three staged updates account for 13. Keep ntfy online until its
+  maintenance window. Its tested local image ID is
+  `sha256:8037eae6ec746d8eb9fcd4e95d5277e023a7b3c0028ca860df3d9159b180fa3e`.
+  Recheck both images, rescan, confirm the maintenance window and warn
+  subscribers of cache loss. Verify publish and receive in isolation.
+  Check service health and subscriber reconnection after the change.
+  Reverting the image cannot recover memory-only messages.
+- The other 30 include 15 parse5 and seven mysql2 matches across runtime
+  and build inputs, four account-package matches on CryptPad and Penpot,
+  two PostgreSQL image Kerberos records, and one each for Wishlist's
+  HTTP cache package and Beaver's docutils. Check compatibility in each
+  consumer before replacing libraries or changing source locks.
+
+The 1,121 repository tests and 21 PrivateBin updater tests passed.
+Compose validation reported 13 warnings and zero errors. Syntax and
+duplicate checks passed. All 15 rollback images remained available.
+The operator evidence directory `remaining-20261222-1244` contains
+the release checks, scan snapshots, exact reviews, recovery receipts
+and retention recheck. Keep these records private.

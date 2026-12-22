@@ -106,7 +106,7 @@ def exercise(app, pid, service, admin):
                        cwd=HERE, check=True, timeout=110)
 
 
-def rehearse(service, work):
+def rehearse(service, work, sso_only=False):
     pins = IMAGES[service]
     validate(pins)
     password = secrets.token_hex(24)
@@ -150,13 +150,26 @@ def rehearse(service, work):
             env = dict(appenv)
             if projects and not step:
                 env.update(admin)
+            elif projects:
+                env.update(DEFAULT_ADMIN_EMAIL='', DEFAULT_ADMIN_PASSWORD='')
             dirs = mounts(f'app{step}', 1000, ['/tmp', *appdirs])
             with container(pins[image], 'container:' + db, '1000:1000', env, dirs, '512m') as app:
                 ready(app, *check)
                 if step and before != snapshot(db):
                     raise RuntimeError('Startup modified the restored fixture')
-                exercise(app, pid, service, admin)
-                results.append(dict(image=pins[image], fresh=not step, preserved=bool(step), workflow=True))
+                if not sso_only or not step:
+                    exercise(app, pid, service, admin)
+                if sso_only:
+                    # Preserve a populated SSO-only tenant across upgrade, rollback and retry.
+                    query = ['exec', db, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'fixture', '-d', 'fixture']
+                    if not step:
+                        docker(*query, '-qc', 'UPDATE user_account SET is_sso=TRUE, is_admin=FALSE, password=NULL')
+                    ok = docker(*query, '-Atqc', 'SELECT count(*)>0 AND bool_and(is_sso AND NOT is_admin '
+                                'AND password IS NULL) FROM user_account')
+                    if ok.strip() != b't':
+                        raise RuntimeError('Projects startup changed the synthetic account')
+                results.append(dict(image=pins[image], fresh=not step, preserved=bool(step),
+                                    workflow=not sso_only or not step, ssoOnlyChecked=sso_only))
     return dict(service=service, database=pins['database'], stages=results, externalNetwork=False,
                 productionData=False, deploymentPermission=False)
 
@@ -164,10 +177,13 @@ def rehearse(service, work):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('service', choices=IMAGES)
+    parser.add_argument('--sso-only', action='store_true', help='Exercise Projects without a local admin after setup')
     args = parser.parse_args()
+    if args.sso_only and args.service != 'projects':
+        parser.error('--sso-only requires projects')
     os.umask(0o077)
     temp = Path(os.environ['TMPDIR']).resolve(strict=True)
     if not temp.is_relative_to('/var/tmp/codex') or temp == Path('/var/tmp/codex'):
         raise SystemExit('Provide a private on-disk task directory as TMPDIR')
     with tempfile.TemporaryDirectory(dir=temp) as td:
-        print(json.dumps(rehearse(args.service, Path(td)), indent=2))
+        print(json.dumps(rehearse(args.service, Path(td), args.sso_only), indent=2))

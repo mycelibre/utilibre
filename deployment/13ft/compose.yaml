@@ -18,7 +18,7 @@ services:
     networks: {isolated: {ipv4_address: 172.29.118.10}}
   proxy:
     <<: *limits
-    image: utilibre-coreutils-13ft:proxy-b0fc2363e9ff
+    image: utilibre-13ft-proxy:shadow-20261222
     cpus: 0.5
     mem_limit: 192m
     tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']

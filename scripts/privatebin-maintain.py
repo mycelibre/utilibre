@@ -433,6 +433,24 @@ def health(image):
     raise RuntimeError('PrivateBin exact-image health gate failed')
 
 
+def check_backport(policy, installed, current, latest):
+    """Keep a reviewed application patch in place until the signed successor is reviewed."""
+    fix = policy.get('reviewedApplicationBackport')
+    if not fix:
+        require(not (installed or {}).get('applicationBackport'), 'Application backport review missing')
+        return
+    require(installed and installed.get('applicationBackport') == fix['merge']
+            and installed['image'] == current == fix['image']
+            and installed['version'] == latest == fix['version'],
+            'Review application backport and signed successor before changing release')
+    paths = {'lib/Model/Paste.php'} | {'lib/Data/' + name + '.php' for name in
+             ('AbstractData', 'Database', 'Filesystem', 'GoogleCloudStorage', 'S3Storage')}
+    require(set(fix['files']) == paths, 'Incomplete backport manifest')
+    for path, hashes in fix['files'].items():
+        payload = command(['docker', 'exec', NAME, 'cat', '/srv/' + path])
+        require(sha(payload.encode()) == hashes['changed'], 'Application payload changed: ' + path)
+
+
 def deploy(record, previous, run, policy):
     configuration(policy)
     require(inspect()['image'] == previous, 'Live image changed while preparing')
@@ -456,9 +474,17 @@ def deploy(record, previous, run, policy):
         require(after == allowed, 'Unexpected deployment configuration change')
         command(COMPOSE + ['up', '-d', '--no-deps', '--pull', 'never', 'privatebin'], timeout=180, log=run / 'activate.log')
         health(record['image'])
-        # Existing bounded public test: one synthetic upload, deleted in finally.
-        command(['node', ROOT / 'deployment/utilibre/tests/check-privatebin-uploads.mjs', '--public'],
-                timeout=480, env={'PRIVATEBIN_TEST_IMAGE': record['image']}, log=run / 'public-check.log')
+        if record.get('applicationBackport'):
+            # Upload and rollback checks already ran in the isolated fixture.
+            check_backport(policy, record, inspect()['image'], record['version'])
+            pid = command(['docker', 'inspect', '-f', '{{.State.Pid}}', NAME]).strip()
+            status = command(['nsenter', '-t', pid, '-n', 'curl', '--noproxy', '*', '-sS', '--max-time', '8',
+                              '-o', '/dev/null', '-w', '%{http_code}', 'http://127.0.0.1:8080/'])
+            require(status == '200', 'PrivateBin loopback check failed')
+        else:
+            # Existing bounded public test: one synthetic upload, deleted in finally.
+            command(['node', ROOT / 'deployment/utilibre/tests/check-privatebin-uploads.mjs', '--public'],
+                    timeout=480, env={'PRIVATEBIN_TEST_IMAGE': record['image']}, log=run / 'public-check.log')
     except BaseException:
         for path in paths:
             require(path.read_text() in (old[str(path)], new[str(path)]), 'Concurrent edit; manual rollback required')
@@ -471,6 +497,8 @@ def deploy(record, previous, run, policy):
     save(STATE / 'installed.json', record)
     save(run / 'installed.json', record)
     public = {k: record[k] for k in ['version', 'revision', 'image', 'deployedAt', 'archiveSha256']}
+    if record.get('applicationBackport'):
+        public['applicationBackport'] = record['applicationBackport']
     save(LIVE / 'update-public/privatebin.json', public, 0o644)
     (STATE / 'pending.json').unlink()
 
@@ -500,6 +528,8 @@ def main():
             previous = inspect()['image']
             installed = json.loads((STATE / 'installed.json').read_text()) if (STATE / 'installed.json').exists() else None
             if selected == 'reconcile-runtime':
+                require(not policy.get('reviewedApplicationBackport') and not (installed or {}).get('applicationBackport'),
+                        'Review the installed application backport before reconciling a runtime')
                 changed = reconcile_runtime(policy, installed, previous, run)
                 report.update({'status': 'reconciled' if changed else 'already-reconciled',
                                'image': previous, 'applicationChanged': False, 'serviceRestarted': False,
@@ -515,6 +545,7 @@ def main():
             upstream = release()
             report.update({'installed': current, 'latest': upstream['version'], 'revision': upstream['revision']})
             report['applicationAdvisorySnapshotSha256'] = advisory_snapshot(policy)
+            check_backport(policy, installed, previous, upstream['version'])
             decision = decide(upstream['version'], current, policy)
             if decision == 'up-to-date':
                 require(installed['revision'] == upstream['revision'], 'Release tag moved; review required')

@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-kitchenowl:tar-3.1-u1.1-bf5295ce
+    image: utilibre-kitchenowl-app:shadow-20261222
     build:
       context: ./tar-20261212
       dockerfile: Dockerfile

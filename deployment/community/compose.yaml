@@ -19,7 +19,7 @@ services:
     memswap_limit: 256m
     <<: *runtime
     # Same upstream app; staged Debian 12 security package refresh (see maintenance runbook).
-    image: utilibre-rssbridge:php-security-20261221
+    image: utilibre-community-rssbridge:shadow-20261222
     user: "33:33"
     entrypoint: [/bin/sh, -ec]
     command: ["mkdir -p /run/php; nginx -c /etc/nginx/utilibre.conf; exec php-fpm8.2 --fpm-config /etc/php/8.2/fpm/utilibre.conf --nodaemonize"]
@@ -112,7 +112,7 @@ services:
     <<: *runtime
     # Vendor 2.5.13 application with retained runtime hardening. See Dockerfile.kuma-2513.
     # Native SQLite, HTTP, TCP, SMTP and ntfy checks use the slim runtime.
-    image: utilibre-private-kuma:nodefix2-20261213
+    image: utilibre-community-uptime-kuma:shadow-20261222
     user: "1000:1000"
     environment:
       UPTIME_KUMA_DB_TYPE: sqlite

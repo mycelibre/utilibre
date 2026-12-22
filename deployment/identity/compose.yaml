@@ -87,7 +87,7 @@ services:
 
   worker:
     <<: *authentik
-    image: utilibre-uvfix-worker:django5220-20261213
+    image: utilibre-identity-worker:shadow-20261222
     command: worker
     # Deliberately no Docker socket, host root privileges, or public ports.
 

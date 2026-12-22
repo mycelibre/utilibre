@@ -8,10 +8,30 @@ Pinned main revision `455aa274b44e63efa42840997ea4924b43eed533`, package 1.3.0, 
 2. Run `build-ui.sh`. It extracts the pinned source, applies the existing dependency patch and `native-login.patch`, compiles the native React application in bounded temporary memory storage, then copies its normal build into the base image. The label patch replaces only the unrelated ProConnect button with native HTML using the existing OIDC handler. No browser bundle substitution is deployed. The existing pilot image remains available for rollback.
 3. After an identity backup, run `configure-oidc.py` inside the existing Authentik `ak shell`. Only this application's OAuth client, app and bindings are changed. Keep the generated secret private. Strict callback: `https://projects.utilibre.org/oidc-callback`.
 4. Privately match the existing operator identity against its verified identity configuration; write only that verified email to `/opt/utilibre/projects/private/operator.json`. Never substitute a contact address or create an operator identity from an assumption. `initialize.py` creates new configuration only and refuses to overwrite existing settings.
-5. Native `OIDC_ENFORCED=true`, `OIDC_IGNORE_USERNAME=true` and `OIDC_IGNORE_ROLES=true` preserve subject/email identity mapping without imposing the app's incompatible 16-character username syntax. The two existing approved/verified-email policies govern entry. New app accounts are not administrators; the previously verified owner email is the one native bootstrap administrator. Approved accounts can create projects.
+5. Native `OIDC_ENFORCED=true`, `OIDC_IGNORE_USERNAME=true` and `OIDC_IGNORE_ROLES=true` preserve subject/email identity mapping without imposing the app's incompatible 16-character username syntax. The two existing approved/verified-email policies govern entry. Approved accounts can create projects. Routine starts explicitly clear both default administrator settings. The upstream seed otherwise runs on every start and can change an existing account. Only a new, empty tenant with a verified owner should ever use the one-time bootstrap below.
 6. Install the firewall/app/backup units. The gateway binds only VM-private and loopback3217. Networks148/149, database-only internal network, edge-only identity HTTPS egress. `Caddyfile.snippet` is the exact separate-edge block. The application can be tested privately before this external step.
 
 SMTP, S3, webhooks, external feedback widgets and the statistics API token are unset. Native `THEME.feedback` supplies the bilingual portal link without injecting UI. Browser CSP blocks external Markdown images and frames. Native sessions still record IP/user-agent metadata; server-readable board data is not end-to-end encrypted.
+
+## Administrator bootstrap for a new empty database
+
+Keep the gateway stopped. Check the owner configuration and confirm that
+the database volume is new and empty. Never run this seed on a restored
+or populated tenant. From the repository root, initialize the database once
+before starting the regular service.
+
+```sh
+docker compose -f deployment/projects/compose.yaml up -d --wait db
+docker compose -f deployment/projects/compose.yaml run --rm --no-deps \
+  --env-from-file /opt/utilibre/projects/private/runtime.env app node db/init.js
+```
+
+Check the new account against the verified owner before opening access.
+Leave both empty overrides in Compose when rolling back an image. Restoring
+an older Compose file without them can re-enable the seed. Review a missing
+administrator separately with the operator. Run the isolated startup test
+with and without `--sso-only` to cover both seeded and SSO-only accounts.
+
 
 ## Fictional verification
 

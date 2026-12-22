@@ -81,7 +81,7 @@ services:
     logging: *default-logging
 
   freshrss:
-    image: utilibre-freshrss:php-security-20261221
+    image: utilibre-services-freshrss:shadow-20261222
     init: true
     restart: unless-stopped
     <<: *default-security
@@ -129,7 +129,7 @@ services:
   rsshub:
     ulimits: {core: 0}
     memswap_limit: 1536m
-    image: utilibre-rsshub:tar-extraction-acl-fd-20261212
+    image: utilibre-services-rsshub:shadow-20261222
     init: true
     restart: unless-stopped
     read_only: true
@@ -170,7 +170,7 @@ services:
     logging: *default-logging
 
   privatebin:
-    image: sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae
+    image: sha256:0bc574fc6eef84f22c8b5762921745f13217baa211f6ec1c87bc9eddbe89dc86
     user: "65534:82"
     restart: unless-stopped
     read_only: true

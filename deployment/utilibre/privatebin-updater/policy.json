@@ -1,5 +1,5 @@
 {
-  "applicationAdvisorySnapshotSha256": "497b11bc556f99e68f15fd4be393ba4852a6ddbd904eae6a9ff573797937e529",
+  "applicationAdvisorySnapshotSha256": "471f39002f4ccef92077ecf08dbc90e86b6533b3796d07b3aa0a790935b26558",
   "approved": true,
   "bootstrapVersion": "2.1.0",
   "configHashes": {
@@ -21,6 +21,39 @@
   "maxDatabaseAgeHours": 48,
   "minimum": "2.1.1",
   "minimumFreeGiB": 8,
+  "reviewedApplicationBackport": {
+    "advisory": "GHSA-3q33-rc6j-j74q",
+    "base": "sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae",
+    "files": {
+      "lib/Data/AbstractData.php": {
+        "changed": "9a5a556c1819f995316b646df3f223cb88be67e6708c2bf8e12d4444132fedf5",
+        "original": "40e8745da3758857ae412e8636a2687007c6a42c298959f3bf32ac726a0360e6"
+      },
+      "lib/Data/Database.php": {
+        "changed": "b9df3ccc189a7e044819ec9c28c692019a027d42b866491e0befe77bf9965ff1",
+        "original": "625736a17eedf77bdd391d2388f0978f9da317ef9c05f7c13fdbc141a568961a"
+      },
+      "lib/Data/Filesystem.php": {
+        "changed": "b03dcc84ba86373c390c7d2e31aac7c1a18382c01dcba4772dee50cac4db76ec",
+        "original": "f8103c1982d4226c043156ad8321222deaa28c63a4f542270be720424e968fba"
+      },
+      "lib/Data/GoogleCloudStorage.php": {
+        "changed": "e1015823a57309030c3819c415c9adf123b7f172d94e2ce1356aca4c31cc482e",
+        "original": "7106c99d49ef108ebe1febf40f014b2a913684932081d354c1f16e869c89d3d8"
+      },
+      "lib/Data/S3Storage.php": {
+        "changed": "a1c5b0b19a82b2572f38212562ea5e97355c4572fb88368b906284b5732d0b22",
+        "original": "39fa5eb1205dda91db48a5d0d76783a5026bf4bd9b47956b7b982b1c4b4d2a9e"
+      },
+      "lib/Model/Paste.php": {
+        "changed": "623fec43912c1e8dc3882733ca0577b7d13f3c37478ece98d6b206f72cd3b393",
+        "original": "d48362eae5a2dff84427aa3fa506e4e39c2a20bdfa73c91c973a60d804e8dc77"
+      }
+    },
+    "image": "sha256:0bc574fc6eef84f22c8b5762921745f13217baa211f6ec1c87bc9eddbe89dc86",
+    "merge": "e4fdb2ceb71fd2a1ba953ab356b3ea64be0db2a1",
+    "version": "2.1.1"
+  },
   "reviewedRuntimeTransition": {
     "approved": true,
     "archiveSha256": "5b8e6600b03b2a0cd945de1508a636eeb43390afb6ccbba9712b1c4cd44aa5f0",
@@ -63,8 +96,8 @@
     "version": "2.1.1"
   },
   "runtimeImage": "sha256:9d30536dcfb38b8044262c9d8c310ff29b24400aabe2f7c82c7ff13fa5e33aae",
-  "scannerSha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
-  "scannerVersion": "0.76.2",
+  "scannerSha256": "8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6",
+  "scannerVersion": "0.77.0",
   "schemaVersion": 1,
   "scope": "PrivateBin application-only stable 2.1.x; unchanged runtime, dependencies, config contract; exact template patch and isolated regressions required. No migrations, data copy, notification or other service activation.",
   "sourceContracts": {
