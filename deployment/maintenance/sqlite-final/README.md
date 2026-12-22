@@ -198,7 +198,7 @@ FTS3-compatible FTS4 and FTS5 operations, spatial indexes, backups and
 integrity. The Bookworm CLI gets a separate compile-option comparison.
 The remaining shell advisory CVE-2026-119586 needs separate handling.
 
-### Reviewing the four staged application images
+### Reviewing the application images
 
 Use the existing `Dockerfile.debian-runtime-refresh` with the exact staged
 shadow image as `BASE_IMAGE` and its original user as `RUNTIME_USER`.
@@ -216,7 +216,32 @@ python3 -m unittest -q
 
 The pair check validates the parent config, layer ancestry and the exact
 multiset of findings. It fails on new entries, unexpected removals or
-missing FTS5 coverage. The distribution scanner still reports both
-advisories on the patched package. Keep them open pending separate
-source review, deployment and verification. Revalidate each image
-before use. Keep the stored data and service rollback procedure separate.
+missing FTS5 coverage. Revalidate each image before use. Keep the stored
+data and service rollback procedure separate.
+
+The December 22 release installed the combined shadow and SQLite repairs
+on Family Chess, Beaver Habit Tracker, TRIP and LiberaForms. For 13ft,
+Unfurl, Priviblur and BreezeWiki the pair starts at the shadow build
+already in service. Those four SQLite candidates remain offline.
+
+### Checking the installed library
+
+On the application host run this from the repository root.
+
+```bash
+python3 -IB deployment/maintenance/sqlite-final/check_loaded_fts5.py
+```
+
+This read-only check covers the four released image IDs. It checks the
+package stanza, read-only root, mount overrides, library digest and SONAME
+link. It compares process mappings to the device and inode of that library.
+LiberaForms uses PostgreSQL, so zero SQLite mappings are allowed there.
+The other three services must have loaded the reviewed library. A changed
+image, deleted mapping, replaced file or unstable process list fails the
+check. Repeat after startup settles if the process list changed.
+
+The distribution scanner still reports both FTS5 advisories on the patched
+package. Match the source and build receipts, paired assessments and
+runtime measurements before recording any time-limited review. Neither
+command writes a decision or approves a deployment. Reassess bundled
+copies and the SQLite shell independently.

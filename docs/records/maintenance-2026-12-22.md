@@ -99,3 +99,80 @@ and `final-security-queue.json`. Inspect `shadow/mumble-receipt.json`,
 `penpot-immutable.json`, `sqlite/scope.json`, `sqlite/receipt-*.json`
 and `combined/<role>/verified-pair.json`. The production review gate
 continues to fail while open findings remain.
+
+## Four application updates and follow-up review
+
+The previously staged builds went live at revision `1883339`. This was a
+runtime security update. Upstream app versions stayed the same. The Debian
+shadow package update removed two high scanner matches per image for
+CVE-2026-150246. Four of those eight matches were already classified.
+The rebuilt SQLite package contains both pinned FTS5 fixes. The scanner
+continues to report the version, including CVE-2026-154739 and CVE-2026-154740.
+
+| Application | Local HTTP before and after | SQLite processes observed | Recovery preparation |
+|---|---|---:|---|
+| Family Chess | 200 | 2 | Configuration and previous image. Game state is ephemeral |
+| Beaver Habit Tracker | 307, redirect left unfollowed | 1 | SQLite backup, integrity and foreign-key checks |
+| TRIP | 200 | 1 | SQLite backup, integrity and foreign-key checks |
+| LiberaForms | 200 | 0 | Encrypted PostgreSQL dump with readable archive catalog and upload backup |
+
+TRIP also made one local startup request after the listener opened. The
+nine requests stayed within the approved per-service limits. There were
+no public checks. No schema migration or restore ran. Rolling back an
+image does not reverse database or file changes. The observer checked
+the installed SQLite library on LiberaForms separately from the active
+PostgreSQL database.
+
+### Next candidates
+
+13ft, Unfurl, Priviblur and BreezeWiki passed isolated application checks
+and paired offline scans. They remain on their previous images. For
+each candidate the 31 SQLite observations changed version only. The
+application trials used local fixtures, including route registration
+for Priviblur. They do not measure availability of third-party sites.
+Obtain a separate live verification budget and refresh the paired
+assessments before release.
+
+### Review scope
+
+The post-release review left raw matches in place. It checked the
+reproduced SQLite package and in-memory mappings, Bookworm XML patches,
+LiberaForms Expat providers, TRIP's vendored pip files, dpkg source
+tooling and unchanged Debian packages. The GCC inventory check covers
+only two binary packages when their measured contents match the reviewed
+Debian split. C++ consumers need independent evidence. Missing inventories
+and unsupported prior risk acceptances remain open. The RSS-Bridge nginx
+checks apply only to its current internal listener and logging settings.
+
+The related util-linux and Kerberos checks verified binary package
+ownership and the absence of the affected providers where applicable.
+The table counts distinct image, advisory, package and version keys.
+Beaver has two scanner occurrences of `CVE-2023-49092` for the same
+`rsa` package and version. They share one open review record. Its
+earlier rationale described a different application.
+
+### Offline assessment results
+
+The scan completed at 2026-12-22T03:14:51.744Z with the December 21 07:15 UTC advisory snapshot. It covered 118 images, 109 source inputs, the host and the running kernel.
+
+| Queue | Critical | High | Medium | Low | Unknown | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw before | 41 | 2,285 | 6,522 | 5,776 | 880 | 15,504 |
+| Raw after | 41 | 2,277 | 6,522 | 5,776 | 880 | 15,496 |
+| Open before | 0 | 292 | 3,900 | 3,468 | 664 | 8,324 |
+| Open immediately after deployment | 0 | 494 | 4,102 | 3,625 | 700 | 8,921 |
+| Open after review | 0 | 268 | 3,808 | 3,334 | 660 | 8,070 |
+| Open with a listed fix | 0 | 66 | 208 | 31 | 144 | 449 |
+
+All 41 critical matches remain in the scan. The ledger records 31 mitigations and 10 component exclusions. The review addressed 851 open items and rechecked six existing nginx mitigations. The ledger received no new risk acceptances. The release check still fails while records await review.
+
+All 181 containers were running at verification. 95 reported healthy and 86 have no configured Docker health check. No failed systemd units were reported. The repository suite passed 1,113 tests. Four focused Python suites passed 24 tests. Compose validation covered 77 files and 213 services with 13 warnings and zero errors.
+
+The private maintenance evidence is under `four-20261222-0238/`. See
+`<role>-receipt.json`, `<role>-verified.json`, `<role>-backup.json`,
+`sqlite/receipt-debian.json`, `loaded-final.json`, `footprint.json`,
+`next/<role>/verified-pair.json`, `next/<role>/native.log`,
+`before.json`, `after-raw.json`, `after-scan.json`, `reviews.json`,
+`groups.json` and `final-security-queue.json`. The two inventory CSVs
+count shared images once by finding and separately for every consuming
+container. Avoid summing the container rows.

@@ -61,12 +61,47 @@ function kerberosEvidence(item, files) {
   checkSeparately:kdc ? 'krb5kdc' : 'libkrb5.so.3'};
 }
 
+// Checked against the GCC 14.2.0-19 Debian amd64 package split. A template
+// instantiation can live in a caller even when the shared library is clean.
+const cxxSources = new Map([
+ ['CVE-2026-102010', 'include/ext/pb_ds/detail/binary_heap_/erase_fn_imps.hpp'],
+ ['CVE-2026-114690', 'include/parallel/search.h'],
+ ['CVE-2026-114691', 'include/bits/stl_bvector.h'],
+ ['CVE-2026-115455', 'include/std/bitset'],
+ ['CVE-2026-115456', 'src/c++17/floating_from_chars.cc'],
+ ['CVE-2026-125709', 'include/bits/fstream.tcc'],
+ ['CVE-2026-95619', 'libsupc++/new_opa.cc'],
+]);
+
+function gccEvidence(item, files) {
+ if (item.type !== 'debian' || item.installed !== '14.2.0-19' || item.scope !== 'runtime-image') return null;
+ const allowed = new Set(['/.', '/usr', '/usr/share', '/usr/share/doc']);
+ const base = '/usr/share/doc/gcc-14-base';
+ const runtime = '/usr/lib/x86_64-linux-gnu/libgcc_s.so.1';
+ if (item.package === 'gcc-14-base') {
+  allowed.add(base);
+  for (const name of ['README.Debian.amd64.gz', 'TODO.Debian', 'changelog.Debian.gz', 'copyright']) {
+   allowed.add(base + '/' + name);
+  }
+  if (!files.includes(base + '/copyright')) return null;
+ } else if (item.package === 'libgcc-s1') {
+  for (const file of ['/usr/lib', '/usr/lib/x86_64-linux-gnu', runtime, '/usr/share/doc/libgcc-s1',
+   '/usr/share/lintian', '/usr/share/lintian/overrides', '/usr/share/lintian/overrides/libgcc-s1']) allowed.add(file);
+  if (!files.includes(runtime)) return null;
+ } else return null;
+ if (!files.every(path => allowed.has(path))) return null;
+ return {component:'libstdc++-v3/' + cxxSources.get(item.id),
+  packagePayload:item.package === 'gcc-14-base' ? 'documentation' : 'GCC C runtime',
+  checkSeparately:'libstdc++6, C++ headers and compiled consumers'};
+}
+
 // Evidence for an operator only. Keep this out of absentComponent() and the
 // decision writer. A sibling package (notably sqlite3 in Kuma) may need repair.
 export function binaryScopeEvidence(item, files) {
  if (!item || !Array.isArray(files) || new Set(files).size !== files.length ||
      files.some(path => typeof path !== 'string')) return null;
  if (kerberosComponents.has(item.id)) return kerberosEvidence(item, files);
+ if (cxxSources.has(item.id)) return gccEvidence(item, files);
  if (item.type === 'alpine' && item.id === 'CVE-2026-119586' && item.package === 'sqlite-libs' &&
      files.length === 2 && files.includes('/usr/lib/libsqlite3.so.0') &&
      files.some(p => /^\/usr\/lib\/libsqlite3\.so\.3\.(?:53\.4|54\.1)$/.test(p))) {

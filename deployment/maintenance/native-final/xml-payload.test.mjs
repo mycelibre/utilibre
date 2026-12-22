@@ -66,3 +66,21 @@ test('recheck only measures matching unconditional mitigations due within one da
   }
   assert.throws(() => recheckDue(row, observe(item.installed, [narrow, narrow]), now));
 });
+
+test('Bookworm XML requires the follow-up library and the reviewed role', () => {
+  const followup = '7c0a6f31294f103824b764b421bfe250d7ee84bc7d843cb1a3ad02d0afa0ee61';
+  const original = 'f3603d5303e6703a7604204aa318ff6702cb42aa4d9c8114e9debd1e4192c0e2';
+  for (const name of ['utilibre-community-rssbridge-1', 'utilibre-gathio-postgres-1']) {
+    const row = {...item, id: 'CVE-2026-86143', package: 'libxml2', containers: [name],
+      installed: '2.9.14+dfsg-1.3~deb12u6+utilibre2'};
+    const proof = checkXmlPayload(row, observe(row.installed, [followup]));
+    assert.equal(proof.files['/usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14'], followup);
+    for (const hash of [original, xml]) {
+      assert.throws(() => checkXmlPayload(row, observe(row.installed, [hash])));
+    }
+    for (const change of [{installed: row.installed.replace('utilibre2', 'utilibre1')},
+      {id: 'CVE-2026-137073'}, {package: 'libxml2-dev'}, {containers: ['utilibre-kitchenowl-app-1']}]) {
+      assert.equal(checkXmlPayload({...row, ...change}, () => assert.fail()), null);
+    }
+  }
+});

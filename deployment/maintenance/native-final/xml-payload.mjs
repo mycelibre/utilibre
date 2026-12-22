@@ -10,7 +10,8 @@ import {pathToFileURL} from 'node:url';
 import {freshScan, specs, validateObserved} from '../review-native-backports.mjs';
 
 const directory = '/usr/lib/x86_64-linux-gnu/';
-const xmlRoles = specs.filter(s => s.id === 'CVE-2026-6653' && s.version.endsWith('deb13u3+utilibre1') && s.kind !== 'host');
+const xmlRoles = specs.filter(s => s.id === 'CVE-2026-6653' && s.kind !== 'host' &&
+  (s.version.endsWith('deb13u3+utilibre1') || s.bookFollowup === true));
 const expatRoles = new Set([
   'utilibre-expanded-breezewiki-1', 'utilibre-priviblur-priviblur-1', 'utilibre-services-rsshub-1',
   'utilibre-services-freshrss-1', 'utilibre-records-grist-1', 'utilibre-expanded-penpot-exporter-1',
@@ -41,8 +42,10 @@ function policy(item) {
   if (item.package === 'libexpat1' && item.installed === expat.version && expatRoles.has(name) && expatFixes.has(number)) {
     return {...expat, containers: [name], basis: expatFixes.get(number)};
   }
-  const xml = xmlRoles.find(s => s.containers.includes(name));
-  if (xml && item.package === 'libxml2' && item.installed === xml.version && xmlFixes.has(number)) {
+  // The original Bookworm build lacked these changes. Require the exact
+  // follow-up version and the corresponding independently pinned ELF.
+  const xml = xmlRoles.find(s => s.containers.includes(name) && s.version === item.installed);
+  if (xml && item.package === 'libxml2' && xmlFixes.has(number)) {
     return {...xml, basis: 'native-final/libxml-dhi-patches.sha256'};
   }
 }

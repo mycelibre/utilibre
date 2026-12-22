@@ -168,3 +168,22 @@ test('Alpine SQLite shell evidence rejects the executable and unexpected package
    [files[0],'/usr/lib/libsqlite3.so.3.54.2']]) assert.equal(binaryScopeEvidence(item,bad),null);
  }
 });
+
+test('Debian GCC split evidence keeps the C++ library and compiled callers separate', () => {
+ const item = {id:'CVE-2026-114690', type:'debian', installed:'14.2.0-19', scope:'runtime-image'};
+ for (const [pkg, file] of [['gcc-14-base', '/usr/share/doc/gcc-14-base/copyright'],
+                           ['libgcc-s1', '/usr/lib/x86_64-linux-gnu/libgcc_s.so.1']]) {
+  const row = {...item, package:pkg};
+  const paths = ['/.', '/usr', file];
+  assert.equal(binaryScopeEvidence(row, paths).component, 'libstdc++-v3/include/parallel/search.h');
+  assert.equal(absentComponent(row, paths), null);
+  for (const change of [{type:'ubuntu'}, {installed:'14.2.0-19+dhi1'}, {package:'libstdc++6'},
+                         {scope:'host-dpkg'}, {id:'CVE-2026-99999'}]) {
+   assert.equal(binaryScopeEvidence({...row, ...change}, paths), null);
+  }
+  for (const changed of [[], ['/usr'], paths.concat(file), paths.concat('/usr/bin/g++'),
+                         paths.concat('/usr/lib/x86_64-linux-gnu/libstdc++.so.6')]) {
+   assert.equal(binaryScopeEvidence(row, changed), null);
+  }
+ }
+});

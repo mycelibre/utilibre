@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Mycelibre contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Compare the SQLite layer on the four staged shadow candidates. No release authority."""
+"""Compare the SQLite layer on the reviewed shadow images. No release authority."""
 from collections import Counter
 from datetime import datetime, timezone
 import importlib.util
@@ -10,6 +10,10 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 PARENTS = {
+    '13ft-app': ('b11055d2f5d97b3e041ca2a2917e71ac7f34088d4d5ff3a12fb3b8bedf7f4853', '65534:65534'),
+    'expanded-breezewiki': ('eb2610303499dfc9f9b9e45b8a0ddb0aa5942e8654b4e1f0062fbc53158aea6c', '1000:1000'),
+    'priviblur-priviblur': ('7fe91e3ef062d9b456e5cb2995252edb8f92881dccceb9b4e49bf53e32213f4b', '1000:1000'),
+    'unfurl-app': ('2687c393f94b9da40569a00cb36631f20e5af06e41b0f6015e997e12cf349003', '65532:65532'),
     'family-chess-app': ('308a204267822c981d2adfea66713f0da6ec63306bc6ef6eeb661354bf1cfdbb', '10001:10001'),
     'beaverhabits-app': ('4f5563405d74b07a7d30825687d250a8df23385f4c876e8da0b3e11680764bde', '1000:1000'),
     'trip-app': ('bea6e6637c2aa0b6fa41c85268b18d0f516337975c9ff717e25a07b6330112bf', '1000:1000'),
