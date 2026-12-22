@@ -916,6 +916,33 @@
       },
       "status": "staged"
     },
+    "simplelogin-patch": {
+      "base": "sha256:4011119a3caad8e1d1255970ec861752452f7d9ece5007230821ac6836996e0a",
+      "baseTag": "utilibre-simplelogin:security-20261222-2034-simplelogin-smtp",
+      "candidate": "utilibre-simplelogin:security-20261222-2121-simplelogin-smtp",
+      "dockerfileSha256": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+      "imageId": "sha256:8110949325dc824c82945c405399dc3b55168c7dafae48500ccb5ce618266def",
+      "packages": {
+        "patch": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/patch/patch_2.7.6-7ubuntu0.22.04.2_amd64.deb",
+          "Package": "patch",
+          "SHA256": "4a0c2482fde62a4461b887f9f932a45aac81bccedcdce3ac4efa570aabc2ecc0",
+          "Size": "108996",
+          "Version": "2.7.6-7ubuntu0.22.04.2"
+        }
+      },
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 3,
+        "new": 103,
+        "old": 104,
+        "removed": 1
+      },
+      "status": "staged",
+      "suite": "jammy",
+      "user": "1000:1000"
+    },
     "simplelogin-smtp": {
       "base": "sha256:91220095d8df08e57d7cbbef33a3c0672c3a9a3c3cec61bf13c68be26cbebf05",
       "baseTag": "utilibre-simplelogin:framework-v5-sec-20261212",
@@ -1130,6 +1157,32 @@
           "version": "7.8.5"
         }
       },
+      "status": "staged"
+    },
+    "wakapi-ca": {
+      "archive": "ca-certificates_20250419+deb13u1_all.deb",
+      "archiveSha256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54",
+      "base": "sha256:e667e0a3aec2a3d3baf50b621a160999b1974e87f38f5b1b14f2e6bfdbc4b4b6",
+      "baseTag": "utilibre-wakapi:josefix-20261213",
+      "candidate": "utilibre-wakapi:security-20261222-2121-expanded-wakapi",
+      "dockerfileSha256": "f8e4231f9231edb2234a981d865195cbd4246da22b64f8aa62d561c687b0c93c",
+      "files": {
+        "ca-certificates": "3a43b8ed7f1a6116af114b5ad9f2c1b1dd462e39483e5181f2aa3e270acda128",
+        "ca-certificates.crt": "e9c7b63ee2623386e9b0a3ee32f499d01a8ea23dc83b8383ddff9f8e749543b7",
+        "ca-certificates.md5sums": "340eba2ff6ef254ed6a68f2389d2b70ce723f8ebc4a9da4edf05f7efa990ce05"
+      },
+      "imageId": "sha256:65eeb2f26da85ccf36914867cd19c753da8bdbb64fe89bdb84251ad93c61efd7",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 3,
+        "old": 4,
+        "removed": 1
+      },
+      "removedRootsSha256": [
+        "86a1ecba089c4a8d3bbe2734c612ba341d813e043cf9e8a862cd5c57a36bbe6b",
+        "d7a7a0fb5d7e2731d771e9484ebcdef71d5f0c3e0a2948782bc83ee0ea699ef4"
+      ],
       "status": "staged"
     },
     "wallabag-app": {

@@ -929,3 +929,18 @@ Of 4,579 existing decisions due through December 28, the earlier evidence
 digests matched for 4,396. Four had targeted runtime, kernel or header
 checks and 179 need manual evidence review. Digest checks establish file
 integrity only. No review deadlines were extended.
+
+### Two later staging checks
+
+A fresh comparison of SimpleLogin with Ubuntu's updated patch package
+went from 104 matches to 103. The medium record cleared in staging.
+A low finding for the same package remains on the new version. Wakapi's
+updated Debian trust bundle went from 150 to 148 roots. Its image went
+from four matches to three. Neither build introduced a new advisory and
+package combination. The [replay instructions](../../deployment/maintenance/runtime-20261222/README.md)
+include both updated inputs.
+
+Neither update was applied to production. Of the 187 open records with
+listed fixes, 146 now have tested changes in staging, 15 are assigned to
+the ntfy window and 26 need other repairs. The last group includes two
+SimpleLogin browser dependencies that require further compatibility review.

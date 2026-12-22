@@ -700,6 +700,7 @@ path = [
   "deployment/maintenance/releases-20261112/vikunja/Dockerfile.portal",
   "deployment/maintenance/resume-slim/Dockerfile",
   "deployment/maintenance/rsshub-cross-spawn-20261211/Dockerfile",
+  "deployment/maintenance/runtime-20261222/Dockerfile.wakapi-ca",
   "deployment/maintenance/runtime-gnutls-minimization/Dockerfile",
   "deployment/maintenance/rust-auditable/Dockerfile.overlay",
   "deployment/maintenance/sandbox-final/Dockerfile.grist-pyodide",
