@@ -23,5 +23,10 @@
     "receipt": "/var/lib/utilibre-maintenance/continue-20261221-2309/redlib-release.json",
     "sha256": "5d470ec99d98a182fdbdbe2b932857ade344e994f2078783ddaf99c82d3aaf0f",
     "image": "sha256:3e9a5401c9f34d5d5fd027cbf9879b98f9b699830b2af32c65829c258485fead"
+  },
+  {
+    "receipt": "/var/lib/utilibre-maintenance/short-maintenance-20261222-2218/redlib-release.json",
+    "sha256": "24d16d84fd9ce5ed261e099e69dd3059121d541c6eedaed3340983d9f48a83b6",
+    "image": "sha256:8843556cb293c3b17563e98772ff16c397280defcf83b28e2768b0128d9d861b"
   }
 ]

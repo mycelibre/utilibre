@@ -944,3 +944,47 @@ Neither update was applied to production. Of the 187 open records with
 listed fixes, 146 now have tested changes in staging, 15 are assigned to
 the ntfy window and 26 need other repairs. The last group includes two
 SimpleLogin browser dependencies that require further compatibility review.
+
+## 22:30 UTC production review
+
+The operator approved brief interruptions to Redlib and Mumble. We replaced
+one container at a time using locally tested images. No other service was
+restarted. Timings below run from the start of container replacement to
+the first successful local check. They exclude client reconnection time.
+
+| Service | Local check | Time | Raw matches before → after | Open records with listed fixes removed |
+| --- | --- | ---: | ---: | ---: |
+| Redlib | HTTP 200 on `/settings` | 2.16 s | 51 → 40 | 11 |
+| Mumble | TLS login and authenticated UDP response | 2.25 s | 217 → 176 | 23 |
+
+Redlib had two open TCP connections at replacement. Connection counts
+cannot identify individual users. The application executable still matches
+the reviewed 0.36.0 build. The local settings check does not exercise Reddit.
+
+Mumble reported zero other authenticated sessions immediately before the
+change. A fresh SQLite backup passed integrity checks. An isolated copy
+started successfully on the original, replacement, rollback and replacement
+images in sequence. The schema stayed unchanged. The live test sent a
+silence packet to its own session only. It sent no audio to a channel.
+
+The same advisory snapshot covered 117 live images. Both services matched
+their paired image assessments by package, version, advisory, severity
+and count. We compared 66 updated files against the expected digests.
+All 181 containers were running and all 95 configured health checks passed.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Raw scanner matches | 15,150 | 15,098 |
+| Critical awaiting review | 0 | 0 |
+| High awaiting review | 261 | 261 |
+| Awaiting review with a listed fix | 187 | 153 |
+| All awaiting review | 8,355 | 8,333 |
+
+Twelve earlier decisions need fresh review on the replacement images.
+This offsets part of the 34 open records removed. The 33 raw critical
+matches remain visible with 23 mitigations and ten not-affected decisions.
+
+Of the remaining 153 records with listed fixes, 112 have staged updates,
+15 belong to the separate ntfy window and 26 need other repairs. The ntfy
+container, pinned files and two timers were unchanged. We made no public
+edge requests.
