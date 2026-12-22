@@ -74,6 +74,38 @@ ownership. No Node.js pin in this batch authorizes changing a live service.
 See the [maintenance record](../../../docs/records/maintenance-2026-12-22.md)
 for release scope, verification and outstanding work.
 
+### Wallabag and Addy
+
+The [Wallabag dependency supplement](https://tools.utilibre.org/utilibre-source/wallabag-app-20261222-source.tar.gz)
+and [Addy dependency supplement](https://tools.utilibre.org/utilibre-source/addy-app-20261222-source.tar.gz)
+contain their updated package sources, Composer metadata, licenses, and
+Docker build instructions. Check the SHA-256 digest under each image's
+`source` entry before extracting. The Addy archive covers both the web
+application and the mail handler. Keep their two lockfiles separate.
+Each supplement needs the recorded parent image.
+
+### CryptPad offline staging
+
+CryptPad mounts application code from a separate checkout. Its npm
+package update is independent of the container image. Use the reviewed
+[semver 7.8.6 archive](https://registry.npmjs.org/semver/-/semver-7.8.6.tgz)
+and a copy of the exact source tree with its installed npm metadata.
+Use a new disk-backed output directory outside the checkout.
+
+```sh
+python3 -B deployment/maintenance/runtime-20261222/cryptpad_semver.py \
+    "$source" "$archive" "$output"
+```
+
+The preparation step checks the archive and both lockfile digests, then
+creates only the replacement package and two updated locks. It runs no
+installation scripts. Test these three paths together on a disconnected
+copy with fictional data. Keep the old package and both old locks together
+for rollback. Before a live change, verify the recovery point, prepare the
+matching source offer and wait for an idle service or an approved window.
+The scanner reads the mounted lock. A lockfile-only edit would leave the
+code in use unchanged.
+
 ## Two additional staged updates after the 21:16 scan
 
 These builds used the newly scanned production images as parents. Do not

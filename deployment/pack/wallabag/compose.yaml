@@ -1,7 +1,7 @@
 name: utilibre-wallabag
 services:
   app:
-    image: utilibre-wallabag:php-security-20261221
+    image: utilibre-wallabag:security-20261222-2034-wallabag-app
     restart: 'no'
     read_only: true
     user: '4007:4007'

@@ -1020,3 +1020,41 @@ Authentik records. Eight concern Mumble's disabled Bonjour integration
 and absent Avahi daemon. Eight depend on the exact locale data and
 runtime configuration. All 16 remain open pending operator review.
 We extended no deadlines.
+
+## 23:18 UTC production review
+
+We replaced only the Addy and Wallabag application containers. We verified
+the two source archives against the build inputs, rehearsed database
+recovery in isolation and checked all 275 changed regular files after launch.
+The local Wallabag check passed after 8.4 seconds. Addy responded over
+HTTP after 41.7 seconds and passed its SMTP check after 43.8 seconds.
+The SMTP check sent no mail. These times measure local readiness. We made
+no public edge requests.
+
+The follow-up scan covered all 117 images. Addy's application image fell
+from 34 scanner matches to zero and Wallabag's from 59 to five.
+
+| Fleet measure | Before | After |
+| --- | ---: | ---: |
+| Raw scanner matches | 15,098 | 15,010 |
+| Awaiting review | 8,333 | 8,249 |
+| Awaiting review with a listed fix | 153 | 67 |
+| High awaiting review | 261 | 265 |
+| Critical awaiting review | 0 | 0 |
+
+Four earlier high decisions reopened after the Wallabag image and proxy
+runtime changed. We rechecked the backport, installed package contents
+and locale conditions and added these records to the 16 earlier drafts.
+All 20 remain open. The 33 critical matches still have 23 mitigated and
+ten not-affected decisions.
+
+We also [staged CryptPad's semver update](../../deployment/maintenance/runtime-20261222/README.md#cryptpad-offline-staging).
+The isolated comparison of the two locks removed one medium match.
+We exercised start, upgrade, rollback and reapplication on a disconnected
+copy. The five paths checked on each run covered page loading and
+configuration. Collaborative editing remains untested. The live service
+had established connections and stayed on the previous package.
+The ntfy timers and their pinned inputs were unchanged.
+
+All 181 containers were running. All 95 containers with health checks
+reported healthy. The other 86 have no container health check.

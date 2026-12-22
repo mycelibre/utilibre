@@ -117,7 +117,12 @@
         "old": 34,
         "removed": 34
       },
-      "status": "staged"
+      "source": {
+        "files": 1714,
+        "name": "addy-app-20261222-source.tar.gz",
+        "sha256": "0c3d0add04638c10a028059234e0f6a7e26e752560de4968a561c4c10d9a83fc"
+      },
+      "status": "released"
     },
     "addy-db": {
       "base": "sha256:3110e0875933f798b4b973d3619efdc5e04ca28dd162c7c591321dccc704ed3f",
@@ -544,7 +549,7 @@
         "old": 217,
         "removed": 23
       },
-      "status": "staged",
+      "status": "released",
       "suite": "noble",
       "user": "root"
     },
@@ -836,7 +841,7 @@
         "old": 51,
         "removed": 11
       },
-      "status": "staged",
+      "status": "released",
       "suite": "noble",
       "user": "redlib"
     },
@@ -1406,7 +1411,12 @@
         "old": 59,
         "removed": 54
       },
-      "status": "staged"
+      "source": {
+        "files": 2269,
+        "name": "wallabag-app-20261222-source.tar.gz",
+        "sha256": "ab54ab0ee1ed36560ba48d9ac9a80947cdc171f734076fdc9f2d6f2989c69441"
+      },
+      "status": "released"
     },
     "wishlist-app": {
       "base": "sha256:a710a0df70f9d06cfcd45e9aad2bb1214712037b7ce3ab7be4e9604d57855e5d",

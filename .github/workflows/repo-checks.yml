@@ -47,3 +47,5 @@ jobs:
           python3 scripts/tests/repair-archives.test.py ArchiveTests.test_every_tracked_patch_has_one_reviewed_disposition
           python3 scripts/tests/keyoxide-notices.test.py
           python3 -m unittest discover -s deployment/maintenance/shadow-20261216
+          python3 -B -m unittest discover -s deployment/maintenance/sqlite-final
+          python3 -B -m unittest discover -s deployment/maintenance/runtime-20261222
