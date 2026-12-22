@@ -36,13 +36,8 @@ app_rule -A UTILIBRE-APP-OUT -d 127.0.0.1 -p tcp --dport 8000 -j ACCEPT
 app_rule -A UTILIBRE-APP-OUT -d 172.29.152.20 -p tcp --dport 3128 -j ACCEPT
 app_rule -A UTILIBRE-APP-OUT -j REJECT
 app_rule -C OUTPUT -j UTILIBRE-APP-OUT 2>/dev/null || app_rule -I OUTPUT 1 -j UTILIBRE-APP-OUT
-# Wait for the native upstream; avoid exposing a startup-only 502.
-ready=0
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
- if docker compose --env-file /opt/utilibre/trip/private/runtime.env exec -T app python -c 'import urllib.request; o=urllib.request.build_opener(urllib.request.ProxyHandler({})); assert o.open("http://127.0.0.1:8000/",timeout=1).status==200' >/dev/null 2>&1; then ready=1; break; fi
- sleep 1
-done
-[ "$ready" = 1 ]
+# Wait passively for the app, then require one local 200 before publishing.
+docker compose --env-file /opt/utilibre/trip/private/runtime.env exec -T app python -IB - < ./ready.py
 # The gateway starts only after both network boundaries and a native admin exist.
 docker compose --env-file /opt/utilibre/trip/private/runtime.env exec -T app python -c 'from sqlmodel import Session,select; from trip.db.core import get_engine; from trip.models.models import User; s=Session(get_engine()); assert s.exec(select(User).where(User.is_admin == True)).first()'
 docker compose --env-file /opt/utilibre/trip/private/runtime.env up -d --no-deps gateway

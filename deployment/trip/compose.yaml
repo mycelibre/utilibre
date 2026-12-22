@@ -9,7 +9,7 @@ x-limits: &limits
 services:
   app:
     <<: *limits
-    image: utilibre-trip:pip2631-20261212
+    image: utilibre-trip-app:shadow-fts5-20261222
     user: '1000:1000'
     cpus: 1
     mem_limit: 512m

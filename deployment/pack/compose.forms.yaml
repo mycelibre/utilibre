@@ -21,7 +21,7 @@ services:
       timeout: 3s
       retries: 5
   app:
-    image: utilibre-forms:python-packaging-20261212-331ed36f
+    image: utilibre-pack-forms-app:shadow-fts5-20261222
     restart: unless-stopped
     depends_on: {db: {condition: service_healthy}}
     user: '4002:4002'
