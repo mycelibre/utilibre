@@ -277,3 +277,56 @@ assessments and native logs in `current/`, `addy/`, `degoog/` and
 `verified-css.json`, `reviews.json`, `selinux/runtime.json`,
 `selinux/review.json` and `final-security-queue.json`. These local files
 can contain operational data. Keep them private.
+
+## Four reader upgrades and the 04:08 UTC fleet scan
+
+The first four candidates in the 03:14 assessment went live one at a
+time between 04:02 and 04:05 UTC. The [Compose pins](https://github.com/mycelibre/utilibre/commit/b0b10ad4f3d98ea66dfa7a740651ec28810b35d1)
+select the tested images with Debian `libsqlite3-0` version
+`3.54.1-2+utilibre1`. The upstream app versions stayed the same.
+
+| Service | Local HTTP before and after | Local checks including startup | Open high before | Open high after |
+|---|---|---:|---:|---:|
+| 13ft | 200 and 200 | 2 | 3 | 1 |
+| Unfurl | 200 and 200 | 4 | 3 | 1 |
+| Priviblur | 200 and 200 | 3 | 3 | 1 |
+| BreezeWiki | 200 and 200 | 3 | 3 | 1 |
+
+The rollout used at most six checks per service. No public or upstream
+request was part of verification. No rollback or migration ran. The other
+177 containers retained their IDs. All 181 were running, 95 reported
+healthy and 86 had no configured Docker health check. No systemd unit
+reported failure. The repository suite passed all 1,114 tests. Compose
+validation covered 77 files and 213 services with 13 warnings and no errors.
+
+The offline assessment used the December 21 07:15 UTC advisory snapshot
+for 118 images, 109 additional inputs and the host. The scanner still
+reports both FTS5 advisories on the locally patched package. The review
+matched the package, its library hash and the paired assessments to each
+deployed image. The single changed library was SQLite. The six other
+changed files in each comparison were package records, logs and the
+loader cache. A disposable process loaded the expected provider in each
+image. Live checks found the installed library with no process mapping
+it at inspection. Repeat the [reader check](../../deployment/maintenance/sqlite-final/README.md)
+after a restart or image replacement.
+
+The four new image IDs required rechecking 930 previously reviewed
+matches, including 244 high. All retained their original deadlines or
+earlier. Eight low findings also require the same verified boot.
+The two FTS5 fixes for CVE-2026-154739 and CVE-2026-154740 account for
+eight new mitigations across four images. The single remaining high
+on each is CVE-2026-54369 in `libacl1`. No new risk acceptance was added.
+
+| Queue | Critical | High | Medium | Low | Unknown | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Before rollout | 0 | 268 | 3,796 | 3,274 | 660 | 7,998 |
+| After rollout and review | 0 | 260 | 3,796 | 3,274 | 660 | 7,990 |
+| Open with a scanner-listed fix | 0 | 66 | 196 | 31 | 144 | 437 |
+
+All 15,496 raw matches remain visible, including 41 critical and 2,277
+high. The release gate remains closed. The totals exclude projected
+savings from any other candidate. Private evidence in
+`launch-readers-20261222-0359/` includes the release receipts under
+`sqlite/`, paired comparisons under `current/`, the four `*-delta.json`
+files, `loaded-final.json`, `bindings.json`, `reviews.json`, `after-raw.json`,
+`final-security-queue.json` and `queue-check.log`.
