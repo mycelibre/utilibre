@@ -1,0 +1,48 @@
+{
+  "role": "utilibre-expanded-penpot-frontend-1",
+  "image": "sha256:845e95031386b67641bc39a6d29655f4896958698dcc26057f877d24d9379315",
+  "packages": {
+    "liblzma5": {
+      "stale": "5.8.1-1+dhi1",
+      "actual": "5.8.5-1",
+      "fragment": "beac73da56ea2663b8651912d4530dda4485591cd1b430cce91a153d20738112",
+      "sha256": "90a74c66778460125de9ad0858edb122567177f60c0a6d7ec37bbb563a392dc4"
+    },
+    "libseccomp2": {
+      "stale": "2.6.0-2+dhi2",
+      "actual": "2.6.2-2",
+      "fragment": "26e404e70c01ad1984408ddd25ec6a2a51e9b882debed3cfcf3258824b8e63c9",
+      "sha256": "1cc62d1a95fb8acc883f05f5141afc2be1ad6222acf7076ce7b0325716ae7170"
+    },
+    "libsqlite3-0": {
+      "stale": "3.46.1-7+deb13u2+utilibre2",
+      "actual": "3.54.1-2",
+      "fragment": "28548e2f26e7198ce51ae70407d7186ecf985e61ae1cbda3a61de778fae3e8f9",
+      "sha256": "7789bf0b2338b781de388d83d7c473f9386c9ef638af110b5c1b3d1debb36f00"
+    },
+    "libsystemd0": {
+      "stale": "257.13-1~deb13u1+dhi1",
+      "actual": "257.13-1~deb13u1+dhi2",
+      "fragment": "384461d534ad7e0e7c2b0dae11df914c5bbfadbee03a39ce7e012b0986af68d5",
+      "sha256": "952b233681e2c55668978044d429abbf8de69bd5c878abe2a2786484a77c7cf9"
+    },
+    "libudev1": {
+      "stale": "257.13-1~deb13u1+dhi1",
+      "actual": "257.13-1~deb13u1+dhi2",
+      "fragment": "067043e1f5ef1512a71ca50ac75f6d1b5d6f77ca711fdb23c27dc5d9b3784255",
+      "sha256": "61ba3217672af41972f6b76c080144c72730bae44dac2e120d6612d11ffdd501"
+    },
+    "perl-base": {
+      "stale": "5.40.1-6+dhi3",
+      "actual": "5.40.1-6+dhi+deb13u1+dhi2",
+      "fragment": "2ea01427217aea7b478a44f65c91952cebf1045534ca573c09f9041329c7a1ea",
+      "sha256": "850d078585d4d36e2d7376f79c8248efd54c4c0be1c9c96712dde2fd9d3b529a"
+    },
+    "gpgv": {
+      "stale": "2.4.7-21+deb13u1+dhi2",
+      "actual": "2.4.7-21+deb13u1+dhi4",
+      "fragment": "70eacf83ae797ce1febe4ce7c116fe80a41f0e5902ce37d7a429193b482682d9",
+      "sha256": "5b0c34bb3ad34671263730ab7af34ab48bab65fe635094eca44882694fa9b901"
+    }
+  }
+}

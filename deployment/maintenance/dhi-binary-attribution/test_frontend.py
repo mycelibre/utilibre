@@ -60,5 +60,50 @@ class FrontendProof(unittest.TestCase):
                 installed_file(self.root, path)
 
 
+class VersionPairs(unittest.TestCase):
+    def setUp(self):
+        from frontend import SPEC, verified_pins
+        self.proof = dict(image=SPEC['image'], packages=verified_pins(True))
+        name = 'libsqlite3-0'
+        pin = self.proof['packages'][name]
+        self.old = dict(package=name, containers=[SPEC['role']], scope='runtime-image',
+                        artifact=SPEC['image'], id='fixture', installed=pin['stale'],
+                        status='needs-review')
+        self.active = dict(self.old, installed=pin['actual'])
+        self.identify(self.old)
+        self.identify(self.active)
+
+    @staticmethod
+    def identify(row):
+        fields = ('artifact', 'id', 'package', 'installed')
+        row['key'] = hashlib.sha256('\n'.join(row[field] for field in fields).encode()).hexdigest()
+
+    def test_both_versions_remain_open(self):
+        from frontend import version_pairs
+        self.assertEqual(version_pairs([self.active, self.old], self.proof),
+                         [{'obsolete': self.old['key'], 'current': self.active['key']}])
+        self.assertEqual(self.active['status'], 'needs-review')
+        self.assertEqual(self.old['status'], 'needs-review')
+
+    def test_no_pair_for_different_or_missing_current_finding(self):
+        from frontend import version_pairs
+        for change in (dict(id='other'), dict(artifact='other'), dict(status='not-rechecked')):
+            row = dict(self.active, **change)
+            self.identify(row)
+            self.assertFalse(version_pairs([self.old, row], self.proof))
+
+    def test_invalid_key_or_status_cannot_support_a_pair(self):
+        from frontend import version_pairs
+        with self.assertRaises(ValueError):
+            version_pairs([self.old, dict(self.active, key='invalid')], self.proof)
+        self.assertFalse(version_pairs([self.old, dict(self.active, status='stale')], self.proof))
+
+    def test_ambiguity_fails_closed(self):
+        from frontend import version_pairs
+        for row in (self.old, dict(self.active, key='old'), dict(self.active, containers=['other'])):
+            with self.assertRaises(ValueError):
+                version_pairs([self.old, row], self.proof)
+
+
 if __name__ == '__main__':
     unittest.main()

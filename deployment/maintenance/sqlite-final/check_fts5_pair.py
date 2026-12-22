@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Compare the SQLite layer on the four staged shadow candidates. No release authority."""
+from collections import Counter
+from datetime import datetime, timezone
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+PARENTS = {
+    'family-chess-app': ('308a204267822c981d2adfea66713f0da6ec63306bc6ef6eeb661354bf1cfdbb', '10001:10001'),
+    'beaverhabits-app': ('4f5563405d74b07a7d30825687d250a8df23385f4c876e8da0b3e11680764bde', '1000:1000'),
+    'trip-app': ('bea6e6637c2aa0b6fa41c85268b18d0f516337975c9ff717e25a07b6330112bf', '1000:1000'),
+    'pack-forms-app': ('a3f852ff676b85de7468a636bfb398e1d9e3598aaa367d233f145fcbb9ce7e11', '4002:4002'),
+}
+ADVISORIES = {'CVE-2026-154739', 'CVE-2026-154740'}
+
+
+def check_version_delta(delta):
+    original = delta['noLongerDetected']
+    if not ADVISORIES <= {row['VulnerabilityID'] for row in original if row['Severity'] == 'HIGH'}:
+        raise ValueError('Advisory coverage changed, review both raw scans')
+    expected = Counter()
+    for row in original:
+        if (row['Type'], row['PkgName'], row['InstalledVersion']) != ('debian', 'libsqlite3-0', '3.54.1-2'):
+            raise ValueError('Unexpected change outside the pinned SQLite build')
+        expected[json.dumps(dict(row, InstalledVersion='3.54.1-2+utilibre1'), sort_keys=True)] += 1
+    observed = Counter(json.dumps(row, sort_keys=True) for row in delta['newlyDetected'])
+    if observed != expected:
+        raise ValueError('Advisory, package, severity or multiplicity changed')
+    return len(original)
+
+
+def inspect(role, before, after):
+    sys.path.insert(0, str(HERE.parent / 'shadow-20261216'))
+    from check_pair import check_images
+    scripts = HERE.parents[2] / 'scripts'
+    sys.path.insert(0, str(scripts))
+    spec = importlib.util.spec_from_file_location('assessment', scripts / 'assess-repair-candidate.py')
+    adapter = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(adapter)
+    parent, user = PARENTS[role]
+    reports, configs = [], []
+    for path in (before, after):
+        info = adapter.inspect_assessment(path)
+        completed = datetime.fromisoformat(info['completedAt'].replace('Z', '+00:00'))
+        age = (datetime.now(timezone.utc) - completed).total_seconds()
+        report = adapter.read_json(path)
+        if (info['expectedType'] != 'image' or info['freshness'] != 'fresh' or
+                not 0 <= age < 86400 or report['context'] != 'refreshed' or
+                report['adapterSha256'] != adapter.sha256(spec.origin)):
+            raise ValueError('Need recent matched assessments from the current offline adapter')
+        reports.append(report)
+        configs.append(adapter.read_json(path.parent / 'raw.json')['Metadata'])
+    check_images(*configs, 'sha256:' + parent, user)
+    count = check_version_delta(adapter.compare(*reports))
+    return dict(role=role, original=configs[0]['ImageID'], candidate=configs[1]['ImageID'],
+                snapshot=reports[0]['snapshotSha256'], continuingVersionChanges=count,
+                removedMatches=0, releaseApproval=False)
+
+
+if __name__ == '__main__':
+    print(json.dumps(inspect(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])), sort_keys=True))

@@ -103,3 +103,28 @@ and exact obsolete package version. Check that the Debian version without
 the vendor suffix reaches the listed fix using `dpkg --compare-versions`.
 Keep records without a listed fix, unmatched packages and current-version
 findings open. No metadata or ledger is edited by this helper.
+
+### Checking duplicate Penpot version labels
+
+For the December 22 review, use the same eight archives plus the seven
+pins in `frontend-extra-20261222-inputs.json`. Set `ARCHIVES` to a
+directory with one verified `<package>.deb` for each pin, `QUEUE` to the
+completed scan's current queue and `TMPDIR` to private disk scratch.
+
+```sh
+python3 -IB frontend.py "$ARCHIVES" --version-pairs "$QUEUE" > "$TMPDIR/pairs.json"
+python3 -m unittest -q
+```
+
+Pairing answers a different question from the fix comparison above.
+Does a second, current record already track the very same advisory for
+the installed package on this image? Each pair contains the obsolete
+and current keys. The tool verifies both keys, the consumer, the fragment
+and the archive payload. It reports no pair for a missing or unchecked
+current record. It never writes a review decision.
+
+Before classifying a duplicate, independently check the immutable image
+against the same payload and rule out any second installed provider.
+Keep the installed version's finding and its own review status intact.
+A duplicate metadata finding provides no evidence that the advisory
+itself was fixed. Leave unmatched labels open for separate investigation.

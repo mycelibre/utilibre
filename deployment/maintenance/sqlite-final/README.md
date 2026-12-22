@@ -127,3 +127,96 @@ in `/var/lib/utilibre-maintenance/sqlite-final-20261011/`. The private native
 backup path is in `release.json`, not in public documentation. The disposable
 compiler and all synthetic test containers were removed. No user content was
 deleted or migrated.
+
+## December 22, 2026 FTS5 repair trials
+
+This is an isolated source and package replay. It grants no rollout or
+scanner disposition. The two Debian records link the upstream revisions
+for [CVE-2026-154739](https://security-tracker.debian.org/tracker/CVE-2026-154739)
+and [CVE-2026-154740](https://security-tracker.debian.org/tracker/CVE-2026-154740).
+Use the official mirror patches for
+[2f98790](https://github.com/sqlite/sqlite/commit/2f98790dd224128726c92a5771334d50fbab5f3a)
+and [2e21a28](https://github.com/sqlite/sqlite/commit/2e21a28e8d6f579abceae3e995797a866e83356e).
+The recipe takes only the C and header changes. It adjusts one unchanged
+context line to match 3.54.1 and requires exact digests of all five
+resulting files. Upstream manifests and test inputs are excluded.
+
+The base is Debian SQLite 3.54.1-2, with three different sets of compile
+options in use. The original signed-index records are in the private
+maintenance directories `penpot-native-libraries-20261207-17xZDb/signed-candidate-sources.json`
+and `bookworm-native-apps-20261207-UxRRBX/proof/signed-sources.json`.
+Both match the four pinned source files. The isolated SDKs do not have
+the uploader's key for a separate inline .dsc verification. Always check
+the digests against authenticated source metadata before replay.
+
+### Offline replay on the maintenance host
+
+Use a fresh private directory under `/var/tmp/codex/<task>-<date>/`.
+Run one profile at a time. Check available memory before each compile.
+Use the retained local image IDs in `trial-fts5.sh`. Nothing is pulled.
+Stage the following inputs as read-only, readable by UID 65534 inside
+the sandbox. Keep the top-level task directory private.
+
+* `inputs/` holds the four Debian source files listed in `build-fts5.sh`,
+  both patches named by full commit ID with a .patch extension, and the
+  previous build rules. For `bookworm.rules` use the retained
+  `bookworm-native-apps-20261207-UxRRBX/build/sqlite3/prior-bookworm.rules`.
+  For `trixie.rules` use
+  `continuous-backlog-20261207-nBjAZD/host-sqlite/build/original.rules`.
+  The `debian` profile uses the rules inside the Debian source package.
+* `pins/` holds the original, individually verified package archives
+  under the names `bookworm.deb`, `trixie.deb`, `debian.deb` and `cli.deb`.
+  Verify every archive against `PINS` in `package-fts5.py`. The CLI
+  package belongs to the Bookworm variant only.
+
+From the repository root set `root` to the prepared scratch directory,
+`profile` to one of the three profile names and `image` to the
+corresponding local SQLite builder ID.
+
+```bash
+set -eu
+free -g
+test "$(free -g | awk '/^Mem:/{ print $7 }')" -ge 12
+recipe=$PWD/deployment/maintenance/sqlite-final
+mkdir "$root/$profile"
+chown 65534:65534 "$root/$profile"
+docker run --rm --pull=never --network=none --user=65534:65534 \
+  --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --pids-limit=96 --cpus=2 --memory=2g -w /work \
+  -v "$root/inputs:/inputs:ro" -v "$root/$profile:/work" \
+  -v "$recipe:/recipe:ro" --entrypoint bash "$image" \
+  /recipe/build-fts5.sh "$profile"
+bash "$recipe/trial-fts5.sh" "$root" "$profile"
+```
+
+Archive the receipts, package hashes and numbered results outside scratch
+before cleaning up. The trial verifies the library's exported symbols,
+ELF dependencies, GLIBC floor, hardening, enabled functions and exact
+loaded bytes. Four processes exercise old, candidate, rollback and
+candidate again on the same fictional WAL database. Each checks ordinary
+FTS3-compatible FTS4 and FTS5 operations, spatial indexes, backups and
+integrity. The Bookworm CLI gets a separate compile-option comparison.
+The remaining shell advisory CVE-2026-119586 needs separate handling.
+
+### Reviewing the four staged application images
+
+Use the existing `Dockerfile.debian-runtime-refresh` with the exact staged
+shadow image as `BASE_IMAGE` and its original user as `RUNTIME_USER`.
+Use a fresh context containing only `packages/` with the verified
+`debian` library archive and its `SHA256SUMS`. Build with no network
+and no pull. Check the original shadow comparison first. For the new
+layer compare complete, current, offline image assessments using the
+same pinned snapshot and the repository assessment adapter.
+
+```bash
+cd deployment/maintenance/sqlite-final
+python3 -IB check_fts5_pair.py "$role" "$before/assessment.json" "$after/assessment.json"
+python3 -m unittest -q
+```
+
+The pair check validates the parent config, layer ancestry and the exact
+multiset of findings. It fails on new entries, unexpected removals or
+missing FTS5 coverage. The distribution scanner still reports both
+advisories on the patched package. Keep them open pending separate
+source review, deployment and verification. Revalidate each image
+before use. Keep the stored data and service rollback procedure separate.
