@@ -1,3 +1,4 @@
+import { tasks, taskPath } from '../../src/pages/task-index';
 import { featuredGuideIds } from '../../src/pages/guide-discovery';
 import { expect, test } from '@playwright/test';
 import { catalog } from '../../src/catalog/catalog';
@@ -13,8 +14,8 @@ test.beforeEach(async ({ page }) => {
   } }));
 });
 
-test('six localized collections can be saved deliberately without replacing existing work', async ({ page }) => {
-  for (const language of ['en', 'es'] as const) for (const collection of scenarioCollections) {
+for (const language of ['en', 'es'] as const) test(language+' collections can be saved deliberately without replacing existing work', async ({ page }) => {
+  for (const collection of scenarioCollections) {
     await page.goto(collectionPath(collection.id, language));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(collection.title[language]);
     await expect(page.locator('.collection-tools-list > li')).toHaveCount(collection.tools.length);
@@ -93,4 +94,63 @@ test('document journeys offer private failure reporting without sending task sta
   await (await popup).waitForLoadState();
   expect(requests).toEqual([{ url: 'https://liberaforms.example.test/feedback', method: 'GET', referer: undefined }]);
   await expect(page).toHaveURL(/\/en\/pdf-tools$/);
+});
+
+test('quick actions stay local, respect editing and expose the destination', async ({ page }) => {
+  await page.goto('/es/');
+  const trigger = page.getByRole('button', { name: /Acceso rápido/ });
+  await expect(trigger).toBeVisible();
+  const url = page.url();
+  const requests: string[] = [];
+  page.on('request', r => { if (['document', 'fetch', 'xhr'].includes(r.resourceType())) requests.push(r.url()); });
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog');
+  const input = dialog.getByRole('searchbox');
+  await expect(input).toBeFocused();
+  await input.fill('unir pdf');
+  const merge = dialog.getByRole('link').first();
+  await expect(merge).toHaveAttribute('href', /\/merge-pdf.html$/);
+  await expect(merge).toContainText('LOCAL');
+  await input.press('ArrowDown');
+  await expect(merge).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('/');
+  await expect(input).toHaveValue('');
+  await input.fill('dividir cuenta');
+  await expect(dialog.getByRole('link').first()).toContainText('Spliit');
+  expect(requests).toEqual([]);
+  expect(page.url()).toBe(url);
+  await dialog.getByRole('checkbox').uncheck();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('/');
+  await expect(dialog).toBeHidden();
+  await trigger.click();
+  await expect(input).toBeFocused();
+  await dialog.getByRole('checkbox').check();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await page.locator('#catalog-query').press('/');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#catalog-query')).toHaveValue('/');
+});
+
+for (const lang of ['en','es'] as const) test(lang+' task pages launch the selected tool without attaching a user file', async ({ page }) => {
+  for (const task of tasks) {
+    await page.goto(taskPath(task,lang));
+    await expect(page.locator('h1')).toHaveText(task.title[lang]);
+    await expect(page.locator('.task-download')).toContainText('MB');
+    const button = page.locator('.task-launch');
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute('rel','noopener noreferrer');
+    const href = new URL((await button.getAttribute('href'))!);
+    expect(href.protocol).toBe('https:');
+    if (task.tool === 'bentopdf') expect(href.pathname).toBe((lang === 'es' ? '/es/' : '/') + task.id+'-pdf.html');
+    if (task.id === 'image') expect(href.pathname).toBe('/image-generic/compress');
+    if (task.id !== 'qr') {
+      const [download] = await Promise.all([page.waitForEvent('download'),page.locator('main a[download]').first().click()]);
+      expect(await download.failure()).toBeNull();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  }
 });

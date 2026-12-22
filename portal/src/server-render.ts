@@ -1,9 +1,11 @@
+import { renderScenarioCollection } from './pages/scenario-collections';
 import { catalogEntry, localized } from './catalog/catalog';
 import { element } from './utilities/dom';
 import { parseHTML } from 'linkedom';
 import { renderHeader, renderFooter } from './components/shell';
 import { renderStaticPage } from './pages/pages';
 import { renderAbuseReport } from './pages/abuse-report';
+import { renderTask } from './pages/task-page';
 import { renderYourData } from './pages/your-data';
 import { renderPracticalGuides } from './pages/practical-guides';
 import { renderMyUtilibre } from './pages/my-utilibre';
@@ -32,6 +34,10 @@ export function renderPublicShell(route: Route, config: PublicConfig, search = '
       main.append(element('p', '', t('common.needsJavaScript')));
     } else if (route.page === 'guide' || route.page === 'guides') {
       main = renderPracticalGuides(route.language, config, route.guideId);
+    } else if (route.page === 'collection') {
+      main = renderScenarioCollection(route.collectionId!, route.language, config);
+    } else if (route.page === 'task') {
+      main = renderTask(route.taskId!, route.language, config);
     } else if (route.page === 'my') {
       main = renderMyUtilibre(route.language, config);
     } else if (route.page === 'your-data') main = renderYourData(route.language, t);

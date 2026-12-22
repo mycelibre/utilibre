@@ -30,7 +30,7 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
   const twitterCard = route.page === 'collection' ? 'summary_large_image' : 'summary';
   // Describe existing return links and headings. Private/noindex routes never
   // receive a breadcrumb graph, and there is no invented collection-index URL.
-  const breadcrumbs = origin && canonical && (route.page === 'guide' || route.page === 'collection') ? [
+  const breadcrumbs = origin && canonical && (route.page === 'guide' || route.page === 'collection' || route.page === 'task') ? [
     { name: translate(route.language, 'nav.catalog'), item: new URL(routePath('home', route.language), origin).href },
     ...(route.page === 'guide' ? [{ name: translate(route.language, 'nav.guides'), item: new URL(routePath('guides', route.language), origin).href }] : []),
     { name: route.page === 'guide' ? practicalGuides.find(guide => guide.id === route.guideId)?.copy[route.language].title || meta.title : meta.title, item: canonical },

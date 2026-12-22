@@ -1,3 +1,4 @@
+import { tasks, taskPath } from './task-index';
 import { catalogEntry } from '../catalog/catalog';
 import { entryLaunch } from '../catalog/discovery';
 import { privacyAnswers } from '../catalog/guidance';
@@ -172,6 +173,7 @@ export function renderPracticalGuides(language: Language, config: PublicConfig, 
   }
   main.append(privacy, section(es ? 'Después' : 'Next', copy.next));
   const related = element('nav', 'guide-links'); related.setAttribute('aria-label', es ? 'Otras guías' : 'Other guides');
+  for (const task of tasks.filter(t => t.guide === guide.id)) related.append(link(taskPath(task,language),task.title[language]));
   if (guide.id === 'openresume') {
     related.append(link(routePath('pdf', language), es ? 'Reducir o revisar un PDF' : 'Reduce or check a PDF'), link(practicalGuidePath('image', language), es ? 'Preparar una imagen para una solicitud' : 'Prepare an application image'));
   }

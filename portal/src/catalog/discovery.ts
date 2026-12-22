@@ -15,7 +15,7 @@ export function entryGroup(entry: CatalogEntry): DiscoveryGroup {
   if (entry.id === 'actual') return 'documents';
   return normalizeGroup(entry.discoveryGroup)!;
 }
-export const catalogViews = ['featured', 'public', 'accounts', 'pilots', 'all'] as const;
+export const catalogViews = ['featured', 'browser', 'share', 'readers', 'public', 'accounts', 'pilots', 'all'] as const;
 export type CatalogView = typeof catalogViews[number];
 export interface CatalogLaunch { href: string; external: boolean; }
 export interface CatalogDiscoveryState { query?: string; group?: DiscoveryGroup | null; view?: CatalogView; }
@@ -53,7 +53,15 @@ export function featuredEntries(config: PublicConfig): CatalogEntry[] {
 }
 export function allEntries(config: PublicConfig, language: Language): CatalogEntry[] { return sortByName(visibleEntries(config).filter(e => e.id !== 'uptime-kuma'), language); }
 export function groupEntries(config: PublicConfig, language: Language, group: DiscoveryGroup): CatalogEntry[] { return allEntries(config, language).filter(e => entryGroup(e) === normalizeGroup(group)); }
+// Search hints describe overlapping tasks, not feature parity or affiliations.
+export const familiarTasks = new Map([
+  ['spliit', 'Splitwise'], ['pollaris', 'Doodle'], ['bentopdf', 'iLovePDF'],
+  ['pairdrop', 'WeTransfer'], ['gathio', 'Partiful'],
+]);
+const sharingTasks = new Set(['pairdrop', 'pollaris', 'spliit', 'privatebin', 'yopass', 'gathio', 'rustpad']);
 const synonyms: Record<string, string> = {
+  spliit: 'split bill divide expenses share costs dividir cuenta gastos compartir repartir gastos',
+  autoredact: 'redact redactar ocultar tachar censurar datos sensibles texto imagen',
   c2pa: 'content credentials c2pa image history provenance signature photo JPEG PNG verify credenciales de contenido procedencia firma foto historial imagen',
   opentimestamps: 'timestamp file hash merkle bitcoin sha256 sha 256 integrity check verify digital proof document marca de tiempo sello temporal comprobar integridad archivo documento',
   livecodes: 'html editor live preview css javascript code playground editor html vista previa previsualizar código html',
@@ -76,8 +84,8 @@ const synonyms: Record<string, string> = {
   bookbinder: 'pdf booklet zine signatures imposition print binding cuadernillo folleto fanzine imprimir encuadernar',
   wbo: 'collab whiteboard shared collaboration group pizarra compartida colaborar grupo dibujar',
   markmap: 'mind map outline markdown study notes mapa mental esquema estudiar apuntes ideas',
-  bentopdf: 'scan scanned text extract escaneo escaneado texto extraer juntar unir pdf ocr markdown imprimir print booklet folleto cuadernillo imposition imposición',
-  vert: 'convert conversion convertir conversión formatos archivos',
+  bentopdf: 'merge compress combine scan scanned text extract escaneo escaneado texto extraer juntar unir pdf ocr markdown imprimir print booklet folleto cuadernillo imposition imposición',
+  vert: 'convert conversion convertir conversión formatos archivos heic to jpg jpeg png a',
   pairdrop: 'phone computer transfer send archivo teléfono celular computadora transferir enviar',
   pollaris: 'meeting date schedule encuesta reunión fecha horario votar poll',
   'omni-compress-image': 'photo image smaller size compress foto imagen comprimir reducir peso tamaño',
@@ -90,10 +98,10 @@ const synonyms: Record<string, string> = {
   privatebin: 'pastebin syntax code snippet source share encrypted attachment file resaltar sintaxis código fuente fragmento pegar compartir texto archivo adjunto cifrado',
   cyberchef: 'file type identify inspect hash verify checksum sha256 sha 256 archivo tipo identificar inspeccionar verificar comprobar suma huella',
   rawgraphs: 'csv chart graph gráfica grafica gráfico barras datos',
-  'qr-offline': 'qr code código cámara crear leer', miniqr: 'qr code código cámara crear leer',
+  'qr-offline': 'static qr code código qr estático cámara crear leer', miniqr: 'qr wifi wi fi code código cámara crear leer',
 };
 function matches(entry: CatalogEntry, query: string, language: Language): boolean {
-  const haystack = normalizeCatalogSearch([entry.id, entry.upstreamProject, entry.name.en, entry.name.es, entry.description.en, entry.description.es, synonyms[entry.id] || ''].join(' '), language);
+  const haystack = normalizeCatalogSearch([entry.id, entry.upstreamProject, entry.name.en, entry.name.es, familiarTasks.get(entry.id), entry.description.en, entry.description.es, synonyms[entry.id] || ''].join(' '), language);
   const terms = normalizeCatalogSearch(query, language).split(/\s+/).filter(Boolean);
   return terms.length > 0 && terms.every(term => haystack.includes(term));
 }
@@ -131,6 +139,9 @@ export function discoverEntries(config: PublicConfig, language: Language, state:
   let entries = allEntries(config, language);
   if (view === 'featured' && !state.query && !state.group) entries = featuredEntries(config);
   else if (view === 'public' || view === 'featured') entries = entries.filter(e => immediatelyUsable(e, config));
+  else if (view === 'browser') entries = entries.filter(e => immediatelyUsable(e, config) && e.labels.length === 1 && e.labels[0] === 'local' && !e.filesUploaded);
+  else if (view === 'share') entries = entries.filter(e => immediatelyUsable(e, config) && sharingTasks.has(e.id));
+  else if (view === 'readers') entries = entries.filter(e => entryGroup(e) === 'reading' && accessMode(e) === 'anonymous');
   else if (view === 'accounts') entries = entries.filter(e => accessMode(e) !== 'anonymous' && !pilotIds.has(e.id));
   else if (view === 'pilots') entries = entries.filter(e => pilotIds.has(e.id) || e.operationalStatus !== 'operational' || !entryLaunchable(e, config));
   if (state.group) entries = entries.filter(e => entryGroup(e) === normalizeGroup(state.group));

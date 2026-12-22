@@ -1,3 +1,4 @@
+import { tasks, taskPath } from '../../src/pages/task-index.ts';
 import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { describe, expect, it, vi } from 'vitest';
@@ -55,6 +56,7 @@ describe('search presentation follows real bilingual content', () => {
     for (const language of ['en', 'es'] as const) {
       const paths = [
         ...practicalGuides.map(guide => practicalGuidePath(guide.id, language)),
+        ...tasks.map(task => taskPath(task, language)),
         ...scenarioCollections.map(collection => collectionPath(collection.id, language)),
       ];
       for (const path of paths) {

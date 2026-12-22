@@ -1,10 +1,11 @@
+import { tasks, taskPath } from './pages/task-index.ts';
 import { catalog } from './catalog/catalog.ts';
 import type { Language } from './i18n/index.ts';
 import { practicalGuides, practicalGuidePath } from './pages/guide-index.ts';
-import { scenarioCollections, collectionPath } from './pages/scenario-collection-data.ts';
+import { scenarioCollections, collectionPath } from './pages/collection-index.ts';
 
 export type StaticPage = 'home' | 'services' | 'tools' | 'about' | 'transparency' | 'privacy' | 'security' | 'abuse' | 'your-data' | 'acceptable' | 'support' | 'status' | 'software' | 'labels' | 'pdf' | 'qr' | 'guides' | 'my' | 'offline' | 'not-found';
-export interface Route { language: Language; page: StaticPage | 'tool' | 'guide' | 'collection'; toolId?: string; guideId?: string; collectionId?: string; }
+export interface Route { language: Language; page: StaticPage | 'tool' | 'guide' | 'collection' | 'task'; taskId?: string; toolId?: string; guideId?: string; collectionId?: string; }
 
 const staticPaths: Record<Exclude<StaticPage, 'not-found'>, Record<Language, string>> = {
   home: { en: '', es: '' },
@@ -12,9 +13,9 @@ const staticPaths: Record<Exclude<StaticPage, 'not-found'>, Record<Language, str
   tools: { en: 'tools', es: 'herramientas' },
   about: { en: 'about', es: 'acerca' },
   transparency: { en: 'transparency', es: 'transparencia' },
-  security: { en: 'security', es: 'security' },
+  security: { en: 'security', es: 'seguridad' },
   abuse: { en: 'abuse', es: 'denunciar-abuso' },
-  'your-data': { en: 'your-data', es: 'your-data' },
+  'your-data': { en: 'your-data', es: 'tus-datos' },
   privacy: { en: 'privacy', es: 'privacidad' },
   acceptable: { en: 'acceptable-use', es: 'uso-aceptable' },
   support: { en: 'support', es: 'apoyar' },
@@ -33,6 +34,8 @@ export function parseRoute(pathname: string): Route | null {
   const language = parts.shift();
   if (language !== 'en' && language !== 'es') return null;
   const rest = parts.join('/');
+  const task = tasks.find(item => item.paths[language] === rest);
+  if (task) return { language, page: 'task', taskId: task.id };
   const collection = scenarioCollections.find(item => item.paths[language] === rest);
   if (collection) return { language, page: 'collection', collectionId: collection.id };
   const guide = practicalGuides.find((item) => item.paths[language] === rest);
@@ -61,6 +64,10 @@ export function toolPath(id: string, language: Language): string {
 }
 
 export function translatedPath(route: Route, language: Language): string {
+  if (route.page === 'task') {
+    const task = tasks.find(item => item.id === route.taskId);
+    return task ? taskPath(task, language) : routePath('home',language);
+  }
   if (route.page === 'collection') return collectionPath(route.collectionId || '', language);
   if (route.page === 'guide') return practicalGuidePath(route.guideId || '', language);
   if (route.page === 'tool' && route.toolId) return toolPath(route.toolId, language);

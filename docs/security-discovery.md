@@ -28,7 +28,7 @@ The private Binternet onion gateway is deliberately not redirected to clearnet.
 The policy describes operator-controlled scope; a root file alone never implied
 automatic discovery on those other transports/hosts.
 
-Public pages /en/security and /es/security describe the same scope in English
+Public pages /en/security and /es/seguridad describe the same scope in English
 and Spanish voseo. The non-GitHub mailbox recipient is configured and SMTP
 recipient acceptance was verified without sending a message. The operator
 confirms inbox receipt and monitoring, with no explicit mail/backup expiry

@@ -1,3 +1,4 @@
+import { tasks, taskPath } from '../src/pages/task-index.ts';
 import assert from 'node:assert/strict';
 import { URL } from 'node:url';
 import { practicalGuides, practicalGuidePath } from '../src/pages/practical-guide-data.ts';
@@ -14,8 +15,8 @@ export const publicSeoPaths = Object.freeze([
   '/en/', '/es/',
   '/en/about', '/es/acerca',
   '/en/privacy', '/es/privacidad',
-  '/en/security', '/es/security',
-  '/en/your-data', '/es/your-data',
+  '/en/security', '/es/seguridad',
+  '/en/your-data', '/es/tus-datos',
   '/en/transparency', '/es/transparencia',
   '/en/acceptable-use', '/es/uso-aceptable',
   '/en/support', '/es/apoyar',
@@ -28,6 +29,7 @@ export const publicSeoPaths = Object.freeze([
   '/en/my-utilibre', '/es/mi-utilibre',
   '/en/offline-tools', '/es/herramientas-sin-conexion',
   ...practicalGuides.flatMap((guide) => ['en', 'es'].map((language) => practicalGuidePath(guide.id, language))),
+  ...tasks.flatMap(task => ['en', 'es'].map(language => taskPath(task, language))),
   ...scenarioCollections.flatMap(collection => ['en', 'es'].map(language => collectionPath(collection.id, language))),
 ]);
 const publicPaths = new Set(publicSeoPaths);

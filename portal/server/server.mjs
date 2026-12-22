@@ -264,6 +264,8 @@ function serveStatic(requestUrl, request, response) {
 function canonicalRouteRedirect(pathname) {
   if (pathname === '/index.html') return '/';
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (normalized === '/es/security') return '/es/seguridad';
+  if (normalized === '/es/your-data') return '/es/tus-datos';
   if (SUPPORT_VISIBLE && normalized === '/es/support') return '/es/apoyar';
   if (!SUPPORT_VISIBLE && isSupportPath(normalized)) return '';
   const metadata = PAGE_METADATA[normalized];

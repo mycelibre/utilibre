@@ -1,3 +1,4 @@
+import { tasks, taskPath } from '../../src/pages/task-index.ts';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { get } from 'node:http';
@@ -206,9 +207,21 @@ describe('public SEO without tracking or private-content indexing', () => {
     expect(response.status).toBe(200);
     const sitemap = await response.text();
     const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]!);
-    expect(urls).toHaveLength(32 + (practicalGuides.length + scenarioCollections.length) * 2);
+    expect(urls).toHaveLength(32 + (practicalGuides.length + scenarioCollections.length + tasks.length) * 2);
     for (const guide of practicalGuides) for (const language of ['en', 'es'] as const) {
       expect(urls, guide.id).toContain(origin + practicalGuidePath(guide.id, language));
+    }
+    for (const task of tasks) for (const language of ['en', 'es'] as const) {
+      const path = taskPath(task, language);
+      expect(urls).toContain(origin + path);
+      const response = await fetch(base + path);
+      expect(response.status).toBe(200);
+      const { document } = parseHTML(await response.text());
+      expect(document.querySelector('h1')?.textContent).toBe(task.title[language]);
+      expect(document.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(origin + path);
+      for (const l of ['en','es'] as const) {
+        expect(document.querySelector('link[hreflang="'+l+'"]')?.getAttribute('href')).toBe(origin + taskPath(task,l));
+      }
     }
     for (const collection of scenarioCollections) for (const language of ['en', 'es'] as const) {
       expect(urls).toContain(origin + collectionPath(collection.id, language));
@@ -219,7 +232,8 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(image.status).toBe(200);
       expect(image.headers.get('content-type')).toContain('image/png');
     }
-    for (const language of ['en', 'es']) for (const route of ['security', 'your-data']) expect(urls).toContain(`${origin}/${language}/${route}`);
+    for (const path of ['/en/security', '/en/your-data', '/es/seguridad', '/es/tus-datos']) expect(urls).toContain(origin + path);
+    for (const path of ['/es/security', '/es/your-data']) expect(urls).not.toContain(origin + path);
     expect(urls).toContain('https://public.example/en/guides/shared-whiteboard');
     expect(urls).toContain('https://public.example/es/guias/pizarra-compartida');
     expect(urls).toContain('https://public.example/en/my-utilibre');
@@ -376,7 +390,8 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(recovery?.querySelector('.guide-actions a:last-child')?.getAttribute('href')).toBe(language === 'es' ? '/es/guias' : '/en/guides');
     }
     for (const path of ['/page-metadata.json', '/%70age-metadata.json', '//page-metadata.json', '/server-built/render.mjs']) expect((await fetch(base + path)).status).toBe(404);
-    for (const [path, destination] of [['/en', '/en/'], ['/es', '/es/'], ['/en/privacy/', '/en/privacy'], ['/es/support', '/es/apoyar'], ['/index.html', '/']]) {
+    for (const [path, destination] of [['/en', '/en/'], ['/es', '/es/'], ['/en/privacy/', '/en/privacy'], ['/es/support', '/es/apoyar'],
+      ['/es/your-data/', '/es/tus-datos'], ['/es/security?from=old', '/es/seguridad?from=old'], ['/index.html', '/']]) {
       const response = await fetch(base + path, { redirect: 'manual' });
       expect(response.status).toBe(308);
       expect(response.headers.get('location')).toBe(destination);

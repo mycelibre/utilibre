@@ -22,6 +22,9 @@ try {
     const es = language === 'es';
     let example;
     if (collection.id === 'documents') example = `<img class="sample" src="${image}" alt=""><p>1200 × 800 → 600 × 400</p>`;
+    else if (collection.id === 'protect') example = '<h1>JPEG → PNG<br>SHA-256</h1>';
+    else if (collection.id === 'journalism') example = `<img class="sample" src="${await data('public/examples/autoredact-fictional.png', 'image/png')}" alt="">`;
+    else if (collection.id === 'gathering') example = '<h1>250 g × 6 ÷ 4<br>= 375 g</h1>';
     else if (collection.id === 'workshop') example = `<ol>${(es ? ['Antes: elegí un tema', 'Durante: practicá en grupo', 'Después: guardá los apuntes'] : ['Before: choose a topic', 'During: practise together', 'After: save the notes']).map(s => `<li>${escape(s)}</li>`).join('')}</ol>`;
     else example = (es ? [['Lectura', 12], ['Práctica', 8], ['Debate', 6]] : [['Reading', 12], ['Practice', 8], ['Discussion', 6]]).map(([label, value]) => `<div class="row"><span>${label}</span><div class="bar" style="width:${value * 13}px"></div><b>${value}</b></div>`).join('');
     await page.setContent(`<!doctype html><html lang="${language}"><meta charset="utf-8"><style>
@@ -41,4 +44,4 @@ try {
     await writeFile(new URL(`${file.href}.json`), JSON.stringify({ prompt: 'Original Utilibre share graphic rendered by scripts/build-collection-previews.mjs from maintained collection copy and fictional local practice data. Not an upstream UI screenshot. Existing Utilibre identity and self-hosted OFL fonts; documents graphic reuses examples/fictional-image.jpg with its existing provenance. No remote assets or visitor data.', language, collection: collection.id }, null, 2) + '\n');
   }
 } finally { await browser.close(); }
-console.log('Built six local 1200×630 collection previews; no network assets.');
+console.log('Built local 1200×630 collection previews.');

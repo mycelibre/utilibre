@@ -29,7 +29,7 @@ describe('curated everyday collections', () => {
     const routes = new Set<string>();
     for (const collection of scenarioCollections) {
       expect(collection.tools.length).toBeGreaterThanOrEqual(3);
-      expect(collection.tools.length).toBeLessThanOrEqual(4);
+      expect(collection.tools.length).toBeLessThanOrEqual(5);
       expect(new Set(collection.tools.map(tool => tool.id)).size).toBe(collection.tools.length);
       for (const tool of collection.tools) {
         const entry = catalogEntry(tool.id);
@@ -69,7 +69,7 @@ describe('curated everyday collections', () => {
 
   it('does not render launch links for disabled services, while preserving their explanation and guides', () => {
     const main = renderScenarioCollection('workshop', 'es', configuration(false));
-    expect(main.querySelectorAll('.collection-tools-list > li')).toHaveLength(4);
+    expect(main.querySelectorAll('.collection-tools-list > li')).toHaveLength(5);
     expect(main.querySelectorAll('.collection-tools-list a[target="_blank"]')).toHaveLength(0);
     expect(main.querySelector('.collection-tools-list a[href="/es/codigos-qr"]')).not.toBeNull();
     expect(main.querySelector('.collection-access')!.textContent).toContain('no estar disponible');

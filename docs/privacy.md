@@ -541,7 +541,7 @@ This extends the existing catalog disclosures rather than establishing another
 service database. Values below were compared with mounted configuration and
 selected runtime settings; no real content, keys or user records were inspected
 for these checks. Export/import/deletion procedures belong to the existing
-bilingual `/en/your-data` and `/es/your-data` guides. Tested restoration scope is
+bilingual `/en/your-data` and `/es/tus-datos` guides. Tested restoration scope is
 recorded in [backups.md](backups.md), not inferred from the existence of an export.
 
 | Service / reviewed version | Processing, retained content and providers | Active / backup retention; native controls | Evidence and October 8 result |

@@ -2,6 +2,8 @@ import { catalogEntry } from '../catalog/catalog.ts';
 import { entryLaunch, immediatelyUsable } from '../catalog/discovery.ts';
 import { accessText, privacyAnswers } from '../catalog/guidance.ts';
 import { localizedServiceUrl } from '../catalog/locale-links.ts';
+import { privacyLabels } from '../components/privacy-labels.ts';
+import { translate } from '../i18n/index.ts';
 import { renderProblemReport } from '../components/problem-report.ts';
 import { routePath } from '../routes.ts';
 import type { PublicConfig } from '../config.ts';
@@ -25,25 +27,22 @@ function guidePath(id: string, language: Language): string {
   return id === 'qr' ? `/${language}/${language === 'es' ? 'codigos-qr' : 'qr-codes'}` : practicalGuidePath(id, language);
 }
 
-/** Small task-led entry point reused on the homepage and guide index. */
-export function renderCollectionLinks(language: Language): HTMLElement {
-  const es = language === 'es';
-  const s = section(es ? 'Herramientas para una situación concreta' : 'Tools for an everyday task');
-  s.classList.add('collection-links');
-  const list = element('ul', 'collection-links-list');
-  for (const collection of scenarioCollections) {
-    const li = element('li'); append(li, link(collectionPath(collection.id, language), collection.title[language]), element('p', '', collection.description[language])); list.append(li);
-  }
-  s.append(list); return s;
-}
+export { renderCollectionLinks } from './collection-links.ts';
 
 function renderExamplePreview(collection: ScenarioCollection, language: Language): HTMLElement {
   const es = language === 'es';
   const figure = element('figure', 'collection-preview');
-  if (collection.id === 'documents') {
+  if (collection.id === 'documents' || collection.id === 'protect') {
     const image = element('img'); image.src = '/examples/fictional-image.jpg'; image.width = 1200; image.height = 800;
     image.alt = es ? 'Imagen de práctica con detalles inventados; archivo original de 1200 por 800 píxeles.' : 'Practice image with fictional details; original 1200 by 800 pixel file.';
     figure.append(image);
+  } else if (collection.id === 'journalism') {
+    const image = element('img');
+    image.src = '/examples/autoredact-fictional.png';
+    image.alt = es ? 'Ejercicio con un correo ficticio y la dirección 203.0.113.42.' : 'Practice image with a fictional email and the address 203.0.113.42.';
+    figure.append(image);
+  } else if (collection.id === 'gathering') {
+    figure.append(element('code', '', '250 g × (6 ÷ 4) = 375 g'));
   } else if (collection.id === 'workshop') {
     const list = element('dl', 'collection-workshop-notes');
     for (const [title, text] of (es ? [['Antes', 'Elegir un tema'], ['Durante', 'Practicar juntos'], ['Después', 'Guardar apuntes']] : [['Before', 'Choose a topic'], ['During', 'Practice together'], ['After', 'Save notes']])) append(list, element('dt', '', title), element('dd', '', text));
@@ -134,6 +133,7 @@ export function renderScenarioCollection(id: string, language: Language, config:
     const entry = catalogEntry(selection.id); if (!entry) continue;
     const li = element('li'); const launch = entryLaunch(entry, language, config);
     append(li, element('h3', '', entry.name[language]), element('p', '', selection.purpose[language]), element('p', 'collection-access', accessText(entry, language)));
+    li.append(privacyLabels(entry.labels, key => translate(language, key)));
     const actions = element('p', 'guide-links');
     if (launch) {
       const a = link(launch.href, `${entry.launchLabel?.[language] || entry.name[language]} · ${es ? 'pestaña nueva' : 'new tab'}`, 'button'); a.target = '_blank'; a.rel = 'noopener noreferrer'; actions.append(a);
@@ -181,6 +181,14 @@ export function renderScenarioCollection(id: string, language: Language, config:
     main.append(finish);
   }
   main.append(section(es ? 'Tus archivos y tu privacidad' : 'Your files and privacy', collection.privacy[language]), section(es ? 'Si usás un teléfono' : 'If you are using a phone', collection.mobile[language]), renderSharing(collection, language, config, interactive));
+  if (collection.id === 'journalism') {
+    const related = section(es ? 'Si recibiste un PDF o vas a compartir una copia' : 'If you received a PDF or need to share a copy');
+    const links = element('p', 'guide-links');
+    append(links, link(guidePath('scan', language), es ? 'Leer un escaneo con OCR' : 'Read a scan with OCR'),
+      link(guidePath('photo', language), es ? 'Proteger y transferir la copia' : 'Protect and transfer the copy'));
+    related.append(links);
+    main.append(related);
+  }
   if (report) main.append(report);
   const help = element('p', 'guide-links'); append(help, link(`/${language}/${es ? 'guias' : 'guides'}`, es ? 'Todas las guías' : 'All guides'));
   if (config.contactUrl) help.append(link(config.contactUrl, es ? 'Reportar un problema o sugerir una corrección' : 'Report a problem or suggest a correction'));

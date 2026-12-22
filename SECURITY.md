@@ -5,7 +5,7 @@ or use the [private GitHub report form](https://github.com/mycelibre/utilibre/se
 Please keep details out of public issues, comments and pull requests.
 
 Para avisarnos en privado, escribí a [admin@utilibre.org](mailto:admin@utilibre.org).
-Podés consultar el [alcance y las condiciones en español](https://utilibre.org/es/security).
+Podés consultar el [alcance y las condiciones en español](https://utilibre.org/es/seguridad).
 
 ## What we maintain
 

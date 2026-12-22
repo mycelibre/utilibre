@@ -117,7 +117,7 @@ test('Collab belongs to Use now and keeps its storage and privacy limits', async
     await page.goto(`/${language}/`);
     await expect(page.locator('[data-catalog-id="wbo"]')).toHaveCount(0);
     await page.locator('#catalog-query').fill('Collab');
-    await page.locator('.catalog-search button').click();
+    await page.locator('.catalog-search button[type=submit]').click();
     expect(new URL(page.url()).searchParams.get('view')).toBe('all');
     const board = page.locator('[data-catalog-id="wbo"]');
     await expect(board).toContainText('Collab (WBO)');
@@ -133,6 +133,7 @@ test('Collab belongs to Use now and keeps its storage and privacy limits', async
     await page.goto(`/${language}/?view=pilots&q=Collab`);
     await expect(page.locator('[data-catalog-id="wbo"]')).toBeVisible();
     await expect(page.locator('.catalog-mode-link[aria-current="page"]')).toHaveText(language === 'en' ? 'All tasks' : 'Todas las tareas');
-    await expect(page.locator('.catalog-views a')).toHaveCount(4);
+    await expect(page.locator('.catalog-views a')).toHaveCount(7);
+    await expect(page.locator('.catalog-views a[href*="pilots"]')).toHaveCount(0);
   }
 });

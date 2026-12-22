@@ -27,6 +27,7 @@ path = [
   "portal/tsconfig.json", "portal/vite.config.ts", "portal/vite.ssr.config.ts",
   "portal/scripts/*.mjs", "portal/scripts/*.ts", "portal/server/*.mjs",
   "portal/src/**/*.ts", "portal/src/**/*.css", "portal/src/pages/guide-index.generated.json",
+  "portal/src/pages/collection-index.generated.json",
   "portal/tests/**/*.ts", "portal/tests/**/*.js",
   "portal/public/librehost.json", "portal/public/robots.txt", "portal/public/.well-known/security.txt",
   "portal/ots-assets/inputs.json", "portal/ots-assets/integration.js",
@@ -128,6 +129,12 @@ path = [
   "portal/public/previews/collection-study-es.png.json",
   "portal/public/previews/collection-workshop-en.png.json",
   "portal/public/previews/collection-workshop-es.png.json",
+  "portal/public/previews/collection-gathering-en.png.json",
+  "portal/public/previews/collection-gathering-es.png.json",
+  "portal/public/previews/collection-journalism-en.png.json",
+  "portal/public/previews/collection-journalism-es.png.json",
+  "portal/public/previews/collection-protect-en.png.json",
+  "portal/public/previews/collection-protect-es.png.json",
 ]
 SPDX-FileCopyrightText = "2026 Mycelibre contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
@@ -491,6 +498,9 @@ path = [
   "deployment/simplelogin/security/native-regression.py",
   "deployment/simplelogin/security/runtime-regression.py",
   "deployment/storagebox/activate-subaccount.mjs", "deployment/storagebox/authorize.sh",
+  "deployment/storagebox/local-retention.mjs", "deployment/storagebox/RETENTION.md",
+  "deployment/intranet/images.json", "deployment/maintenance/alpine-final/startup-images.json",
+  "deployment/maintenance/dhi-binary-attribution/frontend-20261221.json",
   "deployment/storagebox/backup-native.mjs", "deployment/storagebox/restic.sh",
   "deployment/storagebox/restrict-backup-account.mjs", "deployment/storagebox/retention.mjs",
   "deployment/storagebox/ssh_config", "deployment/storagebox/test-restic.mjs",
@@ -2807,6 +2817,12 @@ path = [
   "portal/public/previews/collection-study-es.png",
   "portal/public/previews/collection-workshop-en.png",
   "portal/public/previews/collection-workshop-es.png",
+  "portal/public/previews/collection-gathering-en.png",
+  "portal/public/previews/collection-gathering-es.png",
+  "portal/public/previews/collection-journalism-en.png",
+  "portal/public/previews/collection-journalism-es.png",
+  "portal/public/previews/collection-protect-en.png",
+  "portal/public/previews/collection-protect-es.png",
 ]
 SPDX-FileCopyrightText = ["2026 Mycelibre contributors", "All rights in the identity assets remain reserved by their respective owner or owners"]
 SPDX-License-Identifier = "AGPL-3.0-or-later AND LicenseRef-Utilibre-Identity"

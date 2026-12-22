@@ -4,6 +4,7 @@ import { renderPage } from './pages/pages';
 import { availableRoute, parseRoute, routePath, type Route } from './routes';
 import { pageSeo, serializeStructuredData } from './seo';
 import { element } from './utilities/dom';
+import { installTaskFinder } from './components/task-finder';
 import { renderHeader, renderFooter, type Theme } from './components/shell';
 import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
@@ -67,6 +68,7 @@ let route = resolveInitialRoute();
 let renderSequence = 0;
 let activeTheme = savedTheme();
 applyTheme(activeTheme);
+installTaskFinder(config);
 await render();
 
 window.addEventListener('popstate', () => {
@@ -133,6 +135,17 @@ async function render(focusAfter?: string): Promise<void> {
       applyTheme(next);
     },
   }), page, renderFooter(routeSnapshot, config, t));
+  const searchLabel = page.querySelector('.catalog-search label');
+  if (searchLabel && typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') {
+    const row = element('div', 'search-caption');
+    const trigger = element('button', 'open-task-finder', routeSnapshot.language === 'es' ? 'Acceso rápido' : 'Quick actions');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+    trigger.append(' ', element('kbd', '', 'Ctrl K'));
+    searchLabel.replaceWith(row);
+    row.append(searchLabel, trigger);
+  }
   app.replaceChildren(shell);
   firstRenderComplete = true;
   try { sessionStorage.removeItem(staleChunkReloadKey); } catch { /* Optional recovery state only. */ }

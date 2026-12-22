@@ -1,3 +1,4 @@
+import { tasks, taskPath } from './src/pages/task-index.ts';
 import { defineConfig } from 'vitest/config';
 import { writeFile } from 'node:fs/promises';
 import { catalog } from './src/catalog/catalog.ts';
@@ -39,6 +40,12 @@ export default defineConfig({
             description: dictionary[descriptionKeys[page]],
             robots: ['services', 'tools', 'status'].includes(page) ? 'noindex,nofollow' : 'index,follow',
             alternates: { en: translatedPath(route, 'en'), es: translatedPath(route, 'es') },
+          };
+        }
+        for (const task of tasks) {
+          output[metadataPath(taskPath(task, language))] = {
+            language, title: task.title[language], description: task.description[language],
+            robots: 'index,follow', alternates: { en: taskPath(task, 'en'), es: taskPath(task, 'es') },
           };
         }
         for (const collection of scenarioCollections) {

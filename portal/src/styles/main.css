@@ -971,3 +971,86 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .retention-table { width: 100%; border-collapse: collapse; }
 .retention-table th, .retention-table td { padding: 0.8rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--ink); }
 .retention-table th:first-child, .retention-table td:first-child { width: 25%; min-width: 8rem; }
+
+/* Keep the quick index in the same paper, ink and type as the catalog. */
+.search-caption, .task-finder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.search-caption label { margin: 0; }
+.open-task-finder, .task-finder-header button {
+  background: none;
+  border: none;
+  color: var(--rust);
+  font-weight: 700;
+  font-size: var(--type-small);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0;
+}
+.open-task-finder kbd, .task-finder-header button {
+  font: bold var(--type-micro)/1 var(--font-meta);
+  border: 1px solid var(--rule);
+  padding: 0.25rem 0.4rem;
+}
+.task-finder {
+  width: min(39rem, 94vw);
+  max-height: 88dvh;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-block-start: 5px solid var(--rust);
+  padding: clamp(0.9rem, 3vw, 1.6rem);
+  overscroll-behavior: contain;
+}
+.task-finder::backdrop { background: rgb(25 28 24 / 60%); }
+.task-finder-header { margin-block-end: 0.75rem; }
+.task-finder-header label { font: 600 var(--type-title)/1.15 var(--font-display); }
+.task-finder input[type=search] { width: 100%; min-width: 0; }
+.task-finder p, .task-reference, .task-shortcut-option { font-size: var(--type-small); color: var(--ink-soft); }
+.task-reference { margin: 0.25rem 0; }
+.task-finder ul { list-style: none; padding: 0; margin: 0; }
+.task-finder li { margin: 0; border-top: 1px solid var(--rule); }
+.task-finder li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.65rem;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.task-finder li a:is(:hover, :focus-visible) { background: var(--paper-pale); box-shadow: inset 4px 0 var(--rust); }
+.task-finder li small { display: block; color: var(--ink-soft); font-size: var(--type-small); }
+.task-finder .task-caution { grid-column: 1 / -1; margin-block-start: 0.4rem; }
+.task-finder .privacy-labels { max-width: 9rem; justify-content: end; }
+.task-shortcut-option { display: flex; align-items: center; gap: 0.6rem; padding-block-start: 0.75rem; }
+.task-shortcut-option input { width: 1.15rem; min-height: 1.15rem; margin: 0; }
+@media (max-width: 32rem) {
+  .task-finder li a { grid-template-columns: 1fr; gap: 0.25rem; }
+  .task-finder .privacy-labels { max-width: 100%; justify-content: start; }
+  .open-task-finder kbd { display: none; }
+}
+
+.task-shortcuts:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.25rem;
+  padding-block: .8rem;
+  border-block-end: 1px solid var(--rule);
+  font-size: var(--type-ui);
+}
+.task-shortcuts a { padding-block: .25rem; }
+.task-detail { max-width: 52rem; }
+.task-detail .page-header h1 { max-width: 23ch; margin-block: 1rem .5rem; text-wrap: balance; }
+.task-detail .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block: 1rem; }
+.task-detail .guide-actions span { color: var(--ink-soft); font-size: var(--type-ui); }
+.task-detail .prose { margin-block: 0; padding-block: 1.3rem; border-block-start: 1px solid var(--rule); }
+.task-detail .prose h2 { margin-block-start: 0; }
+.task-detail a { overflow-wrap: anywhere; }
+
+.task-detail .task-download { color: var(--ink-soft); font-size: var(--type-ui); margin-block: .7rem; }

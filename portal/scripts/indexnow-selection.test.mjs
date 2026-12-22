@@ -31,9 +31,10 @@ test('the complete maintained guide registry and public policies are eligible wi
     const url = PUBLIC_ORIGIN + practicalGuidePath(guide.id, language);
     assert.equal(validatePublicUrl(url), url, guide.id);
   }
-  for (const language of ['en', 'es']) for (const page of ['security', 'your-data']) {
-    assert(isPublicSeoPath(`/${language}/${page}`));
+  for (const path of ['/en/security', '/en/your-data', '/es/seguridad', '/es/tus-datos']) {
+    assert(isPublicSeoPath(path), path);
   }
+  for (const alias of ['/es/security', '/es/your-data']) assert(!isPublicSeoPath(alias));
   for (const path of ['/en/guides/not-reviewed', '/es/guias/no-revisada', '/en/tools/open-privately', '/api/resumes', '/en/status']) {
     assert(!isPublicSeoPath(path), path);
   }

@@ -1,6 +1,6 @@
 import { localized, type CatalogEntry } from '../catalog/catalog';
-import { accessText, accountRecoveryText, pilotIds } from '../catalog/guidance';
-import { entryLaunch } from '../catalog/discovery';
+import { accessText, accountRecoveryText, pilotIds, privacyAnswers } from '../catalog/guidance';
+import { entryLaunch, familiarTasks } from '../catalog/discovery';
 import { localizedServiceUrl } from '../catalog/locale-links';
 import type { PublicConfig } from '../config';
 import type { Language } from '../i18n';
@@ -81,7 +81,16 @@ export function renderCatalogRow(
     ?? practicalGuides.find((guide) => guide.id !== 'starting-projects' && (guide.tools.some(tool => tool.id === entry.id) || (entry.id === 'omni-compress-image' && guide.id === 'image')))
     ?? practicalGuides.find((guide) => guide.tools.some(tool => tool.id === entry.id));
   const details = element('details', 'catalog-help');
-  details.append(element('summary', '', t('home.catalog.help')));
+  const summary = element('summary', '', t('home.catalog.help'));
+  summary.setAttribute('aria-label', `${summary.textContent} · ${name}`);
+  const answers = element('dl', 'privacy-answers');
+  for (const [question, answer] of privacyAnswers(entry, language)) {
+    append(answers, element('dt', '', question), element('dd', '', answer));
+  }
+  append(details, summary, answers);
+  const familiar = familiarTasks.get(entry.id);
+  if (familiar) content.append(element('p', 'task-reference',
+    language === 'es' ? `Tareas similares a las de ${familiar}` : `Similar tasks to ${familiar}`));
   if (pilotIds.has(entry.id) || entry.operationalStatus !== 'operational') content.append(element('p', 'catalog-ledger-access', pilotIds.has(entry.id) ? (language === 'es' ? 'Piloto: uso completo aún no verificado' : 'Pilot: complete workflow not yet verified') : t(`status.${entry.operationalStatus}`)));
   if (options.showSource && entry.upstreamSourceUrl) {
     const sourceText = `${t('home.catalog.source')}: ${entry.upstreamProject || name}`;
@@ -97,6 +106,7 @@ export function renderCatalogRow(
 
   const processing = element('div', 'catalog-ledger-processing');
   processing.append(privacyLabels(entry.labels, t));
+  if (entry.license) details.append(element('p', '', `${entry.upstreamProject} · ${entry.license}`));
   if (options.processingNote === 'summary') processing.append(element('p', 'catalog-ledger-flow', processingSummary(entry, t)));
   else if (options.processingNote === 'full' || options.showDataFlow) processing.append(element('p', 'catalog-ledger-flow', localized(entry.dataFlow, language)));
 

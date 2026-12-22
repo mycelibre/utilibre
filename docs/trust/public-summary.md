@@ -27,7 +27,7 @@ explica qué datos intervienen en cada caso.
 
 ### Cómo conservar y borrar tu trabajo
 
-La [guía de tus datos](https://utilibre.org/es/your-data) explica qué incluye
+La [guía de tus datos](https://utilibre.org/es/tus-datos) explica qué incluye
 cada exportación y cómo volver a abrirla. Si querés editar tu currículum más
 adelante, guardá el archivo JSON además del PDF. Protegé los enlaces privados.
 En algunas herramientas, quien recibe el enlace puede leer o modificar el contenido.
@@ -50,7 +50,7 @@ externa cifrada. El alcance se limitó a esos dos ejercicios.
 
 Consultá el [estado del servicio](https://status.utilibre.org/) y la
 [lista de aplicaciones y licencias](https://utilibre.org/es/transparencia).
-Para [informar un problema de seguridad](https://utilibre.org/es/security),
+Para [informar un problema de seguridad](https://utilibre.org/es/seguridad),
 escribí en privado a [admin@utilibre.org](mailto:admin@utilibre.org).
 Para [denunciar abuso](https://utilibre.org/es/denunciar-abuso), seguí las
 instrucciones de esa página. Evitá enviar contraseñas, documentos personales

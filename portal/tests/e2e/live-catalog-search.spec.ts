@@ -11,7 +11,8 @@ for (const language of ['en', 'es']) {
     await page.route('**/_portal/config', route => route.fulfill({ json: config }));
     await page.goto(`/${language}/?group=reading&view=all`);
     await expect(page.locator('.theme-toggle')).toBeEnabled();
-    await expect(page.locator('.catalog-views a')).toHaveCount(4);
+    await expect(page.locator('.catalog-views a')).toHaveCount(7);
+    for (const view of ['browser', 'share', 'readers']) await expect(page.locator(`.catalog-views a[href*="view=${view}"]`)).toHaveCount(1);
     await expect(page.locator('.catalog-views a[href*="view=pilots"]')).toHaveCount(0);
     const field = page.locator('#catalog-query');
     const requests: string[] = [];

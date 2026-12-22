@@ -1,3 +1,4 @@
+import { tasks, taskPath } from './task-index.ts';
 import { licenseText, reviewedFossProviders } from '../catalog/upstreams';
 import { renderSecurity, policySection, abuseSection } from './policy-pages';
 import { catalog, catalogEntry, localized, reviewedServices, type CatalogEntry, type DiscoveryGroup, type OperationalStatus } from '../catalog/catalog';
@@ -13,10 +14,14 @@ import { renderTaskGuide } from './task-guides';
 import { practicalGuides, practicalGuidePath } from './guide-index';
 import { privacyAnswers } from '../catalog/guidance';
 import { renderOfflineTools } from './offline-tools';
-import { renderScenarioCollection, renderCollectionLinks } from './scenario-collections';
-import { scenarioCollections } from './scenario-collection-data';
+import { scenarioCollections } from './collection-index';
+import { renderCollectionLinks } from './collection-links';
 
 export async function renderPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): Promise<HTMLElement> {
+  if (route.page === 'task') {
+    const { renderTask } = await import('./task-page');
+    return renderTask(route.taskId!, route.language, config);
+  }
   if (route.page === 'your-data') {
     const { renderYourData } = await import('./your-data');
     return renderYourData(route.language, t);
@@ -29,7 +34,10 @@ export async function renderPage(route: Route, config: PublicConfig, t: Translat
     const { renderPracticalGuides } = await import('./practical-guides');
     return renderPracticalGuides(route.language, config, route.guideId, true);
   }
-  if (route.page === 'collection') return renderScenarioCollection(route.collectionId || '', route.language, config, true);
+  if (route.page === 'collection') {
+    const { renderScenarioCollection } = await import('./scenario-collections');
+    return renderScenarioCollection(route.collectionId || '', route.language, config, true);
+  }
   if (route.page === 'my') {
     const { renderMyUtilibre } = await import('./my-utilibre');
     return renderMyUtilibre(route.language, config, true);
@@ -42,7 +50,6 @@ export async function renderPage(route: Route, config: PublicConfig, t: Translat
 // Synchronous public content is shared by the browser and server renderer.
 // No health probes, visitor data, tool code, or third-party fetches run here.
 export function renderStaticPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): HTMLElement {
-  if (route.page === 'collection') return renderScenarioCollection(route.collectionId || '', route.language, config);
   if (route.page === 'offline') return renderOfflineTools(route.language, config);
   if (route.page === 'support' && !config.supportUrl) return renderNotFound(route.language, t);
   if (route.page === 'home') return renderHome(route.language, config, t, searchParams);
@@ -51,7 +58,34 @@ export function renderStaticPage(route: Route, config: PublicConfig, t: Translat
   if (route.page === 'transparency') return renderTransparency(route.language, config, t);
   if (route.page === 'security') return renderSecurity(route.language, t);
   if (route.page === 'privacy') return renderPrivacy(route.language, config, t);
-  if (route.page === 'about') return prosePage(t('about.title'), '', [['about.title', 'about.body1'], ['about.upstream.title', 'about.body2'], ['transparency.why.title', 'transparency.why.body']], t, true);
+  if (route.page === 'about') {
+    const es = route.language === 'es';
+    const main = prosePage(t('about.title'), '', [['about.title', 'about.body1'], ['about.upstream.title', 'about.body2']], t, true);
+    const channels = element('div','guide-links');
+    for (const [page, text] of [['security',es ? 'Aviso privado de seguridad' : 'Private security reports'],
+      ['abuse',es ? 'Denunciar abuso' : 'Report abuse'],['your-data',es ? 'Exportar y borrar datos' : 'Export and delete data']] as const) {
+      const a = element('a','',text); a.href = routePath(page,route.language); channels.append(a);
+    }
+    main.append(
+      infoSection(es ? 'Quién responde' : 'Who is responsible', es
+        ? 'Una persona voluntaria opera Utilibre. La cuenta mycelibre mantiene el repositorio. La persona responsable decide qué se publica, autoriza los despliegues y administra el acceso, los respaldos y la recuperación. Contribuir código no da acceso al servidor.'
+        : 'A volunteer operator runs Utilibre. The mycelibre account maintains the repository. The operator decides what ships, authorizes deployments and manages access, backups and recovery. Contributing code grants no server access.',
+        externalLink('https://github.com/mycelibre/utilibre/blob/main/GOVERNANCE.md',es ? 'Cómo se toman las decisiones' : 'How decisions are made')),
+      infoSection(es ? 'Cómo elegimos las herramientas' : 'How we choose tools', es
+        ? 'Revisamos la licencia, los datos que salen del dispositivo, el consumo de recursos y la posibilidad de mantener el servicio. Podemos suspender o retirar una herramienta si deja de funcionar o si ya no podemos operarla de forma segura.'
+        : 'We review licensing, data flows, resource use and what it takes to maintain each service. We may suspend or retire a tool if it stops working reliably or we can no longer run it safely.',
+        externalLink('https://github.com/mycelibre/utilibre/blob/main/FOSS_POLICY.md', es ? 'Política de software libre' : 'Software policy')),
+      infoSection(es ? 'Incidentes y continuidad' : 'Incidents and continuity', es
+        ? 'La persona responsable investiga los avisos privados, coordina la respuesta a incidentes y atiende las denuncias de abuso. No hay un relevo comprobado. Si no pudiera continuar, los servicios y la recuperación de datos podrían interrumpirse. Guardá una copia independiente de tu trabajo.'
+        : 'The operator investigates private reports, coordinates incident response and handles abuse complaints. There is no tested succession plan. Services and data recovery could be interrupted if the operator cannot continue. Keep an independent copy of your work.', channels),
+      infoSection(es ? 'Cómo participar' : 'How to participate', es
+        ? 'Podés informar de un problema, proponer un cambio o comentar una decisión en español o inglés. Usá el canal privado para datos sensibles.'
+        : 'Report a problem, propose a change or comment on a decision in English or Spanish. Use private channels for sensitive details.',
+        externalLink('https://github.com/mycelibre/utilibre/issues', es ? 'Propuestas públicas' : 'Public proposals')),
+      infoSection(t('transparency.why.title'), t('transparency.why.body')),
+    );
+    return main;
+  }
   if (route.page === 'acceptable') return renderAcceptable(config, t);
   if (route.page === 'support') return renderSupport(route.language, config, t);
   if (route.page === 'software') return renderSoftware(route.language, config, t);
@@ -192,7 +226,15 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
   const collections = renderCollectionLinks(language);
   collections.hidden = Boolean(state.query || state.group || state.view !== 'featured');
   if (!collections.hidden && verification.childElementCount) finder.append(verification);
-  workspace.append(collections);
+  const shortcuts = element('nav','task-shortcuts');
+  shortcuts.setAttribute('aria-label', language === 'es' ? 'Tareas frecuentes' : 'Common tasks');
+  shortcuts.hidden = collections.hidden;
+  for (const task of tasks.slice(0,5)) {
+    const anchor = element('a','', task.title[language]);
+    anchor.href = taskPath(task,language);
+    shortcuts.append(anchor);
+  }
+  workspace.append(shortcuts,collections);
   append(workspace, views, accessNote, catalogSection);
 
   append(layout, index, workspace);
@@ -809,6 +851,10 @@ function externalLink(href: string, text: string, className = 'text-link'): HTML
 }
 
 export function pageMeta(route: Route, config: PublicConfig, t: Translate): { title: string; description: string; robots: string } {
+  if (route.page === 'task') {
+    const task = tasks.find(item => item.id === route.taskId);
+    return { title: task?.title[route.language] || t('common.notFound.title'), description: task?.description[route.language] || '', robots: task ? 'index,follow' : 'noindex,nofollow' };
+  }
   if (route.page === 'collection') {
     const collection = scenarioCollections.find(item => item.id === route.collectionId);
     return { title: collection?.title[route.language] || t('common.notFound.title'), description: collection?.description[route.language] || '', robots: collection ? 'index,follow' : 'noindex,nofollow' };

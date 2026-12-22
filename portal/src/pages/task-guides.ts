@@ -1,3 +1,4 @@
+import { tasks, taskPath } from './task-index';
 import { catalogEntry } from '../catalog/catalog';
 import { entryLaunch } from '../catalog/discovery';
 import { localizedServiceUrl } from '../catalog/locale-links';
@@ -64,7 +65,10 @@ export function renderTaskGuide(kind: 'pdf' | 'qr', language: Language, config: 
   }
   append(sources, link(routePath('privacy', language), es ? 'Privacidad' : 'Privacy'), link(routePath('about', language), es ? 'Acerca de Utilibre' : 'About Utilibre'));
   responsibility.append(sources, guideLinks(language));
-  main.append(responsibility);
+  const practice = element('nav','guide-links');
+  practice.setAttribute('aria-label', es ? 'Tareas con ejemplos' : 'Tasks with examples');
+  for (const task of tasks.filter(t => t.guide === kind)) practice.append(link(taskPath(task,language),task.title[language]));
+  main.append(practice, responsibility);
   return main;
 }
 
