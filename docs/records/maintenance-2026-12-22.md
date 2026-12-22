@@ -988,3 +988,35 @@ Of the remaining 153 records with listed fixes, 112 have staged updates,
 15 belong to the separate ntfy window and 26 need other repairs. The ntfy
 container, pinned files and two timers were unchanged. We made no public
 edge requests.
+
+### SQLite staging and technical review
+
+We staged [18 SQLite updates](../../deployment/maintenance/sqlite-final/README.md#december-22-extended-staging)
+for 22 running roles. The two FTS5 advisories account for 38 open high
+records in these images, including two for the internal Kuma shell.
+The host's two records are outside this batch. Grist and Kuma depend on
+their earlier staged semver updates.
+
+We checked the parent layers, every added layer and the installed binary
+digests. The three library builds each passed four isolated runs on a
+fictional database, switching back to the original build and then to
+the replacement. Each run checked backups and integrity. The separate
+shell checks exercised FTS5 and database integrity. Radicale and TURN
+each changed three files, the library and two package records.
+
+All 18 paired comparisons passed against one advisory snapshot. The
+601 changed scanner rows differed only in package version. Both FTS5
+advisories remained visible for each targeted package. The separate
+3.46.1 package records on Penpot's frontend stayed unchanged.
+
+The current images carry 3,799 previous decisions, including 18 critical
+decisions. Check the evidence for the replacement images and test each
+application and its recovery path before deployment. No SQLite candidate
+in this batch went live.
+
+Separately, 16 proposed reviews passed validation. They cover the 12
+records reopened on Redlib and Mumble, two SimpleLogin records and two
+Authentik records. Eight concern Mumble's disabled Bonjour integration
+and absent Avahi daemon. Eight depend on the exact locale data and
+runtime configuration. All 16 remain open pending operator review.
+We extended no deadlines.

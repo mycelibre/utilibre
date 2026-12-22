@@ -1,0 +1,279 @@
+{
+  "authorizesRelease": false,
+  "images": {
+    "13ft-proxy": {
+      "addedLayers": [
+        "sha256:4079e16b9b523c5573966b295ef6988c3b16a560014b9217493f21993fc64e4b"
+      ],
+      "candidateConfig": "sha256:379e42acf25707bdb2a70a00db91086a062e4120e35ba02344bb080d203708de",
+      "candidateImage": "sha256:ccf73280ed89a38635f3ab11b906750f7e8e61bb55bf73bac67525d0c812f011",
+      "parentConfig": "sha256:9aeba243d0968a4d6aa645f0b785bdaf241572448fbb588a93a8d626d2e4932c",
+      "parentImage": "sha256:f27a5f37058a62dbfdece75cda22450e104b0b16a81d41cb4374c01dc453cac1",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "65534:65534"
+    },
+    "calendar-radicale": {
+      "addedLayers": [
+        "sha256:20147d28d3c9f77c377c4d8f70ad6cfeb253a638e9aba13054025be1fd58d4c8",
+        "sha256:2508f68acf36c3ae19cb56ff5aeb0d22f67167730dd20dd49eb2fd11763db249",
+        "sha256:fb1fc06a892b4fca27dcc58d9d14a009756859596fef7eaa3be48824556daa77"
+      ],
+      "candidateConfig": "sha256:efea7346621a936b86ecd6228dbd7757b25975493e40aefd5271d7f1ee33c676",
+      "candidateImage": "sha256:41659d562d7d4aa22fff33226b4ed9437736375638d93771a78ff779416519a1",
+      "parentConfig": "sha256:d04dc589a092804053a70bf3c0b777555edc0cc5366bbbe55a0fa65225b2837f",
+      "parentImage": "sha256:f5cb29ea997e98a9c1fc4fff3e22cc7d69b2cbea2f516254f1322a69e188a3cc",
+      "profiles": [
+        "debian"
+      ],
+      "user": "1000:1000"
+    },
+    "community-rssbridge": {
+      "addedLayers": [
+        "sha256:e3ada6e7f1f8d5cc50b081356e3e4367c491731b8c860b8f9afd2e6722c841a6"
+      ],
+      "candidateConfig": "sha256:16e7a4744ef8143cdc5e6432650d743aaecc1d2f473491cd19e89706dfcdeb1d",
+      "candidateImage": "sha256:3c3c083a659c05b6cf2dacfdb658c28cccf81bcb1633205e9da4698741d8387b",
+      "parentConfig": "sha256:ace735f5ca17ff0dba7eb846366272b6a16fab97aad01eeff1fe9c595105b369",
+      "parentImage": "sha256:ed08757dc67ece735fffabf85a316e104f4e79cf3f83a31599b4d0654140667d",
+      "profiles": [
+        "bookworm"
+      ],
+      "user": "root"
+    },
+    "community-uptime-kuma": {
+      "addedLayers": [
+        "sha256:04e6c20b7b05e12653be4dd97608b922a1b95cb2424597305cb1b501e82a6818"
+      ],
+      "candidateConfig": "sha256:613f7588f16dd7a2b0968ad2c914519f2d07a5f6da44275b08aa4bd98da933c0",
+      "candidateImage": "sha256:ad9046266667ace67a038e67c7a10f6e7643e0a2747b6489387d1d0e80f27155",
+      "parentConfig": "sha256:0c163316f31379357e4694ca75353b76bbebba4f71e0e5c45fa16f08c4a3a238",
+      "parentImage": "sha256:613f8a9714ffa7c4d3c4435737c0cbb4ad1781131e47b1ca35e7d67b9be1cb2f",
+      "profiles": [
+        "bookworm",
+        "cli"
+      ],
+      "user": "1000"
+    },
+    "expanded-penpot-backend": {
+      "addedLayers": [
+        "sha256:f44f6e7b8f02c933bee76c96436d3455c0d48f0fafe50a7f8292eda92843ea5f"
+      ],
+      "candidateConfig": "sha256:f525c093c2445562ca7ce5889c70e16b692d42c7fef72facfacc9c24d59b9fea",
+      "candidateImage": "sha256:2b1968b0717ba20f53edfd6f4fa356b96a01cefd7e2489b2a5dba1af6d473edc",
+      "parentConfig": "sha256:bdc10de382195a977dea6de3a5e353dc23eb8df9c3be2160480816ce8e2561ad",
+      "parentImage": "sha256:0ecccd8fb0edc23b7709f29cb4976e4175e0e3839453a63fdf356ec6a21cc3c7",
+      "profiles": [
+        "debian"
+      ],
+      "user": "1001:1001"
+    },
+    "expanded-penpot-exporter": {
+      "addedLayers": [
+        "sha256:ce26b297d713ae006028a7439acd7a847215db01fed8cdd41aec569276fa54a5"
+      ],
+      "candidateConfig": "sha256:5f04f03919381956cf508d1aa3058d3dbae8ecd17656c53bb4b398c33b0f5ca0",
+      "candidateImage": "sha256:f1df8827f57c1512ca17d432330f4046ec499cb7559ccba9323dcced25db4bd4",
+      "parentConfig": "sha256:c8588675f18da2f9bda8dde6a469a99e068fe787ccb80057a0a05b3abeebcbbb",
+      "parentImage": "sha256:59cca1805cc830821c879702f94c3de1dc5ce4f3759fe7572783bcd5bc84227e",
+      "profiles": [
+        "debian"
+      ],
+      "user": "1000"
+    },
+    "expanded-penpot-frontend": {
+      "addedLayers": [
+        "sha256:f242856944f1ff11abe9fd26c1a7a5ef33b183e906b00cac6bba0226b352b548"
+      ],
+      "candidateConfig": "sha256:1c6bb33a8f336c8cae0377300280970ac4ddfe2cccf67ac32d0ab1f7cb71efaa",
+      "candidateImage": "sha256:1b0c86e1aa559e75a90c181c86362bc6a29f428ac5fcfc2fa3832e9525b65951",
+      "parentConfig": "sha256:31403467a0ebffcbb9bd3033f98f03c31f2cacb0f09595a366825d56147e71c9",
+      "parentImage": "sha256:044e3555cf001756507dabc48092950736bd71f7ee14b3de3178f2b7cea1c1ec",
+      "profiles": [
+        "debian"
+      ],
+      "user": "penpot:penpot"
+    },
+    "gathio-postgres": {
+      "addedLayers": [
+        "sha256:baf284bbe907cfb10f5b27b21d1c66cf309d4fbf6a3f95beba6c0842d763a1de"
+      ],
+      "candidateConfig": "sha256:915e24082764c8b941d9137bb866e48ab470ba93e285a7afcc6a58a08efd1bfa",
+      "candidateImage": "sha256:c74b0ff5a566fad319d0dd303dac3700ba0b6aca2cac9da4f6ce236e3a3fb07f",
+      "parentConfig": "sha256:9787dd72f730a086a0f12454c8964cd01176a69f651258b7b7eb02bd89965729",
+      "parentImage": "sha256:a84236fdd5433f2fff8f641232211750671ac34d9ddd912309ea468ded063c4e",
+      "profiles": [
+        "bookworm"
+      ],
+      "user": "999:999"
+    },
+    "identity-server": {
+      "addedLayers": [
+        "sha256:cc53cdbc016c87a4ed1a01ea68a01e66d49b795acf8313502d35343933d65d0d"
+      ],
+      "candidateConfig": "sha256:b6473f6024a92cc2e828a18d3900e18fbecd0c5fd6f3f0123bfdb586245bb738",
+      "candidateImage": "sha256:fa3875173f61480f0b62e0ae537a10112af55a101081e5ea7730dc5203f7a83f",
+      "parentConfig": "sha256:207319a70998bdf585de26926d3951e464e15b03d37a7025a45cb2f2c54f7bcd",
+      "parentImage": "sha256:90a9e283e6a942ad3b1249830465896fac109531f6f775933aa709fafe7d8a51",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "1000:1000"
+    },
+    "identity-worker": {
+      "addedLayers": [
+        "sha256:f6c822d9edf813d0924aa085bb93376905f6364195bd14b61a0f00c7d60589d2"
+      ],
+      "candidateConfig": "sha256:a295b1f834f2b89458bac298cb411b1de589035d3b4fb221ee38cf2183e7aca8",
+      "candidateImage": "sha256:765345e60ead3840039a9d6ba8b909b06cac3240762f9c8f02ea0e5e457f0f6e",
+      "parentConfig": "sha256:2cae1649adac17ac6b5ce79860bd224f929f0573a7066b508507fcc501c949f9",
+      "parentImage": "sha256:edefc1e562eeafa251a64efbe25d8a5fa1032370a4c4d2727fc57f3b37d7c638",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "1000:1000"
+    },
+    "kitchenowl-app": {
+      "addedLayers": [
+        "sha256:c25d48628f9319dd49647f356df3afc6ddd6d32532d01423139859affc0c3eb3"
+      ],
+      "candidateConfig": "sha256:f98b8aec40ba58a914bbbfb1570db325d0ab40c4f9f44f93cd17efac2b09f777",
+      "candidateImage": "sha256:54b99c8e58e05d62f4545b09ff7f7e9f5b29c6fe7fd13d8e5a7f7a5172e262bb",
+      "parentConfig": "sha256:6b44e1c346eefef0d0a02729e51370bf4f9fbf5208f5c55eaf044670ebdd5034",
+      "parentImage": "sha256:5a87c4690f01a5bb3d2b0ecc7c693bcbef3bdd1dada4d01ba51bc16986d8a62d",
+      "profiles": [
+        "debian"
+      ],
+      "user": "1000:1000"
+    },
+    "linkding-linkding": {
+      "addedLayers": [
+        "sha256:018433c846ac3b83ab793eb20f94dab0f45981018e2c73ee2369e7e10aea50a4"
+      ],
+      "candidateConfig": "sha256:5f1bd1e6ca286d445df5ab7f94f8bbfe1323a6d8ebb9249de155abf1069772fa",
+      "candidateImage": "sha256:b0043e85b6214a3a1c8f52dfc42f96f33d4985e5a96133194ca3dc2e85f811a6",
+      "parentConfig": "sha256:9216bd89d3e6040a57c6143a96fd51e86ddf84c491a83ccaee220e7669cc4ad5",
+      "parentImage": "sha256:7fdb25a0f8b51c99967ecfff553e8371c48154c8cd6c02ead54a65511e622b23",
+      "profiles": [
+        "debian"
+      ],
+      "user": "33:33"
+    },
+    "records-candlr": {
+      "addedLayers": [
+        "sha256:b45075ab6ce1d6270aa2a9148eb7a494794bea8bb2f5bcf709b05b6182edb5fd"
+      ],
+      "candidateConfig": "sha256:72d2473e9b4f639492ee4c691b13538d4cc9a5d20869528395aa0199f4dd52ea",
+      "candidateImage": "sha256:300dd5edee094160cea06d621ac14959f5a489eabb96cb1570770a782bf7fffd",
+      "parentConfig": "sha256:aac405dd86b1be1485b2fad36f591d2d51c0a196187f0b707abae22ef01f440d",
+      "parentImage": "sha256:3f5b3f96c4cde7ec646a64f29166cc69005489980f745ba454b1d358bc29b12a",
+      "profiles": [
+        "debian"
+      ],
+      "user": "1000:1000"
+    },
+    "records-grist": {
+      "addedLayers": [
+        "sha256:ff6427b41e32299d999f523e15da55f2e6ada9f89c4bfeb42bc2bc3c5960fa30"
+      ],
+      "candidateConfig": "sha256:46614f7b0e8278865159f1a03c336d20ee473b643a2c0539978d138d04d30015",
+      "candidateImage": "sha256:f9523038048aa070e555937bae5cd329b707a0bbfa7c12d4330f6503ec51ac24",
+      "parentConfig": "sha256:acb05f26450626cf6dbc2473d7cb7e25d480fa9110378e9badb9a077e3f87a54",
+      "parentImage": "sha256:0dcd66c69acb15f028e3da312bd6a4f3939c1f22534fd07a556b0667586ce486",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "1000:1000"
+    },
+    "services-freshrss": {
+      "addedLayers": [
+        "sha256:9d6ba602b6b8acf78f92441205338190877a3c5b26bacf62367b347f09f183ce"
+      ],
+      "candidateConfig": "sha256:164bd8bd0090648654adaf455549049fb91b7665a3010507df0de29be519e80f",
+      "candidateImage": "sha256:15ca062e34a19183ddfc57ab93d68520ca165e7e49911971f552dee6dc18dc51",
+      "parentConfig": "sha256:6b7e4a195740fabdd2ad91414c22abf06ac17c177ba37da422337a99bc2f54fd",
+      "parentImage": "sha256:b877fca05695f0e1df6dac368fb0665913fad74b3154d4a95c19e00abc817560",
+      "profiles": [
+        "debian"
+      ],
+      "user": "root"
+    },
+    "services-rsshub": {
+      "addedLayers": [
+        "sha256:d773b872ab905924dcb4a9b9c6d8a285c31e0a322a26550ed8bbce5ce2ec32b2"
+      ],
+      "candidateConfig": "sha256:b79c7843682eef2a2ca6a1a294acde95a4a826d44a4da5a9be8a12b38943f3ce",
+      "candidateImage": "sha256:e591299b6048f79e00fad9bbfc009f59a65d388db92fb3977a37abfcefdd5eb3",
+      "parentConfig": "sha256:c16837d4e90f23ad9da768c1d6625a74d4e246f458e85db8f946cb79d7493499",
+      "parentImage": "sha256:748d27a82ff002113debe694448d64bdae68c52d0ab87f5c3699086c0e5b6829",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "root"
+    },
+    "trip-proxy": {
+      "addedLayers": [
+        "sha256:231dbc5f6739d1539644903902861a12561a13e06719a6d11822f83a925d5725"
+      ],
+      "candidateConfig": "sha256:e9a98b860b3c150ab02c31a9b4ac0f3559836141d9d9934d1cd74bdf56e9e798",
+      "candidateImage": "sha256:105a2780072e4d87750d45bbb25c37abd0fbae75bbb53c95fb4348a0151e97c5",
+      "parentConfig": "sha256:44c18569494c14bd787fad06eba362972067bf6ea1ef9cc313dc7414b9410783",
+      "parentImage": "sha256:56e9488e37ad3e07c3533c48ea93b9630588a908859168c36174be8c30ed7338",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "65534:65534"
+    },
+    "turn-option-turn": {
+      "addedLayers": [
+        "sha256:d98274b53d7a1f9e1d1f9d83808537fdc9e578b8c47699a076154bc3f8aa9dc9",
+        "sha256:e55a9e55471e961c43422dbd6b7a5f1326d9aed383695daa59a92d76ff8c868e",
+        "sha256:e7956f704914f1d4338654c905cd8297ae135df0a3a26698dbfe26b0163075a2"
+      ],
+      "candidateConfig": "sha256:3df52fa0d5f2f515904820fb510438d7a068d20ee077b4191e6b6a05b6f124a8",
+      "candidateImage": "sha256:421be462b19ca16676f687ac5df02068aa49a9caf694bca3c2605df0f27d0ea3",
+      "parentConfig": "sha256:de9c1627072a1aabcbea229309e14576baac10303e0ce1a567a5308cc1aadb6a",
+      "parentImage": "sha256:37ab33d71d672b12e3a411e983dc417f75e286f1509d9c76948f6a339541c87e",
+      "profiles": [
+        "trixie"
+      ],
+      "user": "65534:65534"
+    }
+  },
+  "profiles": {
+    "bookworm": {
+      "archive": "libsqlite3-0_3.54.1-2~deb12+utilibre2_amd64.deb",
+      "elf": "e4ff7b87c72a2e702e326421375a4c3045a9964fe47afd8682574f25e5c3de51",
+      "originalELF": "0cc9a31b86c450493200a31861624eda4bea6fee6738d27cd353d0a199c78cbf",
+      "originalVersion": "3.54.1-2~deb12+utilibre1",
+      "sha256": "4b5d6e9c68e147c267d1d1e0be80b898b307b47b8f9745f764e025db8170f80b",
+      "version": "3.54.1-2~deb12+utilibre2"
+    },
+    "cli": {
+      "archive": "sqlite3_3.54.1-2~deb12+utilibre2_amd64.deb",
+      "elf": "d4b341bbebde0d46d54173bfb94348ae8a95956be309a41de76827cade6b6084",
+      "originalELF": "13ad508f40e37d911416590a64e466fbac8104c3b2151bea3f46ec3549df6a5b",
+      "originalVersion": "3.54.1-2~deb12+utilibre1",
+      "sha256": "cef108a92b5e2feebbd74563faf0acfaa2fa44b68d887c82dbdc0824be6169dc",
+      "version": "3.54.1-2~deb12+utilibre2"
+    },
+    "debian": {
+      "archive": "libsqlite3-0_3.54.1-2+utilibre1_amd64.deb",
+      "elf": "cad63acc104175d19b48743a3c0d1749081484d577a889b43a4d54ac7b961ff7",
+      "originalELF": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc",
+      "originalVersion": "3.54.1-2",
+      "sha256": "0ba4fd9f51fce081787b94a8f7bff6884016943f74be7dd1881d65ec88d3dcff",
+      "version": "3.54.1-2+utilibre1"
+    },
+    "trixie": {
+      "archive": "libsqlite3-0_3.54.1-2~deb13+utilibre2_amd64.deb",
+      "elf": "714a1b0b483707f5198909b272b1aa6d76f9ddedc5340a87001c2c9d86e4c756",
+      "originalELF": "72947c7d6bb5e2ce3b6d8b45f8c2eb9bb466bd5234d13e357239c155ead170c7",
+      "originalVersion": "3.54.1-2~deb13+utilibre1",
+      "sha256": "b0f305631a20a2fcbc992317a9696e5321adb889ff1f7054b8502eea65524cfb",
+      "version": "3.54.1-2~deb13+utilibre2"
+    }
+  },
+  "schemaVersion": 1
+}

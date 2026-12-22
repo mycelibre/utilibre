@@ -254,3 +254,50 @@ image IDs. A reader can be idle without SQLite mapped. The report
 distinguishes `installed-only` from `mapped`, and validates every mapping
 it finds. Neither observation alone establishes that an advisory is fixed.
 The default command still covers the original four applications.
+
+### December 22 extended staging
+
+[The staging inventory](inputs.json) pins 18 additional parent and
+candidate images for 22 running roles. Each entry separates the image ID
+from the Linux amd64 configuration digest reported by the scanner. The
+profiles include both binary digests and the exact replacement package
+archive. Eight images use the Debian profile, seven use Trixie and three
+use Bookworm. The Bookworm image for the internal Uptime Kuma instance
+also includes the matching `sqlite3` shell.
+
+Grist and Kuma start from their staged semver updates. Check those
+updates separately before comparing the SQLite layer. The other 16
+parents are the images in service at the time of staging. Use the
+offline package installation above for images with a package manager.
+
+The Radicale and TURN images have no package installer. For those two,
+verify the existing library, symlink, copyright and package file list
+against the authenticated inputs. Extract the pinned package outside
+the image. Copy only the replacement library, the package checksums for
+the retained files and the existing dpkg status file with the new
+`Version` and `Installed-Size` fields for `libsqlite3-0`. Verify the
+three changed paths against the parent filesystem. Keep the symlink,
+copyright, file ownership and runtime configuration unchanged.
+
+Run the comparison from the repository root with a role from the
+inventory and two assessment directories from the same scanner snapshot.
+Each must contain its matching raw report.
+
+```bash
+python3 -IB deployment/maintenance/sqlite-final/check_fts5_pair.py \
+  calendar-radicale "$before/assessment.json" "$after/assessment.json"
+python3 -B -m unittest discover -s deployment/maintenance/sqlite-final
+```
+
+The checker verifies the exact configuration digests, runtime settings
+and layer order. Both FTS5 advisories must appear for each changed
+package. All changed scanner rows must match one for one after replacing
+only the expected package version. This includes duplicate findings.
+Penpot's frontend also reports a separate 3.46.1 package version. Its
+matches must remain unchanged.
+
+The tests cover the extracted library and shell builds. Before replacing
+a service, test its startup, application behavior, recovery and rollback
+with the exact candidate. Check the deployed library and any separate
+bundled copies. Reassess decisions tied to the previous image. The
+staging inventory grants no deployment or review approval.
