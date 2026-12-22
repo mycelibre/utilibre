@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-beaverhabits-app:shadow-fts5-20261222
+    image: utilibre-beaver:local-json-20261222-ee432b4a06
     user: '1000:1000'
     env_file: /opt/utilibre/beaverhabits/private/app.env
     environment:

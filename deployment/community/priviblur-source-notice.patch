@@ -8,3 +8,45 @@ diff --git a/src/templates/base.jinja b/src/templates/base.jinja
              <a href="https://www.github.com/syeopite/priviblur">{{ translate(request.ctx.language, "footer_source_link_text",) }}</a>
              <a href="https://www.github.com/syeopite/priviblur#donate">{{ translate(request.ctx.language, "footer_donate_link_text",) }}</a>
              <a href="/priviblur/licences">{{ translate(request.ctx.language, "footer_licences_link_text",) }}</a>
+diff --git a/src/server.py b/src/server.py
+--- a/src/server.py
++++ b/src/server.py
+@@ -7,3 +7,3 @@
+ import aiohttp
+-import orjson
++import json
+ import babel.numbers
+@@ -28,4 +28,4 @@
+     "Priviblur",
+-    loads=orjson.loads,
+-    dumps=orjson.dumps,
++    loads=json.loads,
++    dumps=json.dumps,
+     env_prefix="PRIVIBLUR_",
+@@ -63,3 +63,3 @@
+     app.ctx.TumblrAPI = await priviblur_extractor.TumblrAPI.create(
+-        main_request_timeout=priviblur_backend.main_response_timeout, json_loads=orjson.loads
++        main_request_timeout=priviblur_backend.main_response_timeout, json_loads=json.loads
+     )
+diff --git a/src/cache/base.py b/src/cache/base.py
+--- a/src/cache/base.py
++++ b/src/cache/base.py
+@@ -3,3 +3,3 @@
+
+-import orjson
++import json
+
+@@ -36,3 +36,6 @@
+     def to_json(self, parsed_results):
+-        return orjson.dumps(parsed_results.to_json_serialisable())
++        return json.dumps(
++            parsed_results.to_json_serialisable(), ensure_ascii=False, allow_nan=False,
++            separators=(",", ":"),
++        ).encode("utf-8")
+
+@@ -107,4 +110,4 @@
+
+-            initial_results_from_cache = orjson.loads(cached_result)
++            initial_results_from_cache = json.loads(cached_result)
+
+             if initial_results_from_cache["version"] != priviblur_extractor.models.VERSION:

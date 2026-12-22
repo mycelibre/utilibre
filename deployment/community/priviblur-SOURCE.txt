@@ -1,4 +1,4 @@
-Utilibre Priviblur build 251a8e6-p1, 2026-10-06
+Utilibre Priviblur build 251a8e6-p2, 2026-12-22
 
 Upstream: https://github.com/syeopite/priviblur
 Revision: 251a8e67c64d792b3c8c141860ccaa227ce62e4d
@@ -6,12 +6,13 @@ License and original notices: upstream/LICENSE and upstream source files.
 
 Changes: five security-related Python dependency version updates (including
 the compatible yarl version), plus a prominent modified-build/source link.
+The server and cache use Python standard JSON in place of orjson.
 No Tumblr account credentials, cookies, API keys, analytics or ads are added.
 The user interface and reader implementation otherwise remain upstream code.
 
 Build from this archive's root with Docker BuildKit:
   docker build --build-context upstream=./upstream -f Dockerfile.priviblur \
-    -t utilibre-priviblur:251a8e6-p1 .
+    -t utilibre-priviblur:251a8e6-p2 .
 
 The upstream directory includes the public Git metadata required by the version
 check. The build applies priviblur-source-notice.patch, installs the pinned

@@ -4,6 +4,10 @@ WORKDIR /app
 RUN pip install --no-cache-dir uv==0.9.2
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev --no-group fly --python /usr/local/bin/python
+# NiceGUI 3.13 can use builtin_wrapper when the native encoder is absent.
+# Keep the original lock and metadata. Reassess after upstream security fixes.
+RUN uv pip uninstall --python /app/.venv/bin/python orjson \
+    && /app/.venv/bin/python -c "import importlib.util; assert importlib.util.find_spec('orjson') is None"
 ENV PATH=/app/.venv/bin:$PATH
 COPY beaverhabits ./beaverhabits
 COPY statics ./statics

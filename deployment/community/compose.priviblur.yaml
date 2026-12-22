@@ -14,7 +14,7 @@ x-runtime: &runtime
 services:
   priviblur:
     <<: *runtime
-    image: utilibre-priviblur-priviblur:fts5-20261222
+    image: utilibre-priviblur:local-json2-20261222-95b434135f
     user: "1000:1000"
     environment:
       PRIVIBLUR_ACCESS_LOG: "false"

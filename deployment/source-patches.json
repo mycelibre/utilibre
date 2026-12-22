@@ -201,8 +201,8 @@
     "source": "/opt/utilibre/community-src/priviblur",
     "revision": "251a8e67c64d792b3c8c141860ccaa227ce62e4d",
     "prerequisites": [],
-    "purpose": "One corresponding-source footer link; dependency pins are separate.",
-    "removeWhen": "Remove only when upstream/configuration offers an equivalent prominent corresponding-source link."
+    "purpose": "Corresponding-source footer and standard Python JSON for server and cache.",
+    "removeWhen": "Retire the footer when upstream offers equivalent source access. Retire the JSON change after an upstream fix and a compatibility test."
   },
   {
     "patch": "deployment/community/qr-offline-source.patch",
