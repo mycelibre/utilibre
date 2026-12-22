@@ -1,3 +1,4 @@
+export { noticeActive } from './components/ntfy-maintenance';
 import { renderScenarioCollection } from './pages/scenario-collections';
 import { catalogEntry, localized } from './catalog/catalog';
 import { element } from './utilities/dom';

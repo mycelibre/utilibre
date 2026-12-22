@@ -1,3 +1,4 @@
+import { addMaintenanceNotice } from '../components/maintenance-strip';
 import { tasks, taskPath } from './task-index.ts';
 import { licenseText, reviewedFossProviders } from '../catalog/upstreams';
 import { renderSecurity, policySection, abuseSection } from './policy-pages';
@@ -245,6 +246,7 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
     append(support, element('h2', '', t('home.support.title')), element('p', '', t('home.support.body')), supportLink);
     layout.append(support);
   }
+  addMaintenanceNotice(main, language);
   main.append(layout);
   // Keep the downloadable exercises visible in the initial document. Only
   // offer a workflow when all of its tools are enabled on this installation.

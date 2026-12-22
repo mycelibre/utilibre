@@ -1054,3 +1054,35 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .task-detail a { overflow-wrap: anywhere; }
 
 .task-detail .task-download { color: var(--ink-soft); font-size: var(--type-ui); margin-block: .7rem; }
+
+/* The ntfy window sits between the masthead and the task index. */
+.ntfy-maintenance {
+  padding: 0 var(--page-pad);
+  background: var(--paper-pale);
+  border-block-end: 1px solid var(--rule);
+  font-size: 0.9375rem;
+}
+.ntfy-maintenance summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+  padding-block: 0.6rem;
+  cursor: pointer;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.ntfy-maintenance summary::-webkit-details-marker { display: none; }
+.ntfy-maintenance strong {
+  color: var(--rust);
+  border-inline-start: 0.22rem solid var(--rust);
+  padding-inline-start: 0.65rem;
+}
+.ntfy-disclosure { color: var(--blue); margin-inline-start: auto; text-decoration: underline; text-underline-offset: 0.17em; }
+.ntfy-disclosure::after { content: ' +'; }
+.ntfy-maintenance[open] .ntfy-disclosure::after { content: ' −'; }
+.ntfy-maintenance p { margin: 0; max-width: 90ch; padding-block-end: 0.8rem; }
+@media (max-width: 44rem) {
+  .ntfy-maintenance summary { font-size: 0.875rem; column-gap: 0.4rem; }
+  .ntfy-maintenance summary > span:first-of-type { order: 1; width: 100%; }
+}

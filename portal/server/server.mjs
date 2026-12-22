@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { setTimeout, clearTimeout } from 'node:timers';
 import { gzipSync } from 'node:zlib';
-import { renderPublicShell, parseRoute, pageSeo, serializeStructuredData } from '../server-built/render.mjs';
+import { noticeActive, renderPublicShell, parseRoute, pageSeo, serializeStructuredData } from '../server-built/render.mjs';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -202,7 +202,8 @@ function serveStatic(requestUrl, request, response) {
     // Only a finite set of canonical, query-free public pages is cached.
     // Visitor searches are rendered once, never stored or logged.
     const cacheable = statusCode === 200 && !requestUrl.search;
-    const cacheKey = `${decoded}:${language}`;
+    // Retire cached UTC fallback markup when the maintenance window closes.
+    const cacheKey = `${decoded}:${language}:${noticeActive()}`;
     let document = cacheable ? HTML_CACHE.get(cacheKey) : null;
     if (!document || Date.now() - document.createdAt > 30_000) {
       document = localizedIndexHtml(INDEX_HTML, language, decoded, requestUrl.search);
