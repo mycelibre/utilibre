@@ -61,7 +61,7 @@ services:
       retries: 3
   pollaris-db:
     <<: *runtime
-    image: utilibre-busybox:20261220-934da14ba75f
+    image: utilibre-pg-krb5-1.22.5:20261222-7e076f084fab
     user: "70:70"
     env_file: [/opt/utilibre/community-data/pollaris-private/database.env]
     volumes: ["/opt/utilibre/community-data/pollaris-db:/var/lib/postgresql/data"]

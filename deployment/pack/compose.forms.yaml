@@ -1,7 +1,7 @@
 name: utilibre-pack-forms
 services:
   db:
-    image: utilibre-busybox:20261220-934da14ba75f
+    image: utilibre-pg-krb5-1.22.5:20261222-7e076f084fab
     user: '70:70'
     restart: unless-stopped
     cap_drop: [ALL]

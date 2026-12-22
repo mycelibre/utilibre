@@ -58,7 +58,7 @@ x-authentik: &authentik
 services:
   postgresql:
     <<: *runtime
-    image: utilibre-busybox:20261220-557539b3c2eb
+    image: utilibre-pg-krb5-1.22.5:20261222-69c9d8d36762
     user: "70:70"
     environment:
       POSTGRES_DB: authentik
@@ -81,7 +81,7 @@ services:
 
   server:
     <<: *authentik
-    image: utilibre-uvfix-server:django5220-20261213
+    image: utilibre-identity-server:shadow-20261222
     command: server
     ports: ["10.10.1.43:3138:9000"]
 

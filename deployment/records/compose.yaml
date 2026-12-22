@@ -79,7 +79,7 @@ services:
       ingress: {ipv4_address: 172.29.159.13}
   db:
     <<: *runtime
-    image: utilibre-busybox:20261220-557539b3c2eb
+    image: utilibre-pg-krb5-1.22.5:20261222-69c9d8d36762
     user: '70:70'
     cpus: 0.5
     mem_limit: 256m

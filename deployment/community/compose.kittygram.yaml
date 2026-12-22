@@ -37,7 +37,7 @@ services:
     depends_on: [cache]
   cache:
     <<: *runtime
-    image: utilibre-crypto-services-valkey:openssl-20261207-6f29531b6043
+    image: utilibre-busybox:20261220-fa161b1276cb
     user: "999:999"
     mem_limit: 192m
     command: [valkey-server, --save, "", --appendonly, "no", --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]

@@ -779,3 +779,75 @@ for the homepage, security contact redirect, unknown paths and method
 restrictions. We did not fetch remote feeds. The live listener had an
 established connection. Wait for a quiet interval and review the
 remaining decisions against the replacement image before deployment.
+
+## 17:34 UTC production review
+
+The scanner counts a match for each affected package and target. One advisory
+can appear several times. A match can remain after a verified backport or
+after inspection shows that a binary package lacks the affected component.
+The review queue counts only records still awaiting a current decision.
+Image changes invalidate decisions tied to the previous image.
+
+| Measure | Before | After deployment |
+| --- | ---: | ---: |
+| All scanner matches | 15,411 | 15,345 |
+| Critical scanner matches | 41 | 33 |
+| Critical awaiting review | 0 | 6 |
+| High scanner matches | 2,364 | 2,333 |
+| High awaiting review | 311 | 597 |
+| All awaiting review | 8,352 | 9,526 |
+
+Before deployment the 41 critical matches had 31 mitigations and ten
+not-affected decisions. After deployment 19 have mitigations, eight have
+not-affected decisions and six await review on new images. All six have
+technical evidence for review. We did not carry over risk exceptions.
+The queue validation check remains open. These numbers include no proposed
+decisions.
+
+### Deployed changes
+
+- Thirteen of the original 19 high records with available fixes disappeared
+  from the active scan. We rotated eleven PostgreSQL containers with the
+  Kerberos update, four Valkey caches with the BusyBox update, and the
+  account packages for CryptPad, both Penpot roles and the Authentik server.
+  The six remaining records belong to ntfy. Keep its tested replacement
+  staged for a maintenance window because restarting disconnects subscribers
+  and loses the in-memory message cache.
+- RSS-Bridge moved to nginx and nginx-common 1.22.1-9+deb12u12. Four
+  advisories across the two packages account for the eight removed
+  critical matches. The same update removed ten high and six medium
+  matches. Sixteen records changed version only. The isolated route checks
+  passed on the old, new and rollback images. We checked the live homepage
+  over loopback without requesting remote feeds.
+- The Penpot renderer now supplies its required local configuration on
+  2.19.5 without copying login settings or the public origin. We checked
+  15 package payloads against pinned archives in both the image and the
+  running frontend. All 1,063 files and 21 links matched. The loaded nginx
+  libraries matched too. Twenty reopened high records with listed fixes
+  point to older status.d version labels. The active versions meet those
+  fixes. We retained the labels and raw results.
+- We verified the 53 temporary CVE-2026-146838 mitigations across 35
+  containers, including the affected roles after restarts. They cover
+  47 high and six medium matches and expire on December 29 at 16:06 UTC.
+  They depend on the measured locale configuration. Recheck drift or
+  expiry and continue tracking upstream fixes.
+
+### Recovery and verification
+
+Before the database rotations we restored 24 database dumps in isolated
+containers. The exercise excluded owners and grants. Live cluster identifiers
+and database lists matched afterward. SimpleLogin's jobs worker required
+a forced stop after its graceful timeout and reconnected after restart.
+Rallly's working app credential matched Compose. The database container
+retained its older initialization setting. No credentials were changed.
+
+We verified transfer of 3,185 cache entries with expiry information.
+Kittygram's first cutover rolled back after a connection refusal, retaining
+all nine entries. The retry waited for readiness and passed. Transient
+RSSHub and Priviblur health warnings cleared.
+
+The final pass checked 117 active images, host packages and tools, and
+source inventories with the same advisory snapshot. All 181 containers
+were running, all 95 configured health checks passed, and 121,572
+comparisons across the 20 replaced containers found no file mismatches.
+Five internal application checks passed. We made no public edge requests.

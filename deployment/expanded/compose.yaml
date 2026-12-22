@@ -205,7 +205,7 @@ services:
 
   resume-db:
     <<: *runtime
-    image: utilibre-busybox:20261220-934da14ba75f
+    image: utilibre-pg-krb5-1.22.5:20261222-7e076f084fab
     read_only: true
     user: "70:70"
     environment:
@@ -225,7 +225,7 @@ services:
 
   penpot-frontend:
     <<: *runtime
-    image: utilibre-dhi-glibc-u6:frontend-30653f024cd3
+    image: utilibre-shadow:20261222-845e95031386
     user: "1001:1001"
     # Run after the upstream entrypoint has generated its environment config.
     command: ["/bin/sh", "/usr/local/bin/utilibre-penpot-nginx-start.sh"]
@@ -303,7 +303,7 @@ services:
 
   penpot-exporter:
     <<: *runtime
-    image: utilibre-penpot-exporter:2.19.5-nostatusd-20261213
+    image: utilibre-shadow:20261222-aa7035d1ac21
     environment:
       PENPOT_PUBLIC_URI: https://design.utilibre.org
       PENPOT_INTERNAL_URI: http://penpot-frontend:8080
@@ -319,7 +319,7 @@ services:
 
   penpot-db:
     <<: *runtime
-    image: utilibre-busybox:20261220-934da14ba75f
+    image: utilibre-pg-krb5-1.22.5:20261222-7e076f084fab
     read_only: true
     user: "70:70"
     environment:
