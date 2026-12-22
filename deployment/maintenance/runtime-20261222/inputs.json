@@ -1,0 +1,1403 @@
+{
+  "images": {
+    "addy-app": {
+      "base": "sha256:8ceab3b4424ae4274f5f3f375e48050fc14e02f8e4ec8bbec3132fa3913771e5",
+      "baseTag": "utilibre-addy:sqlite-20261222-a",
+      "candidate": "utilibre-addy:security-20261222-2034-addy-app",
+      "composer": {
+        "var/www/anonaddy": {
+          "installedSha256": "4d6902da371a7e6803d96b7f22400f2c4ae0a905fcb7c2453b1899d68eaff9fe",
+          "lockSha256": "6a8f5ee2e42fecb596bf9f729572c02a5a0547c76806f992b63366659700adbb",
+          "packages": {
+            "symfony/error-handler": {
+              "new": "v7.4.27",
+              "old": "v7.4.20",
+              "sha256": "579d1a6d3f761303f29a88f87a5c67ed775c339cf6cba545194e9e4f270d5b2c",
+              "source": {
+                "reference": "8f4b1a67cce4706fe90e591caaeaf3982697d90b",
+                "type": "git",
+                "url": "https://github.com/symfony/error-handler.git"
+              }
+            },
+            "symfony/http-foundation": {
+              "new": "v7.4.27",
+              "old": "v7.4.26",
+              "sha256": "6daca794cd05113f9373df30fbdde808298df80211e2c277f9d1df848932eb49",
+              "source": {
+                "reference": "fd087d43a4f723090e3675bb20bed43bd0e9c702",
+                "type": "git",
+                "url": "https://github.com/symfony/http-foundation.git"
+              }
+            },
+            "symfony/http-kernel": {
+              "new": "v7.4.27",
+              "old": "v7.4.26",
+              "sha256": "3be9bf11edb3cb699bc4f67144109cb97cc22e2c56becd5288577d603f6c8eab",
+              "source": {
+                "reference": "1e54aa00c01d804e6ce25be087a71313c75c76f0",
+                "type": "git",
+                "url": "https://github.com/symfony/http-kernel.git"
+              }
+            },
+            "symfony/mailer": {
+              "new": "v7.4.27",
+              "old": "v7.4.26",
+              "sha256": "8a94eed92108df6a14ad9eb4451cea288664c337ac8f269abdd2f33aa3b7aed2",
+              "source": {
+                "reference": "e3d9a05f226a1359a1b711f5dd886572b058e5e5",
+                "type": "git",
+                "url": "https://github.com/symfony/mailer.git"
+              }
+            },
+            "symfony/mime": {
+              "new": "v7.4.27",
+              "old": "v7.4.26",
+              "sha256": "850bfd76eb503268653c2807bbf2cdd4a4c074823570810bc0fdcd419a29d6df",
+              "source": {
+                "reference": "002f430e3b99a6295979f32ea5b9c735d77ebcb9",
+                "type": "git",
+                "url": "https://github.com/symfony/mime.git"
+              }
+            },
+            "symfony/routing": {
+              "new": "v7.4.27",
+              "old": "v7.4.26",
+              "sha256": "d274e84a8e5d6ccfade4c899b1cc39a6bcbdc0e54ef84bca10fc6b5f8a7e636d",
+              "source": {
+                "reference": "5ee3c5828c1ed99e1b2e44b8baff96072d7ac1d1",
+                "type": "git",
+                "url": "https://github.com/symfony/routing.git"
+              }
+            },
+            "symfony/serializer": {
+              "new": "v7.4.27",
+              "old": "v7.4.25",
+              "sha256": "3d5bd95688b49ce76d2e0febca850e3006e83218a41702499a92f6b21c1874d4",
+              "source": {
+                "reference": "3218a8720e83838f9b0343581b775145463ee5de",
+                "type": "git",
+                "url": "https://github.com/symfony/serializer.git"
+              }
+            }
+          }
+        },
+        "var/www/anonaddy/postfix": {
+          "installedSha256": "7531667127eee5cffc8feebeb4842fb97f373507e0ef01d98cf29c3b50634fab",
+          "lockSha256": "c3866b27577859ed367c3009f568b01ada99c4e640085baf48c1f7fd66d07320",
+          "packages": {
+            "nesbot/carbon": {
+              "new": "3.15.2",
+              "old": "3.14.2",
+              "sha256": "4e28ae5f2d4a596ebcd17036deeada26098fda715715def1a5b1ed7409842bf2",
+              "source": {
+                "reference": "43b160763c066ffa86450b215fde6253e5c866b1",
+                "type": "git",
+                "url": "https://github.com/CarbonPHP/carbon.git"
+              }
+            },
+            "symfony/polyfill-time": {
+              "new": "v1.42.0",
+              "old": null,
+              "sha256": "2279afa62981531670b060ea8a81f80c36ab562bf0a3b63d74ea5fd4d8fee76b",
+              "source": {
+                "reference": "ac9f1ed802dd58f37e720388130c088434aa09fc",
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-time.git"
+              }
+            }
+          }
+        }
+      },
+      "dockerfileSha256": "2a93819f12e8b020d5d1eb937e1631e54e022ae4a723a45dea5828b61e538e77",
+      "imageId": "sha256:5a55cbd4224f6c25bb14e9731abe310a2a6eef523dca68a484d4b593ed1a7ee3",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 34,
+        "new": 0,
+        "old": 34,
+        "removed": 34
+      },
+      "status": "staged"
+    },
+    "addy-db": {
+      "base": "sha256:3110e0875933f798b4b973d3619efdc5e04ca28dd162c7c591321dccc704ed3f",
+      "baseTag": "utilibre-addy-db:noble-shadow-20261221",
+      "candidate": "utilibre-addy-db:security-20261222-2034-addy-db",
+      "dockerfileSha256": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+      "imageId": "sha256:cbfcf6a6e80b97d175dfab0478c0715d94b5d4904ec2fea21fa891a217a6ca67",
+      "packages": {
+        "dpkg": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/d/dpkg/dpkg_1.22.6ubuntu6.7_amd64.deb",
+          "SHA256": "50bac6c36952bc5cef45d6c1feb6d103569d823560e2668dab3d7594eb684c7b",
+          "Size": "1281700",
+          "Version": "1.22.6ubuntu6.7"
+        },
+        "libbpf1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/libb/libbpf/libbpf1_1.3.0-2ubuntu0.1_amd64.deb",
+          "SHA256": "1c0677a80d29c4b7c0a3c6904893bac922f60d1e4cc0d731024b4722a8d9d30b",
+          "Size": "165934",
+          "Version": "1:1.3.0-2ubuntu0.1"
+        },
+        "libgssapi-krb5-2": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libgssapi-krb5-2_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "5bb38941ee96cc3436a763375dfe68110fe82e22c7224c90c022a1e91d3bd70b",
+          "Size": "142822",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libk5crypto3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libk5crypto3_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "2abb8d4aefdb50dae8a0015ee982622e175532ccb02ea25ac8b966b6aadb0f4e",
+          "Size": "81952",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libkrb5-3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libkrb5-3_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "cea3315c6ad2ccc23082884a023cf6163a37ff6181521754238d6af14d18ff38",
+          "Size": "347710",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libkrb5support0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libkrb5support0_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "1e5bf53c5190b1074fe447d8fa2a8f2fffb2e0b625d55faf8ea76e2fa99f005a",
+          "Size": "36426",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libmount1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/u/util-linux/libmount1_2.39.3-9ubuntu6.7_amd64.deb",
+          "SHA256": "ba2d9375c6464167172a07578e89ab7487ce2cfa8159a2fdae664563990bf47b",
+          "Size": "134208",
+          "Version": "2.39.3-9ubuntu6.7"
+        },
+        "libperl5.38t64": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/libperl5.38t64_5.38.2-3.2ubuntu0.9_amd64.deb",
+          "SHA256": "623cf9f96b1d1fe97462933f8cf5b09cf3a96f2f96615408fb96f047c4c497c3",
+          "Size": "4868890",
+          "Version": "5.38.2-3.2ubuntu0.9"
+        },
+        "mount": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/u/util-linux/mount_2.39.3-9ubuntu6.7_amd64.deb",
+          "SHA256": "240ce50f6385da193e7d0b622e40b3b780bf2ba1755bf88ee6cf4709a1c53cd7",
+          "Size": "118184",
+          "Version": "2.39.3-9ubuntu6.7"
+        },
+        "perl": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/perl_5.38.2-3.2ubuntu0.9_amd64.deb",
+          "SHA256": "fac87010cabe4c2967fccc6498d49296407fde7a18ac5399696ee34f9f3d6fa4",
+          "Size": "231450",
+          "Version": "5.38.2-3.2ubuntu0.9"
+        },
+        "perl-base": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/perl-base_5.38.2-3.2ubuntu0.9_amd64.deb",
+          "SHA256": "ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7",
+          "Size": "1829902",
+          "Version": "5.38.2-3.2ubuntu0.9"
+        },
+        "perl-modules-5.38": {
+          "Architecture": "all",
+          "Filename": "pool/main/p/perl/perl-modules-5.38_5.38.2-3.2ubuntu0.9_all.deb",
+          "SHA256": "7792f163446341a1769213b28bcc5208957fe9cba6989f7e701efe995f419a1e",
+          "Size": "3110870",
+          "Version": "5.38.2-3.2ubuntu0.9"
+        }
+      },
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 46,
+        "new": 59,
+        "old": 119,
+        "removed": 46
+      },
+      "status": "released",
+      "suite": "noble",
+      "user": "root"
+    },
+    "biblioreads-biblioreads": {
+      "base": "sha256:8cd45ea049612f339b4c12e6086324fef1ca79ea1d0b55759b5d8330e299a8d4",
+      "baseTag": "utilibre-node:20261222-biblio-68df796ed3d1",
+      "candidate": "utilibre-node:security-20261222-2034-biblioreads-biblioreads",
+      "dockerfileSha256": "275e7ccbf8ad48141a8edb2e5520e6d7ca6aef58c76724f0d943d24ca9616481",
+      "imageId": "sha256:d1df237379474ae63435209cd40c162608df364d7cb3506988cfaffc607c5e7c",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 3,
+        "old": 4,
+        "removed": 1
+      },
+      "semver": {
+        "/app/node_modules/sharp/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "bytestash-bytestash": {
+      "base": "sha256:16eed95b64ca6e04164cbf8b999748703c522ec1e54489761d279fcce6bc66c1",
+      "baseTag": "utilibre-busybox:20261220-f7486effc0a8",
+      "candidate": "utilibre-busybox:security-20261222-2034-bytestash-bytestash",
+      "dockerfileSha256": "f7c2f941f5b6d91d62999bb47c33bb9cd979fcbb39a1ae99a323135e26143238",
+      "imageId": "sha256:eeb921fc6a9e42438f29dc4db9bc197d747d3b29547ec88a27cd0679a71abbec",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 3,
+        "old": 5,
+        "removed": 1
+      },
+      "semver": {
+        "/app/node_modules/jsonwebtoken/node_modules/semver": {
+          "nested": false,
+          "sha": "3ef741769b181fd6a352c30e1254c6a9e55de3588376188ad3f6265765027278",
+          "upgraded": "7.8.6",
+          "version": "7.6.3"
+        },
+        "/app/node_modules/node-abi/node_modules/semver": {
+          "nested": false,
+          "sha": "3ef741769b181fd6a352c30e1254c6a9e55de3588376188ad3f6265765027278",
+          "upgraded": "7.8.6",
+          "version": "7.6.3"
+        }
+      },
+      "status": "staged"
+    },
+    "chitchatter-tracker": {
+      "base": "sha256:52812d56dee3bbb16af3a47199ffc9cd476eb0a8814cb9d1de7e9c11f4f1dd08",
+      "baseTag": "utilibre-busybox:20261220-8b2583c974b0",
+      "candidate": "utilibre-busybox:security-20261222-2034-chitchatter-tracker",
+      "dockerfileSha256": "8fa907f05cf085d4b3d8dab773a69b0547020509f3b888e1cc5f323396ef14cc",
+      "imageId": "sha256:e784e0cfa09fd609ffa2d17ac0f0a89544090ceee3c1332c15f1dc059b56bbed",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 0,
+        "old": 1,
+        "removed": 1
+      },
+      "semver": {
+        "/app/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "collaboration-pilot-wbo": {
+      "base": "sha256:b956599485db3209a6c804d96fd2d025d8aaebbf99ebcd09b29dedd7eb7a9bea",
+      "baseTag": "utilibre-busybox:20261220-b5823bc1b130",
+      "candidate": "utilibre-busybox:security-20261222-2034-collaboration-pilot-wbo",
+      "dockerfileSha256": "7d4bc55c015bd6998e3cd958f033a987cc5b1c7d242be7e38f2275a20c9925e1",
+      "imageId": "sha256:c174ab4d4dea1a6ad4d000d6805765327b8a69dbc2e26eaa141f14c6bae767bd",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 0,
+        "old": 1,
+        "removed": 1
+      },
+      "semver": {
+        "/opt/app/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "community-rallly": {
+      "base": "sha256:8ba82e72eff33f05e7af8a47c545a840853f173603aaed6f630197aac52456b7",
+      "baseTag": "utilibre-node:20261222-rallly-13bb358871e8",
+      "candidate": "utilibre-node:security-20261222-2034-community-rallly",
+      "dockerfileSha256": "31ca0390fdc9a165e00b73a327b437af6b1fb5abd6b206253a8125fba44cab31",
+      "imageId": "sha256:31c898eef225b435ae2a4387b52217a69ae0a3d628eb82611a33c69ac2c97833",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 47,
+        "old": 49,
+        "removed": 2
+      },
+      "semver": {
+        "/app/node_modules/.pnpm/semver@6.3.1/node_modules/semver": {
+          "nested": false,
+          "sha": "aa906c5bf8a2fa68683cae07d18553ae2538ed0d5a567911980b2ef25ee8b9ba",
+          "upgraded": "6.3.2",
+          "version": "6.3.1"
+        },
+        "/app/node_modules/.pnpm/semver@7.8.5/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "community-uptime-kuma": {
+      "base": "sha256:93ce331928be66e6c09428984cb2c3116514cd619e266ad8619f7638f2b1fdd2",
+      "baseTag": "utilibre-node:20261222-kuma-d41517e23797",
+      "candidate": "utilibre-node:security-20261222-2034-community-uptime-kuma",
+      "dockerfileSha256": "10d23ea9741a5295a49bdb4315d84a1984f2a42e636d6be77236d065b2835775",
+      "imageId": "sha256:613f8a9714ffa7c4d3c4435737c0cbb4ad1781131e47b1ca35e7d67b9be1cb2f",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 676,
+        "old": 678,
+        "removed": 2
+      },
+      "semver": {
+        "/app/node_modules/make-dir/node_modules/semver": {
+          "nested": false,
+          "sha": "aa906c5bf8a2fa68683cae07d18553ae2538ed0d5a567911980b2ef25ee8b9ba",
+          "upgraded": "6.3.2",
+          "version": "6.3.1"
+        },
+        "/app/node_modules/semver": {
+          "nested": false,
+          "sha": "a7078735e638b5248e11fb104f06341ae6854f15913d308d3f0acfa4a836aa42",
+          "upgraded": "7.8.6",
+          "version": "7.5.4"
+        }
+      },
+      "status": "staged"
+    },
+    "expanded-actual": {
+      "base": "sha256:9fc2202a54d9330d4a05665ea0cfd1915e0771b683f079bc2477a6009a6e1f21",
+      "baseTag": "utilibre-glibc-u6:754fd9ce7bf24166",
+      "candidate": "utilibre-glibc-u6:security-20261222-2034-expanded-actual",
+      "dockerfileSha256": "9cd86b2fd14af6721a86d39d953b91e0f131b98b982c9b67a6d46878bb32e4ea",
+      "imageId": "sha256:573dd9bbac0ba3457a9a5d08ec4dbcc360926a1f3c6f557d0851219d54066ad7",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 51,
+        "old": 52,
+        "removed": 1
+      },
+      "semver": {
+        "/app/node_modules/semver": {
+          "nested": false,
+          "sha": "ba0d1b548512e65c15b1cddbcd6caa16cc9070e8af8987d02ba929a1f06c0177",
+          "upgraded": "7.8.6",
+          "version": "7.7.4"
+        }
+      },
+      "status": "staged"
+    },
+    "expanded-penpot-admin-console": {
+      "base": "sha256:409a5bbc4769e5f51e94c122af6add96178b91ee4a0878b1a65eb0026e316664",
+      "baseTag": "utilibre-dhi-glibc-u6:admin-globfix3-20261213",
+      "candidate": "utilibre-dhi-glibc-u6:security-20261222-2034-expanded-penpot-admin-console",
+      "dockerfileSha256": "4156484bbd37e7491168584d7db8532060ba1b49e051058c27abfb9e1b9bc182",
+      "imageId": "sha256:5c04d9b17655b5dceeb60a28fad8ece7546f5f681c6339933ebf587b714fb5a3",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 45,
+        "old": 47,
+        "removed": 2
+      },
+      "semver": {
+        "/nitrate/apps/admin-console/node_modules/.pnpm/nf3@0.3.24/node_modules/nf3/dist/node_modules/semver": {
+          "nested": false,
+          "sha": "6d64a6e8adb497412c4bb7b46f486eb1c254e5ad1a1e3e4cbc97fe4383c19cd1",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        },
+        "/nitrate/apps/admin-console/node_modules/.pnpm/semver@6.3.1/node_modules/semver": {
+          "nested": true,
+          "sha": "aa906c5bf8a2fa68683cae07d18553ae2538ed0d5a567911980b2ef25ee8b9ba",
+          "upgraded": "6.3.2",
+          "version": "6.3.1"
+        }
+      },
+      "status": "staged"
+    },
+    "expanded-resume": {
+      "base": "sha256:45d3969d65931365dc9eb21ac2f52993e4052d1e1262155d53e0748855b74936",
+      "baseTag": "utilibre-node:20261222-resume-bd32c85f8155",
+      "candidate": "utilibre-node:security-20261222-2034-expanded-resume",
+      "dockerfileSha256": "0ca6fa5e727ccb5072ef601033eaefa674cfd23e2fe7a673b89d17a66f421369",
+      "imageId": "sha256:dd8f631a2585eb1416e1e1dc87ea8171cff2f97bd88a6d656fcf9db034488e75",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 50,
+        "old": 52,
+        "removed": 2
+      },
+      "semver": {
+        "/app/node_modules/.pnpm/semver@6.3.1/node_modules/semver": {
+          "nested": true,
+          "sha": "aa906c5bf8a2fa68683cae07d18553ae2538ed0d5a567911980b2ef25ee8b9ba",
+          "upgraded": "6.3.2",
+          "version": "6.3.1"
+        },
+        "/app/node_modules/.pnpm/semver@7.8.5/node_modules/semver": {
+          "nested": true,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "mumble-mumble": {
+      "base": "sha256:8d1f5a26650c3f9b6de74dcfe109a4458631941ccfc598187b5e61f24a09674b",
+      "baseTag": "utilibre-mumble:noble-shadow-20261221",
+      "candidate": "utilibre-mumble:security-20261222-2034-mumble-mumble",
+      "dockerfileSha256": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+      "imageId": "sha256:91b97484e8d02d92289cee56e51697273a03e2402a240f2485a95e417150943b",
+      "packages": {
+        "dpkg": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/d/dpkg/dpkg_1.22.6ubuntu6.7_amd64.deb",
+          "SHA256": "50bac6c36952bc5cef45d6c1feb6d103569d823560e2668dab3d7594eb684c7b",
+          "Size": "1281700",
+          "Version": "1.22.6ubuntu6.7"
+        },
+        "libavahi-client3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/a/avahi/libavahi-client3_0.8-13ubuntu6.3_amd64.deb",
+          "SHA256": "64229bd0b56b65350e39f2620187ca6ac4918eb2447d778678cd019052c241cc",
+          "Size": "26812",
+          "Version": "0.8-13ubuntu6.3"
+        },
+        "libavahi-common-data": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/a/avahi/libavahi-common-data_0.8-13ubuntu6.3_amd64.deb",
+          "SHA256": "1e919996473552f5201310fe5058f0ad8b18d87275ee7adea7f4710d6412351f",
+          "Size": "30194",
+          "Version": "0.8-13ubuntu6.3"
+        },
+        "libavahi-common3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/a/avahi/libavahi-common3_0.8-13ubuntu6.3_amd64.deb",
+          "SHA256": "9ad180755ba07adf9f4da0b68890261b6c74524bc0b560521426ed0cdbbab93d",
+          "Size": "23464",
+          "Version": "0.8-13ubuntu6.3"
+        },
+        "libavahi-compat-libdnssd1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/a/avahi/libavahi-compat-libdnssd1_0.8-13ubuntu6.3_amd64.deb",
+          "SHA256": "864a29d45fe09a78a52ba7aa2a2c0d31e1a7ac937ff9f0ed61286242d30970a8",
+          "Size": "17636",
+          "Version": "0.8-13ubuntu6.3"
+        },
+        "libgssapi-krb5-2": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libgssapi-krb5-2_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "5bb38941ee96cc3436a763375dfe68110fe82e22c7224c90c022a1e91d3bd70b",
+          "Size": "142822",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libk5crypto3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libk5crypto3_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "2abb8d4aefdb50dae8a0015ee982622e175532ccb02ea25ac8b966b6aadb0f4e",
+          "Size": "81952",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libkrb5-3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libkrb5-3_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "cea3315c6ad2ccc23082884a023cf6163a37ff6181521754238d6af14d18ff38",
+          "Size": "347710",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "libkrb5support0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libkrb5support0_1.20.1-6ubuntu2.13_amd64.deb",
+          "SHA256": "1e5bf53c5190b1074fe447d8fa2a8f2fffb2e0b625d55faf8ea76e2fa99f005a",
+          "Size": "36426",
+          "Version": "1.20.1-6ubuntu2.13"
+        },
+        "perl-base": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/perl-base_5.38.2-3.2ubuntu0.9_amd64.deb",
+          "SHA256": "ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7",
+          "Size": "1829902",
+          "Version": "5.38.2-3.2ubuntu0.9"
+        }
+      },
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 23,
+        "new": 176,
+        "old": 217,
+        "removed": 23
+      },
+      "status": "staged",
+      "suite": "noble",
+      "user": "root"
+    },
+    "pollaris-worker": {
+      "base": "sha256:09a05bd64c9cc4b2da682985e27cb02fa72f5f34b3f07d95eb4dd691d9d6ba7a",
+      "baseTag": "utilibre-pollaris:sqlite-20261221-1",
+      "candidate": "utilibre-pollaris:security-20261222-2034-pollaris-worker",
+      "composer": {
+        "app": {
+          "installedSha256": "751695d6e204cb341fa7e32409ca71c60c0e0c0b94a60c1fd81e74f948fbb2c7",
+          "lockSha256": "70e605942964e565d8c55f745305c9d3bbfc77602400e92efd08c7e2381a009b",
+          "packages": {
+            "symfony/cache": {
+              "new": "v7.4.27",
+              "old": "v7.4.14",
+              "sha256": "89f17aa4bc52adee2f4520ee3647e96cc6b185932303467733e5e5108c050802",
+              "source": {
+                "reference": "3c9eab0b094f9eb899272342fc7cef9be2593427",
+                "type": "git",
+                "url": "https://github.com/symfony/cache.git"
+              }
+            },
+            "symfony/error-handler": {
+              "new": "v7.4.27",
+              "old": "v7.4.14",
+              "sha256": "579d1a6d3f761303f29a88f87a5c67ed775c339cf6cba545194e9e4f270d5b2c",
+              "source": {
+                "reference": "8f4b1a67cce4706fe90e591caaeaf3982697d90b",
+                "type": "git",
+                "url": "https://github.com/symfony/error-handler.git"
+              }
+            },
+            "symfony/expression-language": {
+              "new": "v7.4.27",
+              "old": "v7.4.26",
+              "sha256": "813eff8764459948e705b1658a196b7feafb1c3631a3281c1eb8211e630f6a8c",
+              "source": {
+                "reference": "0e7dbf9f478e4d9925c849f771283e5373ff67f9",
+                "type": "git",
+                "url": "https://github.com/symfony/expression-language.git"
+              }
+            },
+            "symfony/form": {
+              "new": "v7.4.27",
+              "old": "v7.4.14",
+              "sha256": "61e44b74b87b05f1d41aab80c1d819b565375467c10acc8b56a1a224f263ae85",
+              "source": {
+                "reference": "0e31895b78915b0814f20e1ae8bc257603aa5518",
+                "type": "git",
+                "url": "https://github.com/symfony/form.git"
+              }
+            },
+            "symfony/framework-bundle": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "c1a63b4596b0297c539e7e6e6cc99eba1a19e88b8cb9427f8bee5f494b355d91",
+              "source": {
+                "reference": "15ed7fbea1b7a6310cb9fa345ddb4a0985477606",
+                "type": "git",
+                "url": "https://github.com/symfony/framework-bundle.git"
+              }
+            },
+            "symfony/http-client": {
+              "new": "v7.4.27",
+              "old": "v7.4.25",
+              "sha256": "2e1c5e675a24aa28b6e98161d231d3f614f2b25d345c09c2b260b9077ebee3bd",
+              "source": {
+                "reference": "40b38db8b7c00019b9eea10dfa1bb6633a591231",
+                "type": "git",
+                "url": "https://github.com/symfony/http-client.git"
+              }
+            },
+            "symfony/http-foundation": {
+              "new": "v7.4.27",
+              "old": "v7.4.25",
+              "sha256": "6daca794cd05113f9373df30fbdde808298df80211e2c277f9d1df848932eb49",
+              "source": {
+                "reference": "fd087d43a4f723090e3675bb20bed43bd0e9c702",
+                "type": "git",
+                "url": "https://github.com/symfony/http-foundation.git"
+              }
+            },
+            "symfony/http-kernel": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "3be9bf11edb3cb699bc4f67144109cb97cc22e2c56becd5288577d603f6c8eab",
+              "source": {
+                "reference": "1e54aa00c01d804e6ce25be087a71313c75c76f0",
+                "type": "git",
+                "url": "https://github.com/symfony/http-kernel.git"
+              }
+            },
+            "symfony/mailer": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "8a94eed92108df6a14ad9eb4451cea288664c337ac8f269abdd2f33aa3b7aed2",
+              "source": {
+                "reference": "e3d9a05f226a1359a1b711f5dd886572b058e5e5",
+                "type": "git",
+                "url": "https://github.com/symfony/mailer.git"
+              }
+            },
+            "symfony/mime": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "850bfd76eb503268653c2807bbf2cdd4a4c074823570810bc0fdcd419a29d6df",
+              "source": {
+                "reference": "002f430e3b99a6295979f32ea5b9c735d77ebcb9",
+                "type": "git",
+                "url": "https://github.com/symfony/mime.git"
+              }
+            },
+            "symfony/routing": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "d274e84a8e5d6ccfade4c899b1cc39a6bcbdc0e54ef84bca10fc6b5f8a7e636d",
+              "source": {
+                "reference": "5ee3c5828c1ed99e1b2e44b8baff96072d7ac1d1",
+                "type": "git",
+                "url": "https://github.com/symfony/routing.git"
+              }
+            },
+            "symfony/security-bundle": {
+              "new": "v7.4.27",
+              "old": "v7.4.14",
+              "sha256": "b8cc683e652fe3274d6cf8afa5a697dab647b4b7733d9cb281b5acc7a081ce51",
+              "source": {
+                "reference": "6ac2af027d43e5ab597ebbcb4f5b595ff36bed6b",
+                "type": "git",
+                "url": "https://github.com/symfony/security-bundle.git"
+              }
+            },
+            "symfony/security-core": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "7daced7592171c465a494d2593f6e3a079df48a6f6af33096f1bc348ddd8387a",
+              "source": {
+                "reference": "090285ae26095c9813e3a19dbb187f5f686f835a",
+                "type": "git",
+                "url": "https://github.com/symfony/security-core.git"
+              }
+            },
+            "symfony/security-http": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "1ef6251eb5f79d3daf3555bcec8f12c0ca834902d29cb4c24e8a44df94f27490",
+              "source": {
+                "reference": "7608a68d9c630662521073015ea56b3a1e0e547d",
+                "type": "git",
+                "url": "https://github.com/symfony/security-http.git"
+              }
+            },
+            "symfony/serializer": {
+              "new": "v7.4.27",
+              "old": "v7.4.25",
+              "sha256": "3d5bd95688b49ce76d2e0febca850e3006e83218a41702499a92f6b21c1874d4",
+              "source": {
+                "reference": "3218a8720e83838f9b0343581b775145463ee5de",
+                "type": "git",
+                "url": "https://github.com/symfony/serializer.git"
+              }
+            },
+            "symfony/validator": {
+              "new": "v7.4.27",
+              "old": "v7.4.24",
+              "sha256": "c1a2c69a09ec9e595cae4ef2ae943f909d5b1e4224891250d9f10626c2988f63",
+              "source": {
+                "reference": "ea5f30c9777136fe1cee49a2e71b8c657cbff97a",
+                "type": "git",
+                "url": "https://github.com/symfony/validator.git"
+              }
+            },
+            "twig/twig": {
+              "new": "v3.32.1",
+              "old": "v3.31.1",
+              "sha256": "589f60d9c4956ad21beed155939ec93efacbc32ca59572d495c0a833ed690ae7",
+              "source": {
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689",
+                "type": "git",
+                "url": "https://github.com/twigphp/Twig.git"
+              }
+            }
+          }
+        }
+      },
+      "dockerfileSha256": "67b287bdfa287e066073bfa45caab851d08bc2c780377b59d50ecdacea66bb87",
+      "imageId": "sha256:a763f2a37d1311cc14c8c1a4e689ec2dac2f8570ef213ec7917db305c8966288",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 61,
+        "new": 0,
+        "old": 61,
+        "removed": 61
+      },
+      "source": {
+        "files": 2413,
+        "name": "pollaris-dependencies-20261222-source.tar.gz",
+        "sha256": "b542709548da32fa403da7d791a2ef28584e5a178926f1f4288c7c299ef8f912"
+      },
+      "status": "released"
+    },
+    "projects-app": {
+      "base": "sha256:938ba26a812ff4afe549930e6796f101faf49b94617058f67bea573a4ad14e00",
+      "baseTag": "utilibre-busybox:20261220-8e5798175f8d",
+      "candidate": "utilibre-busybox:security-20261222-2034-projects-app",
+      "dockerfileSha256": "13c99a7eaf1c2b448199c2e9137dcc4d1b540467c52ed4f6e70c671039aee2f8",
+      "imageId": "sha256:e350aad10f78186081f8fb48d9bd40c9d719bb53570236576d690bd2cbb32097",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 0,
+        "old": 5,
+        "removed": 2
+      },
+      "semver": {
+        "/app/node_modules/captains-log/node_modules/semver": {
+          "nested": false,
+          "sha": "34149ac9d53043435eb811220e75b7e3214cc13b582c6f87bb2bd0f5c6005290",
+          "upgraded": "7.8.6",
+          "version": "7.5.2"
+        },
+        "/app/node_modules/sails-hook-sockets/node_modules/semver": {
+          "nested": false,
+          "sha": "34149ac9d53043435eb811220e75b7e3214cc13b582c6f87bb2bd0f5c6005290",
+          "upgraded": "7.8.6",
+          "version": "7.5.2"
+        },
+        "/app/node_modules/sails/node_modules/semver": {
+          "nested": false,
+          "sha": "34149ac9d53043435eb811220e75b7e3214cc13b582c6f87bb2bd0f5c6005290",
+          "upgraded": "7.8.6",
+          "version": "7.5.2"
+        },
+        "/app/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        },
+        "/app/node_modules/skipper/node_modules/semver": {
+          "nested": false,
+          "sha": "34149ac9d53043435eb811220e75b7e3214cc13b582c6f87bb2bd0f5c6005290",
+          "upgraded": "7.8.6",
+          "version": "7.5.2"
+        }
+      },
+      "status": "staged"
+    },
+    "public-utility-redlib": {
+      "base": "sha256:3e9a5401c9f34d5d5fd027cbf9879b98f9b699830b2af32c65829c258485fead",
+      "baseTag": "utilibre-redlib:noble-shadow-20261221",
+      "candidate": "utilibre-redlib:security-20261222-2034-public-utility-redlib",
+      "dockerfileSha256": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+      "imageId": "sha256:8843556cb293c3b17563e98772ff16c397280defcf83b28e2768b0128d9d861b",
+      "packages": {
+        "dpkg": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/d/dpkg/dpkg_1.22.6ubuntu6.7_amd64.deb",
+          "SHA256": "50bac6c36952bc5cef45d6c1feb6d103569d823560e2668dab3d7594eb684c7b",
+          "Size": "1281700",
+          "Version": "1.22.6ubuntu6.7"
+        },
+        "libmount1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/u/util-linux/libmount1_2.39.3-9ubuntu6.7_amd64.deb",
+          "SHA256": "ba2d9375c6464167172a07578e89ab7487ce2cfa8159a2fdae664563990bf47b",
+          "Size": "134208",
+          "Version": "2.39.3-9ubuntu6.7"
+        },
+        "mount": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/u/util-linux/mount_2.39.3-9ubuntu6.7_amd64.deb",
+          "SHA256": "240ce50f6385da193e7d0b622e40b3b780bf2ba1755bf88ee6cf4709a1c53cd7",
+          "Size": "118184",
+          "Version": "2.39.3-9ubuntu6.7"
+        },
+        "perl-base": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/perl-base_5.38.2-3.2ubuntu0.9_amd64.deb",
+          "SHA256": "ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7",
+          "Size": "1829902",
+          "Version": "5.38.2-3.2ubuntu0.9"
+        }
+      },
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 11,
+        "new": 40,
+        "old": 51,
+        "removed": 11
+      },
+      "status": "staged",
+      "suite": "noble",
+      "user": "redlib"
+    },
+    "records-bookplate": {
+      "base": "sha256:f787f11bd503211a48b78a2e5d547be21218aedc614611956ffbd9f91cd54fba",
+      "baseTag": "utilibre-busybox:20261220-b33349daacf9",
+      "candidate": "utilibre-busybox:security-20261222-2034-records-bookplate",
+      "dockerfileSha256": "678132fe151aad9d8c113460633b23ecde995dfa4fde8cc6df612c3bc1303726",
+      "imageId": "sha256:780efdbfc597479f5ba160c56d666dc926b147de50d985c8d1ba4975dfdd1d7e",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 0,
+        "old": 2,
+        "removed": 2
+      },
+      "semver": {
+        "/app/node_modules/semver": {
+          "nested": false,
+          "sha": "aa906c5bf8a2fa68683cae07d18553ae2538ed0d5a567911980b2ef25ee8b9ba",
+          "upgraded": "6.3.2",
+          "version": "6.3.1"
+        },
+        "/app/node_modules/sharp/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "records-grist": {
+      "base": "sha256:e5e62c47b7d974f1bb4ce805501c05e5fbc748a1c22ad2af3215d706d5b7a347",
+      "baseTag": "utilibre-node:20261222-grist-196a1e94adcc",
+      "candidate": "utilibre-node:security-20261222-2034-records-grist",
+      "dockerfileSha256": "086744d5dd1917e92b1fdaea452a0a4c9ecabe79f19d5ca3dcbb36490619df5d",
+      "imageId": "sha256:0dcd66c69acb15f028e3da312bd6a4f3939c1f22534fd07a556b0667586ce486",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 4,
+        "new": 400,
+        "old": 405,
+        "removed": 2
+      },
+      "semver": {
+        "/grist/node_modules/bullmq/node_modules/semver": {
+          "nested": false,
+          "sha": "ba0d1b548512e65c15b1cddbcd6caa16cc9070e8af8987d02ba929a1f06c0177",
+          "upgraded": "7.8.6",
+          "version": "7.7.4"
+        },
+        "/grist/node_modules/jsonwebtoken/node_modules/semver": {
+          "nested": false,
+          "sha": "ba0d1b548512e65c15b1cddbcd6caa16cc9070e8af8987d02ba929a1f06c0177",
+          "upgraded": "7.8.6",
+          "version": "7.7.4"
+        },
+        "/grist/node_modules/node-abi/node_modules/semver": {
+          "nested": false,
+          "sha": "ba0d1b548512e65c15b1cddbcd6caa16cc9070e8af8987d02ba929a1f06c0177",
+          "upgraded": "7.8.6",
+          "version": "7.7.4"
+        },
+        "/grist/node_modules/node-gyp/node_modules/semver": {
+          "nested": false,
+          "sha": "ba0d1b548512e65c15b1cddbcd6caa16cc9070e8af8987d02ba929a1f06c0177",
+          "upgraded": "7.8.6",
+          "version": "7.7.4"
+        },
+        "/grist/node_modules/semver": {
+          "nested": false,
+          "sha": "7e0b9f6b53e048b53b3ca1174a2faf1fcf0206497297615d9b5d02fda8f265c5",
+          "upgraded": "7.8.6",
+          "version": "7.7.3"
+        }
+      },
+      "status": "staged"
+    },
+    "simplelogin-smtp": {
+      "base": "sha256:91220095d8df08e57d7cbbef33a3c0672c3a9a3c3cec61bf13c68be26cbebf05",
+      "baseTag": "utilibre-simplelogin:framework-v5-sec-20261212",
+      "candidate": "utilibre-simplelogin:security-20261222-2034-simplelogin-smtp",
+      "dockerfileSha256": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+      "imageId": "sha256:4011119a3caad8e1d1255970ec861752452f7d9ece5007230821ac6836996e0a",
+      "packages": {
+        "dpkg": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/d/dpkg/dpkg_1.21.1ubuntu2.7_amd64.deb",
+          "SHA256": "fee6bf73092dd6b9803035e14d82f3b23886702714ae01581dc6b3897244c702",
+          "Size": "1239320",
+          "Version": "1.21.1ubuntu2.7"
+        },
+        "gcc-11-base": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-11/gcc-11-base_11.4.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "8aa1a2819e36a05d5a902c3c8cc197b90e2c6a55ac9ccf1be6e1f20eaca87e4d",
+          "Size": "20630",
+          "Version": "11.4.0-1ubuntu1~22.04.5"
+        },
+        "gcc-12-base": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/gcc-12-base_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "9635868a03bc5bf8bd575f0b4563ea2e1203a2e325c30cfe8abe6eef1c9dcd7a",
+          "Size": "20818",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libasan6": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-11/libasan6_11.4.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "6643ebc364ff3630c7499d79955c36624164221df07bd3f0dd0c38d266f95e7e",
+          "Size": "2283146",
+          "Version": "11.4.0-1ubuntu1~22.04.5"
+        },
+        "libatomic1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libatomic1_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "fc9bf713bea6a2bf6c7a5e9a1b7bdd3c40e2089eb88ad45cd3178a8ce8560272",
+          "Size": "10410",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libcc1-0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libcc1-0_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "36eafc65dc3f7b9c2ea00b7a05a828ebb344262367e6b2d2c6169cac3f3682c0",
+          "Size": "48290",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libcurl3-gnutls": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/c/curl/libcurl3-gnutls_7.81.0-1ubuntu1.32_amd64.deb",
+          "SHA256": "f2745c49912488c0f734164c8793b78cc4c4069797ea6510dbf3ca453e2b48d3",
+          "Size": "287356",
+          "Version": "7.81.0-1ubuntu1.32"
+        },
+        "libgcc-s1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libgcc-s1_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "16e4a9793366f7167d7ffcb48045a65e976b4107a6393900d5a9bcdee97509b6",
+          "Size": "53892",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libgd3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/libg/libgd2/libgd3_2.3.0-2ubuntu2.4_amd64.deb",
+          "SHA256": "79927963046a64609f02018699c546ebfcaafa89eb2798ef4b6b54d60ea80b3c",
+          "Size": "129252",
+          "Version": "2.3.0-2ubuntu2.4"
+        },
+        "libgomp1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libgomp1_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "8527ebbdda9ebc63102676f8de0c7de2ec02e9fec96f8f850919826718f412fa",
+          "Size": "126640",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libgssapi-krb5-2": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libgssapi-krb5-2_1.19.2-2ubuntu0.13_amd64.deb",
+          "SHA256": "e6046b05a47c4a0a052b4a186d163a195b274cc7e18884868c0c10c8cac7f89a",
+          "Size": "143976",
+          "Version": "1.19.2-2ubuntu0.13"
+        },
+        "libitm1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libitm1_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "862427c9928eb3a0bb7d2771940019c55147620f2faa9e4a5faa39b1d4ebdde5",
+          "Size": "30150",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libk5crypto3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libk5crypto3_1.19.2-2ubuntu0.13_amd64.deb",
+          "SHA256": "a71527b693defa094b0b8f4e66cfe4885dfe6b42f940883928719ec96a02cb1a",
+          "Size": "86508",
+          "Version": "1.19.2-2ubuntu0.13"
+        },
+        "libkrb5-3": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libkrb5-3_1.19.2-2ubuntu0.13_amd64.deb",
+          "SHA256": "b0839fbdc8ba52b961401d2cdcbbcc428cccd84e28564c4e013af8f3c2ff6c3a",
+          "Size": "355774",
+          "Version": "1.19.2-2ubuntu0.13"
+        },
+        "libkrb5support0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/k/krb5/libkrb5support0_1.19.2-2ubuntu0.13_amd64.deb",
+          "SHA256": "e2b5740c523005c9cc32b5e8721d8b43785aeae1e21cbe9f0c050d078d57f476",
+          "Size": "33984",
+          "Version": "1.19.2-2ubuntu0.13"
+        },
+        "liblsan0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/liblsan0_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "c6c409220ceb20e8bf03e51ec3a63034a4a987e3688465dba1b5999be1a2422b",
+          "Size": "1068984",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libperl5.34": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/libperl5.34_5.34.0-3ubuntu1.13_amd64.deb",
+          "SHA256": "cd8a871e8bebcf20acde12ac4091906d53ff88cfdc0eca3c1b183e9ac485d3b9",
+          "Size": "4796988",
+          "Version": "5.34.0-3ubuntu1.13"
+        },
+        "libquadmath0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libquadmath0_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "bcb6e4878849b24ae5e3fa0fb5741093ef5dbefa4b9fb74ec80a098251392fd4",
+          "Size": "153972",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libstdc++6": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libstdc++6_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "56e588bb53564be62797ea22b8376abf69413bf736b6161f5fc69df291da8932",
+          "Size": "700338",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "libtsan0": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-11/libtsan0_11.4.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "d74ae9a2874beefad5ea0c325944f94fb19ff0f97977ccfe63597daa2883c0a5",
+          "Size": "2259064",
+          "Version": "11.4.0-1ubuntu1~22.04.5"
+        },
+        "libubsan1": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/g/gcc-12/libubsan1_12.3.0-1ubuntu1~22.04.5_amd64.deb",
+          "SHA256": "8df49113e0624be53a8cdc3ff24d59705e955134b2f7326a00f54d82e362843d",
+          "Size": "976028",
+          "Version": "12.3.0-1ubuntu1~22.04.5"
+        },
+        "perl": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/perl_5.34.0-3ubuntu1.13_amd64.deb",
+          "SHA256": "20bc3650414854f00cdb3cc7c8dd3dab28f9140b47afe846f15dc783f836ae8c",
+          "Size": "231606",
+          "Version": "5.34.0-3ubuntu1.13"
+        },
+        "perl-base": {
+          "Architecture": "amd64",
+          "Filename": "pool/main/p/perl/perl-base_5.34.0-3ubuntu1.13_amd64.deb",
+          "SHA256": "190e354ca9d7e0258c17013562d7b2b511a096d0b0ece2b7f7331e4cb88a7aec",
+          "Size": "1765152",
+          "Version": "5.34.0-3ubuntu1.13"
+        },
+        "perl-modules-5.34": {
+          "Architecture": "all",
+          "Filename": "pool/main/p/perl/perl-modules-5.34_5.34.0-3ubuntu1.13_all.deb",
+          "SHA256": "665183e19db9e7467415df62a35ff91b4e39107cd8ffb915cb40f74479b55758",
+          "Size": "2977672",
+          "Version": "5.34.0-3ubuntu1.13"
+        }
+      },
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 54,
+        "new": 104,
+        "old": 178,
+        "removed": 54
+      },
+      "status": "released",
+      "suite": "jammy",
+      "user": "1000:1000"
+    },
+    "spliit-app": {
+      "base": "sha256:b04e039614add8b76d54684f0997bf8df7e9a20fddc728c43ec305554974b5c8",
+      "baseTag": "utilibre-node:20261222-spliit-647872d4ebd5",
+      "candidate": "utilibre-node:security-20261222-2034-spliit-app",
+      "dockerfileSha256": "b82ba105a95027af32ba6fd1a05d13d76ede9842b5603967b7cf9011019dfd30",
+      "imageId": "sha256:dd55ee0f5c54581a625bd56cee1f20f5cbff9e4d752835abf4cb425ca617fa49",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 2,
+        "new": 3,
+        "old": 5,
+        "removed": 2
+      },
+      "semver": {
+        "/usr/app/node_modules/semver": {
+          "nested": false,
+          "sha": "aa906c5bf8a2fa68683cae07d18553ae2538ed0d5a567911980b2ef25ee8b9ba",
+          "upgraded": "6.3.2",
+          "version": "6.3.1"
+        },
+        "/usr/app/node_modules/sharp/node_modules/semver": {
+          "nested": false,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    },
+    "wallabag-app": {
+      "base": "sha256:0e7249f9975d7e32d8788b2a922fbc140fd4bf6a4344592d5fb3e5bcd3616294",
+      "baseTag": "utilibre-wallabag:php-security-20261221",
+      "candidate": "utilibre-wallabag:security-20261222-2034-wallabag-app",
+      "composer": {
+        "app": {
+          "installedSha256": "50cc93a2201763fa4c2ffb795156593e8ad12386d05c4a3cbc8a31ec1ac28145",
+          "lockSha256": "a4f4eca13c51e7db16a6daa63b0de214859d6952f3949d3fc79ec0f35041c6de",
+          "packages": {
+            "symfony/browser-kit": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "fa29580d7608f06ce0e88e859ae162249439b11f98069ce17591ef524ea83d49",
+              "source": {
+                "reference": "c2c38bd48016826b6c9a42f6dd1d683d1b6295be",
+                "type": "git",
+                "url": "https://github.com/symfony/browser-kit.git"
+              }
+            },
+            "symfony/cache": {
+              "new": "v6.4.53",
+              "old": "v6.4.52",
+              "sha256": "061d830770b16311cc1df7f413ebeea9eae624410864918500a31125206153c1",
+              "source": {
+                "reference": "ac1fbfcdcd680dd4a0f9cd12047cf66a56354f1c",
+                "type": "git",
+                "url": "https://github.com/symfony/cache.git"
+              }
+            },
+            "symfony/dom-crawler": {
+              "new": "v5.4.59",
+              "old": "v5.4.52",
+              "sha256": "4a062c422c1f18f48e7fd2523accc2af1b2117e9405b0aef79f50c4314658975",
+              "source": {
+                "reference": "09acd46247fec391912014a93deafd32aef6ff7e",
+                "type": "git",
+                "url": "https://github.com/symfony/dom-crawler.git"
+              }
+            },
+            "symfony/error-handler": {
+              "new": "v5.4.59",
+              "old": "v5.4.46",
+              "sha256": "f0316ae57866ef9204295fb4b66e81e83733177d7e8b37de05c3a94751bc9326",
+              "source": {
+                "reference": "53a5ae3752adb2e4e0d16a7bba4b7dee039f3b75",
+                "type": "git",
+                "url": "https://github.com/symfony/error-handler.git"
+              }
+            },
+            "symfony/expression-language": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "944ebd79a3361faf648c40306585514728d7362022bda25a5c5b0574afd5794c",
+              "source": {
+                "reference": "1ac7525c19ea125c37b1f40f923c5325ce133ad5",
+                "type": "git",
+                "url": "https://github.com/symfony/expression-language.git"
+              }
+            },
+            "symfony/form": {
+              "new": "v5.4.59",
+              "old": "v5.4.45",
+              "sha256": "baca5a6b10bc5fd0696a9508c79c5056511a2595d36a4bf9cef575932812b8bb",
+              "source": {
+                "reference": "62714969a9f72b61620e8bf8427f518d0f62310e",
+                "type": "git",
+                "url": "https://github.com/symfony/form.git"
+              }
+            },
+            "symfony/framework-bundle": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "4cb83921ffee25f8efc5bc1ed18f1d9b42b92b6a9cc881bb5b795d061bc9be45",
+              "source": {
+                "reference": "b858c3572b923e9308ae46ebf456399548ac6f6a",
+                "type": "git",
+                "url": "https://github.com/symfony/framework-bundle.git"
+              }
+            },
+            "symfony/http-client": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "7871fbe2a856b3d2401c6d9d8aae20c3078b8a44fc028c0c00ae70f205a03191",
+              "source": {
+                "reference": "2b19d387721365515ab6184ff7e12bcc46ea84a6",
+                "type": "git",
+                "url": "https://github.com/symfony/http-client.git"
+              }
+            },
+            "symfony/http-foundation": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "dd64875b5fe451232a8216d2732609b2e31b69f90565ceadb118670dd3a8af17",
+              "source": {
+                "reference": "91c59893e5120d1ba08bc909487112a0b95bdb7c",
+                "type": "git",
+                "url": "https://github.com/symfony/http-foundation.git"
+              }
+            },
+            "symfony/http-kernel": {
+              "new": "v5.4.59",
+              "old": "v5.4.58",
+              "sha256": "f28cb9e19a04c618c250e50fb25fc3bc5f0523081b2d93ccb01e091fc5aec423",
+              "source": {
+                "reference": "f3130efd406a3bc0b2c4f5f01e175e02fa10224c",
+                "type": "git",
+                "url": "https://github.com/symfony/http-kernel.git"
+              }
+            },
+            "symfony/mailer": {
+              "new": "v5.4.59",
+              "old": "v5.4.52",
+              "sha256": "1d430e3ed27e2e19385437f48c8772b88356dfca66d53660ff6125fa89b82251",
+              "source": {
+                "reference": "17645574b7e2640d2a536c8de848664260a72156",
+                "type": "git",
+                "url": "https://github.com/symfony/mailer.git"
+              }
+            },
+            "symfony/mime": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "41466c7242197b0ccee945c34bab036092e810c0874d5a72a07fe2155a8181cf",
+              "source": {
+                "reference": "32498611483c7fc8a75195459aa908716e9d2be9",
+                "type": "git",
+                "url": "https://github.com/symfony/mime.git"
+              }
+            },
+            "symfony/monolog-bridge": {
+              "new": "v6.4.53",
+              "old": "v6.4.49",
+              "sha256": "deb5bab23df7a85d56b6fd3e0b345ea23a3b075c1647f3259fa7929838ab7cd0",
+              "source": {
+                "reference": "7d89e0ee28a181857995971ffcf50850a25898f2",
+                "type": "git",
+                "url": "https://github.com/symfony/monolog-bridge.git"
+              }
+            },
+            "symfony/routing": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "4ddb9ae062964e57faf1210207be875736dd9e48747f19d23ee16ee4a8fb5f03",
+              "source": {
+                "reference": "c2fc19f04ab211c0620012fbea13572dd11471ed",
+                "type": "git",
+                "url": "https://github.com/symfony/routing.git"
+              }
+            },
+            "symfony/security-bundle": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "507b44ee27e0a73f1c409b896852a9f3219d54598d50ad3a1859646ad067c722",
+              "source": {
+                "reference": "956f3f74c2bc770001d9e4028b9a8368d42ae24a",
+                "type": "git",
+                "url": "https://github.com/symfony/security-bundle.git"
+              }
+            },
+            "symfony/security-core": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "2731ceeabc45b3e08b05e6a365c5eceb52eae7c2c9fbe90325812bdc151439bb",
+              "source": {
+                "reference": "e3d184bc8efd06ee4fc352b3f1cd507eaeb6b42b",
+                "type": "git",
+                "url": "https://github.com/symfony/security-core.git"
+              }
+            },
+            "symfony/security-http": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "5571b0d9a59231f02524e2ff9219d539098d9c9a130027d05e90c9a969ddf33e",
+              "source": {
+                "reference": "4bd112febf95ed52a625eac89e9186b60fa5364f",
+                "type": "git",
+                "url": "https://github.com/symfony/security-http.git"
+              }
+            },
+            "symfony/serializer": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "e08a43e5f71eeed3252321ed5a9ac924b45d2c1a65e26e64c97095f7589b4312",
+              "source": {
+                "reference": "ce74c0fa14cdf2c41da63b4bb671b05ae3d67cb9",
+                "type": "git",
+                "url": "https://github.com/symfony/serializer.git"
+              }
+            },
+            "symfony/validator": {
+              "new": "v5.4.59",
+              "old": "v5.4.57",
+              "sha256": "be71c517e17d9d4efedf47c8eaedee4ec1e473d6ca2bb6549db552c54cff1e4a",
+              "source": {
+                "reference": "6a475b348a78a29fea1e3551abb9638668d1aa5d",
+                "type": "git",
+                "url": "https://github.com/symfony/validator.git"
+              }
+            },
+            "twig/twig": {
+              "new": "v3.32.1",
+              "old": "v3.31.1",
+              "sha256": "589f60d9c4956ad21beed155939ec93efacbc32ca59572d495c0a833ed690ae7",
+              "source": {
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689",
+                "type": "git",
+                "url": "https://github.com/twigphp/Twig.git"
+              }
+            }
+          }
+        }
+      },
+      "dockerfileSha256": "112223403a8581b9526d8fe46857211cb3bc524060dc018281e290b61d065b96",
+      "imageId": "sha256:1c426a2fdfa407182efb0176d0c4912d5c2a7a20a2d88be5a58062ef9569bf36",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 57,
+        "new": 5,
+        "old": 59,
+        "removed": 54
+      },
+      "status": "staged"
+    },
+    "wishlist-app": {
+      "base": "sha256:a710a0df70f9d06cfcd45e9aad2bb1214712037b7ce3ab7be4e9604d57855e5d",
+      "baseTag": "utilibre-node:20261222-wishlist-29ff0273c0c3",
+      "candidate": "utilibre-node:security-20261222-2034-wishlist-app",
+      "dockerfileSha256": "a3869c8d73f9c810d7d88c135298a9197f6a5fc660ea0145979b88910e20abb0",
+      "imageId": "sha256:2cfa61cf160cd5f000af74a762c1be04b26aeec424a00f88fd996ef5a23e39a2",
+      "pairedScan": {
+        "additionalPairs": 0,
+        "eligible": 1,
+        "new": 53,
+        "old": 54,
+        "removed": 1
+      },
+      "semver": {
+        "/usr/src/app/node_modules/.pnpm/semver@7.8.5/node_modules/semver": {
+          "nested": true,
+          "sha": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "upgraded": "7.8.6",
+          "version": "7.8.5"
+        }
+      },
+      "status": "staged"
+    }
+  },
+  "registry": {
+    "6.3.2": {
+      "integrity": "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==",
+      "tarball": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz"
+    },
+    "7.8.6": {
+      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+      "tarball": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
+    }
+  },
+  "schemaVersion": 1,
+  "ubuntu": {
+    "dockerfileSha256": "9458ee56ff79e4711c8bdd6bea94ab4f0f4e0d2211ba58d1fcfafad75dc38e9c",
+    "inReleaseSha256": {
+      "jammy-security": "f77a722440c0f047ba599ad3c535e6b373ec4c4d9ae02ea2876d2f342717caa1",
+      "jammy-updates": "2bee13f34c78f464f6d735154129c2857795385a2c2ef353b02c6d890b265955",
+      "noble-security": "c69b5041df9ada7adb064460b223387af6c955e31d6d7ca2ee4105f74ee826d3",
+      "noble-updates": "a63239eb6b34e6a607cd7df04098c3987713c060fb4e76455918dd1ee42d3f5a"
+    },
+    "signer": "F6ECB3762474EDA9D21B7022871920D1991BC93C"
+  }
+}

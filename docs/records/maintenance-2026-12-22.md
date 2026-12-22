@@ -851,3 +851,81 @@ source inventories with the same advisory snapshot. All 181 containers
 were running, all 95 configured health checks passed, and 121,572
 comparisons across the 20 replaced containers found no file mismatches.
 Five internal application checks passed. We made no public edge requests.
+
+## 21:16 UTC production review
+
+After the 17:34 scan, the three approved review batches accounted for
+1,031 decisions. The starting queue below includes those decisions.
+The evening update replaced six containers using three images. We used
+the same advisory snapshot for both production scans.
+
+| Measure | Before evening deployment | After deployment |
+| --- | ---: | ---: |
+| All scanner matches | 15,345 | 15,150 |
+| Critical scanner matches | 33 | 33 |
+| Critical awaiting review | 0 | 0 |
+| High scanner matches | 2,333 | 2,333 |
+| High awaiting review | 261 | 261 |
+| All awaiting review | 8,495 | 8,355 |
+| Awaiting review with a listed fix | 345 | 187 |
+
+The 33 critical matches have 23 mitigations and ten not-affected decisions.
+The new images removed 161 open records. SimpleLogin had 21 existing
+matches that require fresh review on the replacement image, 20 medium
+and one low. Three of these have a listed fix. We carried no decisions
+across the image change.
+
+### Released images
+
+| Deployment | Matches on parent | Matches on replacement | Open records removed |
+| --- | ---: | ---: | ---: |
+| Pollaris web and worker | 61 | 0 | 61 |
+| Addy database | 119 | 59 | 46 |
+| SimpleLogin web, SMTP and jobs | 178 | 104 | 54 |
+
+- Pollaris updated 16 Symfony packages and Twig. Isolated tests exercised
+  voting, export, deletion and recovery with the previous image. The
+  change took about 19 seconds. The old worker required a forced stop
+  after 15 seconds with the queue empty. Database fingerprints matched
+  before and after the change. The
+  [source supplement](https://pollaris.utilibre.org/utilibre-source/pollaris-dependencies-20261222-source.tar.gz)
+  has SHA-256 `b542709548da32fa403da7d791a2ef28584e5a178926f1f4288c7c299ef8f912`.
+  We verified the archive at the local origin.
+- Addy updated 12 Ubuntu packages in its database image. MariaDB stayed
+  at 12.2.2. We exercised isolated backup recovery and TLS 1.2 and 1.3.
+  The live mounts and schema matched after the change.
+- SimpleLogin updated 24 Ubuntu packages. We checked for idle connections
+  and jobs before the change, tested recovery in isolation and checked the
+  firewall, local web response and SMTP greeting and NOOP after startup.
+  These checks did not send mail or establish end-to-end mail delivery.
+
+We verified 1,313 file digests across the six containers. The other 175
+container IDs were unchanged. All 181 containers were running and all 95
+configured health checks passed. We made no public edge requests.
+
+### Staging and outstanding work
+
+The [build inventory and instructions](../../deployment/maintenance/runtime-20261222/README.md)
+cover 21 paired image comparisons. No candidate added an advisory and
+package combination in those comparisons. Of the 330 original open records
+with listed fixes outside ntfy, 161 cleared in production, 144 cleared
+only in staging and 25 still need separate fixes.
+
+The 18 staged images cover Wallabag (54), Addy application (34), Mumble
+(23), Redlib (11) and 14 Node.js images (22). Active connections held
+the Mumble and Redlib changes. Redlib's isolated startup also depends on
+external authentication. The other changes need service-specific release
+and recovery checks, source publication where applicable and review of
+decisions tied to the old images. The 15 ntfy records, including six high,
+remain scheduled for the December 23 maintenance window. Both timers and
+the deployment input checksums passed verification.
+
+The other 255 open high records had no scanner-listed fix. We checked
+177 runtime matches, 71 host package and kernel matches and seven tracked
+Go module inputs. Observing a library in process memory or missing it in
+a single sample cannot settle whether an application is affected.
+
+Of 4,579 existing decisions due through December 28, the earlier evidence
+digests matched for 4,396. Four had targeted runtime, kernel or header
+checks and 179 need manual evidence review. Digest checks establish file
+integrity only. No review deadlines were extended.

@@ -15,7 +15,7 @@ x-runtime: &runtime
 
 x-application: &application
   <<: *runtime
-  image: utilibre-pollaris:sqlite-20261221-1
+  image: utilibre-pollaris:security-20261222-2034-pollaris-worker
   user: "82:82"
   env_file: [/opt/utilibre/community-data/pollaris-private/application.env]
   extra_hosts: ["mx.mailgt.dev:10.10.1.20"]

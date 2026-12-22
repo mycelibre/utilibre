@@ -1,7 +1,7 @@
 name: utilibre-addy
 services:
   db:
-    image: utilibre-addy-db:noble-shadow-20261221
+    image: utilibre-addy-db:security-20261222-2034-addy-db
     command: [mariadbd, --character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --innodb-buffer-pool-size=64M, --max-connections=30]
     env_file: [/opt/utilibre/addy/private/db.env]
     volumes: [/opt/utilibre/addy/data/mysql:/var/lib/mysql]
