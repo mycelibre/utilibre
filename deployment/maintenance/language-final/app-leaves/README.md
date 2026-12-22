@@ -1,5 +1,10 @@
 # Four compatible runtime leaves — 2026-10-11
 
+The active lock now pins MySQL2 3.25.0. See the [22 December update](../../../../docs/records/maintenance-2026-12-22.md#docutils-and-nodejs-library-updates)
+for the deployed image changes and test scope. The historical versions
+below describe the original run. Use commit `0120381` for the preceding
+3.23.1 inputs. Do not reuse a historical image tag for a new build.
+
 This is a finite dependency repair, not an application or database upgrade.
 Official MIT-licensed artifacts were checked against the npm registry metadata
 on 2026-10-11; `package-lock.json` pins all dependency archives and integrity.

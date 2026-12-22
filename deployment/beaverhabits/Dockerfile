@@ -4,6 +4,10 @@ WORKDIR /app
 RUN pip install --no-cache-dir uv==0.9.2
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev --no-group fly --python /usr/local/bin/python
+# Keep the upstream lock intact and install the reviewed pure-Python wheel.
+RUN echo 'docutils==0.23.1 --hash=sha256:08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4' \
+    | uv pip install --python /app/.venv/bin/python --only-binary=:all: --no-deps --require-hashes -r - \
+    && /app/.venv/bin/python -c "import docutils; assert docutils.__version__ == '0.23.1'"
 # NiceGUI 3.13 can use builtin_wrapper when the native encoder is absent.
 # Keep the original lock and metadata. Reassess after upstream security fixes.
 RUN uv pip uninstall --python /app/.venv/bin/python orjson \

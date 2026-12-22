@@ -112,7 +112,7 @@ services:
     <<: *runtime
     # Vendor 2.5.13 application with retained runtime hardening. See Dockerfile.kuma-2513.
     # Native SQLite, HTTP, TCP, SMTP and ntfy checks use the slim runtime.
-    image: utilibre-community-uptime-kuma:shadow-20261222
+    image: utilibre-node:20261222-kuma-d41517e23797
     user: "1000:1000"
     environment:
       UPTIME_KUMA_DB_TYPE: sqlite
@@ -144,7 +144,7 @@ services:
   rallly:
     <<: *runtime
     profiles: [rallly]
-    image: utilibre-glibc-u6:97af30d77d25fba4
+    image: utilibre-node:20261222-rallly-13bb358871e8
     environment:
       DATABASE_URL: postgres://rallly:${RALLLY_DB_PASSWORD:-UNCONFIGURED}@rallly-db:5432/rallly
       SECRET_PASSWORD: ${RALLLY_SECRET_PASSWORD:-UNCONFIGURED}

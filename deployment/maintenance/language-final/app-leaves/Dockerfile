@@ -12,7 +12,7 @@ ARG FINAL_USER
 COPY --from=mysql /reviewed /opt/utilibre-app-reviewed-leaves
 COPY replace.cjs /tmp/utilibre-app-leaves.cjs
 COPY spliit-privacy.cjs /tmp/utilibre-spliit-privacy.cjs
-RUN node /tmp/utilibre-app-leaves.cjs "$TARGET" mysql2 3.15.3 3.23.1 && node /tmp/utilibre-spliit-privacy.cjs "$TARGET" && rm /tmp/utilibre-app-leaves.cjs /tmp/utilibre-spliit-privacy.cjs
+RUN node /tmp/utilibre-app-leaves.cjs "$TARGET" mysql2 3.15.3 3.25.0 && node /tmp/utilibre-spliit-privacy.cjs "$TARGET" && rm /tmp/utilibre-app-leaves.cjs /tmp/utilibre-spliit-privacy.cjs
 USER ${FINAL_USER}
 FROM ${BASE} AS privacy-rollback
 USER root

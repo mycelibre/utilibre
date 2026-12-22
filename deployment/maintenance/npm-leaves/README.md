@@ -1,5 +1,10 @@
 # Bounded Kuma and Actual dependency overlays — 11 October 2026
 
+The active lock now pins MySQL2 3.25.0. See the [22 December update](../../../docs/records/maintenance-2026-12-22.md#docutils-and-nodejs-library-updates)
+for the deployed image changes and test scope. The historical versions
+below describe the original run. Use commit `0120381` for the preceding
+3.23.1 inputs. Do not reuse a historical image tag for a new build.
+
 The tracked Kuma leaf input received a further update on 7 December 2026.
 It pins ws 8.23.0 and cross-spawn 7.1.1. The November replay reads its former
 manifest and lock from commit `5735783d3c69c2ff1c125fba40020584fdc79976`

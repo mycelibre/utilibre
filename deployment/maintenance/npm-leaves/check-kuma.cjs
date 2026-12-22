@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),http=require('node:http');
 const root='/app/node_modules/';
-for(const [name,version] of [['axios','0.34.0'],['liquidjs','10.27.2'],['lodash','4.18.1'],['minimatch','9.0.7'],['mysql2','3.23.1'],['ws','8.21.3'],['redbean-node/node_modules/lodash','4.18.1']])assert.equal(require(root+name+'/package.json').version,version);
+for(const [name,version] of [['axios','0.34.0'],['liquidjs','10.27.2'],['lodash','4.18.1'],['minimatch','9.0.7'],['mysql2','3.25.0'],['ws','8.21.3'],['redbean-node/node_modules/lodash','4.18.1']])assert.equal(require(root+name+'/package.json').version,version);
 (async()=>{
  const axios=require(root+'axios'), {Liquid}=require(root+'liquidjs');
  const server=http.createServer((req,res)=>{res.setHeader('content-type','application/json');res.end(JSON.stringify({path:req.url,label:'Fictional café'}));});

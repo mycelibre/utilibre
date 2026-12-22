@@ -564,3 +564,101 @@ duplicate checks passed. All 15 rollback images remained available.
 The operator evidence directory `remaining-20261222-1244` contains
 the release checks, scan snapshots, exact reviews, recovery receipts
 and retention recheck. Keep these records private.
+
+## Docutils and Node.js library updates
+
+The 15:31 UTC inventory covers all 118 running images. Eleven applications
+changed in two groups. Each replacement passed a comparison against its
+original image using the same advisory snapshot, a file comparison and
+application checks. The production checks used the internal network.
+External routing and public browser access were outside this run.
+
+| Measure | 13:27 UTC | 15:31 UTC |
+| --- | ---: | ---: |
+| Raw matches | 15,441 | 15,416 |
+| Raw critical | 41 | 41 |
+| Raw high | 2,389 | 2,365 |
+| Awaiting review | 8,378 | 8,356 |
+| Open critical | 0 | 0 |
+| Open high | 335 | 311 |
+| Open high with a listed fix | 43 | 19 |
+| Open medium | 3,899 | 3,901 |
+| Open low | 3,455 | 3,455 |
+| Open unknown | 689 | 689 |
+
+The 24 removed high findings cover 16 running-image records and eight
+build inputs. All 41 raw critical matches remain visible. Reviewers
+recorded 31 mitigations and 10 findings that do not affect these builds.
+Rechecking evidence for a new image does not fix a package or extend a
+temporary decision. The medium count rose by two after one fix and three
+reopened CVE-2026-148716 reviews on Wishlist, Rallly and Reactive Resume.
+The security queue check fails with 8,356 outstanding records.
+
+### Live changes and verification
+
+- Beaver Habit Tracker now uses Docutils 0.23.1. The isolated exercise
+  covered two accounts, export and import, SQLite integrity and recovery
+  on the previous application image.
+- Wishlist, Spliit, Rallly and internal Uptime Kuma now use mysql2 3.25.0.
+  Each replaced copy passed queries on disposable MariaDB data, including
+  named parameters, Unicode, JSON and rollback. Wishlist and the internal
+  monitor also received parse5 8.1.1. Wishlist's http-cache-semantics
+  4.3.0 passed 13 cache checks. We make no claim that this resolves the
+  separate disputed CVE-2026-93748 finding.
+- Tests used fictional Wishlist users and uploads, Spliit expenses across
+  upgrade and rollback, Rallly invitations and an isolated monitor startup
+  with database checks. The outside monitoring VM did not change.
+- BiblioReads, DeGoog, Gathio, Grist, RSSHub and Reactive Resume received
+  parse5 8.1.1 with entities 9.0.0. We checked application startup and
+  parser imports in isolation, both Grist jsdom consumers, the current
+  DeGoog schema, Gathio event workflows, and Resume login, import, editing,
+  PDF output and recovery. The file comparisons for Grist and RSSHub
+  covered 52,540 installed files and found no differences from the
+  assessed images.
+
+We verified the npm signature and integrity data for the replacement
+packages and checked the Docutils wheel digest. The repository includes
+updated npm, pnpm and Yarn inputs. Grist's targeted parse5 resolution
+crosses a major version and Yarn warns about it. The tests exercised the
+actual consumers. The frozen lock checks did not rebuild the full Grist,
+Rallly or Reactive Resume applications from source. Markmap passed a
+clean build and 13 isolated browser checks. Its build input changed
+without replacing the running bundle.
+
+After both groups, all 181 containers ran and all 95 configured health
+checks passed. Only the eleven intended containers changed identity.
+None of their replacements restarted. All eleven previous images remain
+available for recovery. The repository suite passed 1,121 tests. Compose
+validation reported 13 warnings and zero errors. Syntax and duplicate
+checks passed. The retention dry run covered 27 classes, with 377 recovery
+points kept, none held and none eligible for deletion.
+
+### Remaining high findings with a listed fix
+
+| Service | Records | Next action |
+| --- | ---: | --- |
+| ntfy | 6 | Keep the staged update for a notified window. A restart loses cached messages. |
+| Valkey | 6 | Verify recovery and coordinate dependent services before rotating the four populated stores. |
+| Identity server | 1 | Recheck the staged update when existing connections have drained. |
+| CryptPad | 2 | Test the account package update with the installer and arrange a quiet window. |
+| Penpot | 2 | Reconcile the historical package metadata with the actual frontend and exporter files. |
+| PostgreSQL | 2 | Test krb5-libs 1.22.4-r0 on both images and plan recovery for the eleven database containers. |
+
+The next review deadline is 24 December UTC. Recheck the internal
+monitor's temporary decisions before 00:37 UTC or any configuration
+change, whichever comes first.
+
+### Source offers
+
+The [rebuild instructions](../../deployment/maintenance/node-security-20261222/README.md)
+describe the parent image requirements. We checked these SHA-256 digests
+against the installed archives and verified the source index entries.
+
+| Archive | SHA-256 |
+| --- | --- |
+| `beaverhabits-utilibre.tar.gz` | `2e85a4316c3be3d5e725552f56fc683d73f1399d193a4416d20299a6046dba49` |
+| `node-libraries-20261222-source.tar.gz` | `3dee52d755dfa7198d1e1b67b73e1129f35b0712a7cf9bca8eb3ce515e730301` |
+| `node-parse5-20261222-source.tar.gz` | `ec72a69b57282bdb108bb7d3a75d30a3af9701ac47cda892a01bdda681fb9632` |
+
+Keep the operator receipts, scans, trial records and deployment checks
+in the private evidence directory `repair-high-20261222-1441`.

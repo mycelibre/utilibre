@@ -6,10 +6,10 @@ pnpm_exec() { npm exec --yes --package=pnpm@10.28.0 -- pnpm "$@"; }
 # Refuse to silently resolve the full documentation dependency tree.
 check_inputs() {
 sha256sum -c - <<'PINS'
-77efb70969304120f5890a866bca9594f9a96ed412c31ac3907e6d976f13a585  package.json
+753ed4a4fcc0d98b9c38dea717b8f8ef4b1d694c49f43d4c4b2ef266001e5bcc  package.json
 a1946e0013a27b6c3f5d61681d4172fd31c18f4e8c2b6dea3dae5c89f80bfc35  apps/web/package.json
 2e088e24f5e1d18f5d3634a8debdd1d17ea562daaa8ff78c618b55f32b06892f  pnpm-workspace.yaml
-e82709d618bfea9afc3fd31d92448b9b3dff9adb02daa18e325cd34203c543c0  pnpm-lock.yaml
+82cce4bea68ada356ecd1c5b4a1462c97b1d2912739d4e17aa0d6463ead53aae  pnpm-lock.yaml
 83c5769b9642f8f46f9132b78f86b9d371b07fe83061673a79f756177d425986  apps/web/next.config.ts
 b8270f675f911e30d0a07a029122f58d37f7b9997785017e668c5e12579fb914  apps/web/src/app/[locale]/(auth)/login/components/oidc-auto-sign-in.tsx
 7f7896a840421c4635a64de388e7bcc667d7bd20020868ea316b4a0b378cac31  apps/web/src/features/auth/components/login-with-oidc.tsx

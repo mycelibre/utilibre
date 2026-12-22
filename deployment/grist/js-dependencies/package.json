@@ -245,6 +245,8 @@
     "zip-stream": "~6"
   },
   "resolutions": {
+    "**/@types/jsdom/parse5": "8.1.1",
+    "**/jsdom/parse5": "8.1.1",
     "zip-stream/archiver-utils/glob": "file:vendor/glob-cli-14.0.9.tgz",
     "**/typeorm/glob": "file:vendor/glob-cli-14.0.9.tgz",
     "**/browserify/glob": "file:vendor/glob-legacy-7.2.3-utilibre.1.tgz",
