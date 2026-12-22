@@ -370,3 +370,110 @@ copy had reached the cutoff, bringing the preview to 1,373 generations
 (3,694,136,631 logical bytes). The same seven holds remained. The supervised
 cleanup now checks the digest of the complete reviewed plan before any
 deletion. See the [activation and verification procedure](../../deployment/storagebox/RETENTION.md).
+
+## First supervised rotation and rollout
+
+At 12:06 UTC, the operator checked the latest off-site and recovery receipts
+and reconciled the reviewed list with eight more generations that had aged
+past their limits. The locked cleanup removed 1,381 expired local generations
+(3,699,807,762 logical bytes). The next inventory found 369 retained and
+none eligible for removal. Physical savings depend on hard links and the
+storage underneath the VM. The remote preview retained nine snapshots and
+selected zero for removal. The next upload must confirm the remote age
+limit in its receipt. Both daily timers are enabled. Hypervisor backups
+remain outside this check.
+
+Seven October generations totalling 2,032,261 bytes remain on hold.
+The three Family Chess databases match the available checksums, but
+their manifests also list missing SQLite sidecars. The two Donetick base
+databases pass SQLite integrity checks, but the backups have no manifest.
+SimpleLogin also lacks a manifest. The expanded snapshot has a configuration
+file outside its manifest. The available database checks do not establish
+a full recovery point. The operator should review these seven exceptions
+again by 23 December, confirm replacement coverage and document the
+disposition of the extra configuration file before any further removal.
+Until cleared, the local rotation reports a failure when it encounters
+these holds. The other eligible generations can still rotate.
+
+## Five service releases
+
+The portal uses the assets built from `5decf28`. Two builds produced
+identical digests for all 244 files. The isolated production image passed
+20 task routes across English and Spanish, launch links, sitemaps and
+locale checks, including the two Spanish redirects. The running image
+matched the file digests. Both merge pages, the sitemap and the health
+endpoint returned HTTP 200 on loopback. These checks cover the origin.
+They do not establish public edge availability or search indexing.
+
+| Service | Raw matches before | After | Checks |
+|---|---:|---:|---|
+| Priviblur | 458 | 454 | Settings, robots, cache round trip across upgrade and rollback |
+| Beaver Habit Tracker | 217 | 214 | Isolated account, browser, recovery and rollback checks, live backup |
+| Spliit | 24 | 6 | Isolated PostgreSQL workflow and rollback, backup restore, unchanged live schema |
+| DeGoog | 37 | 4 | Four isolated starts on the current schema, unchanged live settings |
+| Portal | 0 | 0 | Repeated builds, unit and mobile/desktop browser tests |
+
+The rows use the production queue counts. A stand-alone image scan can
+count the same advisory and package more than once. Both Python services
+removed the affected orjson runtime. Priviblur uses Python's JSON library
+for the server and cache. Beaver uses NiceGUI's built-in JSON fallback.
+NiceGUI still declares orjson as a dependency. Keep the upstream lock
+intact, verify the fallback on each rebuild and revisit the exception when
+a fixed dependency is available. The public source archives include the
+runtime recipes. No database or gateway container was replaced.
+
+The 12:29 UTC scan covered 118 images, 109 source targets and the host
+using the same advisory data as the 10:36 scan. All 181 containers ran
+and all 95 configured health checks passed. The review revalidated 432
+earlier component decisions against the new image identities. It checked
+the filesystem differences, deployed package contents, prior evidence,
+SQLite providers and platform conditions. Expiry dates did not change.
+The Windows-only cross-spawn advisory remains visible in Spliit's raw
+results. The running Node process and image are Linux, outside the
+[platform scope of that advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+
+| Measure | Before | After review |
+|---|---:|---:|
+| Raw matches | 15,564 | 15,506 |
+| Awaiting review | 8,059 | 8,007 |
+| Critical awaiting review | 2 | 0 |
+| High awaiting review | 372 | 352 |
+| Medium awaiting review | 3,747 | 3,724 |
+| Low awaiting review | 3,290 | 3,283 |
+| Unknown awaiting review | 648 | 648 |
+
+The fleet check remains open. Of the 41 raw critical matches, 31 have
+time-limited mitigations and 10 were determined inapplicable to the
+current deployment. Of the open highs, 73 have scanner-listed fixes.
+The private evidence directory `rollout-20261222-1204` contains the
+rotation receipts, paired scans, release receipts, runtime evidence,
+review decisions and final queue.
+
+All 1,121 repository tests passed with the pinned header fixtures.
+Portal checks included 186 unit tests and 122 browser tests on Chromium
+desktop and mobile profiles. These profiles do not establish results on
+a physical low-memory phone. Compose validation reported 13 warnings
+and no errors.
+
+There were 22 paired image assessments in this run. Only the five services
+in the table changed. The 13 Debian comparisons each confirmed two fewer
+advisory matches and six continuing records whose installed version
+changed. They still need service-specific release checks. Projects, ntfy,
+Addy and the shared Valkey deployment also remain on their prior images.
+The totals above exclude all potential improvements from staged images.
+
+### Independent blockers
+
+The Projects update remains on hold pending operator review of initial
+account setup. Verify the effect on existing sign-in and administrative
+permissions before changing the service. Test the backup and startup
+procedures together.
+
+The PrivateBin updater stopped at the application advisory check at 09:05
+UTC. The [upstream advisory](https://github.com/PrivateBin/PrivateBin/security/advisories/GHSA-3q33-rc6j-j74q)
+covers 2.1.1 and lists no patched release at review time. Two simultaneous
+reads of a burn-after-reading paste can both succeed. Use a password and
+communicate it separately from the link. Treat the option as insufficient
+to guarantee a single reader. Check the next upstream fix before changing
+the approved advisory fingerprint. The updater failure is separate from
+the package scan.
