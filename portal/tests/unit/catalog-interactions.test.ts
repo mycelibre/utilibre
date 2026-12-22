@@ -183,6 +183,21 @@ describe('catalogue discovery', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('explains routine backup limits and exceptions on both localized data pages and cards', async () => {
+    const { config } = await setup();
+    for (const language of ['en', 'es'] as const) {
+      const t = language === 'en' ? en : es;
+      const page = await renderPage({ page: 'your-data', language }, config, t);
+      const note = page.querySelector('#backups')?.textContent ?? '';
+      expect(note).toContain(language === 'en' ? 'exceptions can last longer' : 'excepciones pueden durar más');
+      for (const days of [7, 14, 28, 31]) expect(note).toContain(days + (language === 'en' ? ' days' : ' días'));
+      for (const id of ['wallabag', 'beaverhabits', 'donetick']) {
+        const card = catalog.find(entry => entry.id === id);
+        expect(card?.retention?.[language]).toContain(language === 'en' ? '31 days' : '31 días');
+      }
+    }
+  });
+
   it('links account export guidance and abuse reporting without propagating the current URL', async () => {
     const { config } = await setup();
     const data = await renderPage({ page: 'your-data', language: 'en' }, config, en);

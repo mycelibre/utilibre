@@ -1,12 +1,20 @@
 # Deletion and recovery
 
-## Proposed rotation for VM 144
+## Active rotation for VM 144
 
 A successful deletion removes an item from the application according to that
 application's own rules. A trash folder, Git history, other members' copies
 and an administrator's archive may need separate action. A backup may still
 contain a previous version. Deleting a backup cannot recall exported files,
 messages, screenshots, recipient devices or copies on another provider.
+
+On 22 December 2026 the supervised run removed 1,381 expired generations
+(3,699,807,762 logical bytes). A second inventory found zero eligible and
+369 retained. Seven old incomplete or unexpected generations remain on
+hold. Inspect the holds daily and escalate unresolved cases, including
+the incomplete Family Chess, Donetick, SimpleLogin and expanded sets.
+The off-site preview protected all nine snapshots. Both timers are active.
+Confirm the age policy in the next successful upload receipt.
 
 These are operating targets for the bounded units. Installing code alone
 does not activate them. The 22 December rehearsal found 25 native sources,

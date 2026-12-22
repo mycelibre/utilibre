@@ -1,6 +1,6 @@
 # Backups, restore, and removal
 
-See the [22 December retention schedule and service deletion/restore checks](../deployment/storagebox/RETENTION.md). The new age limits require activation. Earlier entries below describe their original verification dates.
+See the [22 December retention schedule and service deletion/restore checks](../deployment/storagebox/RETENTION.md). Daily local rotation is active. The next scheduled off-site backup will use the 28-day ceiling. Earlier entries below describe their original verification dates.
 
 ## Latest verification — 11 November 2026
 

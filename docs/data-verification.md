@@ -1,6 +1,6 @@
 # Native data export and deletion verification — reconciled 9 October 2026
 
-See the [22 December retention schedule and service deletion/restore checks](../deployment/storagebox/RETENTION.md). The new age limits require activation. Earlier entries below describe their original verification dates.
+See the [22 December retention schedule and service deletion/restore checks](../deployment/storagebox/RETENTION.md). Daily local rotation is active. The next scheduled off-site backup will use the 28-day ceiling. Earlier entries below describe their original verification dates.
 
 This is the evidence record for `/en/your-data` and `/es/tus-datos`, not a new
 export service. Procedures use installed application controls; Spanish uses
