@@ -127,6 +127,35 @@ class ExecutionTests(unittest.TestCase):
 
 
 class AssessmentTests(unittest.TestCase):
+    def test_large_export_requires_exact_digest_size_and_space(self):
+        with tempfile.TemporaryDirectory() as work:
+            src = Path(work) / 'image.tar'
+            dest = Path(work) / 'staged.tar'
+            src.write_bytes(b'fixture')
+            self.assertEqual(security.stage_input(src, dest, 'image'), sha256(src))
+            dest.unlink()
+            with self.assertRaisesRegex(ValueError, 'pin requires'):
+                security.stage_input(src, dest, 'image', '1' * 64)
+            # Sparse files only exercise preflight checks. No large copies.
+            with src.open('wb') as stream:
+                stream.truncate(1024**3 + 1)
+            with self.assertRaisesRegex(ValueError, 'bounded assessment'):
+                security.stage_input(src, dest, 'image')
+            with self.assertRaisesRegex(ValueError, 'pin requires'):
+                security.stage_input(src, dest, 'image', 'bad pin')
+            with self.assertRaisesRegex(ValueError, 'pin requires'):
+                security.stage_input(src, dest, 'npm', 'a' * 64)
+            with patch.object(security.shutil, 'disk_usage') as space:
+                space.return_value.free = 2 * 1024**3
+                with self.assertRaisesRegex(ValueError, 'disk space'):
+                    security.stage_input(src, dest, 'image', '1' * 64)
+                space.return_value.free = 12 * 1024**3
+                with src.open('wb') as stream:
+                    stream.truncate(1536 * 1024**2 + 1)
+                with self.assertRaisesRegex(ValueError, 'bounded assessment'):
+                    security.stage_input(src, dest, 'image', '1' * 64)
+            self.assertFalse(dest.exists())
+
     def sample(self):
         return {'SchemaVersion': 2, 'CreatedAt': 'volatile', 'Results': [
             {'Type': 'npm', 'Class': 'lang-pkgs', 'Target': 'package-lock.json', 'Packages': [{'Name': 'test'}],
@@ -217,6 +246,8 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(int(run(argv, file_limit=256 * 1024**2).stdout), 256 * 1024**2)
             with self.assertRaisesRegex(ValueError, 'file limit'):
                 run(argv, file_limit=256 * 1024**2 + 1)
+            with self.assertRaisesRegex(ValueError, 'isolated image scanner'):
+                run(argv, file_limit=256 * 1024**2, large_image_scan=True)
             with self.assertRaisesRegex(RuntimeError, 'output exceeded'):
                 run([sys.executable, '-I', '-c', 'print("x"*(8*1024**2))'], file_limit=256 * 1024**2)
 

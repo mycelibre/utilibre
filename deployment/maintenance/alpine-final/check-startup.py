@@ -44,7 +44,7 @@ def validate(pins):
 
 
 @contextlib.contextmanager
-def container(image, net, user, env, mounts, memory):
+def container(image, net, user, env, mounts, memory, *, command=()):
     args = ['run', '-d', '--pull=never', '--network', net, '--user', user,
             '--read-only', '--no-healthcheck', '--log-driver', 'none', '--cap-drop', 'ALL',
             '--security-opt', 'no-new-privileges', '--cpus', '1', '--memory', memory, '--pids-limit', '128']
@@ -52,7 +52,7 @@ def container(image, net, user, env, mounts, memory):
         args.extend(('-e', f'{key}={value}'))
     for src, dst in mounts:
         args.extend(('--mount', f'type=bind,src={src},dst={dst}'))
-    ident = docker(*args, image).decode().strip()
+    ident = docker(*args, image, *command).decode().strip()
     if not re.fullmatch('[a-f0-9]{64}', ident):
         raise RuntimeError('No container ID')
     try:

@@ -35,12 +35,21 @@ def limits(file_limit=LIMIT):
     resource.setrlimit(resource.RLIMIT_CPU, (120, 120))
 
 
-def run(args, *, cwd=ROOT, env=None, timeout=30, input_bytes=None, accepted=(0,), file_limit=LIMIT):
+def run(args, *, cwd=ROOT, env=None, timeout=30, input_bytes=None, accepted=(0,), file_limit=LIMIT,
+        large_image_scan=False):
     """Fixed reviewed commands only. Bound both streams; kill group on timeout."""
     if input_bytes is not None and len(input_bytes) > LIMIT:
         raise ValueError('Input exceeded execution bound')
     if type(file_limit) is not int or not 0 < file_limit <= 256 * 1024**2:
         raise ValueError('Invalid child file limit')
+    if large_image_scan:
+        # A large pinned export can include Chromium. Keep the stream cap,
+        # CPU limit and all non-scanner child limits unchanged.
+        if (file_limit != 256 * 1024**2 or '--unshare-all' not in args or
+                '--offline-scan' not in args or '/scanner' not in args or
+                list(args[-2:]) != ['--input', '/input/artifact.tar']):
+            raise ValueError('Expected an isolated image scanner')
+        file_limit = 320 * 1024**2
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
             child = subprocess.Popen(args, cwd=cwd, env=clean_env(env),

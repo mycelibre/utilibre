@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import tempfile
 
@@ -133,7 +134,36 @@ def sandbox_command(bwrap, snapshot, source, output, kind, scratch=None):
     return command
 
 
-def scan(snapshot, files, output, context, expected_type, sandbox_binary=None):
+def stage_input(file, dest, kind, large_image_sha256=None):
+    """Keep normal limits. Larger saved images require a digest and disk headroom."""
+    limit = 1024**3 if kind == 'image' else 8 * 1024**2
+    size = file.stat().st_size
+    if large_image_sha256 is not None:
+        if (kind != 'image' or not re.fullmatch('[a-f0-9]{64}', large_image_sha256)
+                or size <= limit):
+            raise ValueError('Large-image pin requires an image over 1 GiB and a SHA-256 digest')
+        limit = 1536 * 1024**2
+        if shutil.disk_usage(dest.parent).free < size + 8 * 1024**3:
+            raise ValueError('Insufficient disk space for large image assessment')
+    if size > limit:
+        raise ValueError('Input exceeds bounded assessment size')
+    with file.open('rb') as src, dest.open('xb') as dst:
+        remaining = size
+        while remaining:
+            chunk = src.read(min(remaining, 1024**2))
+            if not chunk:
+                raise ValueError('Assessment input shrank while staging')
+            dst.write(chunk)
+            remaining -= len(chunk)
+        if src.read(1):
+            raise ValueError('Assessment input grew while staging')
+    digest = sha256(dest)
+    if large_image_sha256 is not None and digest != large_image_sha256:
+        raise ValueError('Large image digest mismatch')
+    return digest
+
+
+def scan(snapshot, files, output, context, expected_type, sandbox_binary=None, large_image_sha256=None):
     # Check isolation BEFORE touching/copying large databases or inputs.
     bwrap = str(regular(sandbox_binary)) if sandbox_binary else shutil.which('bwrap')
     if not bwrap:
@@ -153,14 +183,11 @@ def scan(snapshot, files, output, context, expected_type, sandbox_binary=None):
             if (expected_type == 'image' and (len(files) != 1 or file.suffix != '.tar')) or (
                     expected_type != 'image' and file.name not in MANIFESTS):
                 raise ValueError('Unsupported input; use a recognized code manifest or saved image tar')
-            limit = 1024**3 if expected_type == 'image' else 8 * 1024**2
-            if file.stat().st_size > limit:
-                raise ValueError('Input exceeds bounded assessment size')
             dest = source / ('artifact.tar' if expected_type == 'image' else file.name)
             if dest.exists():
                 raise ValueError('Duplicate input filename')
-            shutil.copyfile(file, dest)
-            identities.append({'name': dest.name, 'sha256': sha256(dest)})
+            digest = stage_input(file, dest, expected_type, large_image_sha256)
+            identities.append({'name': dest.name, 'sha256': digest})
         if not identities:
             raise ValueError('No assessment inputs')
         # Trivy materializes individual image files, including Node executables
@@ -169,7 +196,8 @@ def scan(snapshot, files, output, context, expected_type, sandbox_binary=None):
         with tempfile.TemporaryDirectory(prefix='utilibre-trivy-') as scratch:
             args = sandbox_command(bwrap, snapshot, source, output, expected_type, scratch)
             opts = {'file_limit': 256 * 1024**2} if expected_type == 'image' else {}
-            result = run(args, cwd=source, timeout=100, accepted=tuple(range(256)), **opts)
+            result = run(args, cwd=source, timeout=100, accepted=tuple(range(256)),
+                         large_image_scan=large_image_sha256 is not None, **opts)
         write_private(output / 'scanner.log', result.stderr.decode(errors='replace'))
         if result.returncode:
             raise RuntimeError('Scanner/sandbox failed; private scanner.log retained')
@@ -245,6 +273,7 @@ def main():
     check.add_argument('--expected-type', required=True,
         choices=['npm', 'pnpm', 'yarn', 'cargo', 'composer', 'pip', 'poetry', 'uv', 'gomod', 'image'])
     check.add_argument('--output', required=True)
+    check.add_argument('--large-image-sha256', help='Pin a saved image over 1 GiB, maximum 1536 MiB')
     check.add_argument('--sandbox-binary', type=Path, help='Pinned bwrap extracted outside the host package database')
     diff = sub.add_parser('compare')
     diff.add_argument('--before', required=True, type=Path)
@@ -256,7 +285,8 @@ def main():
         if args.operation == 'capture':
             result = capture(args.cache, args.binary, output)
         elif args.operation == 'scan':
-            result = scan(args.snapshot.absolute(), args.input, output, args.context, args.expected_type, args.sandbox_binary)
+            result = scan(args.snapshot.absolute(), args.input, output, args.context, args.expected_type,
+                          args.sandbox_binary, args.large_image_sha256)
         else:
             reports = []
             for path in (args.before, args.after):

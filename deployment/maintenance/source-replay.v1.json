@@ -1,6 +1,6 @@
 {
   "approvalScope": "existing recorded patches only; no build/deploy/security clearance",
-  "ledgerSha256": "41c7e5e7209f2f1cef6b179e8dc6cd70fc5974f94052e077cb78713692ab011f",
+  "ledgerSha256": "4a154d3c505553f386f5f45dc7d67862b12eec84fb3f9c8e62720c28f3409dfa",
   "recipes": [
     {
       "after": [
@@ -4430,6 +4430,16 @@
       "after": [
         {
           "mode": "100644",
+          "path": "src/cache/base.py",
+          "sha256": "bcf86a8df739b689cf14db142a460ca8acc6c4bfb4dc1356bb6353e921c7d771"
+        },
+        {
+          "mode": "100644",
+          "path": "src/server.py",
+          "sha256": "7b4752281a105bf6c55bd61f6a489933838ac70a38785ff9b27070f5115e926c"
+        },
+        {
+          "mode": "100644",
           "path": "src/templates/base.jinja",
           "sha256": "71df6da134f3e11b881060c165ff7d4910ed070c2440a7f932a8ff2ad180c557"
         }
@@ -4439,12 +4449,22 @@
       "before": [
         {
           "mode": "100644",
+          "path": "src/cache/base.py",
+          "sha256": "bdec5dd84fcbe0157372134d4fc58ed942ddacd4fbc81cdd5a78851ab331823b"
+        },
+        {
+          "mode": "100644",
+          "path": "src/server.py",
+          "sha256": "4cdb561d3aa55ffae5060e6b93dd7107f4cdb7b0f86743730ae87511bb6b36f1"
+        },
+        {
+          "mode": "100644",
           "path": "src/templates/base.jinja",
           "sha256": "26eb9c564377224e88637ad7d6a926e0aeed701c1fb34bd0d99f0d36c8f2d63e"
         }
       ],
       "behavioralEvidence": "historical leads only; not rerun by reconstruction",
-      "candidateTree": "5b8319f2d7c41a2803b1ff6924c8907349958bb4",
+      "candidateTree": "8a9c0036d81bebd68b596dca1dc7daa8b7373719",
       "category": "existing-fix; see purpose, not presumed security",
       "component": "priviblur",
       "deployPermission": false,
@@ -4455,13 +4475,13 @@
       "origin": "https://github.com/syeopite/priviblur.git",
       "patch": "deployment/community/priviblur-source-notice.patch",
       "privileges": "unprivileged",
-      "purpose": "One corresponding-source footer link; dependency pins are separate.",
+      "purpose": "Corresponding-source footer and standard Python JSON for server and cache.",
       "requiredTests": [
         "exact-sequence-and-output",
         "service-behavior-before-release",
         "fresh-candidate-security-before-release"
       ],
-      "retireWhen": "Remove only when upstream/configuration offers an equivalent prominent corresponding-source link.",
+      "retireWhen": "Retire the footer when upstream offers equivalent source access. Retire the JSON change after an upstream fix and a compatibility test.",
       "reviewBasis": [
         "deployment/source-patches.json"
       ],
@@ -4471,7 +4491,7 @@
       "sequence": [
         {
           "path": "deployment/community/priviblur-source-notice.patch",
-          "sha256": "716a9370c6448733e5c9f6fb7358fc0310d87b437ff683cdf7e0f2fafdb37d70",
+          "sha256": "0173a0ede20ed1373004525ba897bcd4a8f8cbdf137ef68113853e5f9d4957f0",
           "zeroContext": false
         }
       ],

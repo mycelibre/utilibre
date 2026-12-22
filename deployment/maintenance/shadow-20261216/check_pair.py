@@ -18,8 +18,14 @@ def check_delta(delta, suite, old_version, packages):
     """Report version-only changes separately, keeping their full severity and count."""
     distro = "ubuntu" if suite == "noble" else "debian"
     expected = set(PACKAGES[suite])
-    if set(packages) != expected or suite not in ("trixie", "bookworm", "noble"):
+    if set(packages) != expected or suite not in ("trixie", "bookworm", "noble", "trixie-dhi"):
         raise ValueError("Unsupported vendor package set")
+    if suite == "trixie-dhi":
+        # Debian's tracker reports the base revision. Only these pinned DHI
+        # builds have been compared with the vendor's signed package index.
+        lock = json.loads((HERE / "spec.json").read_bytes())["suites"][suite]
+        if old_version != "1:4.17.4-2+dhi1" or packages != lock["packages"]:
+            raise ValueError("Unrecognised DHI build")
     fixed, continuing = [], []
     for row in delta["noLongerDetected"]:
         name = row["PkgName"]
@@ -27,7 +33,12 @@ def check_delta(delta, suite, old_version, packages):
             raise ValueError("Unexpected change outside the pinned package pair")
         new_version = packages[name]["version"]
         if row["VulnerabilityID"] == "CVE-2026-150246":
-            if row["FixedVersion"] != new_version or row["Severity"] != "HIGH":
+            fixed_version = new_version
+            if suite == "trixie-dhi":
+                if new_version != "1:4.17.5-0+deb13u1+dhi0":
+                    raise ValueError("Unexpected DHI revision")
+                fixed_version = "1:4.17.5-0+deb13u1"
+            if row["FixedVersion"] != fixed_version or row["Severity"] != "HIGH":
                 raise ValueError("Unexpected advisory or fix version")
             fixed.append(name)
         else:

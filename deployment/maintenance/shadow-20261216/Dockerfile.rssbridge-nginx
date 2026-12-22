@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Offline context with the verified Bookworm security archives under packages/.
+ARG BASE_IMAGE=scratch
+FROM ${BASE_IMAGE}
+RUN --mount=type=bind,source=packages,target=/packages,ro <<'SH'
+set -eu
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+sha256sum -c - <<'SUMS'
+940d37ae36d8093390a968ab6bda58cc031e25965634d686f6d5178c6127443d  /var/lib/dpkg/status
+21a8dca0d6a52cbac52cb7a86178d973616ffb42ea08747e6ff311659ab095e1  /usr/sbin/policy-rc.d
+1a1014cd0dcc0b46b5c9369713d5781493d7effc9b4c25c78ac6369cb4bb71b2  /packages/nginx.deb
+8edefcd0104c5f407ea2ac0c7e3c937b1f9918a53ae25337e466ab0f32afa8b1  /packages/nginx-common.deb
+SUMS
+test "$(dpkg --print-architecture)" = amd64
+test "$(dpkg --audit)" = ""
+inventory() { dpkg-query -W -f='${binary:Package} ${Version} ${db:Status-Status}\n' | sort; }
+expected=$(inventory | awk '$1=="nginx" || $1=="nginx-common" {
+  if ($2!="1.22.1-9+deb12u10" || $3!="installed") exit 1
+  $2="1.22.1-9+deb12u12"; n++
+} {print} END{if(n!=2)exit 1}')
+accounts=$(sha256sum /etc/passwd /etc/group /etc/shadow /etc/gshadow)
+dpkg --force-confold -i /packages/nginx-common.deb /packages/nginx.deb
+test "$(inventory)" = "$expected"
+test "$(dpkg --audit)" = ""
+test "$(sha256sum /etc/passwd /etc/group /etc/shadow /etc/gshadow)" = "$accounts"
+nginx -v
+SH

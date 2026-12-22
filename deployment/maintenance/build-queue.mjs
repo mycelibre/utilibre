@@ -147,6 +147,9 @@ export async function run(){
    if(value.kind==='superseded-go-v1'){
     const {verifyReview}=await import('./security-20261109/superseded-go-condition.mjs');
     keys=[...verifyReview(value.sha256)];
+   }else if(value.kind==='glibc-locale-v1'&&report.status==='checked'){
+    const {verifyLocaleReview}=await import('./glibc-locale/condition.mjs');
+    keys=verifyLocaleReview(value.sha256,queue.items);
    }else if(value.kind==='shadow-runtime-v1'){
     const {verifyShadowReview}=await import('./shadow-runtime-condition.mjs');
     keys=verifyShadowReview(value.sha256,queue.items);

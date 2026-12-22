@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Use an offline context containing the Alpine 3.24 x86_64 package only.
+ARG PARENT=scratch
+FROM ${PARENT}
+USER 0
+RUN --mount=type=bind,target=/packages,ro <<'SH'
+set -eu
+cd /packages
+pkg=./krb5-libs-1.22.5-r0.apk
+test "$(cat /etc/apk/arch)" = x86_64
+test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24
+echo "3a900c49c9e56dd4350f53cc8bf906b7d92aaa95b7f7467d677329bce8dd01c5  $pkg" | sha256sum -c -
+apk --no-network verify "$pkg"
+inventory() {
+    awk '/^P:/{p=substr($0,3)} /^V:/{print p,substr($0,3)}' /lib/apk/db/installed | LC_ALL=C sort
+}
+other_world() { grep -v '^krb5-libs><' /etc/apk/world; }
+expected=$(inventory | awk '$1=="krb5-libs" {if($2!="1.22.3-r0")exit 1; $2="1.22.5-r0"; n++} {print} END{if(n!=1)exit 1}')
+prior=$(other_world)
+apk --no-network --repositories-file /dev/null --no-cache add --upgrade "$pkg"
+test "$(inventory)" = "$expected"
+test "$(other_world)" = "$prior"
+test "$(grep -c '^krb5-libs><' /etc/apk/world)" = 1
+postgres --version
+psql --version
+SH

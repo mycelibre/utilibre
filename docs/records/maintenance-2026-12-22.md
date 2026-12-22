@@ -662,3 +662,120 @@ against the installed archives and verified the source index entries.
 
 Keep the operator receipts, scans, trial records and deployment checks
 in the private evidence directory `repair-high-20261222-1441`.
+
+## Host update and staged service repairs
+
+The host moved from [Debian sudo](https://security-tracker.debian.org/tracker/source-package/sudo)
+`1.9.16p2-3+deb13u5` to `1.9.16p2-3+deb13u8`. We verified both packages
+against authenticated indexes and kept the previous package for recovery.
+The package audit, payload comparison and sudoers parser checks passed.
+The installation preserved the configuration and authentication state.
+No running service needed a restart.
+
+### Isolated comparisons
+
+Both sides of each pair used the same advisory snapshot. The table counts
+all scanner matches per image. Production still uses the original images.
+
+| Image | Original | Candidate | Open high records with fixes covered |
+| --- | ---: | ---: | ---: |
+| PostgreSQL 16.15 | 8 | 0 | 1 |
+| PostgreSQL 17.11 | 8 | 0 | 1 |
+| CryptPad | 205 | 203 | 2 |
+| Penpot frontend | 504 | 502 | 1 |
+| Penpot exporter | 912 | 910 | 1 |
+
+- For the two PostgreSQL images, the first Kerberos update left a
+  scanner match. The [Alpine 3.24 package](https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/krb5-libs)
+  `1.22.5-r0` cleared it. The offline recipe in
+  `deployment/maintenance/alpine-final/Dockerfile.pg-krb5` checks the
+  archive hash, signature, starting version and remaining package inventory.
+  `check-pg-krb5.py` tested upgrade, rollback, a second upgrade and a fresh
+  logical restore. Both database versions retained their respective dump
+  hashes. Coordinate the eleven live databases with their applications
+  before rotation. Recheck backups and connections at cutover.
+- The account package updates address CVE-2026-150246. We compared 39
+  installed files for CryptPad and 31 for each Penpot image against
+  authenticated archives. Each comparison kept six continuing matches
+  whose package versions changed. CryptPad passed isolated editor,
+  configuration and rollback checks. The Penpot export and editing trial
+  included the staged `shadow-20261216/penpot-render.patch`. Verify that
+  startup change together with the images before production rollout.
+- The existing Valkey candidate passed three synthetic snapshot transfers
+  for each configuration across four launches. These covered upgrade,
+  rollback and a second upgrade. Run `alpine-final/check-valkey-recovery.py` with the two
+  immutable image IDs, disk scratch path, `--user` and `--maxmemory`.
+  The test explicitly saves fictional records. The four live stores have
+  persistence disabled. Keep their writers and data intact until a
+  coordinated cutover. Keep ntfy online until its notified window and
+  recheck identity server connections before replacement.
+- Registry signatures and SHA-512 digests checked out for semver 6.3.2
+  and 7.8.6. Isolated processes loaded replacements at 29 locations in
+  14 images. The separate CryptPad mount trial used a candidate lock,
+  both semver consumers and a fictional token. These are compatibility
+  checks. Image builds, source offers and release checks remain pending.
+
+### Assessment and review controls
+
+Saved images over 1 GiB require an explicit `--large-image-sha256` pin,
+at least 8 GiB of disk headroom after staging and a maximum export size
+of 1,536 MiB. The isolated scanner can unpack Chromium with a 320 MiB
+per-file limit for that case. Ordinary scans retain their original bounds.
+
+For [CVE-2026-146838](https://security-tracker.debian.org/tracker/CVE-2026-146838),
+the locale check identified 47 Debian high and six [Ubuntu medium](https://ubuntu.com/security/CVE-2026-146838)
+records on 29 images. The 35 read-only containers lacked the affected
+locale data at inspection. An operator can record a temporary mitigation
+for up to seven days. The queue checks the exact image, package, running
+roles, start time, mounts and locale evidence again. Missing evidence,
+changed bindings or a listed fix invalidate the mitigation. The probe
+cannot approve findings or change the raw scan.
+
+The repository suite passed all 1,124 tests with the pinned advisory
+evidence. Compose validation returned 13 warnings and zero errors.
+Reconstruction and reversal checks passed for all 115 source entries after
+the Priviblur replay record was refreshed. Keep the authenticated packages,
+reports and staging receipts private under `queue-20261222-1550`.
+
+### Production queue at 16:26 UTC
+
+The offline scan finished on all 118 images. We verified the same 181
+running containers and 95 passing health checks. Only the host sudo
+records changed. Two low findings remain on its new version with no
+listed fix. The five removed records included a previously mitigated
+high, one open medium and three open records of unknown severity.
+
+| Measure | 15:31 UTC | 16:26 UTC |
+| --- | ---: | ---: |
+| Raw matches | 15,416 | 15,411 |
+| Raw critical | 41 | 41 |
+| Raw high | 2,365 | 2,364 |
+| Awaiting review | 8,356 | 8,352 |
+| Open critical | 0 | 0 |
+| Open high | 311 | 311 |
+| Open medium | 3,901 | 3,900 |
+| Open low | 3,455 | 3,455 |
+| Open unknown | 689 | 686 |
+| Open with a listed fix | 381 | 377 |
+
+The queue check remains red. Of 41 raw critical findings, 31 have
+mitigations and ten have a scoped not-affected decision. All 19 open
+high records with listed fixes have staged images across eight image
+pairs. No new decisions were recorded. The next eight reviews expire
+on 24 December, starting with internal Uptime Kuma at 00:37 UTC and
+RSS-Bridge at 03:17 UTC.
+
+### RSS-Bridge follow-up
+
+After the production scan we staged [Debian nginx and nginx-common](https://security-tracker.debian.org/tracker/source-package/nginx)
+`1.22.1-9+deb12u12` on the existing RSS-Bridge image. The recipe is
+`shadow-20261216/Dockerfile.rssbridge-nginx`. The comparison found six
+changed files and 7,418 unchanged. The nginx binary matched the archive.
+Scanner matches fell from 550 to 526. The 24 removed records were already
+mitigated in production (eight critical, ten high, six medium). Sixteen
+others changed version only. The original, candidate and rollback all
+passed nginx and PHP-FPM configuration checks and isolated HTTP tests
+for the homepage, security contact redirect, unknown paths and method
+restrictions. We did not fetch remote feeds. The live listener had an
+established connection. Wait for a quiet interval and review the
+remaining decisions against the replacement image before deployment.

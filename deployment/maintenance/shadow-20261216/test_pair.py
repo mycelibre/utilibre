@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Offline regression checks for the two-package advisory comparison."""
 from copy import deepcopy
+import json
 import unittest
 
 from check_pair import check_delta, check_images
+from prepare import HERE
 
 
 class AdvisoryPair(unittest.TestCase):
@@ -19,6 +21,22 @@ class AdvisoryPair(unittest.TestCase):
 
     def check(self, delta):
         return check_delta(delta, "noble", "1", self.packages)
+
+    def test_dhi_requires_exact_vendor_build_and_debian_advisory(self):
+        packages = json.loads((HERE / "spec.json").read_bytes())["suites"]["trixie-dhi"]["packages"]
+        old = "1:4.17.4-2+dhi1"
+        fixed = [{**self.delta['noLongerDetected'][0], "Type": "debian", "PkgName": name,
+                  "InstalledVersion": old, "FixedVersion": "1:4.17.5-0+deb13u1"} for name in packages]
+        delta = {"noLongerDetected": fixed, "newlyDetected": []}
+        self.assertEqual(check_delta(delta, "trixie-dhi", old, packages)["removedAdvisoryMatches"], 2)
+        for field in ("version", "sha256", "filename"):
+            altered = deepcopy(packages)
+            altered["passwd"][field] += "1"
+            with self.assertRaises(ValueError):
+                check_delta(delta, "trixie-dhi", old, altered)
+        fixed[0]["FixedVersion"] += "+dhi0"
+        with self.assertRaises(ValueError):
+            check_delta(delta, "trixie-dhi", old, packages)
 
     def test_duplicates_keep_multiplicity(self):
         self.assertEqual(self.check(self.delta), {"removedAdvisoryMatches": 2, "continuingVersionChanges": 2})
