@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Verify local Utilibre review evidence and group maintenance work
+After=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /opt/utilibre/maintenance/priorities/priorities.py
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=utilibre-priorities
+StateDirectoryMode=0700
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+Nice=15
+TimeoutStartSec=120
+CPUQuota=50%
+MemoryMax=512M

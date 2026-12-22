@@ -10,6 +10,7 @@ x-runtime: &runtime
   logging: {driver: none}
 services:
   rimgo:
+    profiles: [retired-reader]
     <<: *runtime
     image: utilibre-busybox:20261220-248a0cb5e664
     user: "65534:65534"
@@ -37,11 +38,10 @@ services:
     entrypoint: [nginx, -g, "daemon off;"]
     ports: ["10.10.1.43:3153:8080"]
     volumes:
-      - ./rimgo-gateway.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-reader.conf:/etc/nginx/nginx.conf:ro
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
     networks:
       images: {ipv4_address: 172.29.90.20}
-    depends_on: [rimgo]
 networks:
   images:
     enable_ipv6: false

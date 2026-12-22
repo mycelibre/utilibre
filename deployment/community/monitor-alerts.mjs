@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,statfsSync,st
 import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
 import {reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
 import {uncoveredServices} from './external-kuma/generate.mjs';
@@ -93,7 +94,7 @@ for(const [file,name,hours,unit]of [
    issues.push(...alerts);
    // Context belongs in an existing notification only. It must not change
    // escalation, repeat timing or recovery detection.
-   if(alerts.length&&queue.scanDate===(report.completedAt||report.date))securityContext=queueContext(queue);
+   if(alerts.length&&queue.scanDate===(report.completedAt||report.date))securityContext=[...queueContext(queue),...priorityContext(queue)];
   }
  }
  catch{issues.push(`${name}: report unavailable`);}

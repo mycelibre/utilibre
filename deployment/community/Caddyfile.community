@@ -14,8 +14,7 @@ degoog.utilibre.org {
 # Public HTTPS still requires applying this file on that separate VM.
 # Do not expose private evaluation ports 3143 or 3144. LRCLIB replaces Dumb on
 # the existing lyrics.utilibre.org route (3142); no edge change is necessary.
-# Rimgo (3153) likewise has an upstream media blocker; its block is prepared,
-# not proof that the service is ready to launch.
+# The retired Rimgo gateway (3153) serves a bilingual HTTP 410 page and source downloads.
 
 bridge.utilibre.org {
 	encode zstd gzip

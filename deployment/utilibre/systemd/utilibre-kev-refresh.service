@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Fetch CISA KEV advisory IDs without sending the Utilibre inventory
+After=network-online.target
+Wants=network-online.target
+OnSuccess=utilibre-security-priorities.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=utilibre-kev
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /opt/utilibre/maintenance/priorities/refresh_kev.py
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/var/lib/utilibre-maintenance -/run/docker.sock
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+TimeoutStartSec=60
+MemoryMax=128M

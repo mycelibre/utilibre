@@ -1,0 +1,122 @@
+# Security priorities
+
+The operational goals are zero confirmed exploitable critical issues and
+zero overdue actionable high issues. An open scanner record alone cannot
+establish exploitability. Track every overdue high and show the subset with
+a listed fix separately. A backport, isolation or service withdrawal may
+still be needed where the distribution lists no fixed version.
+
+## Daily review
+
+The private inventory is in `/var/lib/utilibre-maintenance/security-queue.json`.
+The [report generator](../deployment/maintenance/priorities/priorities.py)
+writes only `/var/lib/utilibre-priorities/security-priorities.json`. Read the
+summary locally with the existing digest preview.
+
+```sh
+node deployment/maintenance/weekly-digest.mjs --preview
+systemctl status utilibre-security-priorities.path utilibre-kev-refresh.timer
+```
+
+1. Check scan coverage and currency first. The report checks timestamps,
+   package and finding identities, running image IDs, container names and
+   host package versions. The existing queue builder separately verifies
+   boot and runtime conditions. Investigate drift before trusting a count.
+2. Review exact CVE matches against the [CISA catalog](https://github.com/cisagov/kev-data),
+   even when the scanner labels the package low or a review exists. Check
+   vendor applicability and aliases manually. The job downloads the full
+   list and compares IDs locally. It cannot map GHSA, DSA or temporary IDs
+   to CVEs. Absence from the list gives no assurance of safety.
+3. Review confirmed issues, critical and high records. Within a severity
+   consider available fixes, deadlines, host or port bindings and affected
+   targets. A Docker host binding can be private. A container without a
+   published port can still be reachable through a proxy. Check the actual
+   request path, affected feature, permissions and data stored before deciding.
+4. Use `sharedWork` to prepare common package updates. Check the operating
+   system, ABI, architecture, provenance, downstream changes and each
+   application's rollback. Keep the original finding keys and deadlines.
+   `lastScanChange` compares advisory IDs in the open set across consecutive
+   complete reports. Retirement, updates and decisions can all change that set.
+5. Check `expiryUTC` and `receipts` before deadlines. Verify a review's
+   technical basis and every current condition before a human records a
+   new decision using the [review procedure](updates.md). A matching file
+   digest does not establish that the finding is still mitigated.
+
+The receipt checker reads pinned local JSON files only. It recognizes
+the primary evidence key with the package identity or role (`key-and-digest`
+or `role-and-key`), a package-only record and a digest-only reference.
+Inspect these last two manually along with records lacking pinned files.
+Treat missing, changed, unreadable, over-budget or mismatched evidence as
+a priority for investigation. It cannot approve, suppress, renew or extend
+reviews. The original security queue validator still fails on pending records.
+
+## Shared SQLite packages
+
+Run the following offline from a checkout. Supply the directory of the
+four previously built Debian packages to check the actual archive digests.
+
+```sh
+python3 -IB deployment/maintenance/sqlite-final/shared_plan.py --archives "$packages"
+```
+
+The [shared plan](../deployment/maintenance/sqlite-final/shared_plan.py)
+groups 18 staged images by their four pinned inputs. Kuma and Grist
+require the specific preceding semver layers. Each application needs
+its own paired comparison, recovery test and release decision. A matching
+package does not establish that the process uses that library. Keep
+the separate [SQLite instructions](../deployment/maintenance/sqlite-final/README.md)
+and [release checks](maintenance-replay.md).
+
+## Installation and verification
+
+The refresh unit runs with a dynamic account. Only the public catalog
+cache is writable. The separate local analysis runs in a private network
+namespace and needs read access to the Docker socket and evidence.
+Access to Docker is privileged. Only install reviewed code owned by root.
+Neither job sends email. Existing monitoring and weekly mail include
+aggregate counts. Previewing a digest sends nothing.
+
+```sh
+python3 -IB -m unittest discover -s deployment/maintenance/priorities
+python3 -IB -m unittest discover -s deployment/maintenance/sqlite-final
+node --test deployment/maintenance/priorities/context.test.mjs
+install -d -m 0755 /opt/utilibre/maintenance/priorities
+install -m 0644 deployment/maintenance/priorities/{priorities,refresh_kev}.py /opt/utilibre/maintenance/priorities/
+units=(deployment/utilibre/systemd/utilibre-{kev-refresh.service,kev-refresh.timer,security-priorities.service,security-priorities.path})
+systemd-analyze verify "${units[@]}"
+install -m 0644 "${units[@]}" /etc/systemd/system/
+systemctl daemon-reload
+systemctl start utilibre-kev-refresh.service
+systemctl enable --now utilibre-kev-refresh.timer utilibre-security-priorities.path
+```
+
+The timer refreshes at 05:25 and 17:25 UTC with up to five minutes of
+jitter. The report runs on successful refresh and when the queue is
+replaced. Check both unit results if a report is missing. A failed
+download preserves the last valid cache. The feed is marked stale after
+36 hours without retrieval or 14 days without a release. The digest
+rejects stale reports and expired evidence. To pause this automation,
+disable and stop the timer and path. The scanner, ledger and application
+containers are independent.
+
+## Retired readers
+
+BreezeWiki and Rimgo were withdrawn on 22 December 2026 after persistent
+upstream media failures. Both already had disabled launch links. They
+had temporary caches and no persistent application volumes. Their names
+were removed from the private `LISTED_SERVICES` configuration. The
+existing gateways serve a bilingual HTTP 410 response and continue to
+serve `/utilibre-source/`. No reader traffic goes to the upstream sites.
+Do not remove the source archives, DNS, edge routes or firewall rules
+as part of ordinary cleanup.
+
+The old app containers are stopped. Compose excludes both under the
+`retired-reader` profile and the gateways no longer depend on them.
+Avoid `--remove-orphans` on these projects during rollback retention.
+Rollback requires the original gateway files and dependencies in
+`deployment/expanded/compose.yaml` and `deployment/community/compose.rimgo.yaml`
+from revision `91b353b`. Restore only the reader sections. Check image pins,
+firewall rules and the complete text and media workflow before restoring
+traffic. Start the specific application first and then recreate only its
+gateway. Restore the launch validation and catalog configuration only
+after review. Do not start the whole expanded stack.

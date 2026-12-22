@@ -1,3 +1,10 @@
+## Security priorities and reader retirement — 22 December 2026
+
+Use the [current operator procedure](security-priorities.md) for known
+exploitation, overdue reviews, shared dependencies and expiring evidence.
+The private queue remains authoritative. BreezeWiki and Rimgo have been
+retired. The older checkpoints below record the inventory on their dates.
+
 ## Security maintenance — 28 November 2026
 
 The verified rescan leaves **0 critical, 30 high, and 5,716 medium** open

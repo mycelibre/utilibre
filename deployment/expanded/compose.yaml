@@ -60,6 +60,7 @@ services:
       retries: 3
 
   breezewiki:
+    profiles: [retired-reader]
     <<: *runtime
     image: utilibre-expanded-breezewiki:fts5-20261222
     read_only: true
@@ -93,12 +94,11 @@ services:
     user: "101:101"
     entrypoint: [nginx, -g, "daemon off;"]
     volumes:
-      - ./wiki-gateway.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-reader.conf:/etc/nginx/nginx.conf:ro
       - /opt/utilibre/toolbox-public:/srv/utilibre-source:ro
     tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777"]
     ports: ["10.10.1.43:3134:8080"]
     networks: [wiki]
-    depends_on: [breezewiki]
     mem_limit: 192m
 
   wakapi:

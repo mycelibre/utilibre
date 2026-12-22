@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Refresh the public KEV inventory twice a day
+
+[Timer]
+OnCalendar=*-*-* 05,17:25:00 UTC
+RandomizedDelaySec=300
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

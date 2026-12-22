@@ -49,3 +49,4 @@ jobs:
           python3 -m unittest discover -s deployment/maintenance/shadow-20261216
           python3 -B -m unittest discover -s deployment/maintenance/sqlite-final
           python3 -B -m unittest discover -s deployment/maintenance/runtime-20261222
+          python3 -IB -m unittest discover -s deployment/maintenance/priorities

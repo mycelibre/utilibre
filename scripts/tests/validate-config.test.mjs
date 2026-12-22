@@ -222,3 +222,11 @@ for (const supportUrl of [
     );
   });
 }
+
+test('retired reader profiles cannot reappear in the public configuration', () => {
+  for (const id of ['breezewiki', 'rimgo']) {
+    for (const key of ['ENABLED_SERVICES', 'LISTED_SERVICES']) {
+      assert.throws(() => validateLaunch(launchValues({[key]: id})), new RegExp('unsupported or retired ID: ' + id));
+    }
+  }
+});

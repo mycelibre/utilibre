@@ -1,5 +1,9 @@
 # Adding a backend service or privacy frontend
 
+The [temporary pause](../FOSS_POLICY.md#temporary-pause-on-new-applications)
+defers new applications until 21 January 2027 at 23:35:34 UTC. Continue
+maintenance, testing and documentation for existing tools.
+
 Backend additions have public abuse, privacy, bandwidth, license, and upstream
 compatibility consequences. The existence of a Docker image is not a reason to
 deploy it. Start with current official documentation and the canonical source

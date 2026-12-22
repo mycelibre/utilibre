@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { catalog } from '../src/catalog/catalog.ts';
 import { assertFossCatalogPolicy, reviewedFossProviders } from '../src/catalog/upstreams.ts';
 import { parseRoute } from '../src/routes.ts';
+import { checkAdmission } from './admission-freeze.ts';
 
 const retiredRoutes: ReadonlyArray<readonly [string, string]> = [
   ['download-media', 'descargar-contenido'],
@@ -39,6 +40,7 @@ const retiredRoutes: ReadonlyArray<readonly [string, string]> = [
 ];
 
 assertFossCatalogPolicy(catalog);
+checkAdmission(catalog);
 
 const referencedProviders = new Set(catalog.map((entry) => entry.providerId));
 for (const [providerId, provider] of Object.entries(reviewedFossProviders)) {

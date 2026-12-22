@@ -65,11 +65,12 @@ const services = [
 ];
 // Later applications use separate deployment projects and sometimes share a
 // static origin. Reuse the catalogue instead of maintaining another ID registry.
-const supplementalServices = catalog.filter(entry => entry.kind === 'service' && entry.configUrlKey && !entry.serviceId && entry.id !== 'mumble' && !services.some(service => service.id === entry.id));
+const retiredReaders = new Set(['breezewiki', 'rimgo']);
+const supplementalServices = catalog.filter(entry => !retiredReaders.has(entry.id) && entry.kind === 'service' && entry.configUrlKey && !entry.serviceId && entry.id !== 'mumble' && !services.some(service => service.id === entry.id));
 const supplementalUrlKey = entry => entry.configUrlKey === 'publicBeaverHabitsUrl'
   ? 'PUBLIC_BEAVERHABITS_URL' : entry.configUrlKey.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
 const allowedServices = new Set([...services.map(({ id }) => id), ...supplementalServices.map(entry => entry.id), 'mumble']);
-const listableServices = new Set([...allowedServices, 'reactive-resume', 'penpot', 'actual', 'rallly', 'breezewiki', 'libremdb', 'degoog', 'fourget', 'safetwitch', 'anonymousoverflow', 'gothub', 'binternet', 'rimgo', 'mumble']);
+const listableServices = new Set([...allowedServices, 'reactive-resume', 'penpot', 'actual', 'rallly', 'libremdb', 'degoog', 'fourget', 'safetwitch', 'anonymousoverflow', 'gothub', 'binternet', 'mumble']);
 
 // Stale settings should fail loudly instead of silently republishing a service
 // that the project deliberately retired.

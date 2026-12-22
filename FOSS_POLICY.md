@@ -1,5 +1,18 @@
 # Public capability policy
 
+## Temporary pause on new applications
+
+From 22 December 2026 at 23:35:34 UTC until 21 January 2027 at
+23:35:34 UTC, defer new public applications. This supersedes the
+October expansion instruction for 30 days. Keep security releases,
+repairs, removals and new workflows for existing providers available.
+The [portal build check](portal/scripts/admission-freeze.ts) pins the
+118 provider IDs at commit 91b353b and keeps MicroStudio withheld.
+It cannot enforce out-of-band deployments. The usual admission review
+still applies after the pause. See [maintenance priorities](docs/security-priorities.md).
+
+## Standing policy
+
 Operator update, 2026-10-09: the instruction to install every eligible suggested
 application supersedes the historical access-gap-only and small-inventory
 restrictions below. It does not remove the FOSS, privacy, resource, account,

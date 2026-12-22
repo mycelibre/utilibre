@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=Recheck Utilibre security priorities when the private queue changes
+
+[Path]
+PathChanged=/var/lib/utilibre-maintenance/security-queue.json
+
+[Install]
+WantedBy=multi-user.target
