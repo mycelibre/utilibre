@@ -1,0 +1,37 @@
+{
+  "bentopdf": {
+    "tag": "utilibre-busybox:20261220-ff7402d5fcfd",
+    "image": "sha256:ba51215666fdc34e7e16d72ba31b7c5c6ba6e0c7998ed6ff211477786c466d64",
+    "source": "66aae17db510573941672c458aa022e6f78a96f5b1ab071128ad6ae09d14e7f1"
+  },
+  "excalidraw": {
+    "tag": "utilibre-busybox:20261220-e2a16e5f7dc9",
+    "image": "sha256:27bfc2f778a920fe2a4338788ff7b873dce57d03d23c0b97cf2a76e6d22b7486",
+    "source": "596ce6967f041154767c8124cc440932f956107f6a80643d4d8ddc4d03cd81c9"
+  },
+  "drawio": {
+    "tag": "utilibre-busybox:20261220-7fbcb935dfb5",
+    "image": "sha256:765995144b12b3debe3eb9f1926aa00c2e353318bfcf98d595aa9bb295ed6032",
+    "source": "0682eb93dd763897a07d91f1b9c2e0651226ea19681b9d2fdb1565da995dd05d"
+  },
+  "image-scrubber": {
+    "tag": "utilibre-busybox:20261220-7eb82e60ca01",
+    "image": "sha256:d08afdc1957ae9e6469b674803651ba07a0aa72aae97d9048519553f122119c1",
+    "source": "b5e68ddea884e9fe11a6b81056acb23c2d748a81adb9f9f7df5c62e3c941ba9b"
+  },
+  "omnitools": {
+    "tag": "utilibre-busybox:20261220-4df9ffce200a",
+    "image": "sha256:718433b22d9a35fc98472ae4393856aaf64062628aeb6a9f45da4a6b8a2af97a",
+    "source": "41a42ee1a74e804d810118b04af7c0d8ecf001f7fd79af60d1e1ccad255a7f86"
+  },
+  "qr-offline": {
+    "tag": "utilibre-busybox:20261220-d0dbe67a275c",
+    "image": "sha256:b4fc9a5a21e0d1fde316d7f0f15b7555210152fecda7e26a6c317951e75531a3",
+    "source": "2e7ca38c0b734db418c47871b659355707267a144244eaceb5c6492bcf56fe38"
+  },
+  "cyberchef": {
+    "tag": "utilibre-busybox:20261220-79dcdca6d6df",
+    "image": "sha256:bef4b3c231877544e643a29ef80499f4edb76c4eb93db61063928b6dd5faa324",
+    "source": "8f9a30ca32f6d34da663c41f822f13995c5bb1e5587f1232ce742ecdd2bdaf3f"
+  }
+}
