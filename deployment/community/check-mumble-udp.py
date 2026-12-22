@@ -3,7 +3,8 @@
 
 The only audio payload is the existing valid 20ms Opus silence packet. Target31
 asks the native server to echo it only to this connection. Other users' messages
-and channel state are ignored, never logged or saved. There is no TCP fallback:
+and channel state are ignored, never logged or saved. An optional count uses
+only transient numeric session IDs up to ServerSync. There is no TCP fallback:
 success requires decrypting the matching response received on the UDP socket.
 """
 import argparse
@@ -53,30 +54,59 @@ def field(number, value):
     return varint(number * 8 + 2) + varint(len(value)) + value
 
 
-def fields(data):
+def fields(data, *, session_only=False):
     output = {}
     offset = 0
     while offset < len(data):
         tag, offset = read_varint(data, offset)
         wire = tag & 7
+        if session_only and (tag < 8 or (tag >> 3 == 1 and (wire != 0 or 1 in output))):
+            raise RuntimeError('Invalid Mumble session field')
         if wire == 0:
             value, offset = read_varint(data, offset)
         elif wire == 2:
             length, offset = read_varint(data, offset)
             if length > len(data) - offset:
                 raise RuntimeError('Truncated protocol field')
-            value = data[offset:offset + length]
+            if not session_only:
+                value = data[offset:offset + length]
             offset += length
         elif wire in (1, 5):
             length = 8 if wire == 1 else 4
-            value = data[offset:offset + length]
-            offset += length
-            if len(value) != length:
+            if length > len(data) - offset:
                 raise RuntimeError('Truncated fixed protocol field')
+            if not session_only:
+                value = data[offset:offset + length]
+            offset += length
         else:
             raise RuntimeError('Unexpected setup field type')
-        output[tag >> 3] = value
+        if not session_only or tag >> 3 == 1:
+            output[tag >> 3] = value
     return output
+
+
+def session_number(body):
+    number = fields(body, session_only=True).get(1)
+    if number is None or not 0 < number <= 0xffffffff:
+        raise RuntimeError('Missing or invalid Mumble session')
+    return number
+
+
+def observe_sessions(seen, message, body):
+    """Count the initial authenticated roster, excluding this diagnostic client."""
+    if message == 9:  # UserState
+        seen.add(session_number(body))
+        if len(seen) > 1024:
+            raise RuntimeError('Unexpected Mumble roster size')
+    elif message == 8:  # UserRemove
+        seen.discard(session_number(body))
+    elif message == 5:  # ServerSync
+        if session_number(body) not in seen:
+            raise RuntimeError('Incomplete Mumble roster')
+        count = len(seen) - 1
+        seen.clear()
+        return count
+    return None
 
 
 def read_exact(connection, length):
@@ -119,6 +149,8 @@ def main():
     parser.add_argument('--env-file', help='Local private runtime.env only; never a CLI password')
     parser.add_argument('--location', required=True, choices=['same-vm', 'external-runner'])
     parser.add_argument('--diagnostic', action='store_true', help='Print phase names only, never protocol bodies or secrets')
+    parser.add_argument('--count-sessions', action='store_true',
+                        help='Include the number of other authenticated sessions at sync, including bots')
     parser.add_argument('--local-udp-port', type=int, default=0, help='Optional reserved fixture port for a packet-header-only diagnostic')
     args = parser.parse_args()
     helper = Path(args.crypto_path).resolve()
@@ -153,6 +185,8 @@ def main():
             password = None
             setup = None
             session = None
+            seen = set()
+            other_sessions = None
             deadline = time.monotonic() + 15
             while (setup is None or session is None) and time.monotonic() < deadline:
                 message, length = struct.unpack('!HI', read_exact(control, 6))
@@ -161,6 +195,8 @@ def main():
                 body = read_exact(control, length)
                 if message == 4:
                     raise RuntimeError('Native Mumble authentication rejected')
+                if args.count_sessions and session is None:
+                    other_sessions = observe_sessions(seen, message, body)
                 if message == 15:
                     setup = fields(body)
                 if message == 5:
@@ -219,7 +255,8 @@ def main():
                               'udp_response_authenticated': True, 'exact_silence_payload': True,
                               'encrypted_connectivity_ping': True,
                               'audio_packets_sent': 1, 'audio_milliseconds': 20, 'target': 31,
-                              'channel_audio_sent': False, 'tcp_fallback_used': False}))
+                              'channel_audio_sent': False, 'tcp_fallback_used': False,
+                              **({'other_authenticated_sessions': other_sessions} if args.count_sessions else {})}))
 
 
 if __name__ == '__main__':

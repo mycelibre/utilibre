@@ -1,7 +1,7 @@
 name: utilibre-mumble
 services:
   mumble:
-    image: utilibre-mumble:noble-glibc-dbus-sec-20261212
+    image: utilibre-mumble:noble-shadow-20261221
     restart: unless-stopped
     read_only: true
     user: "10000:10000"
