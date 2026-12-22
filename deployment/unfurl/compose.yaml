@@ -9,7 +9,7 @@ x-limits: &limits
 services:
   app:
     <<: *limits
-    image: utilibre-unfurl-app:trixie-shadow-20261221
+    image: utilibre-unfurl-app:fts5-20261222
     cpus: 1
     mem_limit: 256m
     tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']
