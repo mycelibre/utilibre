@@ -6,6 +6,7 @@ No HTTP, database connections, container exec, updates or ledger writes.
 Run after verifying the paired assessments and the immutable package separately.
 """
 
+import argparse
 from email.parser import Parser
 from hashlib import file_digest
 import json
@@ -15,12 +16,19 @@ import stat
 import subprocess
 
 
-IMAGES = {
+APPLICATIONS = {
     'utilibre-family-chess-app-1': 'ee274a6151a127a49738a40c44908d1bc7c7341bdde4dc500622f66b60543df0',
     'utilibre-beaverhabits-app-1': 'ee432b4a06f82a40339b5db2cbf93f8bdf9dbd84a4a9946b2b97dcfb81f39acf',
     'utilibre-trip-app-1': '72e1421b9a44d9f4d0646945df24a4a6cf2464088a4f16e1bc2c165dce3707ee',
     'utilibre-pack-forms-app-1': 'bf4c496a45d14a3db94c2b22b60a0829a53e5f4b6506643b2a7ade6959eb65b7',
 }
+READERS = {
+    'utilibre-13ft-app-1': '46045620f3bffcfb5410e9e47fa7fa726958729bdd9ff43096406dcda86e9bde',
+    'utilibre-unfurl-app-1': 'ca7946697b2093fa8975e6c0a343a1d9ab380c0e360b69d254a183f888c0f1ba',
+    'utilibre-priviblur-priviblur-1': '95b434135fffc1a92b1ccfdb83c343b6efe854b9d8f29d6389ee2031af1978ce',
+    'utilibre-expanded-breezewiki-1': '4d0e5bbfb773d79db42eef189511f25b80aa8b10ea5323abe1322e8b6c974829',
+}
+IMAGES = APPLICATIONS | READERS
 VERSION = '3.54.1-2+utilibre1'
 PROVIDER = Path('/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1')
 SHA256 = 'cad63acc104175d19b48743a3c0d1749081484d577a889b43a4d54ac7b961ff7'
@@ -74,6 +82,15 @@ def snapshot(name):
     return x['Id'], x['State']['Pid'], pids
 
 
+def mapping_status(name, loaded):
+    # Forms uses PostgreSQL. Readers can run without opening a SQLite database.
+    # Every mapping found must still pass the device and inode checks above.
+    require(name in IMAGES and loaded >= 0, 'Unknown role or invalid mapping count')
+    if name in APPLICATIONS and name != 'utilibre-pack-forms-app-1':
+        require(loaded > 0, 'Expected a loaded provider in this SQLite service')
+    return 'mapped' if loaded else 'installed-only'
+
+
 def inspect(name):
     before = snapshot(name)
     container, leader, pids = before
@@ -93,11 +110,21 @@ def inspect(name):
             with (target / 'maps').open(encoding='utf-8', errors='replace') as lines:
                 loaded += mapped(lines, info.st_dev, info.st_ino)
         require(os.path.samestat(info, path.stat()) and before == snapshot(name), 'Runtime changed')
-    if name != 'utilibre-pack-forms-app-1':
-        require(loaded > 0, 'Expected a loaded provider in this SQLite service')
-    return dict(name=name, container=container, image='sha256:' + IMAGES[name], package=VERSION,
-                provider=SHA256, processes=len(pids), mappedProcesses=loaded)
+    status = mapping_status(name, loaded)
+    row = dict(name=name, container=container, image='sha256:' + IMAGES[name], package=VERSION,
+               provider=SHA256, processes=len(pids), mappedProcesses=loaded)
+    if name in READERS:
+        row['observation'] = status
+    return row
 
 
 if __name__ == '__main__':
-    print(json.dumps([inspect(name) for name in IMAGES], indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--readers', action='store_true', help='Check all four reader image pins')
+    group.add_argument('--reader', choices=READERS, help='Check one reader after its upgrade')
+    args = parser.parse_args()
+    selection = READERS if args.readers else APPLICATIONS
+    if args.reader:
+        selection = [args.reader]
+    print(json.dumps([inspect(name) for name in selection], indent=2))

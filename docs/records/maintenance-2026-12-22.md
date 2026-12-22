@@ -176,3 +176,104 @@ The private maintenance evidence is under `four-20261222-0238/`. See
 `groups.json` and `final-security-queue.json`. The two inventory CSVs
 count shared images once by finding and separately for every consuming
 container. Avoid summing the container rows.
+
+## Offline follow-up after the 03:14 UTC fleet scan
+
+The review covered 181 running containers without a production restart,
+public request, provider search or mail delivery. The earlier releases
+above remain in place. These are isolated image results. Raw counts
+include repeated package matches. A version-only change counts once on
+each side.
+
+| Candidate | Raw before | Raw after | What passed | Remaining release work |
+|---|---:|---:|---|---|
+| 13ft | 211 | 211 | Six local fetch tests | Authorized cutover and live library check |
+| Unfurl | 211 | 211 | Local relative redirect and HEAD handling | Authorized cutover and live library check |
+| Priviblur | 454 | 454 | 57 routes registered | Authorized cutover and live library check |
+| BreezeWiki | 588 | 588 | Racket PNG parity and local homepage | Authorized cutover and live library check |
+| Addy | 60 | 34 | Two SQLite builds, four Rspamd database opens | Mail stack startup, state recovery and release checks |
+| DeGoog | 36 | 3 | Isolated desktop, mobile, settings, no-JS and engine tests | State recovery, source verification at rollout and release checks |
+| Family Chess | 211 | 211 | ACL copy and archive, two-move game through rollback | ACL caller repairs and fresh package evidence |
+| TRIP | 214 | 214 | ACL copy and archive, two synthetic accounts through rollback | Same ACL restrictions |
+| LiberaForms | 296 | 296 | ACL copy and archive, 15 PostgreSQL tables through rollback | Same ACL restrictions |
+
+For the first four, the paired checks saw 31 version-only match changes
+per image. Both SQLite findings remain visible. Read
+[SQLite verification](../../deployment/maintenance/sqlite-final/README.md)
+before rechecking the loaded library. The isolated name substitution
+only used a disposable process for each candidate. No production reader
+has been marked updated by these checks.
+
+For the last three, signed Debian metadata used for replay expired on
+December 18. The historical package is for compatibility tests only.
+All 44 prior exports remained available. Of seven unchanged consumers
+per image, cp, mv, install, sed and tar still import pathname operations.
+Imports alone say nothing about reachability. Neither CVE-2026-54369 nor
+CVE-2026-54370 was cleared. See the [ACL checks](../../deployment/maintenance/mount-acl-final/README.md).
+
+### Addy replay
+
+Start with the exact BusyBox parent from the approved offline package
+inputs. Use a disk-backed task directory as TMPDIR and the one-package
+build context in `packages`. It must contain
+`sqlite-libs-3.54.1-r1.apk` with SHA-256
+`803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9`.
+Use new local tags for each run. Keep at least 8 GiB available and
+serialize all builds with other maintenance work.
+
+```bash
+set -eu
+recipe=deployment/maintenance/alpine-final
+parent=utilibre-busybox:20261220-07016b274f2b
+test "$(docker image inspect -f '{{.Id}}' "$parent")" = \
+  sha256:1937d659e5207b6074d08b5ac38d95a45874e2e4ab18961b5f221feb1ff241ec
+for tag in "$first" "$second"; do
+  free -g
+  test "$(free -g | awk '/Mem:/{ print $7 }')" -ge 12
+  if docker image inspect "$tag" >/dev/null 2>&1; then exit 1; fi
+  docker build --network none --pull=false --no-cache \
+    -f "$recipe/Dockerfile.sqlite-libs" --build-arg "PARENT=$parent" \
+    --build-arg RUNTIME_USER=root -t "$tag" "$packages"
+done
+python3 -IB "$recipe/verify-pollaris.py" --addy-workdir "$TMPDIR" "$first" "$second"
+python3 -IB "$recipe/test_verify_pollaris.py"
+```
+
+The no-network test runs only the Rspamd SQLite adapter and static
+linkage checks. It opens the same synthetic database on the old build,
+new build, old build again and the second new build, checking the engine
+version, integrity and one additional row each time. The default Pollaris
+verification still checks its own image and user. Rebuilding Pollaris
+against the previously retained image passed. The Dockerfile requires an
+explicit parent, so BuildKit warns about the missing default.
+
+### Exact decisions
+
+The [offline css-what build](../../deployment/maintenance/css-what-20261211/README.md)
+reproduced both module formats from the pinned archives. All supplied
+parser and serializer bytes in RSSHub, BiblioReads, Wishlist and DeGoog
+matched the 8.1.0 backport. The retained metadata still says 6.2.2.
+Each isolated runtime passed seven selector cases. Twelve medium records
+were marked mitigated only for the verified image IDs.
+
+[Debian's CVE-2013-4392 note](https://security-tracker.debian.org/tracker/CVE-2013-4392)
+requires SELinux. The active security module list excludes it. The
+[boot-bound review](../../deployment/maintenance/security-20261122/README.md)
+marked 11 host and 49 container records not affected. Neither review
+adds a risk acceptance. Both expire on December 29 at 03:14 UTC or
+earlier if the applicable evidence changes.
+
+The scan retained all 15,496 raw matches. The queue moved from 8,070 to
+7,998 open records, with 0 critical, 268 high, 3,796 medium, 3,274 low
+and 660 unknown. The release gate remains closed. The Addy and DeGoog
+trials removed a combined 59 raw matches, including 24 high matches,
+from the isolated comparisons. Twenty of those highs are open in the
+current queue. No candidate reductions were subtracted from the live
+counts.
+
+Private evidence under `readers-20261222-0323/` includes the paired
+assessments and native logs in `current/`, `addy/`, `degoog/` and
+`acl/`, isolated and active mapping checks, the Compose comparisons,
+`verified-css.json`, `reviews.json`, `selinux/runtime.json`,
+`selinux/review.json` and `final-security-queue.json`. These local files
+can contain operational data. Keep them private.

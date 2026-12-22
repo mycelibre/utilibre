@@ -496,3 +496,26 @@ unsupported-mechanism rejection, with synthetic data and no network or account
 store. This is compatibility evidence, not reproduction of a CVE. The earlier
 fixture compilation/interaction failures are retained. Candidate preparation
 alone does not authorize production activation.
+
+## Reassessing the SELinux prerequisite
+
+For [CVE-2013-4392](https://security-tracker.debian.org/tracker/CVE-2013-4392),
+the Debian tracker limits applicability to systems running systemd with
+SELinux. On the inspected host, use a current completed scan and a new
+private output directory. Review the current Debian note before use.
+
+```sh
+python3 -IB deployment/maintenance/security-20261122/review-systemd-context.py \
+  --selinux-only "$new_directory"
+```
+
+The option checks the original tracker digest, active kernel identity,
+security modules, SELinux mount and Docker security options. It drafts
+`runtime.json` and `review.json` for matching low Debian findings and exits
+before the historical journald review. It does not update the ledger.
+Inspect the individual keys and package scope before recording any batch
+with the existing operator workflow. An approved decision expires seven
+days after the scan. Each queue rebuild requires a complete assessment, the
+same verified boot and the same active security modules. Missing or changed
+evidence returns these records to review. A registry label or the absence
+of a Docker option alone cannot establish this condition.

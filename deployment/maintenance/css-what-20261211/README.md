@@ -19,3 +19,28 @@ For BiblioReads, build `legacy` on its exact retained production image with
 `MODULE_FORMATS="commonjs es"`. For Wishlist, build the same `legacy`
 context with `Dockerfile.wishlist`. Verify ordinary selectors and the role's
 native workflow on both exact images before changing a production pin.
+
+## Repeat the legacy build without downloads
+
+Use the three npm package archives named in `pins.json` in a private
+directory. The replay verifies both digests before extracting each archive.
+It compiles only the parser and serializer for the existing 6.2.2 layout.
+The separate RSSHub 8.x context needs the upstream lock and is skipped in
+this mode. Use an empty, disk-backed work directory and TypeScript 6.0.3.
+
+```sh
+recipe=deployment/maintenance/css-what-20261211
+python3 -IB "$recipe/prepare.py" "$work/replay" \
+  --offline-legacy "$archives" \
+  --compiler "$PWD/portal/node_modules/typescript/lib/typescript.js"
+python3 -OB "$recipe/test_prepare.py"
+```
+
+Compare every installed copy against the generated
+`legacy/CANDIDATE-SHA256SUMS`, with both module formats wherever both ship.
+Check all remaining JS entry points, types and package metadata against
+the retained npm tarball. Check for extra copies or mounted overrides and
+exercise ordinary selectors in the application's own isolated runtime.
+A matching package label alone is insufficient. Recheck the exact running
+image, the files used by each role and the release source before recording
+a time-limited mitigation. The build never writes a review decision.

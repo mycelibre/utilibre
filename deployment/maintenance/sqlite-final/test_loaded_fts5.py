@@ -16,6 +16,25 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(check.mapped([self.line, self.line], self.device, 42))
         self.assertFalse(check.mapped(['no SQLite'], self.device, 42))
 
+    def test_idle_service_is_distinct_from_loaded(self):
+        self.assertEqual(len(check.READERS), 4)
+        self.assertTrue(check.READERS.keys().isdisjoint(check.APPLICATIONS))
+        for name in [*check.READERS, 'utilibre-pack-forms-app-1']:
+            self.assertEqual(check.mapping_status(name, 0), 'installed-only')
+            self.assertEqual(check.mapping_status(name, 1), 'mapped')
+        for name in ['utilibre-trip-app-1', 'utilibre-family-chess-app-1',
+                     'utilibre-beaverhabits-app-1', 'unsupported']:
+            with self.assertRaises(ValueError):
+                check.mapping_status(name, 0)
+
+    @patch('check_loaded_fts5.docker')
+    def test_reader_rejects_another_reader_image(self, docker):
+        one, two, *_ = check.READERS
+        docker.return_value = check.json.dumps([{'Name': '/' + one, 'Image': 'sha256:' + check.IMAGES[two]}])
+        with self.assertRaisesRegex(ValueError, 'Unexpected image'):
+            check.snapshot(one)
+        docker.assert_called_once()
+
     def test_reject_foreign_and_stale_mappings(self):
         for other in [self.line + ' (deleted)', self.line.replace('42', '43'),
                       self.line.replace('13f', '12f'), self.line.replace('/usr/', '/app/'),

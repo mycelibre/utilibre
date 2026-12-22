@@ -245,3 +245,12 @@ package. Match the source and build receipts, paired assessments and
 runtime measurements before recording any time-limited review. Neither
 command writes a decision or approves a deployment. Reassess bundled
 copies and the SQLite shell independently.
+
+The four additional reader pins are opt-in. After an individually
+authorized release, check just that service, for example with
+`python3 -IB deployment/maintenance/sqlite-final/check_loaded_fts5.py --reader utilibre-13ft-app-1`.
+Use `--readers` once all four have moved. Both modes reject the earlier
+image IDs. A reader can be idle without SQLite mapped. The report
+distinguishes `installed-only` from `mapped`, and validates every mapping
+it finds. Neither observation alone establishes that an advisory is fixed.
+The default command still covers the original four applications.

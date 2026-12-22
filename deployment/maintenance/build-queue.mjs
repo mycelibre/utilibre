@@ -50,6 +50,24 @@ export function kernelCoverageReport(report,currentIdentity){
 export function findingKey(artifact,id,name,installed){
  return createHash('sha256').update([artifact,id,name,installed].join('\n')).digest('hex');
 }
+// Debian limits CVE-2013-4392 to systemd with SELinux. A new boot, an
+// unreadable LSM list or a partial assessment invalidates the observation.
+export function selinuxReviewKeys(digest,items,identity,lsm){
+ if(!/^[a-f0-9]{64}$/.test(identity)||typeof lsm!=='string')return [];
+ const modules=lsm.trim();
+ if(!/^[a-z0-9_-]+(,[a-z0-9_-]+)*$/.test(modules)||
+    !modules.split(',').includes('capability')||modules.includes('selinux'))return [];
+ const binding=createHash('sha256').update(['selinux-boot-v1',identity,modules].join('\n')).digest('hex');
+ if(binding!==digest)return [];
+ const packages=new Set(['systemd','systemd-sysv','libsystemd0','libsystemd-shared','libudev1',
+  'udev','libpam-systemd','systemd-timesyncd','libnss-systemd','libnss-myhostname',
+  'libnss-resolve','systemd-resolved','systemd-cryptsetup']);
+ return items.filter(row=>row.status==='needs-review'&&row.id==='CVE-2013-4392'&&
+  row.type==='debian'&&row.severity==='LOW'&&packages.has(row.package)&&
+  ((row.scope==='host-os'&&row.artifact==='host-dpkg')||
+   (row.scope==='runtime-image'&&/^sha256:[0-9a-f]{64}$/.test(row.artifact)&&row.containers?.length))&&
+  row.key===findingKey(row.artifact,row.id,row.package,row.installed)).map(row=>row.key);
+}
 export function findingsQueue(report,previous={items:[]},now=new Date().toISOString()){
  const old=new Map((previous.items||[]).map(x=>[x.key,x]));const found=new Map();
  const continuity=new Map();
@@ -135,6 +153,9 @@ export async function run(){
    }else if(value.kind==='ksmbd-boot-v1'){
     const {verifyKsmbdReview}=await import('./compare-kernel-review.mjs');
     keys=await verifyKsmbdReview(value.sha256,queue.items);
+   }else if(value.kind==='selinux-boot-v1'&&report.status==='checked'){
+    const modules=await readFile('/sys/kernel/security/lsm','utf8');
+    keys=selinuxReviewKeys(value.sha256,queue.items,identity,modules);
    }else if(value.kind==='gathio-direct-v1'){
     const {verifyDirectReview}=await import('./gathio-js-20261216/direct-condition.mjs');
     keys=verifyDirectReview(value.sha256,queue.items);

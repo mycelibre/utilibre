@@ -38,3 +38,19 @@ DEGOOG_ESBUILD_ENTRYPOINT=/absolute/path/to/esbuild/lib/main.js \
 ```
 
 The two outputs are `src/public/app.js` and `src/public/settings-page.js`.
+
+### Rechecking a later release
+
+Run the browser fixture on both the original and the proposed image. Set
+`DEGOOG_BROWSER_REPORT` to a new private report directory for each run,
+`DEGOOG_ASSET_VERSION` to the exact expected query value (for example
+`1.0.0+utilibre.node.20261207`), and optionally `CHROMIUM` to an installed
+browser executable. The default version still targets the November build.
+The test checks the app and settings asset URLs, four settings responses,
+desktop and mobile search, and search with JavaScript disabled. Browser
+contexts block cross-origin requests and service workers. Run Chromium and
+the provider fixture in an isolated network namespace with no external
+route as well. In a shared loopback namespace change only the upstream
+address in the temporary gateway copy from `degoog:4444` to
+`127.0.0.1:4444`. The real gateway file stays unchanged. A passing result
+says nothing about current provider availability.

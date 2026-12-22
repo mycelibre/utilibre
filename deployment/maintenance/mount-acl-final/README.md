@@ -207,3 +207,33 @@ capabilities. It separately examines each exact image read-only, without user
 mounts. Host checks cover native executable roots. All 35 affected container
 roles and the host passed the preliminary presence check; a fresh scan must
 still match the exact artifact before any attribution is proposed.
+
+## Python applications on Debian amd64
+
+Use `check-python-consumers.py` for the December Family Chess, TRIP and
+LiberaForms compatibility trials only. It accepts the reviewed ELF bytes
+of libacl1 2.3.2-2+b1 and 2.4.0-1. For each original and trial image set
+`image` to its immutable ID. Confirm the application UID against the
+candidate receipt. Use a fresh disk-backed directory on an ACL-enabled
+filesystem and no application data.
+
+```bash
+case "$image" in sha256:*) ;; *) exit 1 ;; esac
+user=$(docker image inspect --format '{{.Config.User}}' "$image")
+uid=${user%%:*}
+case "$uid" in 1000|10001|4002) ;; *) exit 1 ;; esac
+trial=$(mktemp -d "$work/permissions.XXXXXXXX")
+chown "$uid:$uid" "$trial"
+docker run --pull never --rm -i --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --cpus 1 --memory 384m --pids-limit 48 \
+  --mount "type=bind,src=$trial,dst=/trial" --entrypoint python "$image" -IB - \
+  <deployment/maintenance/mount-acl-final/check-python-consumers.py
+rmdir "$trial"
+```
+
+The check compares ordinary file copy and archive restoration including
+owner, mode, access ACLs, default ACLs and contents. Only the 2.4.0-1
+case exercises the new provider through a direct descriptor copy. Record
+all seven linked programs separately with `readelf -dW` and
+`readelf --dyn-syms -W`. An exported API and a successful copy do not show
+that callers have adopted new interfaces. Keep the two ACL reviews open.

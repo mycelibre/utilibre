@@ -5,6 +5,7 @@ ARG PARENT
 FROM ${PARENT}
 ARG RUNTIME_USER
 USER 0
+ARG PARENT
 RUN --mount=type=bind,target=/packages,ro \
     set -eu; cd /packages; \
     test "$(cat /etc/apk/arch)" = x86_64; \
@@ -15,8 +16,17 @@ RUN --mount=type=bind,target=/packages,ro \
         digest=bd383950552f89e622e097e76427c5eaabd6073547adf0a2d459b794f19f587d ;; \
       3.23/82:82) prior=3.53.4-r0; version=3.54.1-r1; \
         digest=803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9; \
-        echo 'df9e90b91a63fbe46e32ccd8ed58d360f5af7111c185bb0511ee193685397e9d  /etc/apk/world' | sha256sum -c -; \
+        world=df9e90b91a63fbe46e32ccd8ed58d360f5af7111c185bb0511ee193685397e9d; \
+        echo "$world  /etc/apk/world" | sha256sum -c -; \
         echo '4f41ca970f63941068607ec672d47a0cad0760745448107a05b7153b4ae64609  /lib/apk/db/installed' | sha256sum -c - ;; \
+      3.23/root) \
+        test "$PARENT" = utilibre-busybox:20261220-07016b274f2b; \
+        prior=3.53.4-r0; version=3.54.1-r1; \
+        digest=803006cf2eb4bd494858afa517a04aeffa5a15073b77dfae4d7880a27350ecc9; \
+        world=3ffbbda40fd7e42ad04526e00c877271f27e1da022141ba7413b9de322bb50b4; \
+        echo "$world  /etc/apk/world" | sha256sum -c -; \
+        echo '8403baaad025d378293ae86fa5eabbe46bb27a090f5c6ba08661f84fb4eb4706  /lib/apk/db/installed' | sha256sum -c -; \
+        echo '31cb64c44f413276f9df944b02ba8cc94f68c2c38531e76e61728c06876f5301  /usr/lib/libsqlite3.so.0' | sha256sum -c - ;; \
       *) exit 2 ;; \
     esac; \
     pkg="./sqlite-libs-$version.apk"; \
@@ -26,15 +36,22 @@ RUN --mount=type=bind,target=/packages,ro \
     expected=$(inventory | awk -v old="$prior" -v new="$version" \
       '$1=="sqlite-libs" {if ($2!=old) exit 1; $2=new; n++} {print} END {if(n!=1) exit 1}'); \
     apk --no-network --repositories-file /dev/null --no-cache add --upgrade "$pkg"; \
-    if [ "$RUNTIME_USER" = '82:82' ]; then \
+    if [ -n "${world:-}" ]; then \
         grep -q '^sqlite-libs><Q1' /etc/apk/world; \
         sed -i '/^sqlite-libs><Q1/d' /etc/apk/world; \
-        echo 'df9e90b91a63fbe46e32ccd8ed58d360f5af7111c185bb0511ee193685397e9d  /etc/apk/world' | sha256sum -c -; \
+        echo "$world  /etc/apk/world" | sha256sum -c -; \
+        echo 'b9201458da4e3cd608014f623df38891dece140597fbd6dcd7ec843e0c7415c3  /usr/lib/libsqlite3.so.0' | sha256sum -c -; \
         test ! -e /usr/lib/libsqlite3.so.3.53.4; \
     fi; \
     test "$(inventory)" = "$expected"
 USER ${RUNTIME_USER}
-RUN if [ "$RUNTIME_USER" = '82:82' ]; then \
+RUN if [ "$RUNTIME_USER" = 'root' ]; then \
+      set -eu; \
+      for bin in /usr/bin/rspamadm /usr/bin/gpg /usr/libexec/keyboxd; do \
+        ldd "$bin" | grep -F 'libsqlite3.so.0 => /usr/lib/libsqlite3.so.0'; \
+      done; \
+      php -v >/dev/null; \
+    elif [ "$RUNTIME_USER" = '82:82' ]; then \
       php -r '$db = new PDO("sqlite::memory:"); \
         $db->exec("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (123)"); \
         if ($db->query("SELECT v FROM t")->fetchColumn() !== 123 || \
