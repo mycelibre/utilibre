@@ -401,6 +401,28 @@
       "services": [
         "addy-db"
       ]
+    },
+    "sha256:979cc126c4e837b3aa10adbc55748e203cd052993c86e6807555cff20a5868bd": {
+      "artifact": "sha256:979cc126c4e837b3aa10adbc55748e203cd052993c86e6807555cff20a5868bd",
+      "suite": "bookworm",
+      "runtimeUser": "root",
+      "statusSha256": "100259c9f706c865944bca4152392692f173cb44577f4f7819b67204930728d9",
+      "oldVersion": "1:4.13+dfsg1-1+deb12u2",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "community-rssbridge"
+      ]
+    },
+    "sha256:7d2068ea1b6ffc01f5d276aef403f3f98c32f1676261eb2662c0df8551bbc8a0": {
+      "artifact": "sha256:7d2068ea1b6ffc01f5d276aef403f3f98c32f1676261eb2662c0df8551bbc8a0",
+      "suite": "trixie",
+      "runtimeUser": "root",
+      "statusSha256": "3601478f1eedc6a243a9458aee0ffceafbd70195ecde25e51d86a263dd2157d3",
+      "oldVersion": "1:4.17.4-2+deb13u1",
+      "installer": "debian-runtime-refresh",
+      "services": [
+        "services-freshrss"
+      ]
     }
   }
 }

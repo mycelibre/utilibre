@@ -91,7 +91,18 @@ class ShadowPlans(unittest.TestCase):
     def test_trial_scope_and_installers(self):
         spec = json.loads((HERE / "spec.json").read_bytes())
         self.assertIs(spec["deployPermission"], False)
-        self.assertEqual(len(spec["targets"]), 29)
+        self.assertEqual(len(spec["targets"]), 31)
+        # Both runtime refreshes change dpkg status, preserving the target suite,
+        # installer and process identity of each earlier reader image.
+        for service in ("community-rssbridge", "services-freshrss"):
+            versions = [(key, value) for key, value in spec["targets"].items()
+                        if value["services"] == [service]]
+            self.assertEqual(len(versions), 2)
+            (previous, old), (current, new) = versions
+            self.assertNotEqual(previous, current)
+            self.assertNotEqual(old["artifact"], new["artifact"])
+            self.assertNotEqual(old["statusSha256"], new["statusSha256"])
+            self.assertEqual(new, {**old, "artifact": current, "statusSha256": new["statusSha256"]})
         # Rebuilding only the frontend must preserve the locked Debian database.
         original = spec["targets"]["sha256:64014ef97f636cb7168445b452a2478f4b7e37d90bf61a27e96e79c03d4427e2"]
         frontend = "sha256:871ec18281c1ace189b9dc5946e3db4f5b4d0c9be7c3edddb4ca67147f131659"

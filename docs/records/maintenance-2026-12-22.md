@@ -330,3 +330,43 @@ savings from any other candidate. Private evidence in
 `sqlite/`, paired comparisons under `current/`, the four `*-delta.json`
 files, `loaded-final.json`, `bindings.json`, `reviews.json`, `after-raw.json`,
 `final-security-queue.json` and `queue-check.log`.
+
+## Later assessments and recovery checks
+
+The 04:34 UTC review of the unchanged 04:08 inventory has 7,987 open
+occurrences. These comprise 257 high, 3,796 medium, 3,274 low and 660
+unknown. No critical item is awaiting review. Three Grist Deno sandbox
+decisions expire on 29 December. The permission rehearsal denied network,
+DNS, process and FFI access, and the archive review verified the exact
+Deno source archive and members. These are temporary mitigations. The
+raw scanner counts above did not fall.
+
+Six Alpine pairs and thirteen Debian pairs were assessed against the
+same advisory snapshot within each pair. The Alpine candidates remove
+44 of the 64 open highs with listed fixes. The Debian candidates address
+another 16. The shadow checks distinguish the fixed advisory from six
+continuing version changes per image. Two Penpot images with historical
+metadata and the CryptPad installer still need separate work. None of
+these 19 replacements has been deployed or counted as a production fix.
+
+DeGoog passed four isolated readiness and schema checks on a synthetic
+current database. The legacy fixture did not upgrade offline. Spliit
+and Projects passed upgrade, rollback and repeat startup workflows on
+disposable PostgreSQL data. The Projects production seed settings could
+reset the administrator password at restart. Keep that release blocked
+until the seed is handled separately. Protected evidence is stored under
+`listed-high-20261222-0425/` with paired scans and workflow receipts.
+
+## Backup retention rehearsal
+
+The 05:06 UTC read-only inventory identified 1,371 eligible generations
+(3,688,327,329 logical bytes), 369 kept and seven held. Three historical
+Family Chess manifests reference missing SQLite sidecars. Two Donetick
+and one SimpleLogin generation lack complete manifests. One expanded
+snapshot has an additional file. Unrecognized manual rollback directories
+and hypervisor copies were outside the simulation. No production recovery
+point was deleted. At 05:30 UTC, one pack and one Beaver Habit Tracker
+copy had reached the cutoff, bringing the preview to 1,373 generations
+(3,694,136,631 logical bytes). The same seven holds remained. The supervised
+cleanup now checks the digest of the complete reviewed plan before any
+deletion. See the [activation and verification procedure](../../deployment/storagebox/RETENTION.md).

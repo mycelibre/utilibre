@@ -5,15 +5,20 @@ import {validateDecision} from '../triage.mjs';
 import {checkedSourceHash} from '../sandbox-inventory/review-policy.mjs';
 import {denoSourceName} from '../sandbox-inventory/collect.mjs';
 import {runtimeBinding,digest} from '../sandbox-inventory/binding.mjs';
-import {eligible,checkProof} from './deno-zip-policy.mjs';
+import {eligible,checkProof,verifyArchive} from './deno-zip-policy.mjs';
 process.umask(0o077);
 const root='/var/lib/utilibre-maintenance',dir=root+'/security-20261103',sourceDir=dir+'/deno-source';
 const read=p=>JSON.parse(fs.readFileSync(p));
 const pins=read(new URL('./deno-zip-inputs.json',import.meta.url));
 const scan=read(root+'/security.json'),queue=read(root+'/security-queue.json');freshScan(queue,scan);
 const source=scan.sources.find(s=>s.name===denoSourceName),hash=await checkedSourceHash(source);
-assert.equal(digest(fs.readFileSync(sourceDir+'/source.tar.gz')),pins.archiveSha256);
-for(const [file,sha] of Object.entries(pins.files))assert.equal(digest(fs.readFileSync(sourceDir+'/deno-'+pins.commit+'/'+file)),sha);
+const args=process.argv.slice(2);
+assert(args.length===0||(args.length===2&&args[0]==='--archive'&&args[1].startsWith('/')),
+ 'Usage: review-deno-zip.mjs [--archive /absolute/path/to/source.tar.gz]');
+const archive=args[1]??sourceDir+'/source.tar.gz';
+const info=fs.lstatSync(archive);
+assert(info.isFile()&&info.size>0&&info.size<=90_000_000);
+verifyArchive(fs.readFileSync(archive),pins);
 // The complete pinned archive was reviewed: ZipArchive readers occur in CLI upgrade,
 // compile and desktop handling, not Grist's run operation. No ZipStreamReader consumer.
 for(const [cve,pin] of Object.entries(pins.advisories)){
