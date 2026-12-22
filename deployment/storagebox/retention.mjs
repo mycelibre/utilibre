@@ -38,3 +38,36 @@ export function applyRetention(run, protectedSnapshot) {
   return { policy: '7 daily + 4 weekly; host/tags grouped', kept: applied.keep.length,
     removed: applied.remove, metadataChecked: true };
 }
+
+// A count alone can retain a copy for years after missed runs. Use UTC elapsed
+// time as a second ceiling, and pass only the reviewed full IDs to forget.
+export function boundedPlan(raw, protectedSnapshot, now) {
+  const validated = validatePlan(raw, protectedSnapshot);
+  const [{ keep, remove }] = JSON.parse(raw);
+  const snapshots = [...keep, ...(remove || [])];
+  const fresh = snapshots.filter(s => s.id.startsWith(protectedSnapshot));
+  const age = s => now - Date.parse(s.time);
+  if (!Number.isFinite(now) || fresh.length !== 1 || age(fresh[0]) > 36 * 3600000 ||
+      snapshots.some(s => !Number.isFinite(age(s)) || age(s) < -300000))
+    throw Error('Invalid snapshot clock or ambiguous receipt');
+  const retained = keep.filter(s => age(s) < 28 * 86400000).map(s => s.id).sort();
+  const expired = snapshots.map(s => s.id).filter(id => !retained.includes(id)).sort();
+  if (retained.length < 2 && expired.length) throw Error('Need another recent recovery point');
+  if (expired.length !== validated.keep.length + validated.remove.length - retained.length)
+    throw Error('Unexpected retention count');
+  return { keep: retained, remove: expired };
+}
+
+export function applyBoundedRetention(run, protectedSnapshot, now = Date.now()) {
+  const preview = () => boundedPlan(run([...retentionArgs, '--dry-run']), protectedSnapshot, now);
+  const plan = preview();
+  if (JSON.stringify(plan) !== JSON.stringify(preview())) throw Error('Retention changed since preview');
+  if (plan.remove.length) run(['forget', '--quiet', ...plan.remove]);
+  const after = preview();
+  if (after.remove.length || JSON.stringify(after.keep) !== JSON.stringify(plan.keep))
+    throw Error('Unexpected remaining snapshots');
+  run(['prune', '--quiet', '--max-repack-size', '256M', '--max-unused', '0']);
+  run(['check', '--quiet']);
+  return { policy: '7 daily + 4 weekly, capped at 28 days', kept: plan.keep.length,
+    removed: plan.remove, metadataChecked: true };
+}

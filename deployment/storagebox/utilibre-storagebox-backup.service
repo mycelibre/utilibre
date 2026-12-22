@@ -5,6 +5,7 @@ After=network-online.target
 
 [Service]
 Environment=GH_TELEMETRY=disabled
+Environment=UTILIBRE_BOUNDED_RETENTION=1
 Type=oneshot
 User=root
 WorkingDirectory=/home/ubuntu/freetools

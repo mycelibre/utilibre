@@ -1,6 +1,8 @@
 # Native data export and deletion verification — reconciled 9 October 2026
 
-This is the evidence record for `/en/your-data` and `/es/your-data`, not a new
+See the [22 December retention schedule and service deletion/restore checks](../deployment/storagebox/RETENTION.md). The new age limits require activation. Earlier entries below describe their original verification dates.
+
+This is the evidence record for `/en/your-data` and `/es/tus-datos`, not a new
 export service. Procedures use installed application controls; Spanish uses
 voseo. An application export, a database integrity check and a full restored
 user workflow are different checks. The public guide states their actual scope.

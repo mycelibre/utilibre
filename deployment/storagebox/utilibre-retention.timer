@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily Utilibre backup expiry after off-host transfer
+[Timer]
+OnCalendar=*-*-* 11:35:00 UTC
+RandomizedDelaySec=300
+Persistent=true
+[Install]
+WantedBy=timers.target

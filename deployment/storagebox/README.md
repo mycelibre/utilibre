@@ -1,5 +1,7 @@
 # Encrypted off-host application backups
 
+See the [22 December retention schedule and service deletion/restore checks](RETENTION.md). The new age limits require activation. Earlier entries below describe their original verification dates.
+
 ## Status — 10 October 2026
 
 **Production application snapshots copied and download/restore verified;

@@ -63,7 +63,7 @@ export function renderYourData(language: Language, t: Translate): HTMLElement {
     ? 'Exportá tus datos importantes con regularidad y conservá una copia independiente. Una exportación puede no incluir todos los ajustes, archivos adjuntos, permisos o elementos del historial; cada guía indica su alcance. Protegé los archivos descargados que contengan información personal o confidencial.'
     : 'Export important data regularly and keep an independent copy. An export may not include every setting, attachment, permission, or part of the history; each guide lists its scope. Protect downloaded files containing personal or confidential information.'));
   introduction.append(element('p', 'your-data-instructions', es ? 'Elegí abajo el servicio que usás. Antes de borrar algo, descargá lo que necesitás y comprobá que podás abrirlo; cada guía explica también qué pasa con las copias compartidas y los respaldos.' : 'Choose your service below. Before deleting anything, download what you need and check that you can open it; each guide also explains what happens to shared copies and backups.'));
-  header.append(introduction, element('p', 'your-data-review', es ? 'Cada procedimiento indica sus comprobaciones y fechas. Las notas de respaldos se actualizaron el 12 de octubre de 2026. Los nombres de controles corresponden a las interfaces instaladas; algunos siguen en inglés.' : 'Each procedure states its checks and dates. Backup notes were updated on 12 October 2026. Control names refer to the installed interfaces; some remain in English.'));
+  header.append(introduction, element('p', 'your-data-review', es ? 'Cada procedimiento indica sus comprobaciones y fechas. Las notas de respaldos se actualizaron el 22 de diciembre de 2026. Los nombres de controles corresponden a las interfaces instaladas; algunos siguen en inglés.' : 'Each procedure states its checks and dates. Backup notes were updated on 22 December 2026. Control names refer to the installed interfaces; some remain in English.'));
   main.append(header);
   const table = element('table', 'retention-table');
   const head = element('thead'); const headers = element('tr');
@@ -82,6 +82,18 @@ export function renderYourData(language: Language, t: Translate): HTMLElement {
   table.append(body); const scroll = element('div', 'table-scroll your-data-index'); scroll.append(table); main.append(scroll);
   const backups = element('section', 'prose section'); backups.id = 'backups';
   backups.append(element('h2', '', es ? 'Conservación y respaldos' : 'Retention and backups'));
+  for (const [title, body] of es ? [
+    ['En la aplicación', 'Usá el control de borrado y revisá la papelera, las versiones y los enlaces compartidos. Cerrar una pestaña no borra el contenido del servidor.'],
+    ['En los respaldos', 'Una copia anterior puede recuperar un elemento borrado. Antes de reabrir el servicio hay que revisar las eliminaciones pendientes.'],
+    ['En otros equipos', 'Las descargas y exportaciones son independientes. Borrá tus copias y pedí a los destinatarios que revisen las suyas.'],
+  ] : [
+    ['In the application', 'Use the deletion control and check trash, versions and shared links. Closing a tab leaves server content in place.'],
+    ['In recovery copies', 'An older backup can restore a deleted item. The operator must check for later deletions before reopening a restored service.'],
+    ['On other devices', 'Downloads and exports are independent. Delete your own copies and ask recipients to check theirs.'],
+  ]) backups.append(element('h3','',title),element('p','',body));
+  backups.append(element('p', '', es
+    ? 'El 22 de diciembre de 2026 probamos con datos ficticios una rotación de 14 días para copias locales ordinarias y de 28 días para copias semanales y externas. Con los controles diarios al día, el plazo previsto sería de hasta 31 días desde el borrado efectivo. La activación sigue pendiente. Todavía no hay un máximo confirmado para todas las copias.'
+    : 'On 22 December 2026 we tested a 14-day rotation for ordinary local copies and 28 days for weekly and off-host copies using fictional data. With successful daily checks we expect up to 31 days after effective deletion. Activation is pending. We cannot yet confirm a maximum for all copies.'));
   backups.append(element('p', '', es
     ? 'Borrar datos activos no reescribe respaldos anteriores ni copias de destinatarios. Los respaldos locales de FreshRSS conservan siete generaciones diarias y cuatro generaciones semanales; una ejecución manual también cuenta como generación. Los respaldos locales de los demás servicios con trabajo guardado que aparecen en esta página no tienen eliminación automática configurada. No hay un plazo fijo verificado para que sus datos desaparezcan de esas copias locales.'
     : 'Deleting active data does not rewrite earlier backups or recipient copies. Local FreshRSS backups retain seven daily generations and four weekly generations; a manual run also consumes a generation. Local backups of the other saved-work services listed on this page have no automatic deletion configured. There is no verified fixed deadline for their data to disappear from those local copies.'));

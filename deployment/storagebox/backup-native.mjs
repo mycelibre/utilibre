@@ -7,7 +7,7 @@ import { lstat, readdir, readFile, realpath, mkdir, mkdtemp, writeFile, statfs, 
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyRetention } from './retention.mjs';
+import { applyRetention, applyBoundedRetention } from './retention.mjs';
 
 const iso = /^\d{4}-\d{2}-\d{2}T[\d-]+Z$/;
 const compact = /^\d{8}T\d{6}Z$/;
@@ -137,7 +137,8 @@ async function main() {
   const summary = output.trim().split('\n').map(line => JSON.parse(line)).find(item => item.message_type === 'summary');
   if (!/^[a-f0-9]{8,64}$/.test(summary?.snapshot_id ?? '')) throw Error('Missing snapshot confirmation');
   run(['check', '--quiet']);
-  const retention = applyRetention(run, summary.snapshot_id);
+  const retain = process.env.UTILIBRE_BOUNDED_RETENTION === '1' ? applyBoundedRetention : applyRetention;
+  const retention = retain(run, summary.snapshot_id);
   const result = { date: new Date().toISOString(), status: 'uploaded-and-metadata-checked', snapshot: summary.snapshot_id, sourceCount: snapshots.length, bytes, dataAdded: summary.data_added, retention, report };
   await writeFile(join(report, 'result.json'), JSON.stringify(result, null, 2), { mode: 0o600 });
   const status = '/opt/utilibre/storagebox/private/last-success.json';
