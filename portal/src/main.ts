@@ -17,11 +17,28 @@ const staleChunkReloadKey = 'portal.stale-chunk-reload';
 // recover after those hashed files have been replaced.
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
+  const path = window.location.pathname;
   try {
-    if (sessionStorage.getItem(staleChunkReloadKey) === window.location.pathname) return;
-    sessionStorage.setItem(staleChunkReloadKey, window.location.pathname);
-  } catch { /* Reload recovery still works when session storage is unavailable. */ }
-  window.location.reload();
+    if (!document.activeElement?.matches('input, textarea, [contenteditable=true]') && !document.querySelector('.toolkit-workspace')
+      && sessionStorage.getItem(staleChunkReloadKey) !== path) {
+      sessionStorage.setItem(staleChunkReloadKey, path);
+      if (sessionStorage.getItem(staleChunkReloadKey) === path) {
+        window.location.reload();
+        return;
+      }
+    }
+  } catch { /* Without durable state only an explicit retry is safe. */ }
+  if (document.getElementById('chunk-recovery')) return;
+  const es = path.startsWith('/es/') || document.documentElement.lang === 'es';
+  const notice = element('div', 'notice');
+  notice.id = 'chunk-recovery';
+  notice.setAttribute('role','alert');
+  const retry = element('button','button',es ? 'Volver a cargar' : 'Reload page');
+  retry.type = 'button';
+  retry.addEventListener('click', () => window.location.reload());
+  notice.append(es ? 'No se pudo cargar la página. Guardá tus cambios antes de volver a cargar. '
+    : 'This page could not load. Save your changes before reloading. ', retry);
+  document.body.prepend(notice);
 });
 
 const applicationRoot = document.querySelector<HTMLDivElement>('#app');
@@ -148,6 +165,7 @@ async function render(focusAfter?: string): Promise<void> {
   }
   app.replaceChildren(shell);
   firstRenderComplete = true;
+  document.getElementById('chunk-recovery')?.remove();
   try { sessionStorage.removeItem(staleChunkReloadKey); } catch { /* Optional recovery state only. */ }
   updateMetadata(routeSnapshot);
   if (pendingSkipFocus) {

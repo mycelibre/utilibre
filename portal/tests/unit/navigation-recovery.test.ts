@@ -155,8 +155,26 @@ describe('language, theme and menu preferences', () => {
       expect(document.documentElement.dataset.theme).toBe(next === 'system' ? undefined : next);
     }
     window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
+    expect(location.reload).not.toHaveBeenCalled();
+    expect(document.querySelector('#chunk-recovery button')?.textContent).toBe('Volver a cargar');
+    document.querySelector<HTMLButtonElement>('#chunk-recovery button')!.click();
     expect(location.reload).toHaveBeenCalledOnce();
     document.querySelector<HTMLAnchorElement>('.language-switch a[lang=en]')!.click();
     await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
   });
+});
+
+it.each(['read','write','ignored'])('keeps repeated failures manual when guard %s fails', async failure => {
+  const { location, document } = setup();
+  const fail = () => { throw Error('denied'); };
+  vi.stubGlobal('sessionStorage', {
+    getItem: failure === 'read' ? fail : () => null,
+    setItem: failure === 'write' ? fail : vi.fn(), removeItem: vi.fn(),
+  });
+  await import('../../src/main');
+  for(let i=0;i<3;i++)window.dispatchEvent(new Event('vite:preloadError',{cancelable:true}));
+  expect(location.reload).not.toHaveBeenCalled();
+  expect(document.querySelectorAll('#chunk-recovery button')).toHaveLength(1);
+  document.querySelector<HTMLButtonElement>('#chunk-recovery button')!.click();
+  expect(location.reload).toHaveBeenCalledOnce();
 });
