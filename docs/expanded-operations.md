@@ -615,15 +615,15 @@ password is separate from the private SuperUser administrator password.
 The manual `Mumble external connectivity` workflow defaults to secret-free TCP
 and tagged UDP probes. Its optional `authenticated_udp` input uses the protected
 invitation-password secret only for native authentication; credentials never
-enter dispatch arguments or artifacts. The reviewed workflow is available on
-`codex/mumble-udp-20261009`; main was not changed. The default UDP step emits
+enter dispatch arguments or artifacts. The reviewed workflow first ran on
+`codex/mumble-udp-20261009` and is now maintained on `main`. The default UDP step emits
 three small probes and reports **sent**, not **delivered**. To repeat that step,
 capture only those tagged packets on the application VM while dispatching it:
 
 ```sh
 timeout 60 tcpdump -i any -nn -XX 'udp dst port 64738 and udp[8:4] = 0 and udp[12:4] = 0x5574696c'
 # Run separately while the capture is active:
-gh workflow run mumble-external.yml --ref codex/mumble-udp-20261009
+gh workflow run mumble-external.yml --ref main
 ```
 
 Compare the full eight-byte nonce printed by the workflow with the capture;

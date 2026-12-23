@@ -65,7 +65,7 @@ It never places credentials in dispatch inputs, command arguments, source,
 artifacts or output. The workflow token retains `contents: read`.
 
 The reviewed files are published on the isolated branch
-[`codex/mumble-udp-20261009`](https://github.com/mycelibre/utilibre/tree/codex/mumble-udp-20261009),
+[`codex/mumble-udp-20261009`](https://github.com/mycelibre/utilibre/tree/cac691c4456f4f20eed30373c50b324fc71ef611),
 commit `cac691c4456f4f20eed30373c50b324fc71ef611`; main was not changed.
 The operator added the repository secret. [Run 37933469692](https://github.com/mycelibre/utilibre/actions/runs/37933469692)
 started at 12:57:24 UTC on 9 October and completed successfully. Every step,
