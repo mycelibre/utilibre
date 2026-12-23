@@ -9,6 +9,7 @@ const upstream=p=>execFileSync('git',['show','HEAD:'+p],{cwd:source,encoding:'ut
 // The checked-in override lock freezes the reviewed transitive resolution.
 const manifest=JSON.parse(upstream('package.json'));
 manifest.dependencies.next='16.4.6';
+manifest.dependencies['better-auth']='1.7.31';
 manifest.devDependencies['eslint-config-next']='16.4.6';
 manifest.devDependencies.vitest='4.1.12';
 manifest.overrides={vite:'8.3.7','@esbuild-kit/core-utils@3.3.2':{esbuild:'0.25.12'}};

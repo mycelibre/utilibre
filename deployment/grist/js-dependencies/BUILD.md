@@ -6,8 +6,10 @@ are the browser build inputs. The worker manifest and its lock are under
 `sandbox/pyodide/worker`. The reviewed server dependency manifest and lock are
 under this integration directory.
 
-For the December 17 candidate use this directory's package.json and yarn.lock
-at the application root. The test suites import `decompress` by its existing
+The December 23 rebuild inputs update Axios and domutils. Use this directory's
+package.json and yarn.lock at the application root. The prior build receipts
+and generated file hashes describe the December 17 candidate. Retain them
+for rollback. Generate and review fresh receipts for a new build. The test suites import `decompress` by its existing
 name. Yarn resolves that development dependency to the maintained
 `@xhmikosr/decompress` fork. Keep the three upstream archive test suites.
 The [existing adapter](../browser-security.patch) uses the asynchronous
@@ -33,11 +35,18 @@ build, run the upstream ActiveDoc, Archive and DocApiAttachments tests.
 
 With Yarn 1.22.22 and Node 22.23.4 from the exact base image in `images.json`,
 run `yarn install --frozen-lockfile --ignore-scripts --production=false`.
-Disconnect networking before running the build.
+Disconnect networking before running the build. CSS selectors 4 and 5
+and htmlparser2 6 still expect the legacy adapter exports. Apply the
+[shared adapter](../../toolbox/markmap/domutils-compat.mjs) to the hoisted
+package before compilation. Include this file with the next source offer.
+
+```sh
+node "$REPO/deployment/toolbox/markmap/domutils-compat.mjs" node_modules/domutils
+```
 
 ```sh
 GRIST_SKIP_EXT_AUTOSETUP=1 GRIST_BUILD_CHANNEL=release \
-GRIST_BUILD_COMMIT=6dfae2f-js20261217 yarn run build:prod
+GRIST_BUILD_COMMIT=6dfae2f-js20261223 yarn run build:prod
 node_modules/.bin/tsc --build test
 NODE_PATH="$PWD/_build" node --test "$REPO/deployment/grist/js-dependencies/check-build.cjs"
 PATH="$PWD/node_modules/.bin:$PATH" GRIST_SKIP_EXT_AUTOSETUP=1 \

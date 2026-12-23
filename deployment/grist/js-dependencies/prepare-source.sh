@@ -16,8 +16,8 @@ check() {
 check "$1" 99d6d429ede3c5e44fe743bd950d82bd1414beda9319ab86c29f6538b7c8fb93
 check "$here/../browser-security.patch" a6086da2e016e75f86764de10c4d5e59e98870eff2ab49a534dc2c1682594f7b
 check "$here/build-compatibility.patch" 6a71b44552dc8f4934b90c210d98a352eb7656577c13b36b7df91a2f9ec5383e
-check "$here/package.json" 52ecd753ba086d8c4ef569bbe265e70516c301d02f6cb97999eb57734fb78211
-check "$here/yarn.lock" 02c461a5f0cbf32250651c5511062673bcb2781cfb6833d4846f66482d0e2464
+check "$here/package.json" 4456e33cf2d6043ef10343b65ac513f01b43a1e9d3e12ee0731ce185ceee1c34
+check "$here/yarn.lock" b52f850617d14f76c06a583a6aa5d10ef41241700861b40eacfedb79d9fdc1ad
 pins=(
     b68ba7ea7371197024cd18f1255308729793bd09cb66829c53666a280f5f6dab:glob-cli-14.0.9.tgz
     c47e4e28c0f692df451cc64f15ab4f04d60c0c9c5ac867e7d7d1a2278ff769da:glob-legacy-7.2.3-utilibre.1.tgz

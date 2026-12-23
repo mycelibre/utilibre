@@ -4,10 +4,10 @@ packages:
   - tooling
 catalogMode: prefer
 catalog:
-  "@better-auth/api-key": "1.7.7"
+  "@better-auth/api-key": "1.7.31"
   "@better-auth/infra": ^0.4.14
-  "@better-auth/oauth-provider": "1.7.7"
-  "@better-auth/passkey": "1.7.7"
+  "@better-auth/oauth-provider": "1.7.31"
+  "@better-auth/passkey": "1.7.31"
   "@cloudflare/workers-types": ^5.20261004.1
   "@orpc/client": "^1.15.4"
   "@orpc/server": "^1.15.4"
@@ -19,9 +19,9 @@ catalog:
   "@uiw/color-convert": "^2.10.3"
   "ai": ^7.0.127
   "bcryptjs": "^3.0.3"
-  "better-auth": "1.7.7"
+  "better-auth": "1.7.31"
   "drizzle-orm": "1.0.0-rc.4"
-  "es-toolkit": "^1.52.0"
+  "es-toolkit": "1.53.1"
   esbuild: ^0.28.2
   "fflate": "^0.8.3"
   "ioredis": "^6.0.0"
@@ -40,6 +40,8 @@ allowBuilds:
   workerd: true
 minimumReleaseAge: 0
 overrides:
+  domutils: 4.1.2
+  es-toolkit: 1.53.1
   parse5@7: 8.1.1
   semver@6: 6.3.2
   semver@7: 7.8.6

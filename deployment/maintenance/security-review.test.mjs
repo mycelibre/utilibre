@@ -56,11 +56,22 @@ test('Rallly prepares the login adapter and keeps Prisma consistent with the fin
  assert.ok(script.includes('tsc --noEmit'));
 });
 
-test('Candlr stages the reviewed Vite lock and preserves the parent image configuration',()=>{
+test('Candlr checks the full frontend lock and retains the historical Vite-only recipe',()=>{
  const read=name=>readFileSync(new URL('../candlr/'+name,import.meta.url),'utf8');
  const stage=read('stage-vite.mjs');
  const lock=read('security-package-lock.json');
- assert.ok(stage.includes(createHash('sha256').update(lock).digest('hex')));
+ const prepare=read('prepare.mjs');
+ assert.ok(prepare.includes(createHash('sha256').update(lock).digest('hex')));
+ for(const file of ['security-package-lock.json','2.4.0-p1-dependencies/package-lock.json']){
+  const graph=JSON.parse(read(file)).packages;
+  assert.equal(graph['node_modules/domutils'].version,'4.1.2');
+  assert.equal(graph['node_modules/css-select'].version,'7.0.0');
+  assert.equal(graph['node_modules/vite'].version,'8.3.7');
+ }
+ // The 17 December recipe checks this exact lock and must reject newer graphs.
+ assert.ok(stage.includes('8ddc3459292e0df0d50eb256e964293bcba4160009067e120ea6d87a1f66505a'));
+ assert.ok(!stage.includes(createHash('sha256').update(lock).digest('hex')));
+ assert.ok(read('Dockerfile').includes('COPY --from=frontend /src/node_modules /app/frontend/node_modules'));
  assert.match(stage,/const packages = \['node_modules\/vite', 'node_modules\/semver'\]/);
  assert.ok(read('retain-healthcheck.py').includes('built["config"] = expected'));
 });
@@ -184,4 +195,39 @@ test('Grist keeps archive tests on the maintained fork and the async image reade
  assert.ok(lock.includes('image-size@2.0.4:\n  version "2.0.4"'));
  assert.doesNotMatch(lock,/^image-size@0\./m);
  assert.match(read('browser-security.patch'),/^\+import \{ imageSizeFromFile \} from "image-size\/fromFile";$/m);
+});
+
+test('selector fixes and the compatibility adapter agree across the supported builders',()=>{
+ const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const digest=path=>createHash('sha256').update(text(path)).digest('hex');
+ const markmap='toolbox/markmap/';
+ const adapter=digest(markmap+'domutils-compat.mjs');
+ const graph=JSON.parse(text(markmap+'package-lock.json')).packages;
+ const dom=graph['node_modules/domutils'];
+ assert.equal(dom.version,'4.1.2');
+ for(const key of ['prebuild','predev']){
+  assert.ok(JSON.parse(text(markmap+'package.json')).scripts[key].includes('node domutils-compat.mjs node_modules/domutils'));
+ }
+ const grist='grist/js-dependencies/';
+ const yarn=text(grist+'yarn.lock');
+ const entry=yarn.split(/\n\n/).filter(b=>b.startsWith('domutils@'));
+ assert.equal(entry.length,1);
+ assert.ok(entry[0].includes('version "4.1.2"') && entry[0].includes(dom.integrity));
+ for(const name of ['package.json','yarn.lock']){
+  assert.ok(text(grist+'prepare-source.sh').includes(digest(grist+name)));
+ }
+ for(const name of ['rallly','resume']){
+  const dir='maintenance/node-runtime-20261207/'+name+'/';
+  const lock=text(dir+'pnpm-lock.yaml');
+  const build=text(dir+'build-in-container.sh');
+  assert.ok(build.includes(adapter));
+  assert.equal(build.match(/^apply_adapter$/gm)?.length,name==='resume'?2:1);
+  assert.ok(lock.includes('  domutils@4.1.2:\n    resolution: {integrity: '+dom.integrity+'}'));
+  assert.doesNotMatch(lock,/^  domutils@(?:[123]\.|4\.0\.)/m);
+  assert.match(lock,/^  es-toolkit@1\.53\.1:$/m);
+  assert.match(lock,/^  better-auth@1\.7\.31:$/m);
+  if(name==='resume')for(const file of ['pnpm-lock.yaml','pnpm-workspace.yaml']){
+   assert.equal(digest(dir+file),digest('maintenance/resume-slim/source-pins/'+file));
+  }
+ }
 });
