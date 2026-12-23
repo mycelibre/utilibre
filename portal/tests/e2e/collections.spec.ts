@@ -155,3 +155,28 @@ for (const lang of ['en','es'] as const) test(lang+' task pages launch the selec
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
 });
+
+for(const language of ['en','es'])test(language+' keyboard actions preserve exact targets and expose warnings before Enter',async({page})=>{
+  const es=language==='es';
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/'+language+'/');
+  await page.locator('.open-task-finder').click();
+  const field=page.locator('#task-input');
+  const first=page.locator('dialog[open] a').first();
+  for(const [query,path] of [['merge PDF files','merge'],['reduce PDF size','compress'],['split pdf','split'],['ocr pdf','ocr'],
+    ['unir archivos PDF','merge'],['reducir el tamaño de un PDF','compress'],['dividir pdf','split']] as const){
+    await field.fill(query);
+    await expect(first).toHaveAttribute('href',new RegExp((es?'/es/':'/')+path+'-pdf[.]html$'));
+    await field.press('ArrowDown');
+    await expect(first).toBeFocused();
+  }
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  for(const [query,warning] of [['ntfy',es?'leer y publicar':'read and publish'],['wbo','SVG']] as const){
+    await field.fill(query);
+    await field.press('Enter');
+    await expect(first).toBeFocused();
+    await expect(first.locator('.task-caution')).toBeVisible();
+    await expect(first).toHaveAccessibleName(new RegExp(warning));
+    expect(await page.locator('dialog[open]').evaluate(d=>d.scrollWidth-d.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

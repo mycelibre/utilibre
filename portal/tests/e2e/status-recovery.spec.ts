@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+for (const language of ['en', 'es']) {
+  test(language+' status preserves observation time through failure, deadline and recovery', async ({page}) => {
+    await page.clock.install();
+    const config={projectName:'Utilibre',defaultLanguage:language,supportUrl:'',
+      publicPdfUrl:'https://pdf.utility.test/',enabledServices:['bentopdf']};
+    await page.route('**/_portal/config',route=>route.fulfill({json:config}));
+    let calls=0;
+    let resume=()=>{};
+    const pending=new Promise<void>(resolve=>{resume=resolve;});
+    await page.route('**/_portal/status',async route=>{
+      const n=++calls;
+      if(n===2)return route.fulfill({status:503});
+      if(n===3)await pending;
+      const checkedAt=new Date(await page.evaluate(()=>Date.now())).toISOString();
+      await route.fulfill({json:{checkedAt,services:[{id:'bentopdf',checkedAt,status:n===3?'unavailable':'operational'}]}});
+    });
+    await page.goto(language==='es'?'/es/estado':'/en/status');
+    const status=page.locator('.status-message');
+    const refresh=page.locator('.status-message + button');
+    const green=page.locator('.status-item .status-operational');
+    await expect(green).toHaveCount(1);
+    const previous=await status.innerText();
+    expect(previous).toContain(language==='es'?'Última revisión':'Last checked');
+    await refresh.click();
+    await expect(status).toContainText(language==='es'?'falló':'failed');
+    await expect(status).toContainText(previous);
+    await expect(green).toHaveCount(0);
+    await refresh.click();
+    await expect.poll(()=>calls).toBe(3);
+    await page.clock.fastForward(27000);
+    await expect(refresh).toBeEnabled();
+    await expect(status).toContainText(previous);
+    await expect(green).toHaveCount(0);
+    await refresh.click();
+    await expect(green).toHaveCount(1);
+    resume();
+    await expect(status).not.toContainText(previous);
+    await expect(green).toHaveCount(1);
+    expect(calls).toBe(4);
+  });
+}

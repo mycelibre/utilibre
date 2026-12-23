@@ -178,3 +178,33 @@ it.each(['read','write','ignored'])('keeps repeated failures manual when guard %
   document.querySelector<HTMLButtonElement>('#chunk-recovery button')!.click();
   expect(location.reload).toHaveBeenCalledOnce();
 });
+
+it('carries a failed boot guard across fresh module instances until a successful boot', async () => {
+  const values = new Map<string,string>();
+  const durable = {
+    getItem: (key:string) => values.get(key) ?? null,
+    setItem: (key:string,value:string) => { values.set(key,value); },
+    removeItem: (key:string) => { values.delete(key); },
+  };
+  try {
+    for (let boot=0;boot<3;boot++) {
+      vi.resetModules();
+      const { location, document } = setup();
+      vi.stubGlobal('sessionStorage',durable);
+      vi.doMock('../../src/pages/pages',()=>({renderPage:()=>{
+        window.dispatchEvent(new Event('vite:preloadError',{cancelable:true}));
+        throw Error('unavailable chunk');
+      }}));
+      await expect(import('../../src/main')).rejects.toThrow('unavailable chunk');
+      expect(location.reload).toHaveBeenCalledTimes(boot===0?1:0);
+      if(boot>0)expect(document.querySelector('#chunk-recovery button')?.textContent).toBe('Reload page');
+    }
+  } finally {
+    vi.doUnmock('../../src/pages/pages');
+    vi.resetModules();
+  }
+  setup();
+  vi.stubGlobal('sessionStorage',durable);
+  await import('../../src/main');
+  expect(values.has(recoveryKey)).toBe(false);
+});

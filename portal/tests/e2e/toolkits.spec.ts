@@ -120,3 +120,43 @@ for (const raw of ['{"version":3}', '{',''])test('preserves unreadable toolkit b
   await expect(page.getByRole('status')).toContainText('Not saved');
   expect(await page.evaluate(()=>localStorage.getItem('portal.toolkits.v1'))).toBe(raw);
 });
+
+test('a concurrent rename followed by two independent additions keeps every pin',async({page,context})=>{
+  const pin=async(p:typeof page,id:string)=>{
+    await p.getByLabel('Choose a tool to pin').selectOption(id);
+    await p.getByRole('button',{name:'Pin tool',exact:true}).click();
+  };
+  await page.goto('/en/my-utilibre');
+  await pin(page,'drawio');
+  await expect(page.getByRole('status')).toContainText('Selection saved');
+  const other=await context.newPage();
+  await other.goto('/en/my-utilibre');
+  await expect(other.locator('[data-tool-id="drawio"]')).toBeVisible();
+  await page.getByText('Manage collections',{exact:true}).click();
+  await page.getByLabel('Collection name (up to 80 characters)').fill('Seminar');
+  await page.getByRole('button',{name:'Rename',exact:true}).click();
+  await Promise.all([pin(other,'bentopdf'),pin(page,'rawgraphs')]);
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('portal.toolkits.v1')!).collections[0].tools.length)).toBe(3);
+  await other.reload();
+  await expect(other.locator('.toolkit-workspace > h2')).toContainText('Seminar');
+  await expect(other.locator('.toolkit-list li')).toHaveCount(3);
+  await other.close();
+});
+for(const name of ['QuotaExceededError','SecurityError'])test('write failure keeps the last saved bytes '+name,async({page})=>{
+  await page.goto('/en/my-utilibre');
+  await page.getByLabel('Choose a tool to pin').selectOption('drawio');
+  await page.getByRole('button',{name:'Pin tool',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Selection saved');
+  const saved=await page.evaluate(code=>{
+    const old=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='portal.toolkits.v1')throw new DOMException('Denied',code);
+      old.call(this,key,value);
+    };
+    return localStorage.getItem('portal.toolkits.v1');
+  },name);
+  await page.getByLabel('Choose a tool to pin').selectOption('bentopdf');
+  await page.getByRole('button',{name:'Pin tool',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText(name==='SecurityError'?'Storage is blocked':'Storage is full');
+  expect(await page.evaluate(()=>localStorage.getItem('portal.toolkits.v1'))).toBe(saved);
+});
