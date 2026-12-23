@@ -1,4 +1,5 @@
 // One operator digest per week. Counts refer to software checks, never visitors.
+import {releaseSummary} from './release-evidence.mjs';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {statfsSync} from 'node:fs';
 import {sendOperatorMail} from './mail.mjs';
@@ -24,6 +25,7 @@ const body=[
  `Upstream report: ${upstream?.date||'UNAVAILABLE'}; providers: ${upstream?.providers??'unknown'}.`,
  `Vulnerability review as of ${security?.date||'UNAVAILABLE'}`,
  ...reviewCounts(security,now),
+ releaseSummary(await read('release-targets.json'),await read('release-evidence.json'),now),
  ...queueContext(security,now),
  ...priorityContext(security),
  deliverySummary(postDelivery()),
