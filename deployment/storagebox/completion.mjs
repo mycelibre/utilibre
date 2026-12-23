@@ -50,6 +50,11 @@ export function beginVerification(id, path) {
 
 export function completion(spec, dir, manifest, entries, now) {
   const { id } = spec;
+  if (['core','weekly'].includes(id) && spec.marker==='SHA256SUMS') {
+    const required=['files/configuration.tar.gz','files/freshrss-data.tar.gz','postgres/freshrss.dump'];
+    if (JSON.stringify(entries.map(([name])=>name).sort())!==JSON.stringify(required))
+      throw Error('unexpected-core-content');
+  }
   if (!Object.hasOwn(scopes,id)) return [];
   const file = join(dir,receipt);
   const st = lstatSync(file);

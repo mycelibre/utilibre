@@ -80,7 +80,7 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   candidates.sort((a,b) => b.path.localeCompare(a.path));
   const latest = candidates[0];
   if (!latest) throw Error('No completed native snapshot');
-  if (now - latest.stat.mtimeMs > 36 * 3600_000 || latest.stat.mtimeMs > now + 300_000) throw Error('Snapshot stale or clock mismatch');
+  if (now - latest.stat.mtimeMs > 36 * 3600_000 || latest.stat.mtimeMs > now) throw Error('Snapshot stale or clock mismatch');
   if (latest.stat.size > 1024 * 1024) throw Error('Manifest unexpectedly large');
   const manifest = join(latest.path, spec.marker);
   const text = await readFile(manifest, 'utf8');
@@ -101,6 +101,7 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   for (const [name, expected] of entries) {
     const path = join(latest.path, name);
     const before = await regularFile(path);
+    if (before.dev!==root.dev || !before.size || (before.nlink!==1 && spec.id!=='core')) throw Error('unsafe payload');
     if (await hashFile(path) !== expected) throw Error('Snapshot checksum mismatch');
     const after = await regularFile(path);
     if (after.ino!==before.ino || after.ctimeMs!==before.ctimeMs || after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw Error('Snapshot changed during verification');

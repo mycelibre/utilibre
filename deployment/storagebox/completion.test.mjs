@@ -78,12 +78,14 @@ test('multiple same-day copies use generation names, not equal mtimes. Sunday li
     const suffix='20270117-10000'+n;
     const d=join(root,'daily-'+suffix),w=join(root,'weekly-'+suffix);
     await mkdir(d);await mkdir(w);
-    await writeFile(join(d,'db'),'db');
-    await writeFile(join(d,'SHA256SUMS'),sha('db')+'  db\n');
-    for(const f of ['db','SHA256SUMS']){
+    const payload=['files/configuration.tar.gz','files/freshrss-data.tar.gz','postgres/freshrss.dump'];
+    for(const p of [d,w])for(const sub of ['files','postgres'])await mkdir(join(p,sub));
+    for(const f of payload)await writeFile(join(d,f),'db');
+    await writeFile(join(d,'SHA256SUMS'),payload.map(f=>sha('db')+'  '+f+'\n').join(''));
+    for(const f of [...payload,'SHA256SUMS']){
       await link(join(d,f),join(w,f)); await utimes(join(d,f),time,time);
     }
-    for(const p of [d,w])await utimes(p,time,time);
+    for(const p of [d,w])for(const sub of ['','files','postgres'])await utimes(join(p,sub),time,time);
   }
   const daily=await planLocal(spec,now),sun=await planLocal(weekly,now);
   assert.equal(daily.remove.length,3);assert.equal(sun.remove.length,6);
