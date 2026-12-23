@@ -269,8 +269,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 1,
-        "new": 3,
-        "old": 5,
+        "new": 4,
+        "old": 6,
         "removed": 1
       },
       "semver": {
@@ -292,7 +292,12 @@
         "candidateConfig": "sha256:836257789e65969c64e9c64757b256ff33be7ed8ec901e281e4d3fee57ebff6c",
         "parentConfig": "sha256:f988d2d1d1c5cdf8a918023d1c59808399e4e56b8016efb0b62f800fdb5a5b97"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "chitchatter-tracker": {
       "base": "sha256:52812d56dee3bbb16af3a47199ffc9cd476eb0a8814cb9d1de7e9c11f4f1dd08",
@@ -369,8 +374,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 2,
-        "new": 47,
-        "old": 49,
+        "new": 48,
+        "old": 50,
         "removed": 2
       },
       "semver": {
@@ -392,7 +397,12 @@
         "candidateConfig": "sha256:80533e49200170e2a89d157ac4743e8f80b3a9cbe3df21024dd3570a68f7c1f2",
         "parentConfig": "sha256:e247adeb31ed74492cc6d90bc1a1de8c2b43076774b2a7e892fe7e6c9ca3d12b"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "community-uptime-kuma": {
       "base": "sha256:93ce331928be66e6c09428984cb2c3116514cd619e266ad8619f7638f2b1fdd2",
@@ -403,8 +413,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 2,
-        "new": 676,
-        "old": 678,
+        "new": 688,
+        "old": 690,
         "removed": 2
       },
       "semver": {
@@ -426,7 +436,12 @@
         "candidateConfig": "sha256:0c163316f31379357e4694ca75353b76bbebba4f71e0e5c45fa16f08c4a3a238",
         "parentConfig": "sha256:639fe8e0b3351c0b339004057c639ede84dc82bbc76f67a2103604a78e673a95"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "expanded-actual": {
       "base": "sha256:9fc2202a54d9330d4a05665ea0cfd1915e0771b683f079bc2477a6009a6e1f21",
@@ -437,8 +452,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 1,
-        "new": 51,
-        "old": 52,
+        "new": 54,
+        "old": 55,
         "removed": 1
       },
       "semver": {
@@ -454,7 +469,12 @@
         "candidateConfig": "sha256:c0c454b5125cba3feba086bc3dfeaba71e6b2244ac248779b0697e608280bfc9",
         "parentConfig": "sha256:ec2bdf70c164516a86f8c2295397a90043cde63b101d5150efb200e0d5db7a4e"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "expanded-penpot-admin-console": {
       "base": "sha256:409a5bbc4769e5f51e94c122af6add96178b91ee4a0878b1a65eb0026e316664",
@@ -465,8 +485,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 2,
-        "new": 45,
-        "old": 47,
+        "new": 48,
+        "old": 50,
         "removed": 2
       },
       "semver": {
@@ -488,7 +508,12 @@
         "candidateConfig": "sha256:cc741ccff5284a1c3abfdc65364e77644ed1036aaa83dc693844717ac1177008",
         "parentConfig": "sha256:70b9310db2a450af89bb825d835f1ff32c215470e97f21fc0053b0c95ad9d930"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "expanded-resume": {
       "base": "sha256:45d3969d65931365dc9eb21ac2f52993e4052d1e1262155d53e0748855b74936",
@@ -499,8 +524,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 2,
-        "new": 50,
-        "old": 52,
+        "new": 67,
+        "old": 69,
         "removed": 2
       },
       "semver": {
@@ -522,7 +547,12 @@
         "candidateConfig": "sha256:297b6375e73f98adc73ff70a806be3828b451cdb86bf65dce1a0d9ac3a8127f6",
         "parentConfig": "sha256:6d405efd4b08d6584b296ed13a8ed674f60567730d4ee9353034c4a793e1fcc5"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "mumble-mumble": {
       "base": "sha256:8d1f5a26650c3f9b6de74dcfe109a4458631941ccfc598187b5e61f24a09674b",
@@ -963,8 +993,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 4,
-        "new": 400,
-        "old": 405,
+        "new": 408,
+        "old": 413,
         "removed": 2
       },
       "semver": {
@@ -1004,7 +1034,12 @@
         "candidateConfig": "sha256:acb05f26450626cf6dbc2473d7cb7e25d480fa9110378e9badb9a077e3f87a54",
         "parentConfig": "sha256:722da4472993313eafbe1a1f03c2b0e57059836c304038e4e3372f899ec09245"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "simplelogin-patch": {
       "base": "sha256:4011119a3caad8e1d1255970ec861752452f7d9ece5007230821ac6836996e0a",
@@ -1252,7 +1287,12 @@
         "candidateConfig": "sha256:d1757fa1e4af15ba801ad41ee7ef090dc850fdf2b5bf6feac1bccc03cce38a02",
         "parentConfig": "sha256:22de5fa272244434918d5db72663817a671ec3f2ec3f48785dd5c41b2282e2de"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     },
     "wakapi-ca": {
       "archive": "ca-certificates_20250419+deb13u1_all.deb",
@@ -1517,8 +1557,8 @@
       "pairedScan": {
         "additionalPairs": 0,
         "eligible": 1,
-        "new": 53,
-        "old": 54,
+        "new": 60,
+        "old": 61,
         "removed": 1
       },
       "semver": {
@@ -1534,7 +1574,12 @@
         "candidateConfig": "sha256:68d2f35fb83b6e7d8575ecd70397161f9bd87acff4dc9512b254d592153402b6",
         "parentConfig": "sha256:363d191f7fbc4af9a074cfbe4ff0bf791c278c3a83ad673294765bc90d39b8a3"
       },
-      "status": "staged"
+      "source": {
+        "files": 73,
+        "name": "semver-nine-20261223-source.tar.gz",
+        "sha256": "cfbd2f44093aec7bbfceda1fbe61462fc282140233334d08c5662195f39ed7e1"
+      },
+      "status": "released"
     }
   },
   "registry": {

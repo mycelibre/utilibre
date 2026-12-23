@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-node:20261222-wishlist-29ff0273c0c3
+    image: utilibre-node:security-20261222-2034-wishlist-app
     user: '1000:1000'
     mem_limit: 512m
     cpus: 1

@@ -11,7 +11,7 @@ x-bounded: &bounded
 services:
   bytestash:
     <<: *bounded
-    image: utilibre-busybox:20261220-f7486effc0a8
+    image: utilibre-busybox:security-20261222-2034-bytestash-bytestash
     user: '1000:1000'
     cpus: 1.0
     mem_limit: 512m

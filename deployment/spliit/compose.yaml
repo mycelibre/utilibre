@@ -13,7 +13,7 @@ x-runtime: &runtime
 services:
   app:
     <<: *runtime
-    image: utilibre-node:20261222-spliit-647872d4ebd5
+    image: utilibre-node:security-20261222-2034-spliit-app
     build: /opt/utilibre/community-src/spliit-utilibre-1.29.0-p1
     user: "1000:1000"
     env_file: /opt/utilibre/spliit/private/app.env

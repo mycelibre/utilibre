@@ -64,6 +64,21 @@ These timings include checks and do not measure end-user downtime.
 New image identities require fresh review of prior backports even if
 the affected files did not change.
 
+### Third rollout on 23 December
+
+The next nine semver updates covered ByteStash, Rallly, the internal Uptime
+Kuma, Actual, the Penpot admin console, Reactive Resume, Grist, Spliit and
+Wishlist. The [source supplement](https://tools.utilibre.org/utilibre-source/semver-nine-20261223-source.tar.gz)
+contains 73 files. Check its SHA-256 against the matching inventory entries.
+
+Paired offline scans on the same 23 December snapshot found 19 fewer
+occurrences across 15 queue records and no new occurrences. Isolated
+startup, rollback and reapplication tests preceded each rollout. Live
+checks covered local responses, changed files, configuration, networks
+and unrelated containers. First matching responses took 3 to 22 seconds
+from the start of each replacement. These checks exclude public routing
+and real user sign-ins.
+
 ### Check the retained Caddy and Wakapi builds
 
 The module metadata still records go-jose v3.0.5. We rebuilt both programs

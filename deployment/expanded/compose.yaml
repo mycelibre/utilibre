@@ -137,7 +137,7 @@ services:
 
   actual:
     <<: *runtime
-    image: utilibre-glibc-u6:754fd9ce7bf24166
+    image: utilibre-glibc-u6:security-20261222-2034-expanded-actual
     read_only: true
     user: "1000:1000"
     environment:
@@ -166,7 +166,7 @@ services:
   resume:
     <<: *runtime
     # Same pinned upstream runtime; narrow visitor-statistics removal in Dockerfile.resume.
-    image: utilibre-node:20261222-resume-bd32c85f8155
+    image: utilibre-node:security-20261222-2034-expanded-resume
     read_only: true
     user: "1000:1000"
     command: ["node", "/usr/local/bin/utilibre-resume-start.mjs"]
@@ -289,7 +289,7 @@ services:
 
   penpot-admin-console:
     <<: *runtime
-    image: utilibre-dhi-glibc-u6:admin-globfix3-20261213
+    image: utilibre-dhi-glibc-u6:security-20261222-2034-expanded-penpot-admin-console
     environment:
       PENPOT_PUBLIC_URI: https://design.utilibre.org
       PENPOT_INTERNAL_URI: http://penpot-frontend:8080

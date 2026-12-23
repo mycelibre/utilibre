@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   grist:
     <<: *runtime
-    image: utilibre-node:20261222-grist-196a1e94adcc
+    image: utilibre-node:security-20261222-2034-records-grist
     user: '1000:1000'
     cpus: 2
     mem_limit: 8g
