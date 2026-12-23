@@ -10,14 +10,18 @@ import { privacyLabels } from './privacy-labels';
 /** Offer direct actions only for currently enabled tasks that work without sign-in. */
 export function findTasks(config: PublicConfig, language: Language, query: string) {
   const keyword = normalizeCatalogSearch(query, language);
-  const pdfPath = /\b(ocr|scan|escaneo|escanear|reconocer)\b/.test(keyword) ? 'ocr-pdf.html'
-    : /\b(compress|comprimir|reducir)\b/.test(keyword) ? 'compress-pdf.html'
-    : /\b(merge|unir|juntar|combine)\b/.test(keyword) ? 'merge-pdf.html' : '';
+  const operations = [
+    [/\b(ocr|scan|escaneo|escanear|reconocer)\b/, 'ocr-pdf.html'],
+    [/\b(compress|comprimir|reducir|reduce)\b/, 'compress-pdf.html'],
+    [/\b(merge|unir|juntar|combine)\b/, 'merge-pdf.html'],
+    [/\b(split|dividir)\b/, 'split-pdf.html'],
+  ] as const;
+  const choices = operations.filter(([test]) => test.test(keyword));
   const entries = discoverEntries(config, language, { query });
   return entries.filter(entry => immediatelyUsable(entry, config)).flatMap(entry => {
     const launch = entryLaunch(entry, language, config);
     if (!launch) return [];
-    const steps = entry.id === 'bentopdf' ? entry.quickLinks?.filter(link => !pdfPath || link.path === pdfPath) : [];
+    const steps = entry.id === 'bentopdf' ? entry.quickLinks?.filter(link => !choices.length || choices.some(([, path]) => link.path === path)) : [];
     if (steps?.length) return steps.map(step => ({
       entry, title: step.label[language], href: localizedServiceUrl(entry.id, launch.href, language, step.path),
     }));
@@ -102,7 +106,9 @@ export function installTaskFinder(config: PublicConfig) {
     const index = links.indexOf(event.target as HTMLAnchorElement);
     if (event.key === 'Enter' && event.target === input) {
       event.preventDefault();
-      links[0]!.click();
+      const first = links[0]!;
+      if (links.length > 1 || first.querySelector('.task-caution')) first.focus();
+      else first.click();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const next = index + (event.key === 'ArrowDown' ? 1 : -1);

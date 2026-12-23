@@ -82,13 +82,13 @@ describe('catalogue discovery', () => {
     expect(main.querySelector('.catalog-ledger-code')?.textContent).toBe('Q');
     expect(main.querySelector('[data-catalog-id="opentimestamps"]')).toBeTruthy();
     const spanish = header.querySelector<HTMLAnchorElement>('a[hreflang="es"]')!;
-    expect(spanish.href).toBe(origin + '/es/?q=OpenTimestamps&view=all#catalog');
+    expect(spanish.href).not.toContain('OpenTimestamps');
     spanish.click();
     expect(onLanguage).toHaveBeenCalledWith('es');
     vi.advanceTimersByTime(299);
     expect(replaceState).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
-    expect(replaceState).toHaveBeenCalledExactlyOnceWith({ source: 'catalog' }, '', new URL('/en/?q=OpenTimestamps&view=all#catalog', origin));
+    expect(replaceState).not.toHaveBeenCalled();
 
     input.value = '';
     input.dispatchEvent(new dom.Event('input'));
@@ -96,7 +96,7 @@ describe('catalogue discovery', () => {
     expect(main.querySelector('.catalog-ledger-code')?.textContent).toBe('ALL');
     main.remove();
     vi.advanceTimersByTime(300);
-    expect(replaceState).toHaveBeenCalledTimes(1);
+    expect(replaceState).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
 

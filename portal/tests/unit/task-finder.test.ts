@@ -21,7 +21,7 @@ it('offers only configured, public tasks and uses approved launch paths', () => 
     expect(matches.map(m => m.entry.id), q).toContain(id);
     expect(matches.every(m => immediatelyUsable(m.entry, config))).toBe(true);
   }
-  for (const [query, file] of [['unir pdf', 'merge'], ['OCR', 'ocr'], ['compress PDF', 'compress']] as const) {
+  for (const [query, file] of [['unir pdf', 'merge'], ['OCR', 'ocr'], ['compress PDF', 'compress'], ['reduce PDF size','compress'], ['dividir pdf','split'], ['unir archivos PDF','merge']] as const) {
     const pdf = findTasks(config, 'es', query).find(m => m.entry.id === 'bentopdf');
     expect(pdf?.href).toContain(`/${file}-pdf.html`);
   }
@@ -92,6 +92,9 @@ it('opens local quick actions from an editorial page, navigates results and clea
   expect(key(links.at(-1)!, 'ArrowDown')).toBe(true);
   expect(focus.mock.instances.at(-1)).toBe(input);
   expect(key(input, 'Enter')).toBe(true);
+  expect(focus.mock.instances.at(-1)).toBe(links[0]);
+  expect(dialog.hasAttribute('open')).toBe(true);
+  links[0]!.click();
   expect(dialog.hasAttribute('open')).toBe(false);
   expect(input.value).toBe('');
   expect(dialog.querySelector('a')).toBeNull();

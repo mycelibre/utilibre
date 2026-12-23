@@ -2,6 +2,7 @@ import type { CatalogEntry } from './catalog.ts';
 
 // Selection guidance and constraints are independent, optional catalogue facts.
 export const selectionNotes: Record<string, Pick<CatalogEntry, 'bestFor' | 'limitation'>> = {
+  ntfy: { limitation: { en: 'Anyone who knows the topic can read and publish messages. Keep private information out.', es: 'Quien conozca el tema puede leer y publicar mensajes. No enviés información privada.' } },
   wbo: { limitation: { en: 'The server can read these temporary drawings. Restarting erases them; export SVG regularly.', es: 'El servidor puede leer estos dibujos temporales. Reiniciar los borra; exportá SVG con frecuencia.' } },
   bentopdf: { limitation: { en: 'Check OCR names, accents and numbers against the original. A searchable PDF is not an editable Word layout.', es: 'Compará nombres, tildes y números del OCR con el original. Un PDF con texto seleccionable no es un documento Word editable.' } },
   vert: { limitation: { en: 'Remote video conversion is disabled. Processing components can take time to download.', es: 'La conversión remota de video está deshabilitada. Los componentes pueden tardar en descargarse.' } },

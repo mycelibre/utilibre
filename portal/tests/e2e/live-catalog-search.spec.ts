@@ -23,11 +23,16 @@ for (const language of ['en', 'es']) {
     await expect(field).toBeFocused();
     await expect(page.locator('.task-navigation [aria-current]')).toHaveCount(0);
     await expect(page.locator('.catalog-views [aria-current]')).toHaveText(language === 'es' ? 'Todas las tareas' : 'All tasks');
-    await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('pdf');
-    expect(new URL(page.url()).searchParams.has('group')).toBe(false);
-    await expect(page.locator('.language-switch a').last()).toHaveAttribute('href', /q=pdf/);
+    await page.waitForTimeout(450);
+    expect(new URL(page.url()).searchParams.has('q')).toBe(false);
+    expect(new URL(page.url()).searchParams.has('group')).toBe(true);
+    await expect(page.locator('a[href*="q=pdf"]')).toHaveCount(0);
     await field.fill('a-query-with-no-matching-tool');
     await expect(page.locator('.catalog-ledger-row')).toHaveCount(0);
+    await page.waitForTimeout(450);
+    const leaked = await page.evaluate(() => [location.href,...Array.from(document.links, a => a.href),
+      JSON.stringify(localStorage),JSON.stringify(sessionStorage)].some(value => value.includes('a-query-with-no-matching-tool')));
+    expect(leaked).toBe(false);
     await expect(page.locator('.catalog-result-count')).toContainText('0');
     await field.fill('');
     await expect(page.locator('[data-catalog-id="bentopdf"]')).toBeVisible();

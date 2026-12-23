@@ -135,6 +135,7 @@ export function renderTask(id: string, lang: Language, config: PublicConfig) {
   const size = es ? info.size.replace(/(\d)\.(\d)/g,'$1,$2') : info.size;
   const estimate = element('p','task-download', (es ? 'Descarga estimada de la herramienta · ' : 'Estimated tool download · ') + size);
   if (task.id === 'convert') estimate.append(es ? ' · Si tenés pocos datos, esperá a tener wifi.' : ' · Consider Wi-Fi on a limited data plan.');
+  if (entry.limitation) header.append(element('p','task-caution',entry.limitation[lang]));
   header.append(estimate, actions, privacyLabels(entry.labels, key => translate(lang,key)));
   const summary = task.id === 'send' ? entry.dataFlow[lang] : task.id === 'qr'
     ? (es ? 'El navegador genera el código. Abrir el enlace guardado contacta al sitio de destino.' : 'The browser generates the code. Following an encoded link contacts its destination.')

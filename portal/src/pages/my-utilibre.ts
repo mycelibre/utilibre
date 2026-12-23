@@ -38,6 +38,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
       const title = entry?.name[lang] || `${txt('Retired or unknown tool', 'Herramienta retirada o desconocida')}: ${id}`;
       const launch = entry && entryLaunch(entry, lang, config); const name = element(launch ? 'a' : 'span', 'toolkit-name', title);
       if (name instanceof HTMLAnchorElement && launch) { name.href = launch.href; name.target = '_blank'; name.rel = 'noopener noreferrer'; name.append(document.createTextNode(txt(' · new tab', ' · pestaña nueva'))); }
+      if (entry?.limitation) name.append(element('small','task-caution',' · ' + entry.limitation[lang]));
       li.append(name);
       if (entry) li.append(element('p', 'small-copy', `${accessText(entry, lang)} · ${translate(lang, `status.${entry.operationalStatus}`)}${launch ? '' : txt(' · Launch unavailable', ' · Acceso no disponible')}`));
       if (editable) {

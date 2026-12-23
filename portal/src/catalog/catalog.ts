@@ -243,6 +243,7 @@ const entries: CatalogEntry[] = [
     { en: 'Edit a PDF', es: 'Editar un PDF' }, false,
     { en: 'Choose a tool, select your files, then download the result. English and Spanish OCR components and fonts are hosted by Utilibre. Review names, accents and numbers; handwriting may not work well. Signature validation is disabled because of an unresolved upstream dependency issue. Remote-URL imports are not provided.', es: 'Elegí una herramienta, seleccioná tus archivos y descargá el resultado. Utilibre aloja los componentes y fuentes de OCR en español e inglés. Revisá nombres, tildes y números; la escritura a mano puede fallar. La validación de firmas está desactivada por un problema pendiente en una dependencia. No ofrecemos importación de URL remotas.' },
     [
+      { path: 'split-pdf.html', label: { en: 'Split a PDF', es: 'Dividir PDF' } },
       { path: 'merge-pdf.html', label: { en: 'Merge PDFs', es: 'Unir PDF' } },
       { path: 'compress-pdf.html', label: { en: 'Compress a PDF', es: 'Comprimir PDF' } },
       { path: 'ocr-pdf.html', label: { en: 'Recognize text (OCR)', es: 'Reconocer texto (OCR)' } },

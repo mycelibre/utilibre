@@ -293,10 +293,8 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
   // Filter locally without replacing the focused field. Keep native GET/Enter
   // submission available before hydration and when JavaScript is unavailable.
   let frame = 0;
-  let urlTimer = 0;
   const updateSearch = () => {
     window.cancelAnimationFrame(frame);
-    window.clearTimeout(urlTimer);
     frame = window.requestAnimationFrame(() => {
       if (!main.isConnected) return;
       const next: CatalogDiscoveryState = { query: input.value.trim().slice(0, 160) || undefined, view: 'all' };
@@ -314,27 +312,19 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
       clear.hidden = false; collections.hidden = true;
       verification.remove();
       taskList.querySelectorAll<HTMLAnchorElement>('a').forEach((link, index) => {
-        link.href = catalogUrl(language, { ...next, group: discoveryGroups[index] });
+        link.href = catalogUrl(language, { query: state.query, view: 'all', group: discoveryGroups[index] });
         link.removeAttribute('aria-current');
       });
       views.querySelectorAll<HTMLAnchorElement>('a').forEach((link, index) => {
         const view = visibleViews[index];
-        link.href = catalogUrl(language, view === 'featured' ? {} : { ...next, view });
+        link.href = catalogUrl(language, view === 'featured' ? {} : { query: state.query, view });
         if (view === 'all') link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
-      const destination = new URL(catalogUrl(language, next), window.location.href);
-      destination.hash = window.location.hash;
-      document.querySelectorAll<HTMLAnchorElement>('.language-switch a').forEach(link => {
-        const translated = new URL(link.href); translated.search = destination.search; link.href = translated.href;
-      });
-      // Replace once typing settles; neither reload nor a history entry per key.
-      urlTimer = window.setTimeout(() => {
-        if (main.isConnected) window.history.replaceState(window.history.state, '', destination);
-      }, 300);
+      // Only a submitted GET may move a draft into navigation or history.
     });
   };
   input.addEventListener('input', event => { if (!(event as InputEvent).isComposing) updateSearch(); });
-  input.addEventListener('compositionstart', () => { window.cancelAnimationFrame(frame); window.clearTimeout(urlTimer); });
+  input.addEventListener('compositionstart', () => { window.cancelAnimationFrame(frame); });
   input.addEventListener('compositionend', updateSearch);
   return main;
 }

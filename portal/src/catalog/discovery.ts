@@ -1,3 +1,4 @@
+import { tasks } from '../pages/task-index';
 import { catalog, type CatalogEntry, type DiscoveryGroup } from './catalog';
 import type { PublicConfig } from '../config';
 import type { Language } from '../i18n';
@@ -84,7 +85,7 @@ const synonyms: Record<string, string> = {
   bookbinder: 'pdf booklet zine signatures imposition print binding cuadernillo folleto fanzine imprimir encuadernar',
   wbo: 'collab whiteboard shared collaboration group pizarra compartida colaborar grupo dibujar',
   markmap: 'mind map outline markdown study notes mapa mental esquema estudiar apuntes ideas',
-  bentopdf: 'merge compress combine scan scanned text extract escaneo escaneado texto extraer juntar unir pdf ocr markdown imprimir print booklet folleto cuadernillo imposition imposición',
+  bentopdf: 'reduce size reducir tamano archivo file merge compress combine scan scanned text extract escaneo escaneado texto extraer juntar unir pdf ocr markdown imprimir print booklet folleto cuadernillo imposition imposición',
   vert: 'convert conversion convertir conversión formatos archivos heic to jpg jpeg png a',
   pairdrop: 'phone computer transfer send archivo teléfono celular computadora transferir enviar',
   pollaris: 'meeting date schedule encuesta reunión fecha horario votar poll',
@@ -100,19 +101,35 @@ const synonyms: Record<string, string> = {
   rawgraphs: 'csv chart graph gráfica grafica gráfico barras datos',
   'qr-offline': 'static qr code código qr estático cámara crear leer', miniqr: 'qr wifi wi fi code código cámara crear leer',
 };
-function matches(entry: CatalogEntry, query: string, language: Language): boolean {
-  const haystack = normalizeCatalogSearch([entry.id, entry.upstreamProject, entry.name.en, entry.name.es, familiarTasks.get(entry.id), entry.description.en, entry.description.es, synonyms[entry.id] || ''].join(' '), language);
-  const terms = normalizeCatalogSearch(query, language).split(/\s+/).filter(Boolean);
-  return terms.length > 0 && terms.every(term => haystack.includes(term));
+const filler = new Set(['a','an','the','el','la','los','las','de','del','un','una','en','tu']);
+const singular: Record<string, string> = { files:'file', archivos:'archivo', fotos:'foto', photos:'photo', pdfs:'pdf', images:'image', imagenes:'imagen' };
+function phrase(value: string, language: Language) {
+  return normalizeCatalogSearch(value, language).split(' ').filter(term => !filler.has(term))
+    .map(term => Object.hasOwn(singular, term) ? singular[term] : term).join(' ');
+}
+const index = new WeakMap<CatalogEntry, Map<Language, { words: string; actions: string[] }>>();
+function indexed(entry: CatalogEntry, language: Language) {
+  const versions = index.get(entry) ?? new Map<Language, { words: string; actions: string[] }>();
+  const cached = versions.get(language);
+  if (cached) return cached;
+  const actions = [entry.launchLabel, ...entry.quickLinks?.map(link => link.label) ?? [],
+    ...tasks.filter(task => task.tool === entry.id).flatMap(task => [task.paths, task.title])]
+    .flatMap(label => label ? [label.en,label.es] : []).map(value => phrase(value,language));
+  const words = phrase([entry.id, entry.upstreamProject, entry.name.en, entry.name.es, familiarTasks.get(entry.id),
+    entry.description.en, entry.description.es, synonyms[entry.id], ...actions].join(' '), language);
+  const fields = {words,actions};
+  versions.set(language,fields);
+  index.set(entry,versions);
+  return fields;
 }
 // A task's name expresses intent more strongly than a format mentioned in its copy.
 // Keep all-term matching, accents/synonyms and access filtering independent of ranking.
 export function rankCatalogEntries(entries: readonly CatalogEntry[], language: Language, query: string): CatalogEntry[] {
-  const needle = normalizeCatalogSearch(query, language);
+  const needle = phrase(query, language);
   if (!needle) return query.trim() ? [] : sortByName([...entries], language);
   const terms = needle.split(' ');
   const fieldScore = (value: string): number => {
-    const field = normalizeCatalogSearch(value, language);
+    const field = phrase(value, language);
     const words = field.split(' ');
     if (field === needle) return 100;
     if (` ${field} `.includes(` ${needle} `)) return 80;
@@ -121,6 +138,7 @@ export function rankCatalogEntries(entries: readonly CatalogEntry[], language: L
     return terms.filter(term => words.includes(term)).length / terms.length * 20;
   };
   const score = (entry: CatalogEntry): number => Math.max(
+    indexed(entry, language).actions.includes(needle) ? 1100 : 0,
     fieldScore(entry.name[language]) * 10,
     fieldScore(entry.name[language === 'es' ? 'en' : 'es']) * 8,
     fieldScore(entry.upstreamProject || entry.id) * 4,
@@ -128,7 +146,7 @@ export function rankCatalogEntries(entries: readonly CatalogEntry[], language: L
     fieldScore(entry.description[language]),
   );
   const collator = new Intl.Collator(language, { sensitivity: 'base' });
-  return entries.filter(entry => matches(entry, needle, language))
+  return entries.filter(entry => terms.every(term => indexed(entry, language).words.includes(term)))
     .map(entry => ({ entry, score: score(entry) }))
     .sort((a, b) => b.score - a.score || collator.compare(a.entry.name[language], b.entry.name[language]))
     .map(result => result.entry);
