@@ -1,5 +1,13 @@
 # Security priorities
 
+Before prioritizing, reconcile the selected image inventory against
+scan coverage and review expiring decisions, applicable exploited advisories,
+overdue actionable high findings and services holding saved work. Keep
+original review deadlines. The [release evidence contract](records/safeguards-2026-12-23.md#release-evidence)
+reports candidate progress separately. Neither a proposal nor a build
+changes the security queue. Retain the existing advisory and runtime tests,
+including the Kuma assertions.
+
 The operational goals are zero confirmed exploitable critical issues and
 zero overdue actionable high issues. An open scanner record alone cannot
 establish exploitability. Track every overdue high and show the subset with

@@ -1,8 +1,11 @@
 # Backups, restore, and removal
 
-See the [22 December retention schedule and service deletion/restore checks](../deployment/storagebox/RETENTION.md). Daily local rotation is active. The next scheduled off-site backup will use the 28-day ceiling. Earlier entries below describe their original verification dates.
+Follow the [retention schedule](../deployment/storagebox/RETENTION.md) and
+[activation gates](records/safeguards-2026-12-23.md#operator-sequence). The
+22 December activation record predates the new receipt format. Verify the
+selected units and real receipts before relying on either rotation schedule.
 
-## Latest verification — 11 November 2026
+## Historical verification — 11 November 2026
 
 The existing protected Storage Box connection downloaded the latest backup into
 private temporary staging. All 95 files from 25 configured sources matched
@@ -48,8 +51,8 @@ older PrivateBin/chess recovery records below, which remain historical evidence.
 | Deployment configuration and necessary stable secrets | Retained; never publish secrets or user content |
 
 No live content, earlier backup, or restore point is deleted by this change.
-The core job's `--no-prune` option allows verification without expiring older
-generations. Routine schedules/retention are unchanged. The off-host selector
+The core producer now accepts `--no-prune` for compatibility. Both invocations
+only publish new generations. Use the guarded planner for rotation. The off-host selector
 fails closed on pre-policy core/chess payloads rather than uploading them again.
 Temporary services can lose current content on storage failure before expiry;
 do not promise recovery. Preserve live mounts during ordinary upgrades.
@@ -97,7 +100,7 @@ files, before the two pack keys and selection report). This is a validated
 selection for the next scheduled upload, not a claim that an existing off-host
 snapshot was rewritten. Saved account work remains included.
 
-Deployment: core `backup.sh`/`restore.sh` are copied into `/opt/utilibre/scripts/`;
+Deploy `backup.sh`, `restore.sh`, `recover.py` and `check-backup-input.py` together in `/opt/utilibre/scripts/`. The
 chess and Storage Box units execute the repository files directly. These changes
 do not restart applications. Rollback must preserve this privacy decision: keep
 the exclusions and guard when reverting unrelated code. To recover a service,
@@ -574,20 +577,22 @@ claiming that recovery works.
 
 ## Live restore
 
-A live restore changes user-visible state and requires an interactive
-confirmation:
+Isolate ingress and all writers, mail, feeds, background jobs and sync.
+Check the mounted target and verify the selected manifest against the
+independently retained generation. Keep the pre-change recovery pair.
+Only an operator-authorized paired cutover accepts interactive confirmation.
 
 ```sh
 cd deployment/utilibre
 ./scripts/restore.sh /absolute/path/to/backup freshrss --live
-./scripts/restore.sh /absolute/path/to/backup freshrss-files --live
 ```
 
-Restore the FreshRSS database and files from the same backup generation. Stop
-public traffic or place the relevant route in maintenance before beginning.
-The helper preserves pre-restore state for manual rollback; do not delete that
-copy until the application, account access, counts, permissions, and current
-backup all pass verification.
+The combined command checks the same files and database used in rehearsal,
+then stops the app. It leaves access closed. File-only live cutover is refused.
+Follow the [reconciliation and paired rollback procedure](records/safeguards-2026-12-23.md).
+Neither the successful temporary database restore nor the archive digest
+authorizes reopening. Keep the old pair until access, counts, ownership,
+revocations, attachments and a new backup all pass review.
 
 Never restore production data into an Internet-reachable rehearsal service.
 

@@ -1,5 +1,13 @@
 # Services and upstream applications
 
+For the current product inventory use `portal/scripts/service-policy.ts`
+and [current operations](current-operations.md). The dated observations
+below describe the release tested then. Compare the independent checklist
+and approved probe destinations with the selected release. A catalog
+shortcut shares its parent provider. A missing observation is unknown.
+The [maintenance handoff](records/safeguards-2026-12-23.md) lists export
+guides pending native revalidation and the verification boundaries.
+
 11 October maintenance: FreshRSS is now **1.30.1** with closed registration and
 the existing text-first/privacy configuration. Its narrowly scoped native
 internal-host allowance preserves RSSHub only. [Security update, tested restore

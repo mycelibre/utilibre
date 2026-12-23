@@ -4,6 +4,24 @@ Historical passing results do not prove that the strategic-reset deployment
 passes. Run the current suites and live checks after retired services, routes,
 environment values, generated catalogs, and data have been removed.
 
+## Candidate checks without production access
+
+Use the [23 December command list and evidence](records/safeguards-2026-12-23.md#local-verification)
+in a clean isolated checkout with a private disk-backed TMPDIR, local
+databases and no inherited credentials or target overrides. The host,
+network and launch commands below have separate prerequisites. Never run
+the whole page as one script. In particular the scheduled recovery harness
+creates a real temporary account and uses remote storage.
+
+Run `node scripts/run-tests.mjs --list` before `npm run check`. Register new
+auxiliary tests in `scripts/additional-tests.json`. Review environment-bound
+suites individually. Browser CI serves built assets and SSR on adjacent
+loopback ports. Unset `E2E_BASE_URL`. Use `CROSS_BROWSER=1` for scheduled
+Firefox and WebKit checks after installing the matching Playwright engines.
+The 95% branch and statement floors apply to the instrumented portal scope,
+excluding server code and third-party applications. Require results from
+the release commit and rerun after edits or rebases.
+
 ## Repository checks
 
 From `portal/`:

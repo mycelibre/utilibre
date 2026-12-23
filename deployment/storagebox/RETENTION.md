@@ -1,6 +1,6 @@
 # Deletion and recovery
 
-## Active rotation for VM 144
+## Recorded rotation on 22 December 2026
 
 A successful deletion removes an item from the application according to that
 application's own rules. A trash folder, Git history, other members' copies
@@ -48,6 +48,50 @@ window. Alert on every failed unit, investigate within 24 hours and record
 the affected class, reason, owner and next review. Do not promise physical
 erasure of deduplicated storage, logs, VM snapshots or independent copies.
 
+## Transition to native-20261223-v2
+
+Core creation publishes only. Retain the unit's `--no-prune` argument as a
+second safeguard across rollbacks. Do not roll back the producer to a
+pruning version or install old units alongside it. Every other producer
+must take the shared inventory lock before its own service lock. For
+manual execution outside a unit use
+`flock -s -w 90 -o /opt/utilibre/data/backups PROGRAM [ARGS...]`.
+The core producer acquires its own shared lock. Upload and local expiry
+take exclusive directory locks internally. Do not nest those locks.
+Check for competing jobs and retry a lock failure in a quiet interval.
+
+Use UTC generation names, newest first, with descending names for ties.
+Each completed generation takes a slot even on the same day. Equal mtimes
+do not decide order. Age considers the most recent name or modification
+time. Hard links must be a matching daily and weekly pair. Removing one
+link leaves the other. Missed runs never lower the two-replacement minimum.
+Check for two unexpired generations by name, newest within 36 hours
+(eight days for weekly). Investigate future clocks, late writes, missing
+manifests, held generations and out-of-pattern folders separately.
+
+A matching checksum proves payload integrity. For identity, expanded,
+community, Spliit, KitchenOwl, Newsletters and Wishlist the final producer
+verification also publishes a private `verification.json`. See
+`completion.mjs` for the exact source, scope, version and required files.
+Other selectors use terminal native manifests and the pack completion marker.
+Neither evidence proves off-site recovery or authorizes expiry alone.
+The upload must pass every selection, metadata and bounded retention check.
+A pending attempt invalidates a previous upload for local expiry. An
+independent representative recovery report is also required. Successful
+local expiry has its own 27-class record in `retention.json`.
+
+Before switching schedules follow the [operator sequence](../../docs/records/safeguards-2026-12-23.md#operator-sequence).
+Treat every pre-receipt generation in the seven classes as held. Produce
+new verified copies first. A new copy alone does not release an old hold.
+Use a separately reviewed revalidation of the original bytes with the
+complete source verifier or a separately approved disposition of the exact
+held generation. Never handwrite or copy a receipt. Preserve original
+evidence. Record owner, reason, size and next review within 24 hours.
+At less than 60 GiB free or 5% free inodes suspend optional builds, check
+growth and remaining backup capacity and escalate for storage immediately.
+If verified backups cannot complete, escalate as a recovery incident. Never
+clear a hold by deleting a directory to recover space.
+
 ## Safe activation and monitoring
 
 1. Run the tests below, then run `node deployment/storagebox/local-retention.mjs`
@@ -62,8 +106,7 @@ erasure of deduplicated storage, logs, VM snapshots or independent copies.
    `flock -n /run/lock/utilibre-storagebox-job.lock node deployment/storagebox/local-retention.mjs --apply "$reviewed"`.
    A mismatch stops the operation before deletion. Review a new preview if
    the selection changes. A blocked class stops all pruning at preflight.
-   Held generations remain protected and produce a nonzero exit even when
-   other generations expire. Inspect the result before enabling the timer.
+   Any held generation blocks this local sweep. The result is nonzero. Inspect the result before enabling the timer.
 2. Install the reviewed Storage Box service, retention service and timer
    from this directory into the host systemd unit directory. Verify them with
    `systemd-analyze verify` and reload the manager. The explicit environment
@@ -80,9 +123,12 @@ erasure of deduplicated storage, logs, VM snapshots or independent copies.
    Unknown files and partial generations are held and fail the run. Review
    service results even when some classes succeeded. Inspect the next upload
    receipt for the 28-day policy and compare the next local preview.
-4. To suspend further rotation disable the new timer and remove the age
-   opt-in from the upload unit, then reload systemd. The previous count-based
-   policy remains. Expired generations cannot be recovered by disabling a timer.
+4. To suspend local expiry stop the retention timer and check for an active
+   job. To suspend remote expiry also pause scheduled uploads under operator
+   supervision and escalate the off-site gap immediately. Do not remove the
+   bounded-policy setting or re-enable legacy count-only rotation. Never
+   interrupt a running unlink or Restic prune. Stopping a timer cannot undo
+   an earlier expiry.
 
 ## Verification gate for each service
 

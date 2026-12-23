@@ -7,8 +7,8 @@
 - PrivateBin configuration only, never its temporary encrypted payload storage;
 - Compose configuration, scripts, docs, edge references, and root-only secrets.
 
-RSSHub and Valkey hold no durable data. The backup job keeps seven daily and
-four Sunday weekly sets. Local backups are not disaster recovery; copy a tested,
+RSSHub and Valkey hold no durable data. The separate retention planner limits core history to seven daily and
+four Sunday weekly generations. Local backups are not disaster recovery; copy a tested,
 encrypted copy to a separate trusted system.
 
 Owner policy confirmed 10 October 2026: retain saved account work, but exclude
@@ -24,8 +24,8 @@ backup=$(./scripts/backup.sh)
 (cd "$backup" && sha256sum -c SHA256SUMS)
 ```
 
-For a manual check without expiring any old local generations, use
-`./scripts/backup.sh --no-prune`. Scheduled generation retention is unchanged.
+Both producer invocations are publication-only. Keep `--no-prune` in the
+unit as a compatibility guard. Never roll back to an expiring producer.
 
 The core helpers require `scripts/check-backup-input.py` (Python standard
 library only). Snapshot directories, files and their ancestors must belong to
@@ -50,9 +50,13 @@ Always rehearse first:
 ./scripts/restore.sh "$backup" freshrss-files --rehearsal
 ```
 
-A live restore requires an interactive terminal and an exact confirmation. It
-preserves the previous database or data directory rather than silently erasing
-it. Run `scripts/healthcheck.sh` after every restore.
+After separate authorization and isolation, only `freshrss --live` can
+replace both components. It needs a terminal and exact confirmation. It
+leaves the application stopped. Keep both pre-restore components. Check
+the deletion and access journal, user controls, owners and attachments in
+isolation before resuming the service. Missing evidence keeps access closed.
+Use the paired rollback steps in the repository's December 23 safeguards
+record. Run `scripts/healthcheck.sh` in isolation before switching traffic.
 
 PrivateBin recovery restores the pinned application and `config/privatebin`
 from the configuration archive into a deployment with an empty data directory

@@ -1,5 +1,8 @@
 # How we check a PDF workflow without an Internet route
 
+For the separate VERT candidate see the [23 December measurements](safeguards-2026-12-23.md#vert).
+This historical record still describes the earlier build.
+
 On 22 December 2026 we tested a small question. Can a person open two
 fictional PDFs, put the pages in order and save a new document when the
 test machine has no route to the Internet?
