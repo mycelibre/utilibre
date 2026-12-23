@@ -40,7 +40,19 @@ for (const lang of ['en', 'es']) {
   css += '\n#startStopBtn{background:#a92323;color:#fff}#state{padding:0 1rem}.explanation{max-width:65ch;margin:1rem auto;padding:0 1rem}nav{padding:1rem}#startStopBtn{width:auto;padding:0 1rem;font:inherit;min-height:3rem}a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px}\n';
   html = html.replace(/<style type="text\/css">[\s\S]*?<\/style>/, '<link rel="stylesheet" href="style.css">');
   html = requireReplace(html, '<a href="https://github.com/librespeed/speedtest">Source code</a>', `<p class="explanation">${es ? 'Sin cuenta ni historial de resultados en el servidor. Telemetría, identificación del proveedor y geolocalización desactivadas. La conexión sí comunica tu dirección IP a nuestra infraestructura.' : 'No account or server-side results history. Telemetry, ISP lookup and geolocation are disabled. Connecting still reveals your IP address to our infrastructure.'}</p>\n<p><a href="https://utilibre.org/${es ? 'es/guias/medir-conexion' : 'en/guides/test-connection'}">${es ? 'Guía y límites' : 'Guide and limits'}</a> · <a href="https://github.com/librespeed/speedtest-go">${es ? 'Código de LibreSpeed' : 'LibreSpeed source'}</a> · <a href="https://pdf.utilibre.org/utilibre-source/librespeed-utilibre.tar.gz">${es ? 'Código de esta versión' : 'This deployment’s source'}</a> · <a href="LICENSE.txt">LGPL-3.0-or-later</a></p>`);
-  html = html.replace('</head>', `<meta name="description" content="${es ? 'Medí tu conexión con Utilibre usando LibreSpeed, sin cuenta ni historial de resultados.' : 'Test your connection to Utilibre with LibreSpeed, without an account or results history.'}">\n</head>`);
+  const root = 'https://speed.utilibre.org/';
+  const title = es ? 'Prueba de velocidad de internet | Utilibre' : 'Internet speed test | Utilibre';
+  const description = es
+    ? 'Medí la velocidad de descarga, la de subida y la latencia entre tu dispositivo y Utilibre con LibreSpeed. Sin cuenta ni historial de resultados en el servidor.'
+    : 'Check download speed, upload speed and latency between your device and Utilibre with LibreSpeed. No account or server-side results history.';
+  html = requireReplace(html, '<title>LibreSpeed · Utilibre</title>', [
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}">`,
+    `<link rel="canonical" href="${root}${es ? 'es.html' : ''}">`,
+    `<link rel="alternate" hreflang="en" href="${root}">`,
+    `<link rel="alternate" hreflang="es" href="${root}es.html">`,
+    `<link rel="alternate" hreflang="x-default" href="${root}">`,
+  ].join('\n'));
   html = html.replace('</body>', `<script src="ui-${lang}.js" defer></script>\n</body>`);
   writeFileSync(join(output, es ? 'es.html' : 'index.html'), html);
   writeFileSync(join(output, `ui-${lang}.js`), scripts.join('\n') + '\nI("startStopBtn").addEventListener("click", startStop);\n');

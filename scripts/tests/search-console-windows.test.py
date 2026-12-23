@@ -82,8 +82,9 @@ class SearchWindows(unittest.TestCase):
         self.assertIn('first full day after 2026-12-20', between)
         partial = notes(date(2027, 2, 13))
         self.assertIn('include the 2026-12-20 release', partial)
-        self.assertIn('through at least 2027-02-14', partial)
-        complete = notes(date(2027, 2, 14))
+        self.assertIn('include the 2026-12-22 release', partial)
+        self.assertIn('through at least 2027-02-16', partial)
+        complete = notes(date(2027, 2, 16))
         self.assertIn('Both 28-day periods fall after', complete)
         self.assertIn('first confirmed recrawl', complete)
         self.assertNotIn('include the', complete)
@@ -127,6 +128,10 @@ class SearchWindows(unittest.TestCase):
             self.assertEqual(body['type'], 'web')
             data = {'date': [day(i) for i in range(3, 59)],
                     'country': ['gtm'], 'page': [SPEED, SPEED + '?q=private-query']}
+            if body['dimensions'][0] == 'page':
+                self.assertEqual(body['dimensions'], ['page', 'date'])
+                self.assertGreaterEqual(body['rowLimit'], 28 * len(self.pages))
+                return {'rows': [dict(row(k), keys=[k, body['endDate']]) for k in data['page']]}
             return {'rows': [row(k) for k in data[body['dimensions'][0]]]}
         self.assertEqual((host, path), ('searchconsole.googleapis.com', '/v1/urlInspection/index:inspect'))
         self.assertEqual(body['siteUrl'], 'sc-domain:utilibre.org')
@@ -159,7 +164,13 @@ class SearchWindows(unittest.TestCase):
         pattern = self.calls[1]['dimensionFilterGroups'][0]['filters'][0]['expression']
         self.assertLessEqual(len(pattern), 4096)
         self.assertTrue(all(re.fullmatch(pattern, page) for page in allowed))
-        for path in gsc.LANDING_GUIDES:
+        tasks = json.loads(subprocess.check_output([
+            'node', '--input-type=module', '-e',
+            "import {tasks} from './portal/src/pages/task-index.ts';console.log(JSON.stringify(tasks.map(t=>t.paths)))"
+        ], cwd=root, timeout=10))
+        self.assertEqual([lang + '/' + t[lang] for t in tasks for lang in ('en', 'es')], list(gsc.TASK_PATHS))
+        self.assertEqual(len(set(gsc.TASK_PATHS)), 20)
+        for path in (*gsc.LANDING_GUIDES, *gsc.TASK_PATHS):
             page = gsc.PORTAL + path
             self.assertIn(page, gsc.render(report))
             self.assertNotIn(page, gsc.CHECKS)
@@ -167,6 +178,43 @@ class SearchWindows(unittest.TestCase):
                 self.assertIsNone(re.fullmatch(pattern, page + suffix))
         for url in ('https://jscadXutilibre.org/', 'http://utilibre.org/', 'https://redlib.utilibre.org/r/private'):
             self.assertIsNone(re.fullmatch(pattern, url))
+
+    def test_weeks_with_sparse_daily_page_rows(self):
+        def post(host, path, body):
+            if body.get('dimensions') != ['page', 'date'] or body['endDate'] != day(3):
+                return self.post(host, path, body)
+            self.calls.append(body)
+            return {'rows': [
+                dict(row(None), keys=[SPEED, day(30)]),
+                dict(row(None), keys=[SPEED, day(16)]),
+                dict(row(None), keys=[SPEED, day(10)]),
+                dict(row(None), keys=[SPEED, day(9)], clicks=0, impressions=50, position=5),
+                dict(row(None), keys=[SPEED, day(3)], clicks=2, impressions=150, position=9),
+                dict(row(None), keys=[SPEED + '?private-query', day(3)]),
+                dict(row(None), keys=[gsc.PORTAL + 'en/merge-pdf', day(8)]),
+            ]}
+        report = gsc.collect(post, self.pages, TODAY)
+        self.assertEqual(len(self.calls), 5)
+        self.assertEqual(report['current']['pages'][SPEED]['impressions'], 650)
+        self.assertEqual(report['weeklyPages']['week'][SPEED], gsc.metrics(2, 200, 8))
+        self.assertEqual(report['weeklyPages']['previousWeek'], {SPEED: gsc.metrics(2, 300, 7.5)})
+        self.assertIn('| 300 | 200 | -100 | 2 | 2 |', gsc.render(report))
+        self.assertNotIn('private-query', json.dumps(report))
+        self.assertNotIn(day(8), json.dumps(report))
+        self.assertIn('Reported only in the latest week', gsc.render(report))
+        self.assertNotIn('Reported only in the previous week', gsc.render(report))
+        self.assertNotIn('weeklyPages', self.export())
+
+    def test_reject_duplicate_and_unexpected_daily_page_rows(self):
+        valid = dict(row(None), keys=[SPEED, day(3)])
+        for rows in ([valid, valid], [dict(valid, keys=[SPEED, day(2)])],
+                     [dict(valid, keys=[SPEED, 'not-a-date'])], [row(SPEED)]):
+            def post(host, path, body):
+                if body['dimensions'][0] == 'page':
+                    return {'rows': rows}
+                return self.post(host, path, body)
+            with self.assertRaises(ValueError):
+                gsc.collect(post, self.pages, TODAY)
 
     def test_optional_inspection_is_scoped(self):
         report = gsc.collect(self.post, self.pages, TODAY, inspect=True)

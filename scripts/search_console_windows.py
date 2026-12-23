@@ -40,10 +40,20 @@ LANDING_GUIDES = (
     'en/guides/prepare-image', 'es/guias/preparar-imagen',
     'en/guides/file-transfer', 'es/guias/transferir-archivo',
 )
+# Keep in sync with the bilingual routes in portal/src/pages/task-index.ts.
+# These paths are part of the public performance filter only.
+TASK_PATHS = (
+    'en/merge-pdf', 'es/unir-pdf', 'en/ocr-pdf', 'es/ocr-pdf',
+    'en/create-qr-code', 'es/crear-codigo-qr', 'en/convert-files', 'es/convertir-archivos',
+    'en/send-files', 'es/enviar-archivos', 'en/compress-pdf', 'es/comprimir-pdf',
+    'en/split-pdf', 'es/dividir-pdf', 'en/compress-image', 'es/comprimir-imagen',
+    'en/remove-photo-metadata', 'es/quitar-metadatos-foto',
+    'en/draw-whiteboard', 'es/dibujar-en-pizarra',
+)
 WATCH = (*CHECKS, DRAW, *('https://www.utilibre.org/' + path for path in GUIDES),
          PORTAL, PORTAL + 'es/', 'https://redlib.utilibre.org/', 'https://jscad.utilibre.org/',
-         'https://whiteboard.utilibre.org/', *(PORTAL + path for path in LANDING_GUIDES))
-RELEASES = (date(2026, 12, 17), date(2026, 12, 20))
+         'https://whiteboard.utilibre.org/', *(PORTAL + path for path in (*LANDING_GUIDES, *TASK_PATHS)))
+RELEASES = (date(2026, 12, 17), date(2026, 12, 20), date(2026, 12, 22))
 MAX_ZIP = 10 * 1024 * 1024
 MAX_ROWS = 1000
 
@@ -77,12 +87,15 @@ def metrics(clicks, impressions, position):
                 position=position if impressions else None)
 
 
-def summarize(days, start, end):
-    rows = [days[(start + i * DAY).isoformat()] for i in range((end - start).days + 1)]
+def combine(rows):
     count = sum(r['impressions'] for r in rows)
     weighted = sum(r['impressions'] * (r['position'] or 0) for r in rows)
-    return dict(start=start.isoformat(), end=end.isoformat(),
-                **metrics(sum(r['clicks'] for r in rows), count, weighted / count if count else None))
+    return metrics(sum(r['clicks'] for r in rows), count, weighted / count if count else None)
+
+
+def summarize(days, start, end):
+    rows = [days[(start + i * DAY).isoformat()] for i in range((end - start).days + 1)]
+    return dict(start=start.isoformat(), end=end.isoformat(), **combine(rows))
 
 
 def periods(days):
@@ -187,18 +200,46 @@ def inspect_url(post, url):
             ('expected' if selected == expected else 'different')}
 
 
+def page_periods(rows, allowed, periods):
+    """Aggregate only approved URLs. Keep daily page rows in memory for this call."""
+    daily = {}
+    for row in rows:
+        url, day = row['keys']
+        if url not in allowed:
+            continue
+        require(date.fromisoformat(day).isoformat() == day and
+                periods[0]['start'] <= day <= periods[0]['end'])
+        page = daily.setdefault(url, {})
+        require(day not in page)
+        page[day] = metrics(row['clicks'], row['impressions'], row['position'])
+
+    def within(period):
+        grouped = {}
+        for url, days in daily.items():
+            present = [v for k, v in days.items() if period['start'] <= k <= period['end']]
+            if present:
+                grouped[url] = combine(present)
+        return rows_by_key(grouped.items(), 'page', allowed)
+
+    return [within(period) for period in periods]
+
+
 def collect(post, allowed, today, inspect=False):
     """Up to five analytics reads plus ten optional inspections. Never retry."""
     def analytics(dimension, start, end):
-        limit = {'date': 65, 'page': MAX_ROWS, 'country': 300}[dimension]
+        dimensions = ['page', 'date'] if dimension == 'page' else [dimension]
+        limit = {'date': 65, 'page': 28 * len(allowed), 'country': 300}[dimension]
+        require(0 < limit <= 5000)
         body = dict(startDate=start, endDate=end, type='web', dataState='final',
-                    dimensions=[dimension], rowLimit=limit)
+                    dimensions=dimensions, rowLimit=limit)
         if dimension == 'page':
-            # Ask for public landing pages only. Also filter locally before writing.
-            # Share the fixed scheme to keep the exact allowlist below the
-            # expression limit without widening it to wildcard subdomains.
+            # Group the apex separately to leave space for additional exact paths.
             require(allowed and all(url.startswith('https://') for url in allowed))
-            expression = '^https://(' + '|'.join(re.escape(url[8:]) for url in sorted(allowed)) + ')$'
+            apex = [re.escape(url[len(PORTAL):]) for url in sorted(allowed) if url.startswith(PORTAL)]
+            patterns = [re.escape(url[8:]) for url in sorted(allowed) if not url.startswith(PORTAL)]
+            if apex:
+                patterns.append(re.escape(PORTAL[8:]) + '(' + '|'.join(apex) + ')')
+            expression = '^https://(' + '|'.join(patterns) + ')$'
             require(len(expression) <= 4096)
             body['dimensionFilterGroups'] = [{'filters': [
                 dict(dimension='page', operator='includingRegex', expression=expression)]}]
@@ -208,8 +249,10 @@ def collect(post, allowed, today, inspect=False):
         require(isinstance(rows, list) and len(rows) <= limit and
                 (rows or (dimension == 'page' and result.get('responseAggregationType') == 'byPage')))
         for row in rows:
-            require(isinstance(row['keys'], list) and len(row['keys']) == 1
-                    and isinstance(row['keys'][0], str))
+            require(isinstance(row['keys'], list) and len(row['keys']) == len(dimensions)
+                    and all(isinstance(k, str) for k in row['keys']))
+        if dimension == 'page':
+            return rows
         return rows_by_key(((r['keys'][0], metrics(r['clicks'], r['impressions'], r['position']))
                             for r in rows), dimension, allowed)
 
@@ -218,13 +261,15 @@ def collect(post, allowed, today, inspect=False):
     require(min(days) >= start and max(days) <= end)
     windows = periods(days)
 
-    def breakdown(period):
+    def breakdown(period, *weeks):
         bounds = period['start'], period['end']
-        return snapshot(period, analytics('page', *bounds), analytics('country', *bounds))
+        pages, *weekly = page_periods(analytics('page', *bounds), allowed, (period, *weeks))
+        return snapshot(period, pages, analytics('country', *bounds)), weekly
 
+    current, (week, previous) = breakdown(windows['month'], windows['week'], windows['previousWeek'])
+    prior, _ = breakdown(windows['previousMonth'])
     return dict(source='api', asOf=today.isoformat(), windows=windows, changes=compare(windows),
-                current=breakdown(windows['month']),
-                prior=breakdown(windows['previousMonth']),
+                current=current, prior=prior, weeklyPages={'week': week, 'previousWeek': previous},
                 inspections={url: inspect_url(post, url) for url in CHECKS} if inspect else None)
 
 
@@ -240,7 +285,7 @@ def release_context(windows):
             notes.append(f'The two 28-day periods include the {release} release or earlier dates.')
     earliest = RELEASES[-1] + 56 * DAY
     if end < earliest:
-        notes.append(f'Two full 28-day periods after both releases require data through at least {earliest}.')
+        notes.append(f'Two full 28-day periods after all releases require data through at least {earliest}.')
     else:
         notes.append('Both 28-day periods fall after the releases.')
     notes.append('For each page, start on the first complete Pacific day after its first confirmed recrawl. '
@@ -295,6 +340,30 @@ def render(report):
                 lines.append(row('Previous', prior['pages'].get(url)))
         if not keys:
             lines.append(row('No matching rows', None))
+    if report.get('weeklyPages'):
+        weeks = report['weeklyPages']
+        common = set(weeks['week']) & set(weeks['previousWeek'])
+        lines += ['', '## Largest weekly changes on reviewed pages', '',
+                  'Only URLs present in both weeks qualify. Omitted rows are unknown.',
+                  'Page totals can differ from domain totals.', '',
+                  '| Page | Previous impressions | Latest impressions | Change | Previous clicks | Latest clicks |',
+                  '|---|---:|---:|---:|---:|---:|']
+        def difference(url):
+            return weeks['week'][url]['impressions'] - weeks['previousWeek'][url]['impressions']
+        for url in sorted(common, key=lambda u: (-abs(difference(u)), u))[:12]:
+            old, new = weeks['previousWeek'][url], weeks['week'][url]
+            lines.append(f"| {url} | {old['impressions']} | {new['impressions']} | {difference(url):+} | "
+                         f"{old['clicks']} | {new['clicks']} |")
+        if not common:
+            lines.append('| No comparable rows | — | — | — | — | — |')
+        for name, title in [('previousWeek', 'Reported only in the previous week'),
+                            ('week', 'Reported only in the latest week')]:
+            unmatched = [(u, m) for u, m in weeks[name].items() if u not in common]
+            if unmatched:
+                lines += ['', '### ' + title, '',
+                          'These are the figures for the week with data. Missing rows do not establish zero traffic.',
+                          '', *table('Page')]
+                lines.extend(row(url, counts) for url, counts in unmatched[:10])
     lines += ['', '## Release timing', '', *('- ' + note for note in release_context(w)),
               '', 'A change in the figures alone cannot establish cause.',
               '', '## Google index status', '']

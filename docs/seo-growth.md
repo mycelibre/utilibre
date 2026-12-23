@@ -9,6 +9,29 @@ including six localized collection pages, share previews, voluntary outreach dra
 and the remaining Search Console/real-phone checks. No visitor analytics added.
 The release counts and measurements below are dated historical checkpoints.
 
+## Search reporting and task pages — 23 December 2026
+
+The private weekly report now covers the 20 bilingual task URLs released
+on December 22. Its route test compares the exact paths with the [task
+index](../portal/src/pages/task-index.ts). The report keeps the two
+weekly page tables separate from the domain totals. It lists a page's
+change only when Google returned that page in both periods. Review the
+one-week-only lists before drawing conclusions about a change in visibility.
+
+The first API report ended on December 21. It gives a baseline for the
+task pages. Both 28-day periods can fall entirely after the December 22
+release from February 16, 2027 at the earliest. Move the comparison later
+for pages crawled later. The 10 optional inspections still cover the
+earlier public URLs. Inspecting a URL reads Google's indexed version.
+Internal tests verify that each task page declares its canonical and both
+language links, appears once in the sitemap and permits indexing.
+
+The LibreSpeed entry pages use distinct English and Spanish titles,
+descriptions and canonicals. Both link to each other with hreflang, with
+English as the default. The HTML for `/index.html` points to the English
+root. Treat these changes separately from the December 22 task pages.
+Leave the measurement endpoints, origin checks and response limits intact.
+
 ## Search discovery release — 20 December 2026
 
 The application VM activated [dcaf53e](https://github.com/mycelibre/utilibre/commit/dcaf53e248363bd233161516df2874f283684b2d)
@@ -30,9 +53,8 @@ document and report adapter were retained. Offline comparison found the
 same package findings in the two portal images. Security review remains
 separate. These origin checks do not establish public crawlability.
 
-The weekly report checks the actual start and end dates of both 28-day
-windows against both December releases. February 14, 2027 is the earliest
-possible end date based on release dates alone. Move it later when the
+For the December 17 and 20 releases alone, February 14, 2027 is the
+earliest possible end date for two full 28-day periods. Move it later when the
 first confirmed recrawl for a page is later. Inspect each canonical page
 separately. A later report date cannot confirm a recrawl.
 
@@ -159,17 +181,17 @@ country counts can be recovered from them. Never infer that a particular
 person in Guatemala visited a particular guide.
 
 The report keeps reviewed service roots from the [monitor inventory](../deployment/community/external-kuma/targets.json)
-and fixed public pages in `WATCH`. It discards arbitrary paths, document
+and fixed public pages in `WATCH`, including `TASK_PATHS`. It discards arbitrary paths, document
 links and parameters. The only approved query strings select the two
 draw.io languages. Review pages in positions 4–15 and those with at least
 100 impressions and CTR below 1%. These thresholds select pages for
 review. They do not predict how many clicks a page should receive.
 
-#### Optional read-only job on VM 144
+#### Read-only job on VM 144
 
 The [service](../deployment/maintenance/utilibre-search-console.service) and
-[timer](../deployment/maintenance/utilibre-search-console.timer) are inactive
-templates. They use the existing private operator reader under
+[timer](../deployment/maintenance/utilibre-search-console.timer) were
+installed on VM 144 on December 23. The timer runs on Mondays at 15:00 UTC. They use the existing private operator reader under
 `/var/lib/utilibre-maintenance/search-console`. Keep that directory and its
 `reports` directory root-only (0700). Install reviewed copies of
 `search_console_windows.py` and the public inventory as `targets.json` there
@@ -181,7 +203,12 @@ the reader's `weekly` mode calls `collect(post, allowed, today)` with a
 read-only authenticated transport, `public_pages(targets)`, and today's
 Pacific date. One authorization exchange and at most five
 [Search Analytics reads](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
-cover final daily totals and two pairs of page and country tables. No retries.
+cover final daily totals and two pairs of page and country tables. There
+are no retries. Each page request groups by public URL and date within
+one 28-day period. The reader combines the rows in memory for the weekly
+and monthly tables, with a maximum of 5,000 page rows per request. It
+keeps only period aggregates. It never requests search terms. The adapter
+checks the exact URL list both before sending the filter and after receipt.
 The most recent available date determines the windows. The optional
 `weekly-inspect` mode requires a separate budget of ten additional
 [index inspections](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect).
@@ -191,8 +218,9 @@ It makes no live page tests or submissions. The timer never requests this mode.
 Only a completed report replaces `reports/weekly.json` via `save_weekly`.
 The private bundle contains both `data` and `markdown`. Check its dates and
 the service result before using it. Failure leaves the previous bundle in
-place. Test the reader manually before enabling the Monday 15:00 UTC timer
-(09:00 Guatemala). No email, tracking or indexing jobs are involved.
+place. After changing the reader, run offline fixtures and verify a manual
+report before scheduling it. No email, tracking or indexing submissions
+are involved. Stop future runs with `systemctl disable --now utilibre-search-console.timer`.
 
 ## Search Console indexing alerts — 14 October 2026
 

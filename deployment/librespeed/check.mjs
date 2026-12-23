@@ -44,6 +44,14 @@ try {
     assert.equal(await response.request().headerValue('sec-fetch-site'), 'cross-site');
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    const root = 'https://speed.utilibre.org/';
+    assert.equal(await page.title(), lang === 'es' ? 'Prueba de velocidad de internet | Utilibre' : 'Internet speed test | Utilibre');
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), root + (lang === 'es' ? 'es.html' : ''));
+    for (const locale of ['en', 'es', 'x-default']) {
+      const alternate = page.locator(`link[rel="alternate"][hreflang="${locale}"]`);
+      assert.equal(await alternate.getAttribute('href'), root + (locale === 'es' ? 'es.html' : ''));
+    }
+    assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /LibreSpeed/);
     await page.waitForTimeout(800);
     assert(![...paths].some(path=>path.startsWith('/backend/')), 'No automatic network test on load');
     const navigation = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document' };
