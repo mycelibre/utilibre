@@ -1,7 +1,7 @@
 name: REUSE attribution changes
 on:
   push:
-    branches: [main]
+    branches: [main, 'review/maintenance-*', 'review/safeguards-*']
   pull_request:
   workflow_dispatch:
 

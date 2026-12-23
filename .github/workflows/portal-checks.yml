@@ -2,16 +2,10 @@ name: Portal checks
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'portal/**'
-      - 'FOSS_POLICY.md'
-      - '.github/workflows/portal-checks.yml'
+    branches: [main, 'review/maintenance-*', 'review/safeguards-*']
   pull_request:
-    paths:
-      - 'portal/**'
-      - 'FOSS_POLICY.md'
-      - '.github/workflows/portal-checks.yml'
+  schedule:
+    - cron: '35 3 * * 2'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +18,7 @@ concurrency:
 jobs:
   portal:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: portal
@@ -47,3 +41,10 @@ jobs:
         run: npm run typecheck
       - name: Build, test and enforce 95% portal statement and branch coverage
         run: npm run test:coverage
+      - run: npx playwright install --with-deps chromium
+      - name: Production client and SSR on loopback
+        run: npx playwright test --workers=2
+      - if: github.event_name == 'schedule'
+        run: |
+          npx playwright install --with-deps webkit firefox
+          CROSS_BROWSER=1 npx playwright test --workers=2

@@ -2,7 +2,7 @@ name: Repository checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'review/maintenance-*', 'review/safeguards-*']
   pull_request:
   workflow_dispatch:
 

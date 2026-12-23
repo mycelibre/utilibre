@@ -23,6 +23,7 @@
     "test:foss-policy": "node scripts/check-foss-policy.ts",
     "test:coverage": "npm test -- --coverage",
     "test:watch": "vitest",
+    "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
     "test:seo": "node scripts/check-seo.mjs",
     "test:seo-policy": "node --test scripts/check-seo.test.mjs scripts/indexnow-selection.test.mjs",

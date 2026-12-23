@@ -1,0 +1,73 @@
+{
+  "host-review": [
+    "deployment/community/external-kuma/test_apply.py",
+    "deployment/community/ntfy-notice/test_notice.py",
+    "deployment/community/test_mumble_sessions.py",
+    "deployment/freetar/test_policy.py",
+    "deployment/maintenance/alpine-final/test_verify_pollaris.py",
+    "deployment/maintenance/css-what-20261211/test_prepare.py",
+    "deployment/maintenance/dhi-binary-attribution/test_frontend.py",
+    "deployment/maintenance/glibc-locale/test_probe.py",
+    "deployment/maintenance/go-final/test_tar_hardlinks.py",
+    "deployment/maintenance/go-leaf-final/test-extract-embed.py",
+    "deployment/maintenance/security-20261114/test_assessment_policy.py",
+    "deployment/maintenance/security-20261122/test_adapter_scope.py",
+    "deployment/maintenance/security-20261122/test_assessment_helpers.py",
+    "deployment/maintenance/security-20261122/test_dhi_review.py",
+    "deployment/maintenance/security-20261122/test_distroless_crypto_review.py",
+    "deployment/maintenance/security-20261122/test_fips_bookkeeping.py",
+    "deployment/maintenance/security-20261122/test_host_candidate.py",
+    "deployment/maintenance/security-20261122/test_host_crypto_review.py",
+    "deployment/maintenance/security-20261122/test_host_successor_review.py",
+    "deployment/maintenance/security-20261122/test_nginx_review.py",
+    "deployment/maintenance/security-20261122/test_retained_roles.py",
+    "deployment/maintenance/security-20261122/test_rssbridge_nginx.py",
+    "deployment/maintenance/security-20261122/test_scanner_inventory.py",
+    "deployment/maintenance/security-20261122/test_successor_review.py",
+    "deployment/maintenance/security-20261122/test_vendor_review.py",
+    "deployment/maintenance/security-20261126/test_kernel_reboot.py",
+    "deployment/structables/test_capacity.py",
+    "deployment/structables/test_policy.py",
+    "deployment/trip/test_ready.py",
+    "deployment/wikimore/test_policy.py",
+    "deployment/witness/direct/test_heartbeat.py",
+    "scripts/tests/repair-coverage.test.py",
+    "scripts/tests/verify-approved-repairs.test.py"
+  ],
+  "container": [
+    "deployment/maintenance/coturn-bson-final/test-inner.sh",
+    "deployment/maintenance/security-20261104/test-heif.sh",
+    "deployment/maintenance/security-20261104/test-mongocrypt.sh",
+    "deployment/maintenance/security-20261122/test-git-lfs-offline.sh",
+    "scripts/test-redlib-release.mjs"
+  ],
+  "ci-separate": [
+    "deployment/maintenance/priorities/test_priorities.py",
+    "deployment/maintenance/runtime-20261222/test_check_rebuild.py",
+    "deployment/maintenance/runtime-20261222/test_check_semver.py",
+    "deployment/maintenance/runtime-20261222/test_cryptpad_semver.py",
+    "deployment/maintenance/runtime-20261222/test_prepare.py",
+    "deployment/maintenance/shadow-20261216/test_pair.py",
+    "deployment/maintenance/shadow-20261216/test_prepare.py",
+    "deployment/maintenance/shadow-20261216/test_render.py",
+    "deployment/maintenance/sqlite-final/test_fts5_pair.py",
+    "deployment/maintenance/sqlite-final/test_loaded_fts5.py",
+    "deployment/maintenance/sqlite-final/test_shared_plan.py",
+    "scripts/tests/keyoxide-notices.test.py",
+    "scripts/tests/repair-archives.test.py",
+    "scripts/tests/search-console-windows.test.py"
+  ],
+  "live": [
+    "deployment/storagebox/test-restic.mjs"
+  ],
+  "offline": [
+    "scripts/test-archive-maintenance-history.py",
+    "scripts/test-maintenance-update-policy.py",
+    "scripts/test-privatebin-maintain.py",
+    "scripts/test-reclaim-searxng-images.py",
+    "scripts/test-redlib-maintain.mjs",
+    "scripts/test-searx-pagination-config.py",
+    "scripts/test-searx-redaction.py",
+    "scripts/test-searxng-maintain.py"
+  ]
+}

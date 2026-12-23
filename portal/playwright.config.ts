@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const externalBaseUrl = process.env.E2E_BASE_URL;
+if (process.env.E2E_BASE_URL) throw Error('Browser fixtures require isolated loopback servers');
 const localPort = process.env.E2E_PORT || '4174';
+if (!/^[0-9]{4,5}$/.test(localPort) || Number(localPort) < 1024 || Number(localPort) > 65534) throw Error('Invalid local port');
 const localBaseUrl = `http://127.0.0.1:${localPort}`;
 const ssrPort = String(Number(localPort) + 1);
 const ssrUrl = `http://127.0.0.1:${ssrPort}`;
@@ -13,22 +14,25 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: {
-    baseURL: externalBaseUrl || localBaseUrl,
-    trace: 'retain-on-failure',
+    baseURL: localBaseUrl,
+    trace: 'off',
   },
-  webServer: externalBaseUrl ? undefined : [{
-    command: `npm run dev -- --port ${localPort}`,
+  webServer: [{
+    command: `npm run preview -- --strictPort --port ${localPort}`,
     url: `${localBaseUrl}/en/`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   }, {
     // Vite's fallback has no navigation without JS. Exercise the actual HTML server.
-    command: 'npm run build && node server/server.mjs',
-    env: { PORT: ssrPort, LISTEN_ADDRESS: '127.0.0.1' },
+    command: 'node server/server.mjs',
+    env: { STATUS_SERVICES: '', ENABLED_SERVICES: 'searxng', PRIVATE_BIND_IP: '', PORT: ssrPort, LISTEN_ADDRESS: '127.0.0.1' },
     url: `${ssrUrl}/healthz`,
     reuseExistingServer: false,
   }],
-  metadata: { ssrUrl: externalBaseUrl || ssrUrl },
-  projects: [
+  metadata: { ssrUrl: ssrUrl },
+  projects: process.env.CROSS_BROWSER === '1' ? [
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ] : [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'], browserName: 'chromium' } },
   ],
