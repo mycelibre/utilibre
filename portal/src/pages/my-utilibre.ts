@@ -17,8 +17,13 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
   if (!interactive) { main.append(element('p', 'notice', txt('Enable JavaScript to manage local collections. You can still use the catalogue and read the guide.', 'Activá JavaScript para gestionar colecciones locales. Podés usar el catálogo y leer la guía sin activarlo.'))); return main; }
   let state = emptyToolkit(lang); let persisted = true; let selected = state.start;
   let base: string | null | undefined;
+  // A reset or import can recreate exactly the same bytes and IDs. Keep a
+  // local counter outside v1 exports so older tabs can recognize a new set.
+  const revisionKey = 'portal.toolkits.revision';
+  let revision: string | null;
   let kind = 'blocked';
   try {
+    revision = localStorage.getItem(revisionKey);
     const loaded = inspectToolkit(localStorage, lang);
     base = loaded.raw; kind = loaded.kind; state = loaded.value; selected = state.start;
   } catch { /* Storage getter itself may throw. */ }
@@ -35,7 +40,17 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     setStatus(status, txt('Not saved. ', 'No se guardó. ') + reason +
       txt(' Export your changes before reloading.', ' Exportá tus cambios antes de volver a cargar.'), 'error');
   }
-  function persist(replace = false) {
+  function checkRevision(advance = false) {
+    if (revision !== localStorage.getItem(revisionKey)) throw Error('conflict');
+    if (!advance) return;
+    // Invalidate stale writers first. Failure to save the payload still
+    // leaves the original bytes intact and forces other tabs to reload.
+    const next = String((Number(revision) || 0) + 1);
+    if (!Number.isSafeInteger(Number(next))) throw Error('conflict');
+    localStorage.setItem(revisionKey, next);
+    revision = next;
+  }
+  function persist(replace = false, removing = false) {
     state.language = lang;
     const edit = structuredClone(state);
     const expected = base;
@@ -49,6 +64,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
         result = reconcileToolkit(base === null ? emptyToolkit(lang) : parseToolkit(base),edit,parseToolkit(current));
       }
       const bytes = JSON.stringify(parseToolkit(JSON.stringify(result)));
+      checkRevision(replace || removing);
       localStorage.setItem(toolkitKey,bytes);
       base = bytes;
       persisted = true;
@@ -131,7 +147,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     const rename = actionButton(txt('Rename', 'Cambiar nombre'), true); rename.addEventListener('click', () => { if (!name.input.value.trim() || [...name.input.value].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) { setStatus(status, txt('Enter a name using ordinary text.', 'Escribí un nombre usando texto normal.'), 'error'); return; } current.label = name.input.value.trim(); persist(); draw('name'); });
     const create = actionButton(txt('Create another collection', 'Crear otra colección'), true); create.disabled = state.collections.length >= 12; create.addEventListener('click', () => addCollection({ label: txt('New collection', 'Nueva colección'), tools: [] }));
     const start = actionButton(txt('Use as starting collection', 'Usar como colección inicial'), true); start.disabled = current.id === state.start; start.addEventListener('click', () => { state.start = current.id; persist(); draw('collection'); });
-    const remove = actionButton(txt('Delete this collection', 'Eliminar esta colección'), true); remove.disabled = state.collections.length === 1; remove.addEventListener('click', () => { if (!confirm(txt('Delete this tool selection? No application documents will be deleted.', '¿Eliminar esta selección? No se borran documentos de las aplicaciones.'))) return; state.collections = state.collections.filter(c => c.id !== current.id); if (state.start === current.id) state.start = state.collections[0]!.id; selected = state.start; persist(); draw('collection'); });
+    const remove = actionButton(txt('Delete this collection', 'Eliminar esta colección'), true); remove.disabled = state.collections.length === 1; remove.addEventListener('click', () => { if (!confirm(txt('Delete this tool selection? No application documents will be deleted.', '¿Eliminar esta selección? No se borran documentos de las aplicaciones.'))) return; state.collections = state.collections.filter(c => c.id !== current.id); if (state.start === current.id) state.start = state.collections[0]!.id; selected = state.start; persist(false, true); draw('collection'); });
     append(settings, name.wrapper, rename, create, start, remove); workspace.append(settings);
     const sharing = element('details', 'section toolkit-sharing'); sharing.open = Boolean(shareWasOpen); sharing.append(element('summary', '', txt('Share this collection', 'Compartir esta colección')));
     sharing.append(element('p', '', txt('Share only a harmless name and tool selections. Do not put private information in collection names. Anyone with the link can read it; recipients save it explicitly. Tool access rules still apply.', 'Compartí solo un nombre sin datos privados y una selección de herramientas. Cualquiera con el enlace puede leerlo; el destinatario decide si lo guarda. Siguen vigentes los requisitos de cada herramienta.')));
@@ -179,6 +195,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     if (!confirm(txt('Remove your collections from this browser? Export first if needed. This does not clear application files, drafts, theme or other sites.', '¿Borrar las colecciones de este navegador? Exportalas primero si las necesitás. No borra archivos, borradores, tema ni datos de otros sitios.'))) return;
     toolkitTransaction(() => {
       if (base === undefined || base !== localStorage.getItem(toolkitKey)) throw Error('conflict');
+      checkRevision(true);
       localStorage.removeItem(toolkitKey); base = null; persisted = true;
       state = emptyToolkit(lang); selected = state.start; draw();
       setStatus(status, txt('Toolkit preferences removed. Application documents were not touched.', 'Colecciones eliminadas. Los documentos no cambiaron.'), 'success');

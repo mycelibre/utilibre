@@ -160,3 +160,102 @@ for(const name of ['QuotaExceededError','SecurityError'])test('write failure kee
   await expect(page.getByRole('status')).toContainText(name==='SecurityError'?'Storage is blocked':'Storage is full');
   expect(await page.evaluate(()=>localStorage.getItem('portal.toolkits.v1'))).toBe(saved);
 });
+
+test('reset and re-creation cannot inherit a stale name, even with identical pins',async({page,context})=>{
+  const pin=async()=>{
+    await page.getByLabel('Choose a tool to pin').selectOption('drawio');
+    await page.getByRole('button',{name:'Pin tool',exact:true}).click();
+    await expect(page.getByRole('status')).toContainText('Selection saved');
+  };
+  await page.goto('/en/my-utilibre');
+  await pin();
+  const stale=await context.newPage();
+  await stale.goto('/en/my-utilibre');
+  await stale.getByText('Manage collections',{exact:true}).click();
+  await stale.getByLabel('Collection name').fill('Old group');
+  page.on('dialog',d=>d.accept());
+  await page.getByText('Back up, import or reset collections',{exact:true}).click();
+  await page.getByRole('button',{name:'Reset only toolkit preferences'}).click();
+  await expect(page.locator('.toolkit-list li')).toHaveCount(0);
+  await pin();
+  const fresh=await page.evaluate(()=>localStorage.getItem('portal.toolkits.v1'));
+  await stale.getByRole('button',{name:'Rename',exact:true}).click();
+  await expect(stale.getByRole('status')).toContainText('Another tab changed',{timeout:2000});
+  expect(await page.evaluate(()=>localStorage.getItem('portal.toolkits.v1'))).toBe(fresh);
+  await stale.close();
+});
+
+for (const mode of ['uncoordinated','denied reads'])test('preserves local bytes on '+mode,async({page})=>{
+  await page.addInitScript(reason=>{
+    localStorage.setItem('portal.toolkits.v1','{"version":22}');
+    if(reason==='uncoordinated')Object.defineProperty(navigator,'locks',{value:undefined});
+    else {
+      const get=Storage.prototype.getItem;
+      Storage.prototype.getItem=function(key){
+        if(key==='portal.toolkits.v1')throw new DOMException('Denied','SecurityError');
+        return get.call(this,key);
+      };
+    }
+  },mode);
+  await page.goto('/en/my-utilibre');
+  await page.getByRole('button',{name:'Pin tool',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText(mode==='uncoordinated'?'cannot coordinate tabs':'Storage is blocked');
+  expect(await page.evaluate(()=>localStorage['portal.toolkits.v1'])).toBe('{"version":22}');
+});
+
+test('stale remove, reorder, import and reset cannot overwrite another tab',async({page,context})=>{
+  const key='portal.toolkits.v1';
+  const original=JSON.stringify({version:1,language:'en',start:'default',collections:[
+    {id:'default',label:'Sample',tools:['drawio','vert']}
+  ]});
+  await page.goto('/en/my-utilibre');
+  await page.evaluate(({key,original})=>localStorage.setItem(key,original),{key,original});
+  await page.reload();
+  const other=await context.newPage();
+  await other.goto('/en/my-utilibre');
+  await expect(page.locator('.toolkit-list li')).toHaveCount(2);
+  await other.getByLabel('Choose a tool to pin').selectOption('bentopdf');
+  await other.getByRole('button',{name:'Pin tool',exact:true}).click();
+  await expect(other.getByRole('status')).toContainText('Selection saved');
+  const bytes=()=>page.evaluate(k=>localStorage.getItem(k),key);
+  const updated=await bytes();
+  expect(updated).not.toBe(original);
+  page.on('dialog',d=>d.accept());
+  const rejected=async()=>{
+    await expect(page.getByRole('status')).toContainText('Another tab changed');
+    await page.evaluate(()=>navigator.locks.request('portal.toolkits.v1',()=>{}));
+    expect(await bytes()).toBe(updated);
+  };
+  await page.locator('[data-tool-id="vert"] button[data-direction="-1"]').click();
+  await rejected();
+  await page.locator('[data-tool-id="drawio"]').getByRole('button',{name:/Unpin/}).click();
+  await rejected();
+  await page.getByText('Back up, import or reset collections',{exact:true}).click();
+  await page.getByLabel('Import collections').setInputFiles({name:'fiction.json',mimeType:'application/json',buffer:Buffer.from(original)});
+  await page.getByRole('button',{name:'Import and replace collections'}).click();
+  await rejected();
+  await page.getByRole('button',{name:'Reset only toolkit preferences'}).click();
+  await rejected();
+  await other.close();
+});
+
+test('a concurrent shared preview and starting selection preserve each other',async({page,context})=>{
+  const key='portal.toolkits.v1';
+  const share=Buffer.from(JSON.stringify({version:1,language:'en',collection:{label:'Example',tools:['vert']}})).toString('base64url');
+  await page.goto('/en/my-utilibre');
+  await page.getByText('Manage collections',{exact:true}).click();
+  await page.getByRole('button',{name:'Create another collection'}).click();
+  await expect(page.getByRole('status')).toContainText('Selection saved');
+  const other=await context.newPage();
+  await other.goto('/en/my-utilibre#collection='+share);
+  await expect(other.locator('#toolkit-collection option')).toHaveCount(2);
+  const start=await page.locator('#toolkit-collection').inputValue();
+  const button=page.getByRole('button',{name:'Use as starting collection'});
+  if(!await button.isVisible())await page.getByText('Manage collections',{exact:true}).click();
+  await Promise.all([button.click(),other.getByRole('button',{name:'Save a copy to my collections'}).click()]);
+  await expect.poll(()=>page.evaluate(k=>{
+    const v=JSON.parse(localStorage.getItem(k)!);
+    return [v.start,v.collections.length,v.collections.at(-1).tools];
+  },key)).toEqual([start,3,['vert']]);
+  await other.close();
+});
