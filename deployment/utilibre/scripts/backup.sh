@@ -9,7 +9,7 @@ case "${1:-}" in
   *) echo "Usage: $0 [--no-prune]" >&2; exit 2 ;;
 esac
 
-root_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 set -a
 # shellcheck disable=SC1091
 . "$root_dir/.env"

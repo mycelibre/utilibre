@@ -21,9 +21,9 @@ if [ "$target" = privatebin ]; then
 fi
 [ "$mode" = --rehearsal ] || [ "$mode" = --live ] || usage
 [ -d "$backup_dir" ] || { echo "Backup directory not found" >&2; exit 1; }
-root_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 python3 "$root_dir/scripts/check-backup-input.py" snapshot "$backup_dir"
-backup_dir=$(CDPATH= cd -- "$backup_dir" && pwd)
+backup_dir=$(CDPATH='' cd -- "$backup_dir" && pwd)
 cd "$root_dir"
 if [ "$mode" = --live ]; then
   [ "$target" = freshrss ] || usage

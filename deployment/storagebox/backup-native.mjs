@@ -3,7 +3,7 @@
 // No live-database copying or snapshot generation; native retention follows a successful upload/check.
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { lstat, readdir, readFile, realpath, mkdir, mkdtemp, writeFile, statfs, rename } from 'node:fs/promises';
+import { lstat, readdir, readFile, realpath, mkdir, mkdtemp, writeFile, statfs } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -101,7 +101,7 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   for (const [name, expected] of entries) {
     const path = join(latest.path, name);
     const before = await regularFile(path);
-    if (before.dev!==root.dev || !before.size || (before.nlink!==1 && spec.id!=='core')) throw Error('unsafe payload');
+    if (before.dev!==root.dev || (!before.size && spec.id==='core') || (before.nlink!==1 && spec.id!=='core')) throw Error('unsafe payload');
     if (await hashFile(path) !== expected) throw Error('Snapshot checksum mismatch');
     const after = await regularFile(path);
     if (after.ino!==before.ino || after.ctimeMs!==before.ctimeMs || after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw Error('Snapshot changed during verification');
@@ -141,6 +141,7 @@ async function main() {
   inventoryLock(sources[0].root);
   const attempt='/opt/utilibre/storagebox/private/upload-attempt.json';
   if(process.argv.includes('--apply')) atomicJSON(attempt,{policy,status:'pending',date:new Date().toISOString()});
+  if(process.argv.includes('--apply')&&process.env.UTILIBRE_BOUNDED_RETENTION!=='1')throw Error('bounded-policy-required');
   const {snapshots,problems} = await selectAll(sources);
   if (problems.length) {
     // Scope names/validation results only, never database contents or secrets.
@@ -172,7 +173,6 @@ async function main() {
   const summary = output.trim().split('\n').map(line => JSON.parse(line)).find(item => item.message_type === 'summary');
   if (!/^[a-f0-9]{8,64}$/.test(summary?.snapshot_id ?? '')) throw Error('Missing snapshot confirmation');
   run(['check', '--quiet']);
-  if (process.env.UTILIBRE_BOUNDED_RETENTION!=='1') throw Error('bounded-policy-required');
   const recheck=await selectAll(sources);
   if (JSON.stringify(recheck.snapshots)!==JSON.stringify(snapshots)) throw Error('source-changed');
   for(const [file,hash] of Object.entries(hashes))

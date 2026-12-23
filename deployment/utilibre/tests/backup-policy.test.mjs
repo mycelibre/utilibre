@@ -5,7 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-for (const flags of [[], ['--no-prune']]) test('core archive '+(flags.length?'manual':'scheduled')+' keeps configuration/account work but not temporary paste data', async t => {
+const service=await readFile(new URL('../systemd/utilibre-backup.service',import.meta.url),'utf8');
+const [command,...scheduled]=service.match(/^ExecStart=(.+)$/m)[1].split(' ');
+assert.equal(command,'/opt/utilibre/scripts/backup.sh');
+assert.deepEqual(scheduled,['--no-prune'],'rollback must preserve compatibility with the earlier producer');
+for (const flags of [[], scheduled]) test('core archive '+(flags.length?'scheduled':'manual')+' keeps configuration/account work but not temporary paste data', async t => {
   const root = await mkdtemp(join(tmpdir(), 'utilibre-backup-policy-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const dir of ['bin', 'scripts', 'config/privatebin', 'system', 'systemd', 'edge', 'docs', 'secrets', 'data/privatebin', 'temporary/privatebin', 'data/freshrss', 'data/backups']) {
@@ -37,6 +41,16 @@ for (const flags of [[], ['--no-prune']]) test('core archive '+(flags.length?'ma
   assert.equal((await readdir(join(root, 'data/backups'))).filter(name => name.startsWith('daily-')).length, 10);
   assert.equal(await readFile(join(root, 'data/privatebin/paste'), 'utf8'), 'TEMPORARY_CONTENT_MUST_NOT_COPY');
   assert.equal(await readFile(join(root, 'temporary/privatebin/paste'), 'utf8'), 'TEMPORARY_CONTENT_MUST_NOT_COPY');
+  // Interrupt a distinct generation after publication of a good one.
+  await writeFile(join(root,'bin/date'),'#!/bin/sh\necho 20991231-000001\n',{mode:0o700});
+  await writeFile(join(root,'bin/docker'),'#!/bin/sh\nexit 19\n');
+  await writeFile(join(root,'bin/rm'),'#!/bin/sh\ncase "$3" in "' + root + '/data/backups/.incomplete-"*) exec /bin/rm "$@";; *) exit 55;; esac\n');
+  assert.throws(()=>execFileSync('sh',[join(root,'scripts/backup.sh'), ...flags],{
+    env:{PATH:join(root,'bin')+':/usr/bin:/bin'},stdio:'pipe'}));
+  const names=await readdir(join(root,'data/backups'));
+  assert.ok(names.includes('failed-20991231-000001.log'));
+  assert.ok(!names.some(n=>n.startsWith('.incomplete')||n==='daily-20991231-000001'));
+  execFileSync('sha256sum',['-c','SHA256SUMS'],{cwd:snapshot,stdio:'ignore'});
   await chmod(join(root, 'data/backups'), 0o777);
   assert.throws(() => execFileSync('sh', [join(root, 'scripts/backup.sh'), '--no-prune'], { stdio: 'pipe' }), error => /writable by another/.test(error.stderr.toString()));
   assert.equal((await readdir(join(root, 'data/backups'))).filter(name => name.startsWith('daily-')).length, 10);
