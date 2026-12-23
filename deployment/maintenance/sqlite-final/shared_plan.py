@@ -26,9 +26,15 @@ def plan(pins, runtime, archives=None):
         seen.add(candidate)
         dependency = runtime['images'].get(role)
         live = parent
-        if dependency and dependency['status'] == 'staged':
-            if dependency['imageId'] != parent or not DIGEST.fullmatch(dependency['base']):
-                raise ValueError('Staged prerequisite changed')
+        # A later release changes the rollout state, never the build lineage.
+        # The two overlap roles were explicitly reviewed at staging time.
+        if role in {'records-grist', 'community-uptime-kuma'} or dependency:
+            if (not dependency or dependency.get('status') not in ('staged', 'released')
+                    or dependency.get('imageId') != parent
+                    or dependency.get('semverLayer', {}).get('candidateConfig') != spec['parentConfig']
+                    or not DIGEST.fullmatch(dependency.get('base', ''))
+                    or dependency['base'] in (parent, candidate)):
+                raise ValueError('Runtime prerequisite missing or changed')
             live = dependency['base']
         if len(set(spec['profiles']) - {'cli'}) != 1 or len(spec['profiles']) != len(set(spec['profiles'])):
             raise ValueError('One library profile required per image')

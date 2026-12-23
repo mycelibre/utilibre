@@ -29,6 +29,21 @@ class SharedPlan(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan(self.pins, self.runtime)
 
+    def test_promotion_preserves_dependency_and_missing_evidence_stops_the_plan(self):
+        role = 'community-uptime-kuma'
+        row = self.runtime['images'][role]
+        for state in ('staged', 'released'):
+            row['status'] = state
+            entry = plan(self.pins, self.runtime)['images'][role]
+            self.assertEqual(entry['prerequisite'], row['imageId'])
+            self.assertEqual(entry['original'], row['base'])
+        row['semverLayer']['candidateConfig'] = 'sha256:' + '0'*64
+        with self.assertRaises(ValueError):
+            plan(self.pins, self.runtime)
+        del self.runtime['images'][role]
+        with self.assertRaises(ValueError):
+            plan(self.pins, self.runtime)
+
     def test_integrity_of_shared_archives(self):
         with tempfile.TemporaryDirectory() as directory:
             for info in self.pins['profiles'].values():
