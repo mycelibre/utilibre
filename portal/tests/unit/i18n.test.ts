@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { catalog } from '../../src/catalog/catalog';
+import { accessMode, accessText, accountRecoveryText } from '../../src/catalog/guidance';
 import { en } from '../../src/i18n/en';
 import { es } from '../../src/i18n/es';
 
 describe('bilingual content', () => {
+  it('keeps sign-in and recovery for the three tools under review', () => {
+    for (const [id, hint] of [['kitchenowl', 'Export'], ['donetick', 'Circle'], ['wakapi', 'editor']] as const) {
+      const entry = catalog.find(e => e.id === id)!;
+      expect(accessMode(entry)).toBe('existing');
+      for (const lang of ['en', 'es'] as const) {
+        expect(accessText(entry, lang)).toContain(lang === 'en' ? 'New requests are closed' : 'Cerramos las solicitudes nuevas');
+        const recovery = accountRecoveryText(entry, lang);
+        expect(recovery).toContain('admin@utilibre.org');
+        expect(recovery.toLowerCase()).toContain(lang === 'es' && id === 'donetick' ? 'círculo' : hint.toLowerCase());
+        expect(recovery).not.toContain('48');
+      }
+    }
+    const poll = catalog.find(e => e.id === 'rallly')!;
+    expect(accessText(poll, 'en')).toContain('Vote: no account');
+    expect(accessText(poll, 'es')).toContain('Votar: sin cuenta');
+    expect(accessMode(catalog.find(e => e.id === 'wallabag')!)).toBe('approved');
+  });
+
   it('uses Guatemalan voseo in Utilibre-owned Spanish copy', () => {
     expect(es['home.title']).toContain('necesitás');
     expect(es['home.catalog.empty']).toContain('Borrá');
@@ -91,10 +110,10 @@ describe('bilingual content', () => {
       addy: 'closed-registration',
       projects: 'invite-required',
       trip: 'invite-required',
-      donetick: 'invite-required',
+      donetick: 'closed-registration',
       beaverhabits: 'invite-required',
       calino: 'invite-required', radicale: 'invite-required',
-      wishlist: 'invite-required', kitchenowl: 'invite-required', opengist: 'invite-required', linkding: 'invite-required', vikunja: 'invite-required', bytestash: 'invite-required',
+      wishlist: 'invite-required', kitchenowl: 'closed-registration', opengist: 'invite-required', linkding: 'invite-required', vikunja: 'invite-required', bytestash: 'invite-required',
       liberaforms: 'invite-required',
       galene: 'invite-required',
       freshrss: 'closed-registration',
@@ -102,7 +121,7 @@ describe('bilingual content', () => {
       penpot: 'invite-required',
       actual: 'invite-required',
       rallly: 'invite-required',
-      wakapi: 'invite-required',
+      wakapi: 'closed-registration',
       fmd: 'invite-required',
     });
   });

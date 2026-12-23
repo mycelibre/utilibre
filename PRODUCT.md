@@ -103,9 +103,10 @@ an explicit containment decision before unrelated-user account requests open.
 
 ## Account model
 
-Completely open registration invites disposable accounts and abuse;
-permanently closed registration defeats the purpose of hosting persistent
-applications. The intended middle ground is request-based access with:
+Prefer tools people can use without a Utilibre identity. Preserve independent
+logins, device credentials and useful guest workflows. Pause new additions
+that require Utilibre sign-in throughout. Follow the [access review](docs/account-access.md)
+for existing tools. Where requests remain open, use manual approval with
 
 - no payment or intrusive proof of need;
 - transparent, conservative quotas;

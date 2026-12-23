@@ -11,6 +11,16 @@ The [portal build check](portal/scripts/admission-freeze.ts) pins the
 It cannot enforce out-of-band deployments. The usual admission review
 still applies after the pause. See [maintenance priorities](docs/security-priorities.md).
 
+## Utilibre sign-in
+
+Keep the pause on new applications that require a Utilibre login for every
+use after the general pause ends. For each new account-restricted provider,
+document and review an independent access method or a useful guest workflow
+in [the access inventory](docs/account-access.md) and the portal admission
+check. Verify the deployed settings. An app's own login, local credentials,
+device tokens and guest links can all be valid paths. The build checks
+declared catalogue facts and cannot verify live login settings.
+
 ## Standing policy
 
 Operator update, 2026-10-09: the instruction to install every eligible suggested

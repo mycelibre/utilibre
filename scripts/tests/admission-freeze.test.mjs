@@ -16,3 +16,19 @@ test('existing tools, new tasks using an existing tool and removals are allowed'
   checkAdmission([{providerId: 'omnitools'}, {providerId: 'omnitools'},
     {providerId: 'microstudio', operationalStatus: 'not-deployed'}], endsAt - 1);
 });
+
+test('the Utilibre sign-in restriction outlasts the general provider pause', () => {
+  for (const accountAccess of ['invite-required', 'closed-registration']) {
+    assert.throws(() => checkAdmission([{providerId: 'new-app', accountAccess}], endsAt), /Review independent or guest/);
+    assert.throws(() => checkAdmission([{providerId: 'bentopdf', accountAccess}], endsAt), /Review independent or guest/);
+  }
+  for (const now of [endsAt - 1, endsAt]) {
+    checkAdmission(['rallly', 'wallabag', 'fmd', 'grist'].map(providerId => ({providerId, accountAccess: 'invite-required'})), now);
+    for (const providerId of ['kitchenowl', 'donetick', 'wakapi']) {
+      checkAdmission([{providerId, accountAccess: 'closed-registration'}], now);
+      for (const accountAccess of [undefined, 'invite-required']) {
+        assert.throws(() => checkAdmission([{providerId, accountAccess}], now), /existing sign-in only/);
+      }
+    }
+  }
+});

@@ -111,7 +111,7 @@ export const en = {
   'home.catalog.pilots': 'Pilots & unavailable',
   'home.catalog.featuredNote': 'Start with these tasks without an account. Search covers the whole catalog, including services that need an account and experimental tools.',
   'home.catalog.publicNote': 'Tools you can start without an account, shared password or separate client. A reachable page is not a guarantee that every task works.',
-  'home.catalog.accountsNote': 'Each card explains whether to use Utilibre login or the application’s own credentials. Sign in or request access from that card. If someone invited you, open their invitation or shared link directly. Account approval is manual; donations do not affect it.',
+  'home.catalog.accountsNote': 'Each card explains whether to use Utilibre login or the application’s own credentials. Where requests are open, use the access link on the card. If someone invited you, open their invitation or shared link directly. Account approval is manual; donations do not affect it.',
   'home.catalog.pilotsNote': 'Experimental or currently unavailable services. Some pilots are usable: check each tool’s access and limitations before starting.',
   'home.catalog.allNote': 'Each card is a task. Several tasks can use the same application. Check its access requirements before starting.',
   'discovery.documents': 'Documents and files',

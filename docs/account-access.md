@@ -1,14 +1,52 @@
-# Accounts and invitations — reviewed October 8, 2026
+# Accounts and invitations — reviewed 23 December 2026
 
-The existing portal's **Accounts & sign-in** view is the starting point. Each
-available invited service has a visible request link beside its launch button.
-The email draft names the application and asks whether the requester already
-has a Utilibre account. The portal receives no application password and stores
-no account requests. Approval remains manual and unrelated to donations.
+Use **Accounts & sign-in** to see how to enter a service. Where new requests
+are open, the link prepares a draft in the visitor's email app. Approval is
+manual and unrelated to donations. The portal stores no requests or passwords.
+
+## What stays available
+
+We are reviewing services that require a Utilibre identity for the whole task.
+Keep tools with independent credentials, a device token, local access or a useful
+guest path. An invitation label alone cannot distinguish these cases.
+
+| Decision | Providers | Access |
+| --- | --- | --- |
+| Close new requests and retain sign-in | Donetick, KitchenOwl, Wakapi | Use an existing approved Utilibre identity. A circle or household invitation needs sign-in. A Wakapi editor key belongs to a signed-in account. |
+| Review separately and keep available | Actual Budget, Candlr, Grist, Projects, TRIP | Check local work, shared access, ownership of stored records and any extra service permissions before changing access. |
+| Preserve shared use | ByteStash, Linkding, OpenGist, Penpot, Rallly, Reactive Resume, Vikunja, Wishlist | An organizer or author may need an account. Protect existing links, including votes, published work and previews. Check the deployed sharing settings before considering any change. |
+| Preserve independent access | addy.io, Beaver, Bookplate, Calino, FMD, FreshRSS, Galene, LiberaForms, Radicale, Wallabag | These services have their own access controls. Existing registration restrictions still apply. |
+
+The three closed request links affect only the portal. Decline new requests
+for these tools. An approved identity can already be eligible for several
+services, and an app may create a profile on first sign-in. Keep the shared
+login, groups, app sessions and editor keys intact. No shutdown is scheduled.
+
+### Before withdrawing an endpoint
+
+1. Recheck effective access, pending invitations, guest links, device clients,
+   app accounts and saved work with read-only counts. Include earlier login
+   methods. Keep identity details and counts out of the public record.
+2. Confirm any remaining accounts and records belong to the operator or to
+   documented tests. If there are no other users or dependent links, record
+   that outcome privately and retire without an advance campaign. Empty
+   activity tables and an empty request inbox alone cannot establish this.
+3. If anyone else may depend on the service, give notice and time to export
+   before shutdown. Provide private assistance via admin@utilibre.org.
+   In KitchenOwl use Household settings → Danger zone → Export. In Donetick
+   copy schedules and save attachments separately. In Wakapi keep needed
+   reports and disconnect editors. Never request a password, API key or
+   private document.
+4. Stage withdrawal of that service alone with a rollback path. Recheck
+   dependent links and sign-in for retained apps. Handle live deletion,
+   backup expiry and downloaded copies separately under the published
+   retention rules. Closing requests authorizes no deletion.
+
+## Access instructions
 
 | Service | Native access | What to tell a visitor |
 | --- | --- | --- |
-| CV / Reactive Resume, Penpot, Actual, Rallly, Wakapi | Approved Authentik account; app-specific Utilibre/OpenID button | Use an existing Utilibre account. Request access if it has not been approved. App/team/document permissions remain separate. |
+| CV / Reactive Resume, Penpot, Actual, Rallly | Approved Authentik account; app-specific Utilibre/OpenID button | Use an existing Utilibre account. Request access if it has not been approved. App/team/document permissions remain separate. |
 | CryptPad | Its own native guest mode and self-registration | Create an account in CryptPad to retain ownership. It is separate from Utilibre login. Keep recovery information and exports. Current allowance: 25 MiB/account, 5 MiB/file. |
 | LiberaForms | Native invited creator account and encryption keys | Request creator access; respondents use the published form link without an account. Back up the private encryption key separately from the account password. |
 | Galene | Native moderator account; native expiring guest links | Request hosting access only to organize. Guests open the moderator's invitation directly. Four clients total, including the moderator. |
@@ -59,4 +97,4 @@ Beaver uses its own operator-provisioned email/password accounts. Public registr
 
 Family Chess needs no account. Its game code allows access, and a vacant player seat can be claimed by anyone holding that code. Browser sessions identify occupied seats; this is not a private invitation or identity system. Actual public two-player/spectator, live-update and mobile checks passed; the portal launch is active.
 
-TRIP additionally requires membership in its native service-specific identity group, alongside existing approval and verified-email checks. No real users have been admitted yet. Ordinary OIDC users receive no administrator role. The tested native administrator account-deletion flow must be paired with removing that service grant; deleting the app account alone would otherwise allow a new empty account at the next sign-in.
+TRIP additionally requires membership in its native service-specific identity group, alongside existing approval and verified-email checks. Ordinary OIDC users receive no administrator role. The tested native administrator account-deletion flow must be paired with removing that service grant; deleting the app account alone would otherwise allow a new empty account at the next sign-in.

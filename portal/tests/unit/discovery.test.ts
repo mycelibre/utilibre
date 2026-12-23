@@ -224,11 +224,11 @@ describe('config-gated catalog discovery', () => {
     expect(featuredEntries(config({ listedServices: ['cobalt', 'not-a-tool'] }))).toEqual(featuredEntries(baseConfig));
   });
 
-  it('requires an explicit URL for every invitation-only service', () => {
+  it('requires an explicit URL for approved and existing accounts', () => {
     const pilot = config({ enabledServices: ['wakapi', 'penpot'], listedServices: ['wakapi', 'penpot'], publicWakapiUrl: 'https://wakapi.example.test/' });
     expect(entryLaunch(catalogEntry('wakapi')!, 'en', pilot)?.href).toBe('https://wakapi.example.test/');
     expect(entryLaunch(catalogEntry('penpot')!, 'en', pilot)).toBeNull();
-    expect(catalogEntry('wakapi')!.accountAccess).toBe('invite-required');
+    expect(catalogEntry('wakapi')!.accountAccess).toBe('closed-registration');
     const approved = config({ enabledServices: ['reactive-resume', 'penpot', 'actual'], publicResumeUrl: 'https://cv.example.test/', publicDesignUrl: 'https://design.example.test/', publicBudgetUrl: 'https://budget.example.test/' });
     for (const id of ['reactive-resume', 'penpot', 'actual']) {
       expect(entryLaunch(catalogEntry(id)!, 'en', approved)).not.toBeNull();

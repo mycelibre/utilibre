@@ -114,7 +114,7 @@ export const es: Record<keyof typeof EnglishDictionary, string> = {
   'home.catalog.pilots': 'Pilotos y no disponibles',
   'home.catalog.featuredNote': 'Empezá con estas tareas sin crear una cuenta. La búsqueda abarca todo el catálogo, incluidos los servicios que requieren cuenta y las herramientas experimentales.',
   'home.catalog.publicNote': 'Herramientas que podés empezar a usar sin cuenta, contraseña compartida ni otro cliente. Una página accesible no garantiza que cada función responda.',
-  'home.catalog.accountsNote': 'Cada ficha explica si se usa Utilibre login o las credenciales de la aplicación. Iniciá sesión o solicitá acceso desde esa ficha. Si te invitaron, abrí directamente la invitación o el enlace compartido. La aprobación de cuentas es manual; donar no influye.',
+  'home.catalog.accountsNote': 'Cada ficha explica si se usa Utilibre login o las credenciales de la aplicación. Si se aceptan solicitudes, usá el enlace de la ficha. Si te invitaron, abrí directamente la invitación o el enlace compartido. La aprobación de cuentas es manual; donar no influye.',
   'home.catalog.pilotsNote': 'Servicios experimentales o no disponibles por ahora. Algunos pilotos se pueden usar: revisá el acceso y los límites de cada herramienta antes de empezar.',
   'home.catalog.allNote': 'Cada tarjeta es una tarea. Varias tareas pueden usar la misma aplicación. Revisá sus requisitos de acceso antes de empezar.',
   'discovery.documents': 'Documentos y archivos',

@@ -1,3 +1,4 @@
+import { existingSignIn } from './existing-sign-in.ts';
 import { savedWorkBackupNotice } from './backup-notes.ts';
 import { texlyreAdditions } from './texlyre-addition.ts';
 import { creativeAdditions } from './creative-additions.ts';
@@ -411,7 +412,12 @@ const entries: CatalogEntry[] = [
   },
 ];
 
-export const catalog: CatalogEntry[] = entries.map(entry => ({ ...entry, ...selectionNotes[entry.id] }));
+export const catalog: CatalogEntry[] = entries.map(entry => ({
+  ...entry,
+  ...selectionNotes[entry.id],
+  ...(existingSignIn.has(entry.providerId) && entry.accountAccess === 'invite-required'
+    ? { accountAccess: 'closed-registration' as const } : {}),
+}));
 
 export function localized(text: LocalizedText, language: Language): string {
   return text[language];
