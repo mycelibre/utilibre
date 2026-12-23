@@ -3,6 +3,7 @@
 import datetime, hashlib, json, os, secrets, shutil, subprocess, tempfile, time
 from pathlib import Path
 
+if not __debug__: raise RuntimeError('Verification requires checks enabled')
 os.umask(0o077)
 REPO=Path(__file__).resolve().parents[3]
 LIVE='utilibre-services-freshrss-1'
@@ -71,7 +72,7 @@ echo $feed;
  subprocess.run(['sha256sum','-c','SHA256SUMS'],cwd=snapshot,check=True,stdout=subprocess.DEVNULL)
  cli(LIVE,'/var/www/FreshRSS/cli/delete-user.php','--user',username)
  created=False
- run('tar','-C',str(stage),'-xzf',str(snapshot/'freshrss-data.tar.gz'))
+ run('python3','-IB',str(REPO/'deployment/utilibre/scripts/recover.py'),'--stage',str(snapshot/'freshrss-data.tar.gz'),str(stage))
  pg=name+'-db'
  docker('run','-d','--name',pg,'--network',network,'--network-alias','postgres','--memory','384m','--cpus','0.5','--pids-limit','96','--log-driver','none','--tmpfs','/var/lib/postgresql/data:rw,size=256m','-e','POSTGRES_HOST_AUTH_METHOD=trust',pgimage)
  resources.append(('container',pg))
@@ -83,7 +84,7 @@ echo $feed;
  else:raise RuntimeError('Restored PostgreSQL did not become ready')
  docker('exec',pg,'psql','-U','postgres','-c','CREATE ROLE freshrss LOGIN;')
  docker('exec',pg,'createdb','-U','postgres','-O','freshrss','freshrss')
- docker('exec','-i',pg,'pg_restore','-U','postgres','--role=freshrss','--no-owner','-d','freshrss',input=(snapshot/'freshrss.dump').read_bytes())
+ docker('exec','-i',pg,'pg_restore','--exit-on-error','-U','postgres','--role=freshrss','--no-owner','-d','freshrss',input=(snapshot/'freshrss.dump').read_bytes())
  data=stage/'freshrss/data'
  # Rebind only the clone's hostname; preserve snapshot credentials and user state.
  config_code='''$p='/var/www/FreshRSS/data/config.php';

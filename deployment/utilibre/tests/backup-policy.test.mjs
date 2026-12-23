@@ -46,7 +46,11 @@ test('ordinary file restore is private and ignores inherited archive filters', a
   const root = await mkdtemp(join(tmpdir(), 'utilibre-restore-policy-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const dir of ['scripts', 'bin', 'snapshot/files', 'fixture/freshrss']) await mkdir(join(root, dir), { recursive: true });
-  for (const file of ['restore.sh', 'check-backup-input.py']) await copyFile(new URL(`../scripts/${file}`, import.meta.url), join(root, 'scripts', file));
+  for (const file of ['restore.sh', 'check-backup-input.py', 'recover.py']) await copyFile(new URL(`../scripts/${file}`, import.meta.url), join(root, 'scripts', file));
+  await mkdir(join(root,'fixture/freshrss/data/users/control'),{recursive:true});
+  await mkdir(join(root,'fixture/freshrss/extensions'));
+  await writeFile(join(root,'fixture/freshrss/data/config.php'),'<?php return [];');
+  await writeFile(join(root,'fixture/freshrss/data/users/control/config.php'),'<?php return [];');
   await writeFile(join(root, 'fixture/freshrss/account'), 'FICTIONAL_SAVED_WORK');
   execFileSync('/usr/bin/tar', ['-C', join(root, 'fixture'), '-czf', join(root, 'snapshot/files/freshrss-data.tar.gz'), 'freshrss']);
   const sum = execFileSync('sha256sum', ['files/freshrss-data.tar.gz'], { cwd: join(root, 'snapshot'), encoding: 'utf8' });
@@ -57,6 +61,14 @@ test('ordinary file restore is private and ignores inherited archive filters', a
   assert.match(output, /Restore rehearsal succeeded/);
   assert.equal((await readFile(join(root, 'mask'), 'utf8')).trim(), '0077');
   assert.equal(await readFile(join(root, 'fixture/freshrss/account'), 'utf8'), 'FICTIONAL_SAVED_WORK');
+  const archive=join(root,'snapshot/files/freshrss-data.tar.gz'),original=await readFile(archive);
+  await writeFile(join(root,'fixture/other.txt'),'fixture');
+  for(const entry of ['other.txt','freshrss/account']){
+    execFileSync('/usr/bin/tar',['-C',join(root,'fixture'),'-czf',archive,entry]);
+    await writeFile(join(root,'snapshot/SHA256SUMS'),execFileSync('sha256sum',['files/freshrss-data.tar.gz'],{cwd:join(root,'snapshot')}));
+    assert.throws(()=>execFileSync('sh',[join(root,'scripts/restore.sh'),'snapshot','freshrss-files','--rehearsal'],{cwd:root,env,stdio:'pipe'}));
+  }
+  await writeFile(archive,original);await writeFile(join(root,'snapshot/SHA256SUMS'),sum);
   await chmod(join(root, 'snapshot/files/freshrss-data.tar.gz'), 0o666);
   assert.throws(() => execFileSync('sh', [join(root, 'scripts/restore.sh'), join(root, 'snapshot'), 'freshrss-files', '--rehearsal'], { env, stdio: 'pipe' }), error => /writable by another/.test(error.stderr.toString()));
   await chmod(join(root, 'snapshot/files/freshrss-data.tar.gz'), 0o600);
