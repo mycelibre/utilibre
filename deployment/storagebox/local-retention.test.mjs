@@ -140,10 +140,12 @@ test('real encrypted Restic rehearsal restores before/after deletion and loses e
     assert.equal(await readFile(join(dir,'restore',file),'utf8'), s === before ? 'fictional record' : 'removed');
   }
   run(['check','--read-data','--quiet']);
-  // Some Restic releases leave a read lock on a failed lookup. Finish
-  // all positive checks first. A timeout or lock error is never evidence
-  // that the retired snapshot disappeared.
-  assert.throws(() => restore(old.id), error =>
+  // A full ID can trigger retries of a missing object on older Restic.
+  // Resolve a unique prefix via the snapshot index instead. A timeout,
+  // ambiguity or lock failure must not qualify as a missing snapshot.
+  const retired = old.id.slice(0, 32);
+  assert.ok(!remaining.some(s => s.id.startsWith(retired)));
+  assert.throws(() => restore(retired), error =>
     error.status > 0 && !error.signal && !/lock/i.test(error.stderr) &&
     /no matching ID|no (matching )?snapshot (found|with)|snapshot.*not found|failed to (find|load) snapshot.*no such file/i.test(error.stderr));
 });
