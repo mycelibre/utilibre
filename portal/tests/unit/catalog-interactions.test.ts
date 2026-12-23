@@ -26,6 +26,7 @@ async function setup() {
     publicFormsUrl: 'https://forms.example/', supportUrl: 'https://liberapay.com/example/',
     contactUrl: 'https://contact.example/', sourceCodeUrl: 'https://source.example/',
   });
+  vi.stubGlobal('navigator', {locks: {request: (_key: string, run: () => void) => Promise.resolve(run())}});
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),

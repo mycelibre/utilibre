@@ -5,7 +5,7 @@ import type { PublicConfig } from '../config';
 import { translate, type Language } from '../i18n';
 import { routePath } from '../routes';
 import { actionButton, append, element, labelledInput, setStatus, statusRegion } from '../utilities/dom';
-import { emptyToolkit, loadToolkit, moveTool, parseToolkit, readSharedFragment, resetToolkit, saveToolkit, shareFragment, toolkitLimit, type Collection } from '../utilities/toolkits';
+import { emptyToolkit, inspectToolkit, reconcileToolkit, toolkitTransaction, toolkitKey, moveTool, parseToolkit, readSharedFragment, shareFragment, toolkitLimit, type Collection } from '../utilities/toolkits';
 
 export function renderMyUtilibre(lang: Language, config: PublicConfig, interactive = false): HTMLElement {
   const es = lang === 'es'; const txt = (en: string, spanish: string) => es ? spanish : en;
@@ -16,15 +16,46 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
   const help = element('a', '', txt('How to save and share a toolkit', 'Cómo guardar y compartir una colección')); help.href = `/${lang}/${es ? 'guias/mi-utilibre' : 'guides/my-utilibre'}`; header.append(help); main.append(header);
   if (!interactive) { main.append(element('p', 'notice', txt('Enable JavaScript to manage local collections. You can still use the catalogue and read the guide.', 'Activá JavaScript para gestionar colecciones locales. Podés usar el catálogo y leer la guía sin activarlo.'))); return main; }
   let state = emptyToolkit(lang); let persisted = true; let selected = state.start;
-  try { const loaded = loadToolkit(localStorage, lang); state = loaded.value; persisted = !loaded.failed; selected = state.start; } catch { persisted = false; }
+  let base: string | null | undefined;
+  let kind = 'blocked';
+  try {
+    const loaded = inspectToolkit(localStorage, lang);
+    base = loaded.raw; kind = loaded.kind; state = loaded.value; selected = state.start;
+  } catch { /* Storage getter itself may throw. */ }
+  persisted = kind === 'valid' || kind === 'absent';
   const status = statusRegion(persisted ? txt('Saved only in this browser. Export a backup before clearing site data.', 'Se guarda solo en este navegador. Exportá una copia antes de borrar los datos del sitio.') : txt('Storage could not be read. Existing data has not been overwritten. Export your changes; saving may not persist.', 'No se pudo leer el almacenamiento. No se reemplazaron datos existentes. Exportá los cambios; puede que no se conserven.'));
   main.append(status);
   const sharedBox = element('section', 'section toolkit-shared'); const workspace = element('section', 'section toolkit-workspace'); main.append(sharedBox, workspace);
-  const persist = () => {
+  function failed(error: unknown) {
+    const code = error instanceof Error ? error.message : '';
+    const reason = code === 'conflict' ? txt('Another tab changed these collections.', 'Otra pestaña cambió estas colecciones.')
+      : code === 'coordination' ? txt('This browser cannot coordinate tabs.', 'Este navegador no puede coordinar las pestañas.')
+      : error instanceof DOMException && error.name === 'QuotaExceededError' ? txt('Storage is full.', 'No queda espacio.')
+      : txt('Storage is blocked or unreadable.', 'El almacenamiento está bloqueado o no se puede leer.');
+    setStatus(status, txt('Not saved. ', 'No se guardó. ') + reason +
+      txt(' Export your changes before reloading.', ' Exportá tus cambios antes de volver a cargar.'), 'error');
+  }
+  function persist(replace = false) {
     state.language = lang;
-    try { persisted = saveToolkit(localStorage, state); } catch { persisted = false; }
-    setStatus(status, persisted ? txt('Selection saved in this browser.', 'Selección guardada en este navegador.') : txt('Not saved: browser storage is unavailable or full. Export a backup before leaving.', 'No se guardó: el almacenamiento está bloqueado o lleno. Exportá una copia antes de salir.'), persisted ? 'success' : 'error');
-  };
+    const edit = structuredClone(state);
+    const expected = base;
+    toolkitTransaction(() => {
+      if (expected !== base) throw Error('conflict');
+      if (base === undefined || (!persisted && !replace)) throw Error('read');
+      const current = localStorage.getItem(toolkitKey);
+      let result = edit;
+      if (current !== base) {
+        if (replace || current === null) throw Error('conflict');
+        result = reconcileToolkit(base === null ? emptyToolkit(lang) : parseToolkit(base),edit,parseToolkit(current));
+      }
+      const bytes = JSON.stringify(parseToolkit(JSON.stringify(result)));
+      localStorage.setItem(toolkitKey,bytes);
+      base = bytes;
+      persisted = true;
+      if (result !== edit) { state = result; draw(); }
+      setStatus(status, txt('Selection saved in this browser.', 'Selección guardada en este navegador.'), 'success');
+    }, failed);
+  }
   function addCollection(c: Omit<Collection, 'id'>): void {
     if (state.collections.length >= 12 || state.collections.reduce((n,v) => n+v.tools.length,0) + c.tools.length > 256) { setStatus(status, txt('Limit reached: 12 collections and 256 pins. Remove an item first.', 'Límite alcanzado: 12 colecciones y 256 elementos. Quitá alguno primero.'), 'error'); return; }
     let id = 'collection-1'; let i = 1; while (state.collections.some(c => c.id === id)) id = `collection-${++i}`;
@@ -117,6 +148,18 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
   }
   draw();
   const portability = element('details', 'section toolkit-portability'); portability.append(element('summary', '', txt('Back up, import or reset collections', 'Respaldar, importar o restablecer colecciones')));
+  if (!persisted && typeof base === 'string') {
+    const raw = base;
+    const rescue = actionButton(txt('Download original data', 'Descargar datos originales'));
+    rescue.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([raw], {type:'application/octet-stream'}));
+      const link = element('a'); link.href = url; link.download = 'utilibre-recovery.txt'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    portability.open = true;
+    append(portability,element('p','',kind === 'version' ? txt('Unsupported version.', 'Versión incompatible.')
+      : txt('Damaged data.', 'Datos dañados.')),rescue);
+  }
   const download = actionButton(txt('Export all collections', 'Exportar todas las colecciones')); download.addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = element('a'); a.href = url; a.download = 'utilibre-toolkit-v1.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -127,15 +170,18 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     try {
       if (file.size > toolkitLimit) throw new Error('size'); const incoming = parseToolkit(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
       if (!confirm(txt('Replace your collections with this export? Export your current selection first if needed. Application documents are not affected.', '¿Reemplazar tus colecciones con este archivo? Exportá primero las actuales si las necesitás. Los documentos de las aplicaciones no cambian.'))) return;
-      state = incoming; selected = state.start; persist(); draw();
+      state = incoming; selected = state.start; persist(true); draw();
     } catch { setStatus(status, txt('Import rejected: malformed, oversized or unsupported format. Current collections were not changed.', 'Importación rechazada: formato inválido, demasiado grande o no compatible. Tus colecciones no cambiaron.'), 'error'); }
   });
   append(portability, element('p', '', txt('The export contains your tool selections. Application documents and account access are excluded. You can keep up to 12 collections, 64 tools per collection and 256 pins in total. Retired or unknown tool IDs stay visible until you remove them.', 'El archivo exportado contiene tu selección de herramientas. No incluye documentos de las aplicaciones ni acceso a cuentas. Podés guardar hasta 12 colecciones, 64 herramientas por colección y 256 elementos en total. Los ID retirados o desconocidos siguen visibles hasta que los quités.')), download, upload.wrapper, importButton); main.append(portability);
   const reset = actionButton(txt('Reset only toolkit preferences', 'Restablecer solo las colecciones'), true);
   reset.addEventListener('click', () => {
     if (!confirm(txt('Remove your collections from this browser? Export first if needed. This does not clear application files, drafts, theme or other sites.', '¿Borrar las colecciones de este navegador? Exportalas primero si las necesitás. No borra archivos, borradores, tema ni datos de otros sitios.'))) return;
-    let ok = false; try { ok = resetToolkit(localStorage); } catch { /* denied storage */ }
-    if (!ok) { setStatus(status, txt('Reset failed: browser storage is blocked. No deletion is confirmed.', 'No se pudo restablecer: almacenamiento bloqueado. No se confirmó ningún borrado.'), 'error'); return; }
-    state = emptyToolkit(lang); selected = state.start; draw(); setStatus(status, txt('Toolkit preferences removed. Application documents were not touched.', 'Colecciones eliminadas. Los documentos de las aplicaciones no cambiaron.'), 'success');
+    toolkitTransaction(() => {
+      if (base === undefined || base !== localStorage.getItem(toolkitKey)) throw Error('conflict');
+      localStorage.removeItem(toolkitKey); base = null; persisted = true;
+      state = emptyToolkit(lang); selected = state.start; draw();
+      setStatus(status, txt('Toolkit preferences removed. Application documents were not touched.', 'Colecciones eliminadas. Los documentos no cambiaron.'), 'success');
+    }, failed);
   }); portability.append(reset); return main;
 }

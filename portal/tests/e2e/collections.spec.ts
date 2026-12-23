@@ -36,6 +36,7 @@ for (const language of ['en', 'es'] as const) test(language+' collections can be
 test('guide search stays local and sample downloads preserve the guide', async ({ page }) => {
   await page.goto('/es/guias');
   await expect(page.locator('.guide-featured-list li')).toHaveCount(featuredGuideIds.length);
+  await page.evaluate(() => document.fonts.ready);
   const requests: string[] = []; page.on('request', request => requests.push(request.url()));
   const input = page.getByLabel('Buscá una guía');
   await input.fill('escáner');

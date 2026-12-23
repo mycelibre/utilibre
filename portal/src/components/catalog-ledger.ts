@@ -10,7 +10,7 @@ import { practicalGuides, practicalGuidePath } from '../pages/guide-index';
 import { problemReportLink } from './problem-report';
 import { routePath } from '../routes';
 import { abuseReportLink, reportableServices } from './abuse-report-link';
-import { pinToStartingCollection } from '../utilities/toolkits';
+import { pinToStartingCollection, toolkitTransaction } from '../utilities/toolkits';
 
 export interface CatalogLedgerOptions {
   ariaLabel?: string;
@@ -212,8 +212,9 @@ export function renderCatalogRow(
   save.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || justSaved) return;
     event.preventDefault();
-    let result: ReturnType<typeof pinToStartingCollection> = { status: 'unavailable' };
-    try { result = pinToStartingCollection(localStorage, language, entry.id); } catch { /* blocked storage */ }
+    toolkitTransaction(() => report(pinToStartingCollection(localStorage, language, entry.id)), () => report({status:'unavailable'}));
+  });
+  function report(result: ReturnType<typeof pinToStartingCollection>) {
     saved.hidden = false;
     if (result.status === 'saved' || result.status === 'already') {
       justSaved = true;
@@ -225,7 +226,7 @@ export function renderCatalogRow(
         ? (language === 'es' ? 'Colección llena. Quitá una herramienta en Mi Utilibre e intentá otra vez.' : 'Collection full. Remove a tool in My Utilibre and try again.')
         : (language === 'es' ? 'No se guardó. Revisá el almacenamiento en Mi Utilibre; tus colecciones existentes no cambiaron.' : 'Not saved. Check storage in My Utilibre; existing collections were not changed.');
     }
-  });
+  }
   action.append(save);
   if (reportableServices.has(entry.providerId)) action.append(abuseReportLink(language, t('report.title'), 'catalog-save'));
   content.append(saved);

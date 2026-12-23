@@ -181,10 +181,12 @@ test('expanded toolbox is gated, bilingual, and launches within the first mobile
     }
     for (const id of ['reactive-resume', 'penpot', 'actual', 'wakapi']) {
       const row = page.locator(`[data-catalog-id="${id}"]`);
-      await expect(row.locator('.catalog-ledger-access').first()).toContainText(language === 'es' ? 'Cuenta aprobada' : 'Approved accounts');
+      await expect(row.locator('.catalog-ledger-access').first()).toContainText(id === 'wakapi' ? (language === 'es' ? 'Cerramos las solicitudes' : 'New requests are closed') : (language === 'es' ? 'Cuenta aprobada' : 'Approved accounts'));
       await expect(row.locator('.catalog-ledger-launch')).toHaveCount(1);
       await row.locator('.catalog-help summary').click();
-      await expect(row.locator('a[href^="mailto:admin@utilibre.org"]')).toBeVisible();
+      const contact = row.locator('a[href^="mailto:admin@utilibre.org"]');
+      if (id === 'wakapi') await expect(contact).toHaveCount(0);
+      else await expect(contact).toBeVisible();
       await row.locator('.catalog-help summary').click();
     }
     await page.evaluate(() => document.fonts.ready);
@@ -438,7 +440,7 @@ test('configured Redlib appears across the portal and routes only to its fixed h
     },
   }));
   await page.route('**/_portal/status', async (route) => route.fulfill({
-    json: { checkedAt: '2026-08-30T12:00:00.000Z', services: [{ id: 'redlib', status: 'operational' }] },
+    json: { checkedAt: new Date().toISOString(), services: [{ id: 'redlib', status: 'operational' }] },
   }));
 
   await page.goto('/en/?view=all');
@@ -480,7 +482,7 @@ test('only retained Utilibre services appear when stale service IDs are still co
   }));
   await page.route('**/_portal/status', async (route) => route.fulfill({
     json: {
-      checkedAt: '2026-09-03T01:00:00.000Z',
+      checkedAt: new Date().toISOString(),
       services: services.map((service) => ({ id: service.id, status: 'operational' })),
     },
   }));
@@ -511,7 +513,7 @@ test('withdrawn Whisper disappears from bilingual discovery, software and status
     listedServices: [],
   });
   await page.route('**/_portal/status', async (route) => route.fulfill({
-    json: { services: [{ id: 'searxng', status: 'operational' }, { id: 'whisper-web', status: 'operational' }] },
+    json: { checkedAt: new Date().toISOString(), services: [{ id: 'searxng', status: 'operational' }, { id: 'whisper-web', status: 'operational' }] },
   }));
   for (const language of ['en', 'es'] as const) {
     await page.goto(`/${language}/?view=all`);
@@ -576,7 +578,7 @@ test('status page does not invent degradation when observations are missing or m
   await page.goto('/en/status');
   await expect(page.getByRole('heading', { name: 'Search the web · SearXNG', exact: true }).locator('..')).toContainText('Not checked');
   await expect(page.getByRole('heading', { name: 'Read Reddit · Redlib', exact: true }).locator('..')).toContainText('Not checked');
-  await expect(page.getByRole('status')).toHaveText('Last checked');
+  await expect(page.getByRole('status')).toContainText('The status check failed');
   await expect(page.locator('.status-method')).not.toHaveAttribute('open');
   await expect(page.locator('.page-header')).not.toContainText('TCP');
   await page.getByText('What do these checks cover?', { exact: true }).click();

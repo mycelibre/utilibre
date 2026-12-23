@@ -125,12 +125,12 @@ const publicRoots = new Map([
 // start every DNS lookup and TLS connection at once. Keep catalog order.
 export async function checkStatusTargets(targets, check, budget = 22000) {
   const results = targets.map(({ id }) => ({ id, status: 'unknown' }));
-  const batch = new AbortController();
+  const batch = new globalThis.AbortController();
   const { signal } = batch;
   let next = 0;
   let timer;
   const deadline = new Promise(resolve => {
-    timer = setTimeout(() => { batch.abort(); resolve(); }, budget);
+    timer = globalThis.setTimeout(() => { batch.abort(); resolve(); }, budget);
   });
   const workers = Array.from({ length: Math.min(6, targets.length) }, async () => {
     while (!signal.aborted && next < targets.length) {
@@ -142,7 +142,7 @@ export async function checkStatusTargets(targets, check, budget = 22000) {
     }
   });
   try { await Promise.race([Promise.all(workers), deadline]); }
-  finally { clearTimeout(timer); }
+  finally { globalThis.clearTimeout(timer); }
   return results;
 }
 

@@ -55,8 +55,8 @@ export function moveTool(collection: Collection, id: string, direction: -1 | 1):
   [collection.tools[i], collection.tools[next]] = [collection.tools[next]!, collection.tools[i]!];
 }
 export function loadToolkit(storage: Pick<Storage, 'getItem'>, lang: Language): { value: Toolkit; failed: boolean } {
-  try { const raw = storage.getItem(toolkitKey); return { value: raw ? parseToolkit(raw) : emptyToolkit(lang), failed: false }; }
-  catch { return { value: emptyToolkit(lang), failed: true }; }
+  const {kind,value} = inspectToolkit(storage,lang);
+  return {value,failed:kind !== 'valid' && kind !== 'absent'};
 }
 export function saveToolkit(storage: Pick<Storage, 'setItem'>, value: Toolkit): boolean {
   try { storage.setItem(toolkitKey, JSON.stringify(parseToolkit(JSON.stringify(value)))); return true; } catch { return false; }
@@ -75,4 +75,64 @@ export function pinToStartingCollection(storage: Pick<Storage, 'getItem' | 'setI
   if (current.tools.length >= 64 || loaded.value.collections.reduce((n, c) => n + c.tools.length, 0) >= 256) return { status: 'full' };
   current.tools.push(id);
   return saveToolkit(storage, loaded.value) ? { status: 'saved', label: current.label } : { status: 'unavailable' };
+}
+
+// A storage event arrives too late to make a read/modify/write atomic.
+export function toolkitTransaction(write: () => void, failed: (error: unknown) => void): void {
+  try {
+    if (!navigator.locks) throw new Error('coordination');
+    void navigator.locks.request(toolkitKey, () => {
+      try { write(); } catch (error) { failed(error); }
+    }).catch(failed);
+  } catch (error) { failed(error); }
+}
+
+export function inspectToolkit(storage: Pick<Storage,'getItem'>, lang: Language) {
+  let raw: string | null | undefined;
+  try {
+    raw = storage.getItem(toolkitKey);
+    if (raw === null) return { raw, kind:'absent', value: emptyToolkit(lang) };
+    const version = (parse(raw) as {version?:unknown})?.version;
+    if (typeof version === 'number' && version !== 1) return {raw,kind:'version',value:emptyToolkit(lang)};
+    return {raw,kind:'valid',value:parseToolkit(raw)};
+  } catch { return {raw,kind:raw===undefined?'blocked':'malformed',value:emptyToolkit(lang)}; }
+}
+
+// Reapply only the fields edited by this tab. Deleted or concurrently edited
+// collections and changes to ordering are never reconstructed by set union.
+export function reconcileToolkit(before: Toolkit, edited: Toolkit, fresh: Toolkit): Toolkit {
+  const equal = (a: unknown,b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const conflict = (): never => { throw Error('conflict'); };
+  const draft = structuredClone(fresh);
+  if (before.start !== edited.start) {
+    if (fresh.start !== before.start && fresh.start !== edited.start) conflict();
+    draft.start = edited.start;
+  }
+  for (const old of before.collections) {
+    const next = edited.collections.find(c => c.id === old.id);
+    if (equal(old,next)) continue;
+    const target = draft.collections.find(c => c.id === old.id) ?? conflict();
+    if (!next) {
+      if (!equal(old,target) || (fresh.start === old.id && fresh.start !== before.start)) conflict();
+      draft.collections = draft.collections.filter(c => c.id !== old.id);
+      continue;
+    }
+    if (old.label !== next.label) {
+      if (target.label !== old.label && target.label !== next.label) conflict();
+      target.label = next.label;
+    }
+    if (!equal(old.tools,next.tools)) {
+      if (equal(old.tools,target.tools)) target.tools = next.tools;
+      else if (next.tools.length === old.tools.length + 1 && equal(next.tools.slice(0,-1),old.tools)) {
+        const added = next.tools.at(-1)!;
+        if (!target.tools.includes(added)) target.tools.push(added);
+      } else conflict();
+    }
+  }
+  for (const added of edited.collections.filter(c => !before.collections.some(old => old.id === c.id))) {
+    if (draft.collections.some(c => c.id === added.id)) conflict();
+    draft.collections.push(added);
+  }
+  draft.language = edited.language;
+  return parseToolkit(JSON.stringify(draft));
 }

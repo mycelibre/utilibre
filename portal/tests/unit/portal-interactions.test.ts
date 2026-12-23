@@ -255,3 +255,54 @@ describe('accessible form controls', () => {
     }
   });
 });
+
+it.each(['quota','blocked','malformed','version','conflict','uncoordinated','merge','write','reset'])('keeps unsaved changes recoverable on %s', async mode => {
+ const {values} = setup('/en/my-utilibre');
+ const old = emptyToolkit('en');
+ old.collections[0]!.tools=['wbo','ntfy'];
+ const data = mode==='malformed'?'{':mode==='version'?'{"version":4}':JSON.stringify(old);
+ values.set(toolkitKey,data);
+ if(mode==='blocked')vi.spyOn(localStorage,'getItem').mockImplementation(()=>{throw Error('denied');});
+ if(mode==='quota'||mode==='write')vi.spyOn(localStorage,'setItem').mockImplementation(()=>{throw mode==='quota'?new DOMException('full','QuotaExceededError'):'blocked';});
+ if(mode==='uncoordinated')vi.stubGlobal('navigator',{});
+ const main=await renderPage({page:'my',language:'en'},await loadPublicConfig(),key=>translate('en',key));
+ const button=(label:string)=>[...main.querySelectorAll('button')].find(x=>x.textContent===label)!;
+ if(mode==='malformed'||mode==='version'){
+   expect(main.textContent).toContain(mode==='version'?'Unsupported version':'Damaged data');
+   button('Download original data').click();
+ }
+ if(mode==='conflict'||mode==='reset')values.delete(toolkitKey);
+ if(mode==='merge'){
+   old.collections[0]!.tools.push('bentopdf');
+   values.set(toolkitKey,JSON.stringify(old));
+ }
+ const stored=values.get(toolkitKey);
+ if(mode==='reset'){
+   vi.stubGlobal('confirm',()=>true);
+   button('Reset only toolkit preferences').click();
+ }else{
+   main.querySelector<HTMLInputElement>('.toolkit-settings input')!.value='New name';
+   button('Rename').click();
+ }
+ if(mode==='merge'){
+  expect(parseToolkit(values.get(toolkitKey)!).collections[0]).toEqual({...old.collections[0],label:'New name'});
+  expect(main.textContent).toContain('read and publish');
+  expect(main.textContent).toContain('export SVG');
+ }else{
+  expect(main.textContent).toContain(mode==='quota'?'Storage is full':'Not saved');
+  expect(values.get(toolkitKey)).toBe(stored);
+ }
+});
+
+it.each(['en','es'] as const)('rejects future, stale and duplicate health data in %s',async lang=>{
+ setup();
+ const data=await loadPublicConfig();
+ const now=Date.now();
+ for (const [age,rowAge,duplicate] of [[-30000,0,false],[600000,0,false],[0,-30000,false],[0,600000,false],[0,0,true]] as const) {
+  const item={id:'searxng',status:'operational',checkedAt:new Date(now-rowAge)};
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({checkedAt:new Date(now-age),services:duplicate?[item,item]:[item]}));
+  const main=await renderPage({page:'status',language:lang},data,key=>translate(lang,key));
+  await vi.waitFor(()=>expect(main.querySelector('.status-unknown')).toBeTruthy());
+  expect(main.querySelector('.status-operational')).toBeNull();
+ }
+});

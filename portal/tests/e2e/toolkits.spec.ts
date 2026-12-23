@@ -84,3 +84,39 @@ test('tool picker searches ordinary task words and handles no matches', async ({
   await page.getByRole('button', { name: 'Fijar herramienta', exact: true }).click();
   await expect(page.locator('[data-tool-id="bentopdf"]')).toBeVisible();
 });
+
+test('two tabs preserve a parallel pin and rename and refuse a stale reset',async({page,context})=>{
+  const path='/en/my-utilibre';
+  const pin=async(p:typeof page,id:string)=>{
+    await p.getByLabel('Choose a tool to pin').selectOption(id);
+    await p.getByRole('button',{name:'Pin tool',exact:true}).click();
+    await expect(p.getByRole('status')).toContainText('Selection saved');
+  };
+  await page.goto(path);
+  await pin(page,'drawio');
+  const other=await context.newPage();
+  await other.goto(path);
+  await pin(other,'bentopdf');
+  await page.getByText('Manage collections',{exact:true}).click();
+  await page.getByLabel('Collection name (up to 80 characters)').fill('Workshop');
+  await page.getByRole('button',{name:'Rename',exact:true}).click();
+  await expect(page.locator('.toolkit-list li')).toHaveCount(2);
+  await other.getByText('Back up, import or reset collections',{exact:true}).click();
+  other.on('dialog',d=>d.accept());
+  await other.getByRole('button',{name:'Reset only toolkit preferences'}).click();
+  await expect(other.getByRole('status')).toContainText('Another tab');
+  await other.reload();
+  await expect(other.locator('.toolkit-workspace > h2')).toContainText('Workshop');
+  await expect(other.locator('[data-tool-id="bentopdf"]')).toBeVisible();
+  await other.close();
+});
+for (const raw of ['{"version":3}', '{',''])test('preserves unreadable toolkit bytes '+raw.length,async({page})=>{
+  await page.addInitScript(text=>localStorage.setItem('portal.toolkits.v1',text),raw);
+  await page.goto('/en/my-utilibre');
+  const rescue=page.getByRole('button',{name:'Download original data'});
+  const [file]=await Promise.all([page.waitForEvent('download'),rescue.click()]);
+  expect(await (await import('node:fs/promises')).readFile(await file.path(),'utf8')).toBe(raw);
+  await page.getByRole('button',{name:'Pin tool',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Not saved');
+  expect(await page.evaluate(()=>localStorage.getItem('portal.toolkits.v1'))).toBe(raw);
+});

@@ -56,3 +56,57 @@ it('accepts a full collection but rejects oversized, mislabeled and incompatible
   const storage = { getItem: () => null, setItem: () => { throw new Error('invalid tool written'); } };
   expect(pinToStartingCollection(storage, 'en', 'bad id')).toEqual({ status: 'unavailable' });
 });
+
+it('merges independent edits, rejects stale deletes, ID reuse and conflicting orders',async()=>{
+ const {reconcileToolkit,inspectToolkit,toolkitTransaction}=await import('../../src/utilities/toolkits');
+ const original=emptyToolkit('en');
+ original.collections[0]!.tools=['drawio','vert'];
+ const add=structuredClone(original);
+ add.collections[0]!.tools.push('bentopdf');
+ const rename=structuredClone(original);
+ rename.collections[0]!.label='Workshop';
+ for (const [a,b] of [[add,rename],[rename,add]] as const) {
+  const merged=reconcileToolkit(original,a,b);
+  expect(merged.collections[0]).toEqual({...add.collections[0],label:'Workshop'});
+ }
+ const order=structuredClone(original);
+ order.collections[0]!.tools.reverse();
+ expect(()=>reconcileToolkit(original,order,add)).toThrow('conflict');
+ const gone=structuredClone(original);
+ gone.collections=[];
+ expect(()=>reconcileToolkit(original,order,gone)).toThrow('conflict');
+ expect(()=>reconcileToolkit(original,gone,rename)).toThrow('conflict');
+ const extra=structuredClone(original);
+ extra.collections.push({id:'extra',label:'Next',tools:[]});
+ expect(()=>reconcileToolkit(original,extra,extra)).toThrow('conflict');
+ expect(reconcileToolkit(original,extra,rename).collections).toHaveLength(2);
+ expect(inspectToolkit({getItem:()=>''},'es').kind).toBe('malformed');
+ expect(inspectToolkit({getItem:()=>'{"version":2}'},'es').kind).toBe('version');
+ const denied: unknown[]=[];
+ toolkitTransaction(()=>{throw Error('unexpected write');},e=>denied.push(e));
+ expect(denied).toHaveLength(1);
+});
+
+it('retains the latest starting collection, merges parallel pins and rejects conflicting fields',async()=>{
+ const {reconcileToolkit}=await import('../../src/utilities/toolkits');
+ const original=emptyToolkit('en');
+ original.collections.push({id:'b',label:'B',tools:[]},{id:'c',label:'C',tools:[]});
+ const first=structuredClone(original);
+ const second=structuredClone(original);
+ first.start='b';
+ second.start='c';
+ expect(()=>reconcileToolkit(original,first,second)).toThrow('conflict');
+ expect(reconcileToolkit(original,first,first).start).toBe('b');
+ first.start=second.start='default';
+ first.collections[0]!.tools=['drawio'];
+ second.collections[0]!.tools=['vert'];
+ expect(reconcileToolkit(original,first,second).collections[0]!.tools).toEqual(['vert','drawio']);
+ expect(reconcileToolkit(original,first,first).collections[0]!.tools).toEqual(['drawio']);
+ expect(reconcileToolkit(original,first,original).collections[0]!.tools).toEqual(['drawio']);
+ first.collections[0]!.label='One';second.collections[0]!.label='Two';
+ expect(()=>reconcileToolkit(original,first,second)).toThrow('conflict');
+ const gone=structuredClone(original);
+ gone.collections.splice(1,1);
+ expect(reconcileToolkit(original,gone,original).collections).toHaveLength(2);
+ expect(()=>reconcileToolkit(original,gone,{...original,start:'b'})).toThrow('conflict');
+});

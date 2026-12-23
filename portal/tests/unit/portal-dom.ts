@@ -33,7 +33,7 @@ export function portalDom(config: { publicPortalOrigin: string }, path: string) 
   vi.stubGlobal('document', document);
   vi.stubGlobal('window', Object.assign(new EventTarget(), { location }));
   vi.stubGlobal('history', history);
-  vi.stubGlobal('navigator', { languages: ['fr', 'es-GT', 'en'] });
+  vi.stubGlobal('navigator', { languages: ['fr', 'es-GT', 'en'], locks: {request: (_key: string, run: () => void) => Promise.resolve(run())} });
   vi.stubGlobal('Element', dom.Element);
   vi.stubGlobal('HTMLAnchorElement', dom.HTMLAnchorElement);
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Unexpected request')));

@@ -70,5 +70,8 @@ test('composition waits for completed text and rapid edits use the latest query'
   await field.fill('unmatched'); await field.fill('privatebin');
   await expect(page.locator('[data-catalog-id="privatebin"]')).toBeVisible();
   await expect(page.locator('[data-catalog-id="bentopdf"]')).toHaveCount(0);
-  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('privatebin');
+  await page.waitForTimeout(450);
+  expect(new URL(page.url()).searchParams.get('q')).toBe('qr');
+  await page.reload();
+  await expect(field).toHaveValue('qr');
 });

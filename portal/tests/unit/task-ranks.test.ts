@@ -19,10 +19,15 @@ for(const lang of ['en','es'] as const){
     return found.length?found.findIndex(x=>x.id===id)+1||Infinity:0;
   });
   const result=[rank.filter(x=>x===1).length,rank.filter(x=>x>0&&x<4).length,rank.filter(x=>x===0).length];
-  console.info(lang,...result);
   expect(result).toEqual([10,10,0]);
  });
  it('ranks current published tasks in '+lang,()=>{
   for(const task of tasks)expect(rankCatalogEntries(catalog,lang,task.paths[lang])[0]?.id).toBe(task.tool);
  });
 }
+it('recognizes ordinary inflections and rejects unsupported actions',()=>{
+  for (const [q,id] of [['unir archivos PDF','bentopdf'],['reducir el tamaño de un PDF','bentopdf'],
+    ['quitar metadatos de una foto','image-scrubber'],['merge PDF files','bentopdf'],['reduce PDF size','bentopdf']] as const)
+    expect(rankCatalogEntries(catalog,'es',q)[0]?.id).toBe(id);
+  expect(rankCatalogEntries(catalog,'en','pdf holographic unicorns')).toEqual([]);
+});
