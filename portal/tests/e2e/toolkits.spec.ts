@@ -34,14 +34,18 @@ test('local selections, keyboard order, export/import, preview and scoped reset'
   await expect(recipient.getByRole('heading', { name: 'Shared collection preview' })).toBeVisible();
   expect(await recipient.evaluate(() => localStorage.getItem('portal.toolkits.v1'))).toBeNull();
   await recipient.getByRole('button', { name: 'Save a copy to my collections' }).click();
+  await expect(recipient.getByRole('status')).toContainText('Selection saved');
   expect(JSON.parse((await recipient.evaluate(() => localStorage.getItem('portal.toolkits.v1')))! ).collections).toHaveLength(2);
   await other.close();
   await page.evaluate(() => localStorage.setItem('document-example', 'untouched'));
   page.on('dialog', d => d.accept()); await page.getByRole('button', { name: 'Reset only toolkit preferences' }).click();
+  await expect(page.getByRole('status')).toContainText('Toolkit preferences removed');
+  expect(await page.evaluate(() => localStorage.getItem('portal.toolkits.v1'))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('document-example'))).toBe('untouched');
   await page.getByLabel('Import collections').setInputFiles(await file.path() as string);
   await page.getByRole('button', { name: 'Import and replace collections' }).click();
   await expect(page.locator('.toolkit-list li').first()).toHaveAttribute('data-tool-id', 'rawgraphs');
+  await expect(page.getByRole('status')).toContainText('Selection saved');
   await page.reload(); await expect(page.locator('.toolkit-list li')).toHaveCount(2);
   await page.getByText('Back up, import or reset collections', { exact: true }).click();
   const before = await page.evaluate(() => localStorage.getItem('portal.toolkits.v1'));

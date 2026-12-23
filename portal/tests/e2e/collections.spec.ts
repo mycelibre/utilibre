@@ -28,7 +28,10 @@ for (const language of ['en', 'es'] as const) test(language+' collections can be
     await expect(page.locator('.toolkit-shared')).toContainText(collection.title[language]);
     expect(await page.evaluate(() => localStorage.getItem('portal.toolkits.v1'))).toBe(before);
     await page.getByRole('button', { name: language === 'es' ? 'Guardar una copia en mis colecciones' : 'Save a copy to my collections', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText(language === 'es' ? 'Selección guardada' : 'Selection saved');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('portal.toolkits.v1')!));
+    const previous = before ? JSON.parse(before).collections : null;
+    if (previous) expect(saved.collections.slice(0, -1)).toEqual(previous);
     expect(saved.collections.at(-1).tools).toEqual(collection.tools.map(tool => tool.id));
   }
 });
