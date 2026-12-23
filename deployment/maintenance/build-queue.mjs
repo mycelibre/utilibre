@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {readDecisions} from './decision-ledger.mjs';
 import {applyDecisions,validateDecision} from './triage.mjs';
 import {collectRunningKernel} from './running-kernel.mjs';
+import {recheckKuma} from './kuma-runtime.mjs';
 import {busyboxQueue} from './alpine-final/busybox-queue.mjs';
 const directory='/var/lib/utilibre-maintenance';
 // Counts describe scanner occurrences, not unique vulnerabilities or exploits.
@@ -169,6 +170,7 @@ export async function run(){
   queue.reviewConditions.push({...value,verified});
  }
  queue.items=reviewedItems(queue.items,decisions,Date.now(),verifiedConditions);
+ queue.items=recheckKuma(queue.items,report.status==='checked');
  queue.busybox=busyboxQueue(queue,report);
  await writeFile(directory+'/security-queue.json.tmp',JSON.stringify(queue,null,2)+'\n',{mode:0o600});await rename(directory+'/security-queue.json.tmp',directory+'/security-queue.json');
  const counts=queueCounts(queue.items);

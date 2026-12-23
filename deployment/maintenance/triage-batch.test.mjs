@@ -12,7 +12,7 @@ test('CLI rejects the whole invalid batch, then records valid reviews once witho
  const dir=await mkdtemp(join(tmpdir(),'utilibre-triage-batch-'));
  try{
   await mkdir(join(dir,'alpine-final'));
-  for(const file of ['triage.mjs','build-queue.mjs','decision-ledger.mjs','alpine-final/busybox-queue.mjs']){const text=await readFile(new URL(file,import.meta.url),'utf8');await writeFile(join(dir,file),text.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));}
+  for(const file of ['triage.mjs','build-queue.mjs','decision-ledger.mjs','kuma-runtime.mjs','alpine-final/busybox-queue.mjs']){const text=await readFile(new URL(file,import.meta.url),'utf8');await writeFile(join(dir,file),text.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));}
   const kernelIdentity='a'.repeat(64);
   await writeFile(join(dir,'running-kernel.mjs'),`export async function collectRunningKernel(){return {sha256:${JSON.stringify(kernelIdentity)}};}`);
   const scan={date,completedAt:date,status:'checked',host:{status:'checked',findings:['one','two'].map(id=>({id,package:'fixture',installed:'1',severity:'HIGH'}))},images:[],sources:[{name:'host-running-kernel',scope:'host-running-kernel',status:'checked',sha256:kernelIdentity,findings:[]}]};

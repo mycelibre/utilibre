@@ -42,6 +42,31 @@ systemctl status utilibre-security-priorities.path utilibre-kev-refresh.timer
    new decision using the [review procedure](updates.md). A matching file
    digest does not establish that the finding is still mitigated.
 
+### Uptime Kuma runtime checks
+
+On every queue rebuild, [the Kuma check](../deployment/maintenance/kuma-runtime.mjs)
+rechecks two temporary mitigations on the internal monitor. It runs only for
+current, operator-reviewed records marked mitigated.
+
+- For [tedious](https://github.com/advisories/GHSA-2mw9-3rwf-qwcg), read the
+  monitor types in a read-only SQLite connection that includes recent WAL
+  changes. Require at least one monitor and only HTTP or TCP port checks,
+  including disabled monitors. No URLs, names or credentials are selected.
+- For [sudo](https://security-tracker.debian.org/tracker/CVE-2026-150135),
+  check that the remote logging daemon is absent and that neither TCP table
+  has a listener on port 30343. No connection is attempted.
+
+The image must match the scan and serve only the expected role. Check the
+container identity, health, start time, data mount and read-only root before
+and after sampling. A failed service check or incomplete inventory reopens
+both affected mitigations. A failed individual probe reopens its own record.
+The guard leaves the private decision ledger, scan results, review deadlines
+and expiries unchanged. Each rebuild takes a snapshot. Recheck before enabling
+SQL Server monitoring or remote logging, even between scheduled scans.
+
+Run the isolated tests with
+`node --test deployment/maintenance/kuma-runtime.test.mjs`.
+
 The receipt checker reads pinned local JSON files only. It recognizes
 the primary evidence key with the package identity or role (`key-and-digest`
 or `role-and-key`), a package-only record and a digest-only reference.

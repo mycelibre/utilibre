@@ -10,7 +10,7 @@ test('record CLI completes its circular queue rebuild without touching the live 
  const dir=await mkdtemp(join(tmpdir(),'utilibre-triage-test-'));
  try{
   await mkdir(join(dir,'alpine-final'));
-  for(const name of ['triage.mjs','build-queue.mjs','decision-ledger.mjs','alpine-final/busybox-queue.mjs']){
+  for(const name of ['triage.mjs','build-queue.mjs','decision-ledger.mjs','kuma-runtime.mjs','alpine-final/busybox-queue.mjs']){
    const source=await readFile(new URL(name,import.meta.url),'utf8');
    await writeFile(join(dir,name),source.replace("const directory='/var/lib/utilibre-maintenance';",`const directory=${JSON.stringify(dir)};`));
   }
