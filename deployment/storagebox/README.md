@@ -289,14 +289,19 @@ by this prospective policy. Saved account work remains backed up by owner choice
 
 ```sh
 sudo node deployment/storagebox/backup-native.mjs           # validate only
-sudo node deployment/storagebox/backup-native.mjs --apply   # encrypted copy
+sudo systemctl start utilibre-storagebox-backup.service   # separately approved upload AND bounded expiry
 sudo node deployment/storagebox/verify-download.mjs         # bounded full download + identity restore
 ```
 
-The enabled timer runs at **09:15 UTC plus up to five minutes**, after the native
-backup jobs. Following the subaccount unit reload, the next scheduled activation
-is 11 October 2026 at 09:18:26 UTC; later runs retain the configured five-minute
-jitter. It is persistent across downtime.
+For the candidate follow [the new policy and hold procedure](RETENTION.md)
+before any upload or download. A successful drill writes private evidence
+under the fresh restore report directory only after cleanup. Keep the report
+with its matching selection hash. Unexpected content or cleanup errors
+require private inspection before another attempt.
+
+The October schedule was **09:15 UTC plus up to five minutes**, after the native
+backup jobs. The subaccount unit reload scheduled a run on 11 October 2026 at
+09:18:26 UTC. Verify the current timer and catch-up behavior before activation.
 The installed service passed a manual run with a configured 512 MiB memory
 ceiling, one CPU-equivalent quota, two-hour timeout, strict read-only filesystem
 except private reports/status/locks, and the existing 4 MiB/s transport caps.

@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sources,inspectSnapshot} from './backup-native.mjs';
-import {verifySelection} from './restore-selection.mjs';
+import {verifySelection,finishDrill} from './restore-selection.mjs';
 import {policy,sha} from './completion.mjs';
 
 const python=(script,...args)=>execFileSync('python3',['-IBO','-c',script,...args],{stdio:'pipe',timeout:15000});
@@ -91,4 +91,16 @@ test('new target needs only a trusted receipt, encrypted selection and recovered
   await assert.rejects(verifySelection(root,status,bytes+' ',[spec]));
   await writeFile(root+files[1],'unrelated');
   await assert.rejects(verifySelection(root,status,bytes,[spec]));
+});
+
+test('cleanup failure cannot publish success and recovery points use native generation times',async()=>{
+  const plan={snapshots:[{completedAt:'2026-01-08T19:00:00Z'},{completedAt:'2026-01-08T13:00:00Z'}]};
+  const start=Date.parse('2026-01-09T01:00:00Z');
+  await assert.rejects(finishDrill(plan,start,async()=>{throw Error('cleanup');}),/cleanup/);
+  const result=await finishDrill(plan,start,async()=>{},()=>start+10);
+  assert.equal(result.temporaryDownloadedCopiesRemoved,true);
+  assert.equal(result.elapsedMs,10);
+  assert.equal(result.oldestComponent,'2026-01-08T13:00:00.000Z');
+  assert.equal(result.newestPoint,'2026-01-08T19:00:00.000Z');
+  await assert.rejects(finishDrill(plan,start,async()=>{},()=>start-1),/clock/);
 });

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Explicit bounded rehearsal of the most recent successful native snapshot copy.
 import { sourceIds } from './backup-native.mjs';
-import { policy } from './completion.mjs';
+import { policy, atomicJSON } from './completion.mjs';
 import assert from 'node:assert/strict';
-import { verifySelection } from './restore-selection.mjs';
-import { readFile, writeFile, mkdtemp, statfs, rm } from 'node:fs/promises';
+import { verifySelection, finishDrill } from './restore-selection.mjs';
+import { readFile, mkdtemp, statfs, rm, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
-import { resolve, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 process.umask(0o077);
 if (process.getuid() !== 0) throw Error('Run with sudo');
@@ -28,6 +28,11 @@ const target = await mkdtemp('/opt/utilibre/reports/storagebox-restore-');
 const wrapper = fileURLToPath(new URL('./restic.sh', import.meta.url));
 const run = (program, args) => execFileSync(program, args, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1024 ** 2 });
 let stage = 'download';
+const removeDownload = async () => {
+  // This invocation's private mkdtemp tree only. Never remove originals.
+  await rm(join(target,'opt'), {recursive:true,force:true});
+  assert.deepEqual(await readdir(target),[]);
+};
 try {
   const restoreArgs = ['restore', status.snapshot, '--quiet', '--target', target, '--verify'];
   if (candidate) {
@@ -42,23 +47,21 @@ try {
   assert(identity);
   stage = 'isolated identity restore';
   run(process.execPath, [fileURLToPath(new URL('../identity/verify-backup.mjs', import.meta.url)), `${target}${identity.directory}`]);
+  stage = 'temporary copy cleanup';
+  const timing = await finishDrill(plan,started,removeDownload);
   const result = {
-    date: new Date().toISOString(), snapshot: status.snapshot,
-    elapsedMs: Date.now()-started, newestPoint:plan.date,
-    oldestComponent:new Date(Math.min(...plan.snapshots.map(s=>Date.parse(s.completedAt)))).toISOString(),
+    ...timing, snapshot: status.snapshot, policy, selectionHash:status.selectionHash,
     downloadedFileChecksums: 'all matched', checkedFiles: paths.length,
     sources: plan.snapshots.length, identityDatabaseRestore: 'passed in networkless disposable PostgreSQL',
     otherApplications: 'archive bytes verified; no fresh functional restore of every application',
-    liveDataChanged: false, temporaryDownloadedCopiesRemoved: true,
+    liveDataChanged: false,
     connection: candidate ? 'restricted subaccount candidate; active connection unchanged' : 'active backup connection',
   };
-  await writeFile(join(target, 'result.json'), JSON.stringify(result, null, 2), { mode: 0o600 });
-  console.log(JSON.stringify({ ...result, evidence: join(target, 'result.json') }, null, 2));
+  atomicJSON(join(target,'result.json'),result);
+  console.log(JSON.stringify({status:'passed',sources:result.sources,elapsedMs:result.elapsedMs}));
 } catch {
-  await writeFile(join(target, 'result.json'), JSON.stringify({ date: new Date().toISOString(), status: 'failed', stage }), { mode: 0o600 });
+  try { await removeDownload(); } catch { stage = 'temporary copy cleanup'; }
+  atomicJSON(join(target,'result.json'), { date: new Date().toISOString(), status: 'failed', stage });
   console.error(`Off-host restore verification failed during ${stage}; no live data overwritten.`);
   process.exitCode = 1;
-} finally {
-  // Only this invocation's fresh mkdtemp target; remote/original backups remain.
-  await rm(join(target, 'opt'), { recursive: true, force: true });
 }
