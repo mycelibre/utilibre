@@ -9,7 +9,7 @@ import { renderCatalogList } from '../components/catalog-ledger';
 import { privacyLabels } from '../components/privacy-labels';
 import type { PublicConfig } from '../config';
 import type { Language, TranslationKey } from '../i18n';
-import { routePath, type Route, type StaticPage } from '../routes';
+import { routePath, staticRobots, type Route, type StaticPage } from '../routes';
 import { append, disableActionButton, element, type Translate } from '../utilities/dom';
 import { renderTaskGuide } from './task-guides';
 import { practicalGuides, practicalGuidePath } from './guide-index';
@@ -22,6 +22,10 @@ export async function renderPage(route: Route, config: PublicConfig, t: Translat
   if (route.page === 'task') {
     const { renderTask } = await import('./task-page');
     return renderTask(route.taskId!, route.language, config);
+  }
+  if (route.page === 'select') {
+    const { renderSelect } = await import('./select');
+    return renderSelect(route.language);
   }
   if (route.page === 'your-data') {
     const { renderYourData } = await import('./your-data');
@@ -865,8 +869,8 @@ export function pageMeta(route: Route, config: PublicConfig, t: Translate): { ti
     const copy = practicalGuides.find((guide) => guide.id === route.guideId)?.copy[route.language];
     return { title: copy?.seoTitle || copy?.title || t('common.notFound.title'), description: copy?.seoDescription || copy?.intro || '', robots: copy ? 'index,follow' : 'noindex,nofollow' };
   }
-  if (route.page === 'tool' && route.toolId) {
-    const entry = catalogEntry(route.toolId);
+  if (route.page === 'tool') {
+    const entry = route.toolId ? catalogEntry(route.toolId) : undefined;
     return { title: entry ? localized(entry.name, route.language) : t('common.notFound.title'), description: entry ? localized(entry.description, route.language) : t('common.notFound.body'), robots: 'noindex,nofollow' };
   }
   if (route.page === 'not-found' || (route.page === 'support' && !config.supportUrl)) {
@@ -891,11 +895,11 @@ export function pageMeta(route: Route, config: PublicConfig, t: Translate): { ti
     pdf: 'meta.pdf.description',
     qr: 'meta.qr.description',
     guides: 'meta.guides.description',
+    select: 'meta.select.description',
     my: 'meta.my.description',
     offline: 'meta.offline.description',
   };
   const descriptionKey = descriptionKeys[route.page as StaticPage];
   const description = descriptionKey ? t(descriptionKey) : title;
-  const noIndex: StaticPage[] = ['services', 'tools', 'status', 'not-found'];
-  return { title, description, robots: noIndex.includes(route.page as StaticPage) ? 'noindex,nofollow' : 'index,follow' };
+  return { title, description, robots: staticRobots(route.page) };
 }

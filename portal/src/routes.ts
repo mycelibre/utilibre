@@ -4,7 +4,7 @@ import type { Language } from './i18n/index.ts';
 import { practicalGuides, practicalGuidePath } from './pages/guide-index.ts';
 import { scenarioCollections, collectionPath } from './pages/collection-index.ts';
 
-export type StaticPage = 'home' | 'services' | 'tools' | 'about' | 'transparency' | 'privacy' | 'security' | 'abuse' | 'your-data' | 'acceptable' | 'support' | 'status' | 'software' | 'labels' | 'pdf' | 'qr' | 'guides' | 'my' | 'offline' | 'not-found';
+export type StaticPage = 'home' | 'services' | 'tools' | 'about' | 'transparency' | 'privacy' | 'security' | 'abuse' | 'your-data' | 'acceptable' | 'support' | 'status' | 'software' | 'labels' | 'pdf' | 'qr' | 'guides' | 'my' | 'offline' | 'select' | 'not-found';
 export interface Route { language: Language; page: StaticPage | 'tool' | 'guide' | 'collection' | 'task'; taskId?: string; toolId?: string; guideId?: string; collectionId?: string; }
 
 const staticPaths: Record<Exclude<StaticPage, 'not-found'>, Record<Language, string>> = {
@@ -26,8 +26,14 @@ const staticPaths: Record<Exclude<StaticPage, 'not-found'>, Record<Language, str
   qr: { en: 'qr-codes', es: 'codigos-qr' },
   guides: { en: 'guides', es: 'guias' },
   my: { en: 'my-utilibre', es: 'mi-utilibre' },
+  select: { en: 'select', es: 'seleccion' },
   offline: { en: 'offline-tools', es: 'herramientas-sin-conexion' },
 };
+
+// The sitemap builder, initial HTML and client navigation share this policy.
+export function staticRobots(page: StaticPage): string {
+  return ['services', 'tools', 'status', 'not-found', 'select'].includes(page) ? 'noindex,nofollow' : 'index,follow';
+}
 
 export function parseRoute(pathname: string): Route | null {
   const parts = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);

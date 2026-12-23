@@ -9,6 +9,7 @@ import { renderAbuseReport } from './pages/abuse-report';
 import { renderTask } from './pages/task-page';
 import { renderYourData } from './pages/your-data';
 import { renderPracticalGuides } from './pages/practical-guides';
+import { renderSelect } from './pages/select';
 import { renderMyUtilibre } from './pages/my-utilibre';
 import { translate } from './i18n';
 import type { PublicConfig } from './config';
@@ -39,6 +40,8 @@ export function renderPublicShell(route: Route, config: PublicConfig, search = '
       main = renderScenarioCollection(route.collectionId!, route.language, config);
     } else if (route.page === 'task') {
       main = renderTask(route.taskId!, route.language, config);
+    } else if (route.page === 'select') {
+      main = renderSelect(route.language);
     } else if (route.page === 'my') {
       main = renderMyUtilibre(route.language, config);
     } else if (route.page === 'your-data') main = renderYourData(route.language, t);

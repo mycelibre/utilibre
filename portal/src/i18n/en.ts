@@ -40,6 +40,8 @@ export const en = {
   "closure.title": "If Utilibre closes",
   "closure.body": "Utilibre is a volunteer-run project. For a planned closure, we aim to announce it in advance and keep export options available for a reasonable transition period where feasible. An unexpected outage or loss of infrastructure may prevent advance notice or continued access. Keep an independent copy of important data and consult each service’s export guide.",
   'nav.my': 'My Utilibre',
+  'meta.select.title': 'Utilibre Select',
+  'meta.select.description': 'Independent websites worth bookmarking. How we check what works and where your data goes.',
   'meta.my.title': 'My Utilibre: save and share tool collections',
   'meta.my.description': 'Pin useful Utilibre tools, arrange collections and share or export your selection. No account or server-side collection storage.',
   'meta.offline.title': 'Use selected tools offline',

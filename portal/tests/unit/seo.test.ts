@@ -55,6 +55,24 @@ describe('public SEO without tracking or private-content indexing', () => {
     }
   });
 
+  it('serves both Select previews without indexing, advertising or linking to them', async () => {
+    const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+    for (const [path, title] of [['/en/select', 'Utilibre Select'], ['/es/seleccion', 'La selección de Utilibre']] as const) {
+      expect(sitemap).not.toContain(origin + path);
+      const home = await (await fetch(base + path.slice(0, 4))).text();
+      expect(home).not.toContain('href="' + path + '"');
+      for (const suffix of ['', '/?preview=true']) {
+        const response = await fetch(base + path + suffix);
+        expect(response.status).toBe(200);
+        expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+        const { document } = parseHTML(await response.text());
+        expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex,nofollow');
+        expect(document.querySelector('h1')?.textContent).toBe(title);
+        expect(document.querySelector('#public-structured-data, .select-category')).toBeNull();
+      }
+    }
+  });
+
   it('links the Redlib catalog entry to the localized guide with a stable canonical in both languages', async () => {
     for (const language of ['en', 'es'] as const) {
       const path = language === 'es' ? '/es/guias/abrir-con-utilibre' : '/en/guides/open-with-utilibre';

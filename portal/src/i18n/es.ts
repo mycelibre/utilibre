@@ -43,6 +43,8 @@ export const es: Record<keyof typeof EnglishDictionary, string> = {
   "meta.your-data.description": "Qué incluye cada exportación de Utilibre, cómo abrirla, controles de eliminación y límites de los respaldos.",
   "meta.your-data.title": "Tus datos: exportación y eliminación",
   'nav.my': 'Mi Utilibre',
+  'meta.select.title': 'La selección de Utilibre',
+  'meta.select.description': 'Sitios independientes que vale la pena guardar. Cómo comprobamos qué funciona y adónde van tus datos.',
   'meta.my.title': 'Mi Utilibre: guardá y compartí colecciones',
   'meta.my.description': 'Fijá herramientas, ordená colecciones y compartí o exportá tu selección. Sin cuenta ni almacenamiento de colecciones en el servidor.',
   'meta.offline.title': 'Usá herramientas seleccionadas sin conexión',

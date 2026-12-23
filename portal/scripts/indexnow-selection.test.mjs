@@ -35,7 +35,7 @@ test('the complete maintained guide registry and public policies are eligible wi
     assert(isPublicSeoPath(path), path);
   }
   for (const alias of ['/es/security', '/es/your-data']) assert(!isPublicSeoPath(alias));
-  for (const path of ['/en/guides/not-reviewed', '/es/guias/no-revisada', '/en/tools/open-privately', '/api/resumes', '/en/status']) {
+  for (const path of ['/en/guides/not-reviewed', '/es/guias/no-revisada', '/en/tools/open-privately', '/api/resumes', '/en/status', '/en/select', '/es/seleccion']) {
     assert(!isPublicSeoPath(path), path);
   }
 });

@@ -4,18 +4,18 @@ import { writeFile } from 'node:fs/promises';
 import { catalog } from './src/catalog/catalog.ts';
 import { en } from './src/i18n/en.ts';
 import { es } from './src/i18n/es.ts';
-import { routePath, toolPath, translatedPath, type StaticPage } from './src/routes.ts';
+import { routePath, staticRobots, toolPath, translatedPath, type StaticPage } from './src/routes.ts';
 import { practicalGuides, practicalGuidePath } from './src/pages/practical-guide-data.ts';
 import { scenarioCollections, collectionPath } from './src/pages/scenario-collection-data.ts';
 
 const dictionaries = { en, es } as const;
-const staticPages: Array<Exclude<StaticPage, 'not-found'>> = ['home', 'services', 'tools', 'about', 'transparency', 'privacy', 'security', 'abuse', 'your-data', 'acceptable', 'support', 'status', 'software', 'labels', 'pdf', 'qr', 'guides', 'my', 'offline'];
+const staticPages: Array<Exclude<StaticPage, 'not-found'>> = ['home', 'services', 'tools', 'about', 'transparency', 'privacy', 'security', 'abuse', 'your-data', 'acceptable', 'support', 'status', 'software', 'labels', 'pdf', 'qr', 'guides', 'my', 'offline', 'select'];
 const descriptionKeys = {
   home: 'meta.home.description', services: 'services.intro', tools: 'tools.intro', about: 'about.body1',
   transparency: 'transparency.why.body', privacy: 'privacy.intro', security: 'meta.security.description', abuse: 'meta.abuse.description', 'your-data': 'meta.your-data.description', acceptable: 'acceptable.intro',
   support: 'support.body', status: 'status.intro', software: 'software.intro', labels: 'labels.intro',
   pdf: 'meta.pdf.description', qr: 'meta.qr.description', guides: 'meta.guides.description',
-  my: 'meta.my.description', offline: 'meta.offline.description',
+  select: 'meta.select.description', my: 'meta.my.description', offline: 'meta.offline.description',
 } as const;
 
 export default defineConfig({
@@ -38,7 +38,7 @@ export default defineConfig({
             language,
             title: dictionary[`meta.${page}.title`],
             description: dictionary[descriptionKeys[page]],
-            robots: ['services', 'tools', 'status'].includes(page) ? 'noindex,nofollow' : 'index,follow',
+            robots: staticRobots(page),
             alternates: { en: translatedPath(route, 'en'), es: translatedPath(route, 'es') },
           };
         }
