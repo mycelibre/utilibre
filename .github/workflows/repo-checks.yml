@@ -30,6 +30,12 @@ jobs:
           python3 -m pip install --disable-pip-version-check --quiet pyyaml==6.0.2
           sudo apt-get update -qq
           sudo apt-get install -y -qq restic
+      - name: Disposable PostgreSQL recovery on a private socket
+        run: |
+          set -eu
+          export TMPDIR="$RUNNER_TEMP"
+          export PATH="$(pg_config --bindir):$PATH"
+          python3 -IB deployment/utilibre/tests/test-postgres-drill.py
       - name: Parse every tracked JavaScript module
         run: npm run lint:syntax
       - name: Validate Compose files

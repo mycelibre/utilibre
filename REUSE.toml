@@ -12,7 +12,7 @@ path = [
   "SECURITY-REMEDIATION.md", "TRANSPARENCY.md", "DESIGN.md", "PRODUCT.md",
   "docs/*.md", "docs/records/*.md",
   "package.json", "compose.yaml", "scripts/*.mjs", "scripts/*.py", "scripts/*.sh",
-  "scripts/reuse-requirements.txt", "scripts/environment-tests.json", "scripts/tests/*.mjs", "scripts/tests/*.py",
+  "scripts/reuse-requirements.txt", "scripts/environment-tests.json", "scripts/additional-tests.json", "scripts/tests/*.mjs", "scripts/tests/*.py",
   "scripts/tests/fixtures/caddy-privacy.Caddyfile",
 ]
 SPDX-FileCopyrightText = "2026 Mycelibre contributors"

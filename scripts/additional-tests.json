@@ -42,6 +42,7 @@
     "scripts/test-redlib-release.mjs"
   ],
   "ci-separate": [
+    "deployment/utilibre/tests/test-postgres-drill.py",
     "deployment/maintenance/priorities/test_priorities.py",
     "deployment/maintenance/runtime-20261222/test_check_rebuild.py",
     "deployment/maintenance/runtime-20261222/test_check_semver.py",

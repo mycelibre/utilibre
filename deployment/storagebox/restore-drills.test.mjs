@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Mycelibre contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+
 import {execFileSync} from 'node:child_process';
 import {mkdtemp, readFile, mkdir, writeFile, rm, readdir, cp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -7,6 +8,8 @@ import {join} from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sources,inspectSnapshot} from './backup-native.mjs';
+import {verifySelection} from './restore-selection.mjs';
+import {policy,sha} from './completion.mjs';
 
 const python=(script,...args)=>execFileSync('python3',['-IBO','-c',script,...args],{stdio:'pipe',timeout:15000});
 const seed=`
@@ -68,4 +71,24 @@ for(const [id,database,folder,config,tables] of [
     await assert.rejects(exercise(''),error=>error.status===3);
     await exercise('synthetic-journal');
   }
+});
+
+test('new target needs only a trusted receipt, encrypted selection and recovered bytes',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'drill-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const spec={id:'fixture',root:'/opt/utilibre/fictional',pattern:/^a$/,marker:'manifest'};
+  const directory=spec.root+'/a',files=[directory+'/manifest',directory+'/control'];
+  const keyFiles=['private.pem','certificate.pem'].map(f=>'/opt/utilibre/pack-backup-key/'+f);
+  const plan={bytes:4,policy,snapshots:[{id:spec.id,directory,files}],keyFiles,hashes:{}};
+  for(const file of [...files,...keyFiles]){
+    await mkdir(join(root,file,'..'),{recursive:true});
+    await writeFile(root+file,'x');
+    plan.hashes[file]=sha('x');
+  }
+  const bytes=JSON.stringify(plan),status={policy,bytes:4,selectionHash:sha(bytes)};
+  await verifySelection(root,status,bytes,[spec]);
+  await assert.rejects(verifySelection(root,status,bytes,[{...spec,id:'substituted'}]));
+  await assert.rejects(verifySelection(root,status,bytes+' ',[spec]));
+  await writeFile(root+files[1],'unrelated');
+  await assert.rejects(verifySelection(root,status,bytes,[spec]));
 });
