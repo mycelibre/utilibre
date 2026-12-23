@@ -70,7 +70,7 @@ test('ordinary file restore is private and ignores inherited archive filters', a
   const sum = execFileSync('sha256sum', ['files/freshrss-data.tar.gz'], { cwd: join(root, 'snapshot'), encoding: 'utf8' });
   await writeFile(join(root, 'snapshot/SHA256SUMS'), sum);
   await writeFile(join(root, 'bin/tar'), '#!/bin/sh\numask > "$POLICY_TEST_MASK"\nexec /usr/bin/tar "$@"\n', { mode: 0o700 });
-  const env = { ...process.env, TAR_OPTIONS: '--exclude=freshrss', PATH: `${join(root, 'bin')}:${process.env.PATH}`, POLICY_TEST_MASK: join(root, 'mask') };
+  const env = { ...process.env, TMPDIR: root, TAR_OPTIONS: '--exclude=freshrss', PATH: `${join(root, 'bin')}:${process.env.PATH}`, POLICY_TEST_MASK: join(root, 'mask') };
   const output = execFileSync('sh', [join(root, 'scripts/restore.sh'), 'snapshot', 'freshrss-files', '--rehearsal'], { cwd: root, env, encoding: 'utf8' });
   assert.match(output, /Restore rehearsal succeeded/);
   assert.equal((await readFile(join(root, 'mask'), 'utf8')).trim(), '0077');

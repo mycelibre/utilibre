@@ -131,11 +131,19 @@ test('real encrypted Restic rehearsal restores before/after deletion and loses e
   const restore = id => run(['restore',id,'--target',join(dir,'restore'),'--verify','--quiet']);
   const result = applyBoundedRetention(run,latest.id,now);
   assert.deepEqual(result.removed,[old.id]);
-  assert.ok(snapshots().some(s => s.hostname === 'other'));
-  assert.throws(() => restore(old.id));
+  const remaining = snapshots();
+  assert.ok(remaining.some(s => s.hostname === 'other'));
+  assert.deepEqual(remaining.filter(s => s.hostname === 'utilibre-vm').map(s => s.id).sort(),
+    [before.id, latest.id].sort());
   for (const s of [before,latest]) {
     restore(s.id);
     assert.equal(await readFile(join(dir,'restore',file),'utf8'), s === before ? 'fictional record' : 'removed');
   }
   run(['check','--read-data','--quiet']);
+  // Some Restic releases leave a read lock on a failed lookup. Finish
+  // all positive checks first. A timeout or lock error is never evidence
+  // that the retired snapshot disappeared.
+  assert.throws(() => restore(old.id), error =>
+    error.status > 0 && !error.signal && !/lock/i.test(error.stderr) &&
+    /no matching ID|no (matching )?snapshot (found|with)|snapshot.*not found|failed to (find|load) snapshot.*no such file/i.test(error.stderr));
 });
