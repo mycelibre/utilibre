@@ -4,7 +4,9 @@
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,statfsSync,statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
-import {reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {classes,requireAttempt,checkReceipts} from '../storagebox/local-retention.mjs';
+import {policy} from '../storagebox/completion.mjs';
+import {recordDelivery,requiredJobs,jobHealthy,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
@@ -58,11 +60,23 @@ if(disk.files&&disk.ffree/disk.files<0.05)issues.push('Application disk has less
 const memory=Object.fromEntries([...readFileSync('/proc/meminfo','utf8').matchAll(/^(\w+):\s+(\d+)/gm)].map(([,name,value])=>[name,Number(value)]));
 if(memory.MemAvailable/memory.MemTotal<0.05)issues.push('Available host memory is below 5%');
 // Service state only: no form/document counts, paths or user activity.
-let backupUnits=[];
+function readUnit(unit){
+ const fields='LoadState,UnitFileState,ActiveState,Result,ExecMainStartTimestamp,ExecMainExitTimestamp,LastTriggerUSec';
+ const output=execFileSync('systemctl',['show',unit,'--property='+fields],{encoding:'utf8',timeout:3000,env:{PATH:process.env.PATH,LC_ALL:'C',TZ:'UTC'}});
+ return Object.fromEntries(output.trim().split('\n').map(line=>line.split('=')));
+}
+for(const id of requiredJobs){
+ const name='utilibre-'+id;
+ try{
+  if(jobHealthy(id,readUnit(name+'.timer'),readUnit(name+'.service')))continue;
+ }catch{/* a missing job cannot be healthy */}
+ issues.push('Native maintenance failed: '+name);
+}
+const evidence=path=>JSON.parse(readFileSync(path,'utf8'));
 try{
- backupUnits=execFileSync('systemctl',['list-unit-files','--type=timer','--state=enabled','--no-legend','--no-pager'],{encoding:'utf8',timeout:5000}).split('\n').map(x=>x.split(/\s+/)[0]).filter(x=>/^utilibre-(?:[a-z0-9-]+-)?backup\.timer$/.test(x)).map(x=>x.replace(/\.timer$/,'.service'));
-}catch{issues.push('Cannot enumerate enabled backup timers');}
-for(const unit of new Set([...backupUnits,'utilibre-pack-forms-maintenance.service','utilibre-maintenance-review.service','utilibre-searx-update.service','utilibre-redlib-update.service','utilibre-privatebin-update.service','utilibre-security-review.service','utilibre-journeys.service','utilibre-recovery-check.service','utilibre-maintenance-digest.service','utilibre-disk-reclaim.service'])) {
+ if(!expiryHealthy(evidence('/var/lib/utilibre-maintenance/retention.json'),classes.map(x=>x.id),policy))throw Error();
+}catch{issues.push('Native maintenance failed: expiry evidence missing, held or overdue');}
+for(const unit of new Set(['utilibre-pack-forms-maintenance.service','utilibre-maintenance-review.service','utilibre-searx-update.service','utilibre-redlib-update.service','utilibre-privatebin-update.service','utilibre-security-review.service','utilibre-journeys.service','utilibre-recovery-check.service','utilibre-maintenance-digest.service','utilibre-disk-reclaim.service'])) {
   if(!existsSync(`/etc/systemd/system/${unit}`))continue;
   try {
     const result=execFileSync('systemctl',['show',unit,'--property=Result','--value'],{encoding:'utf8',timeout:5000}).trim();
@@ -138,9 +152,11 @@ try{
   else issues.push(issue);
  }
 }catch{issues.push('Cannot verify independent external monitoring schedule/results');}
-if(existsSync('/etc/systemd/system/utilibre-storagebox-backup.service')) {
+{
   try {
     const status=JSON.parse(readFileSync('/opt/utilibre/storagebox/private/last-success.json','utf8'));
+    requireAttempt(status,evidence('/opt/utilibre/storagebox/private/upload-attempt.json'));
+    checkReceipts(status,evidence('/var/lib/utilibre-maintenance/recovery.json'),Date.now());
     const date=Date.parse(status.date);
     if(status.status!=='uploaded-and-metadata-checked'||!Number.isFinite(date)||date>Date.now()+300000)issues.push('Off-host application backup confirmation is invalid');
     else if(Date.now()-date>36*3600000)issues.push('Off-host application backup is older than 36 hours');
@@ -193,10 +209,7 @@ if(checkOnly){
  }catch{releaseIssues.push('Read-only release probes could not complete');}
 }
 const observation=alertState(previous,issues);
-const {fingerprint,due,recovered}=observation;
 const test=process.argv.includes('--test');
-let alertedFingerprint=previous.alertedFingerprint||'',sentAt=previous.sentAt||0;
-let alertedUrgent=previous.alertedUrgent,lastMailAt=previous.lastMailAt||previous.sentAt||0;
 let releaseAvailability=previous.releaseAvailability, releaseMailFailed=false;
 if(releasesEnabled&&!checkOnly&&!test){
  try{
@@ -212,16 +225,18 @@ if(releasesEnabled&&!checkOnly&&!test){
   releaseMailFailed=true;
  }
 }
-if(!checkOnly&&(test||due||recovered)){
-  const subject=test?'Utilibre monitoring test':issues.length?'Utilibre service attention needed':'Utilibre monitoring recovered';
-  const body=test?'Verified monitoring mail test. The host checks public-service heartbeats and disk/memory every five minutes. This does not independently detect a complete VM outage.':issues.length?[...issues,...securityContext].join('\n'):'Previously reported monitor/resource issues have cleared.';
-  try{sendOperatorMail(subject,body)}
-  catch{console.error('Monitoring email delivery failed; state not acknowledged.');process.exit(1)}
-  if(!test){alertedFingerprint=issues.length?fingerprint:'';alertedUrgent=issues.length?observation.urgent:false;sentAt=Date.now();lastMailAt=sentAt}
-  console.log('Monitoring notification accepted by the verified-TLS SMTP relay.');
-}
 if(!checkOnly){
-  saveAlertState({fingerprint,observed:observation.observed,healthyObserved:observation.healthyObserved,alertedFingerprint,alertedUrgent,sentAt,lastMailAt,releaseAvailability,checkedAt:Date.now()});
+ const base={...previous,releaseAvailability,checkedAt:Date.now()};
+ if(test)sendOperatorMail('Utilibre monitoring test','Verified monitoring mail test.');
+ else{
+  // Persist confirmations before SMTP. Only an accepted message advances delivery.
+  saveAlertState({...base,...observation});
+  const state=recordDelivery(base,observation,(active,resolved)=>{
+    const subject=active.length?'Utilibre service attention needed':'Utilibre monitoring recovered';
+    sendOperatorMail(subject,[...active,...resolved.map(text=>'Cleared: '+text),...securityContext].join('\n'));
+  });
+  saveAlertState(state);
+ }
 }
 if(checkOnly){console.log('Read-only check: no mail sent and no alert state changed.');for(const issue of [...issues,...releaseIssues])console.log(issue);}
 if(releaseMailFailed)process.exitCode=1;

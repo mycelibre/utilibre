@@ -138,26 +138,87 @@ const ALERT_REPEAT=12*60*60*1000;
 export function urgentIssue(issue){
  return /^(?:Availability check failed:|Stale monitoring:|Kuma heartbeat API|Catalogue endpoint (?:check failed:|monitoring)|Independent external monitoring failed|Independent scheduled monitoring failed|Application disk|Available host memory|Native maintenance failed:|Off-host application backup)/.test(issue);
 }
-function previouslyUrgent(previous){
- if(typeof previous.alertedUrgent==='boolean')return previous.alertedUrgent;
- try{return JSON.parse(previous.alertedFingerprint||'[]').some(urgentIssue)}catch{return false}
+function incidentKey(message) {
+  return message.replace(/\b\d+(?:\.\d+)?(?=\s|%|$)/g,'#');
 }
 export function alertState(previous,issues,now=Date.now()){
- // Count each stable issue independently: a flapping neighbor must not starve it.
- const observed={};for(const issue of issues)observed[issue]=(previous.observed?.[issue]||0)+1;
- const confirmed=Object.keys(observed).filter(k=>observed[k]>=2).sort();
- const fingerprint=JSON.stringify(confirmed);
- const urgent=confirmed.some(urgentIssue);
- const lastMailAt=previous.lastMailAt||previous.sentAt||0;
- const cooledDown=!lastMailAt||now-lastMailAt>=MAIL_COOLDOWN;
- const first=!previous.alertedFingerprint;
- const repeat=now-(previous.sentAt||0)>=ALERT_REPEAT;
- const escalation=urgent&&!previouslyUrgent(previous);
- const healthyObserved=issues.length===0?(previous.healthyObserved||0)+1:0;
- // A changing list is included in the next message, not mailed every five minutes.
- return {observed,fingerprint,urgent,healthyObserved,
-  due:confirmed.length>0&&cooledDown&&(first||repeat||escalation),
-  recovered:healthyObserved>=2&&Boolean(previous.alertedFingerprint)&&cooledDown,confirmed};
+ const current=new Map(issues.map(issue=>[incidentKey(issue),issue]));
+ const known=new Map(Object.entries(previous.incidents||{}));
+ if(!previous.incidents){
+  for(const [text,n] of Object.entries(previous.observed||{}))known.set(incidentKey(text),{text,n});
+ }
+ // Import acknowledgements from pre-migration state once.
+ if(previous.alertedFingerprint && !previous.delivered){
+  try{
+   for(const text of JSON.parse(previous.alertedFingerprint)){
+    const key=incidentKey(text);
+    known.set(key,{...known.get(key),text,sent:previous.sentAt});
+   }
+  }catch{/* malformed old evidence cannot acknowledge an incident */}
+ }
+ const incidents={},confirmed=[],resolved=[];
+ let urgentDue=false;
+ for(const [key,text] of current){
+   const old=known.get(key);
+   const item={text,n:Math.min(2,(old?.n||0)+1),sent:old?.sent,clear:0};
+   incidents[key]=item;
+   if(item.n===2){
+    confirmed.push(text);
+    if(urgentIssue(text)&&(item.sent==null||now-item.sent>=ALERT_REPEAT))urgentDue=true;
+   }
+ }
+ for(const [key,item] of known){
+   if(current.has(key)||item.sent==null)continue;
+   const clear=(item.clear||0)+1;
+   incidents[key]={...item,n:0,clear};
+   if(clear>=2)resolved.push(item.text);
+ }
+ confirmed.sort();
+ const last=previous.lastMailAt??previous.sentAt;
+ const ready=last==null||now-last>=MAIL_COOLDOWN;
+ const active=Object.values(incidents).filter(i=>i.n===2);
+ const reminder=active.some(i=>i.sent!=null&&now-i.sent>=ALERT_REPEAT);
+ return {incidents,confirmed,resolved,observed:Object.fromEntries(active.map(i=>[i.text,i.n])),
+   fingerprint:JSON.stringify(confirmed),urgent:confirmed.some(urgentIssue),
+   healthyObserved:issues.length?0:(previous.healthyObserved||0)+1,
+   due:ready&&active.length>0&&(urgentDue||reminder||!Object.values(incidents).some(i=>i.sent!=null)),
+   recovered:ready&&resolved.length>0};
+}
+
+export function recordDelivery(previous, observation, send, now=Date.now()){
+ const state={...previous,...observation};
+ if(!observation.due&&!observation.recovered)return state;
+ send(observation.confirmed,observation.resolved);
+ const incidents={};
+ for(const [key,item] of Object.entries(observation.incidents)){
+  if(item.clear>=2)continue;
+  incidents[key]=item.n===2?{...item,sent:now}:item;
+ }
+ return {...state,incidents,delivered:true,alertedFingerprint:observation.confirmed.length?observation.fingerprint:'',
+   sentAt:now,lastMailAt:now};
+}
+
+export const requiredJobs = [
+ 'backup','account-backup','addy-backup','beaverhabits-backup','calendar-backup','chhoto-backup',
+ 'community-backup','donetick-backup','family-chess-backup','kitchenowl-backup','newsletters-backup',
+ 'pack-backup','projects-backup','records-backup','simplelogin-backup','spliit-backup','storagebox-backup',
+ 'trip-backup','wishlist-backup','retention','recovery-check','security-review',
+];
+export function jobHealthy(id,timer,service,now=Date.now()){
+ const limit=(id==='recovery-check'?192:36)*3600000;
+ const fresh=time=>Number.isFinite(Date.parse(time))&&now>=Date.parse(time)&&now-Date.parse(time)<limit;
+ if(timer?.LoadState!=='loaded'||timer.UnitFileState!=='enabled'||timer.ActiveState!=='active'||!fresh(timer.LastTriggerUSec)
+  ||service?.LoadState!=='loaded'||service.Result!=='success'||!fresh(service.ExecMainStartTimestamp))return false;
+ if(['activating','active'].includes(service.ActiveState))return now-Date.parse(service.ExecMainStartTimestamp)<2*3600000;
+ return service.ActiveState==='inactive'&&fresh(service.ExecMainExitTimestamp)&&
+   Date.parse(service.ExecMainExitTimestamp)>=Date.parse(service.ExecMainStartTimestamp);
+}
+export function expiryHealthy(record,expected,policy,now=Date.now()){
+ const ids=new Set(expected);
+ const end=Date.parse(record?.date),start=Date.parse(record?.start);
+ return record?.policy===policy&&record.status==='passed'&&end>=start&&end<=now&&now-end<36*3600000&&
+   Array.isArray(record.result)&&record.result.length===ids.size&&record.result.every(row=>
+    row?.held===0&&row.blocked===false&&ids.delete(row.id));
 }
 
 // A manual --check/--stage report cannot conceal a missing scheduled --apply run.
