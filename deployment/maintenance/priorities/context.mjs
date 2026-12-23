@@ -6,6 +6,27 @@ import { readFileSync } from 'node:fs';
 const file = '/var/lib/utilibre-priorities/security-priorities.json';
 const incomplete = ['Security priorities unavailable or out of date. Inspect the separate report and the raw queue.'];
 
+// Keep raw package counts separate from the workload after time-limited reviews.
+export function reviewCounts(queue, now = Date.now()) {
+  if (!Array.isArray(queue?.items) || !queue.items.length) {
+    return ['Security queue unavailable or empty. Check scan coverage before drawing conclusions.'];
+  }
+  const raw = queue.items;
+  const pending = raw.filter(row => !(['mitigated', 'not-affected'].includes(row.status) &&
+    Date.parse(row.decision?.expiresAt) > now));
+  const overdue = pending.filter(row => Date.parse(row.reviewBy) < now).length;
+  function counts(rows) {
+    const critical = rows.filter(row => row.severity === 'CRITICAL').length;
+    const high = rows.filter(row => row.severity === 'HIGH').length;
+    return `${rows.length} package/target records including ${critical} critical and ${high} high`;
+  }
+  const coverage = queue.status === 'current' ? '' : 'Coverage is incomplete. ';
+  return [
+    `${coverage}The raw queue contains ${counts(raw)}.`,
+    `Awaiting review — ${counts(pending)}. Past the review deadline — ${overdue}.`,
+  ];
+}
+
 export function summary(queue, report, now = Date.now()) {
   const age = now - Date.parse(report?.generated);
   const c = report?.counts;

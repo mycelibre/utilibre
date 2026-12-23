@@ -3,7 +3,7 @@ import {readFile,writeFile,rename} from 'node:fs/promises';
 import {statfsSync} from 'node:fs';
 import {sendOperatorMail} from './mail.mjs';
 import {queueContext} from './report-health.mjs';
-import {priorityContext} from './priorities/context.mjs';
+import {priorityContext,reviewCounts} from './priorities/context.mjs';
 import {postDelivery,deliverySummary} from '../community/check-kittygram-delivery.mjs';
 const directory='/var/lib/utilibre-maintenance';
 async function read(name){try{return JSON.parse(await readFile(directory+'/'+name,'utf8'));}catch{return null;}}
@@ -16,17 +16,15 @@ const diskChange=previousDiskFreeGiB===null?'previous weekly sample unavailable'
 const upstream=await read('latest.json'),security=await read('security-queue.json'),journeys=await read('journeys.json'),recovery=await read('recovery.json');
 const candidates=upstream?.results?.filter(x=>x.releaseComparison==='newer-release')||[];
 const manual=upstream?.results?.filter(x=>x.advisories?.coverage!=='repository-published')||[];
-const findings=security?.items||[];
-const pending=findings.filter(x=>!(['mitigated','not-affected'].includes(x.status)&&Date.parse(x.decision?.expiresAt)>Date.now()));
-const severe=pending.filter(x=>['CRITICAL','HIGH'].includes(x.severity));
-const overdue=pending.filter(x=>Date.parse(x.reviewBy)<Date.now());
+const now=Date.now();
 const body=[
  'Utilibre weekly maintenance review — owner: admin@utilibre.org',
  'This is an operator work list, not automatic approval to upgrade or a security clearance.',
  '',
  `Upstream report: ${upstream?.date||'UNAVAILABLE'}; providers: ${upstream?.providers??'unknown'}.`,
- `Vulnerability review: ${security?.date||'UNAVAILABLE'}; ${findings.length} package/target findings (${severe.length} high/critical); ${overdue.length} past their triage target.`,
- ...queueContext(security),
+ `Vulnerability review as of ${security?.date||'UNAVAILABLE'}`,
+ ...reviewCounts(security,now),
+ ...queueContext(security,now),
  ...priorityContext(security),
  deliverySummary(postDelivery()),
  `Daily synthetic tasks: ${journeys?.status||'UNAVAILABLE'} (${journeys?.date||'unknown'}).`,
