@@ -1,7 +1,9 @@
+import { beginVerification } from '../storagebox/completion.mjs';
 import { execFileSync } from 'node:child_process';
 import { closeSync, openSync, realpathSync, writeFileSync } from 'node:fs';
 const target = realpathSync(process.argv[2] || '');
 if (!/^\/opt\/utilibre\/spliit\/backups\/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(target)) throw Error('Pass one exact Spliit snapshot directory');
+const publish = beginVerification('spliit', target);
 execFileSync('sha256sum', ['--check', 'SHA256SUMS'], { cwd: target, stdio: 'inherit' });
 const name = `maintenance-spliit-restore-${process.pid}`;
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -28,3 +30,5 @@ try {
   writeFileSync(`${target}/RESTORE-VERIFIED.json`, JSON.stringify({ checkedAt: new Date().toISOString(), method: 'Native PostgreSQL restore to network-none disposable container; schema and counts read', counts: JSON.parse(counts), limit: '512 MiB temporary database; same-VM backup, not off-site recovery' }, null, 2)+'\n', { mode: 0o600 });
   console.log('Spliit PostgreSQL isolated restore passed; no production database was changed.');
 } finally { if (created) docker('rm', '-f', name); }
+
+publish();

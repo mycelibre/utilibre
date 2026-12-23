@@ -9,7 +9,7 @@ Type=oneshot
 User=root
 WorkingDirectory=/home/ubuntu/freetools
 Environment=PATH=/root/.nvm/versions/node/v24.22.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=/usr/bin/flock -n /run/utilibre-account-backup.lock /usr/bin/env node deployment/community/scheduled-account-backup.mjs
+ExecStart=/usr/bin/flock -s -w 90 -o /opt/utilibre/data/backups /usr/bin/flock -n /run/utilibre-account-backup.lock /usr/bin/env node deployment/community/scheduled-account-backup.mjs
 ExecStopPost=/usr/bin/flock -n /run/utilibre-account-backup.lock /usr/bin/env node /home/ubuntu/freetools/deployment/community/scheduled-account-backup.mjs --recover
 UMask=0077
 TimeoutStartSec=15min

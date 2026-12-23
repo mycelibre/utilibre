@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-test('core archive keeps configuration/account work but not temporary paste data', async t => {
+for (const flags of [[], ['--no-prune']]) test('core archive '+(flags.length?'manual':'scheduled')+' keeps configuration/account work but not temporary paste data', async t => {
   const root = await mkdtemp(join(tmpdir(), 'utilibre-backup-policy-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const dir of ['bin', 'scripts', 'config/privatebin', 'system', 'systemd', 'edge', 'docs', 'secrets', 'data/privatebin', 'temporary/privatebin', 'data/freshrss', 'data/backups']) {
@@ -20,9 +20,13 @@ test('core archive keeps configuration/account work but not temporary paste data
   await copyFile(new URL('../scripts/backup.sh', import.meta.url), join(root, 'scripts/backup.sh'));
   await copyFile(new URL('../scripts/check-backup-input.py', import.meta.url), join(root, 'scripts/check-backup-input.py'));
   for (let n = 1; n <= 9; n++) await mkdir(join(root, `data/backups/daily-2020010${n}-000000`));
-  const snapshot = execFileSync('sh', [join(root, 'scripts/backup.sh'), '--no-prune'], {
+  for (let n=1;n<=5;n++) await mkdir(join(root, 'data/backups/weekly-2020010'+n+'-000000'));
+  await writeFile(join(root,'bin/rm'), '#!/bin/sh\necho attempted >> "' + root + '/attempts"\nexit 1\n',{mode:0o700});
+  const snapshot = execFileSync('sh', [join(root, 'scripts/backup.sh'), ...flags], {
     env: { ...process.env, TAR_OPTIONS: '--exclude=freshrss', PATH: `${join(root, 'bin')}:${process.env.PATH}` }, encoding: 'utf8',
   }).trim();
+  await assert.rejects(readFile(join(root,'attempts')), {code:'ENOENT'});
+  assert.ok((await readdir(join(root,'data/backups'))).filter(f=>f.startsWith('weekly-')).length>=5);
   assert.deepEqual((await readdir(join(snapshot, 'files'))).sort(), ['configuration.tar.gz', 'freshrss-data.tar.gz']);
   execFileSync('sha256sum', ['-c', 'SHA256SUMS'], { cwd: snapshot, stdio: 'ignore' });
   const config = execFileSync('tar', ['-tzf', join(snapshot, 'files/configuration.tar.gz')], { encoding: 'utf8' });

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Explicit bounded rehearsal of the most recent successful native snapshot copy.
+import { sourceIds } from './backup-native.mjs';
+import { policy, sha } from './completion.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -14,7 +16,11 @@ assert(process.argv.length <= 3 && (!process.argv[2] || candidate), 'Use verify-
 const status = JSON.parse(await readFile('/opt/utilibre/storagebox/private/last-success.json', 'utf8'));
 assert.match(status.snapshot, /^[a-f0-9]{64}$/);
 assert.match(status.report, /^\/opt\/utilibre\/reports\/storagebox-native-[A-Za-z0-9]+$/);
-const plan = JSON.parse(await readFile(join(status.report, 'selection.json'), 'utf8'));
+assert.equal(status.policy,policy);
+assert.deepEqual(status.sourceIds,sourceIds);
+const local = await readFile(join(status.report,'selection.json'));
+assert.equal(sha(local),status.selectionHash);
+const plan=JSON.parse(local);
 assert(Number.isSafeInteger(plan.bytes) && plan.bytes >= 0);
 const disk = await statfs('/opt/utilibre');
 assert(disk.bavail * disk.bsize > plan.bytes + 5 * 1024 ** 3, 'Restore would cross the 5 GiB free-space floor');
@@ -35,10 +41,14 @@ try {
       '-o', 'sftp.command=ssh -F /opt/utilibre/storagebox-admin/candidate-ssh_config utilibre-storagebox -s sftp', ...restoreArgs]);
   } else run('sh', [wrapper, ...restoreArgs]);
   stage = 'checksum comparison';
-  const paths = [...plan.snapshots.flatMap(snapshot => snapshot.files), ...plan.keyFiles];
+  const copy=await readFile(target+status.report+'/selection.json');
+  assert.equal(sha(copy),status.selectionHash);
+  const downloaded=JSON.parse(copy);
+  assert.deepEqual(downloaded.snapshots.map(s=>s.id).sort(),sourceIds);
+  const paths=[...downloaded.snapshots.flatMap(snapshot=>snapshot.files),...downloaded.keyFiles];
   for (const path of paths) {
     assert(path.startsWith('/opt/utilibre/') && resolve(path) === path);
-    assert.equal(await digest(`${target}${path}`), await digest(path), 'Downloaded backup differs from its verified local source');
+    assert.equal(await digest(`${target}${path}`), downloaded.hashes[path], 'Downloaded backup differs from verified selection');
   }
   const identity = plan.snapshots.find(snapshot => snapshot.id === 'identity');
   assert(identity);

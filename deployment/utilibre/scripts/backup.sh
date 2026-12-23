@@ -2,11 +2,10 @@
 set -eu
 umask 077
 
-# A manual policy verification must not expire existing generations.
-prune=true
+# Publication only. Keep the legacy spelling as a safe compatibility option.
 case "${1:-}" in
   '') [ "$#" -eq 0 ] || exit 2 ;;
-  --no-prune) [ "$#" -eq 1 ] || exit 2; prune=false ;;
+  --no-prune) [ "$#" -eq 1 ] || exit 2 ;;
   *) echo "Usage: $0 [--no-prune]" >&2; exit 2 ;;
 esac
 
@@ -19,8 +18,13 @@ set +a
 unset TAR_OPTIONS
 backup_root="$root_dir/data/backups"
 python3 "$root_dir/scripts/check-backup-input.py" directory "$backup_root"
+exec 8<"$backup_root"
+flock -sn 8 || { echo "Recovery inventory busy" >&2; exit 1; }
+exec 9>>"$backup_root/.backup.lock"
+flock -n 9 || { echo "Backup in progress" >&2; exit 1; }
 timestamp=$(date -u +%Y%m%d-%H%M%S)
 final_dir="$backup_root/daily-$timestamp"
+[ ! -e "$final_dir" ] && [ ! -L "$final_dir" ] || exit 1
 incomplete_dir=$(mktemp -d "$backup_root/.incomplete-$timestamp.XXXXXX")
 log_file="$incomplete_dir/backup.log"
 
@@ -38,13 +42,8 @@ cleanup() {
   fi
   exit "$status"
 }
-trap cleanup EXIT HUP INT TERM
-
-exec 9>"$backup_root/.backup.lock"
-if ! flock -n 9; then
-  echo "Another Utilibre backup is already running" >&2
-  exit 1
-fi
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
 
 cd "$root_dir"
 exec 3>&1
@@ -62,16 +61,16 @@ tar --no-acls -C "$root_dir/data" -czf "$incomplete_dir/files/freshrss-data.tar.
 
 (cd "$incomplete_dir" && find postgres files -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
 echo "Backup completed: $(date -u --iso-8601=seconds)"
-mv "$incomplete_dir" "$final_dir"
+mv -Tn "$incomplete_dir" "$final_dir"
+[ ! -d "$incomplete_dir" ] || exit 1
 incomplete_dir=
 
 if [ "$(date -u +%u)" -eq 7 ]; then
-  cp -al "$final_dir" "$backup_root/weekly-$timestamp"
-fi
-
-if [ "$prune" = true ]; then
-  find "$backup_root" -maxdepth 1 -type d -name 'daily-*' -printf '%T@ %p\n' | sort -nr | awk 'NR>7 {print $2}' | while IFS= read -r old; do rm -rf -- "$old"; done
-  find "$backup_root" -maxdepth 1 -type d -name 'weekly-*' -printf '%T@ %p\n' | sort -nr | awk 'NR>4 {print $2}' | while IFS= read -r old; do rm -rf -- "$old"; done
+  incomplete_dir=$(mktemp -d "$backup_root/.incomplete-weekly.XXXXXX")
+  cp -al "$final_dir/." "$incomplete_dir"
+  mv -Tn "$incomplete_dir" "$backup_root/weekly-$timestamp"
+  [ ! -d "$incomplete_dir" ] || exit 1
+  incomplete_dir=''
 fi
 
 trap - EXIT HUP INT TERM

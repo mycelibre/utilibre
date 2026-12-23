@@ -5,6 +5,6 @@ Type=oneshot
 User=root
 UMask=0077
 WorkingDirectory=/home/ubuntu/freetools
-ExecStart=/usr/bin/flock -n /run/lock/utilibre-calendar-backup.lock /usr/bin/python3 deployment/calendar/backup.py
+ExecStart=/usr/bin/flock -s -w 90 -o /opt/utilibre/data/backups /usr/bin/flock -n /run/lock/utilibre-calendar-backup.lock /usr/bin/python3 deployment/calendar/backup.py
 Nice=10
 IOSchedulingClass=idle

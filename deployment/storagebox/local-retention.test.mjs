@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { classes, day, planLocal, pruneLocal, checkReceipts, planDigest } from './local-retention.mjs';
 import { applyBoundedRetention, boundedPlan } from './retention.mjs';
 
+import { policy } from './completion.mjs';
+import { sourceIds } from './backup-native.mjs';
 const now = Date.parse('2026-12-22T11:00:00Z');
 const iso = age => new Date(now - age * day).toISOString();
 const name = age => iso(age).replace(/[:.]/g,'-');
@@ -18,7 +20,7 @@ async function sandbox(t) {
 }
 async function fixture(t) {
   const root = await sandbox(t);
-  const spec = { ...classes.find(s => s.id === 'community'), root };
+  const spec = { ...classes.find(s => s.id === 'community'), id:'fixture', root };
   const path = age => join(root, name(age));
   const live = join(root, 'fictional-live');
   await writeFile(live, 'Fictional client 23\n');
@@ -91,11 +93,13 @@ test('rejects changed plans, foreign files, partial or redirected generations an
 test('all scheduled classes have finite ceilings and require recent backup and recovery receipts', () => {
   assert.equal(classes.length, 27);
   assert.ok(classes.every(s => [7,14,28].includes(s.days)));
-  const backup = { status: 'uploaded-and-metadata-checked', date: iso(1), snapshot: 'a'.repeat(64),
-    sourceCount: 25, retention: { metadataChecked: true, kept: 7 } };
-  const recovery = { date: iso(5), status: 'passed', results:
+  const backup = { policy,sourceIds,scope:'native-app-snapshots',selectionHash:'b'.repeat(64), status: 'uploaded-and-metadata-checked', date: iso(1), snapshot: 'a'.repeat(64),
+    sourceCount: 25, retention: { policy:'7 daily + 4 weekly, capped at 28 days',metadataChecked: true, kept: 7 } };
+  const recovery = { policy,scope:'representative',date: iso(5), status: 'passed', results:
     ['freshrss-native-restore','storagebox-encrypted-roundtrip'].map(id => ({id, status:'passed'})) };
   checkReceipts(backup, recovery, now);
+  for(const change of [{sourceIds:['wrong',...sourceIds.slice(1)]},{scope:'partial'},{policy:'old'}])
+    assert.throws(()=>checkReceipts({...backup,...change},recovery,now));
   for (const date of [iso(-1), iso(2), 'bad']) assert.throws(() => checkReceipts({ ...backup,date }, recovery, now));
   for (const change of [{ date:iso(8) }, { results:[] }, { status:'failed' }])
     assert.throws(() => checkReceipts(backup, { ...recovery,...change }, now));

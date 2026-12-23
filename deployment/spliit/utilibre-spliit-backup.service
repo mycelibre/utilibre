@@ -11,4 +11,4 @@ Nice=10
 CPUQuota=100%
 MemoryMax=256M
 # Existing verified host Node runtime; review this path when updating Node.
-ExecStart=/root/.nvm/versions/node/v24.22.3/bin/node /home/ubuntu/freetools/deployment/spliit/scheduled-backup.mjs
+ExecStart=/usr/bin/flock -s -w 90 -o /opt/utilibre/data/backups /root/.nvm/versions/node/v24.22.3/bin/node /home/ubuntu/freetools/deployment/spliit/scheduled-backup.mjs

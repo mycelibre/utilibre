@@ -6,7 +6,8 @@ import { createReadStream } from 'node:fs';
 import { lstat, readFile, readdir, realpath, rmdir, unlink, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectSnapshot, parseManifest, sources } from './backup-native.mjs';
+import { completion, timestamp, receipt, inventoryLock, atomicJSON, policy } from './completion.mjs';
+import { inspectSnapshot, parseManifest, sources, sourceIds } from './backup-native.mjs';
 
 export const day = 86_400_000;
 const pack = sources.find(s => s.id === 'pack');
@@ -29,15 +30,6 @@ function ensure(condition, reason) {
   if (!condition) throw Error(reason);
 }
 
-function timestamp(name) {
-  const match = /^(?:[a-z]+-)?(\d{4})-?(\d\d)-?(\d\d)[T-](\d\d)-?(\d\d)-?(\d\d)(?:-(\d{3}))?Z?$/.exec(name);
-  if (!match) return NaN;
-  const [,y,m,d,h,i,s,ms='000'] = match;
-  const text = y+'-'+m+'-'+d+'T'+h+':'+i+':'+s+'.'+ms+'Z';
-  const date = Date.parse(text);
-  return Number.isFinite(date) && new Date(date).toISOString() === text ? date : NaN;
-}
-
 async function safeDir(path, device) {
   const st = await lstat(path);
   ensure(st.isDirectory() && st.uid === process.getuid() && !(st.mode & 0o022) &&
@@ -45,7 +37,7 @@ async function safeDir(path, device) {
   return st;
 }
 
-async function inspectTree(spec, name, verify) {
+async function inspectTree(spec, name, now) {
   const dir = join(spec.root, name);
   const root = await safeDir(spec.root);
   const st = await safeDir(dir, root.dev);
@@ -62,9 +54,17 @@ async function inspectTree(spec, name, verify) {
         await walk(file);
         subdirs.push(file);
       } else {
-        ensure(info.isFile() && info.dev === root.dev && !(info.mode & 0o022) &&
+        ensure(info.uid===root.uid && info.isFile() && info.dev === root.dev && !(info.mode & 0o022) &&
           (info.nlink === 1 || ['weekly','core'].includes(spec.id)), 'unsafe-file');
-        stats.set(file, [info.dev, info.ino, info.size, info.mtimeMs, info.ctimeMs]);
+        if (info.nlink>1) {
+          ensure(info.nlink===2, 'extra-link');
+          const twin=join(spec.root,(spec.id==='weekly'?'daily':'weekly')+name.slice(name.indexOf('-')),file);
+          const other=await lstat(twin);
+          ensure(other.ino===info.ino && other.dev===info.dev && await realpath(twin)===resolve(twin), 'foreign-link');
+        }
+        // Unlinking the daily half of a known Sunday pair changes ctime.
+        stats.set(file, [info.dev, info.ino, info.size, info.mtimeMs,
+          ['weekly','core'].includes(spec.id) ? info.mode : info.ctimeMs]);
         bytes += info.size;
       }
     }
@@ -75,12 +75,13 @@ async function inspectTree(spec, name, verify) {
   const manifest = await readFile(join(dir, spec.marker), 'utf8');
   const entries = parseManifest(spec.marker, manifest);
   const allowed = new Set([spec.marker, ...(ancillary[spec.id] || []), ...entries.map(([file]) => file)]);
+  if (completion(spec,dir,manifest,entries,now).length) allowed.add(receipt);
   if (spec.complete) allowed.add('COMPLETE');
   ensure([...stats.keys()].every(f => allowed.has(f)) &&
     subdirs.every(d => [...stats.keys()].some(f => f.startsWith(d+'/'))), 'unexpected-content');
   for (const [file, hash] of entries) {
     ensure(stats.has(file), 'missing-payload');
-    if (verify) {
+    {
       const digest = createHash('sha256');
       for await (const chunk of createReadStream(join(dir, file))) digest.update(chunk);
       ensure(digest.digest('hex') === hash, 'checksum');
@@ -94,11 +95,14 @@ export async function planLocal(spec, now = Date.now()) {
   await safeDir(spec.root);
   const names = (await readdir(spec.root)).filter(n => spec.pattern.test(n));
   const held = [], keep = [], remove = [];
-  for (const name of names.sort()) {
+  const cap=spec.id==='core'?7:spec.id==='weekly'?4:Infinity;
+  for (const name of names.sort((a,b)=>timestamp(b)-timestamp(a)||b.localeCompare(a))) {
     try {
-      const tree = await inspectTree(spec, name, true);
-      ensure(tree.latest <= now + 300000, 'clock');
-      (tree.latest <= now - spec.days * day ? remove : keep).push(tree);
+      const tree = await inspectTree(spec, name, now);
+      ensure(tree.latest <= now, 'clock');
+      const expired=tree.latest<=now-spec.days*day;
+      if (expired || keep.length>=cap) remove.push(tree);
+      else keep.push(tree);
     } catch (e) { held.push({ name, reason: e.code || e.message }); }
   }
   // Old standalone Wallabag archives are replaced by the current pack. Weekly
@@ -115,15 +119,16 @@ export async function planLocal(spec, now = Date.now()) {
     ensure(valid.length >= 2 && timestamp(valid[0].name) >= now - interval, 'insufficient-fresh-copies');
     if (spec.id !== 'weekly') await inspectSnapshot(spec, now);
   }
-  return { id: spec.id, keep: keep.length, held, remove };
+  return { id: spec.id, policy, days:spec.days, root:spec.root, keep:keep.length,
+    retained:keep.map(({name,fingerprint})=>({name,fingerprint})),held,remove:remove.reverse() };
 }
 
 export async function pruneLocal(spec, plan, now = Date.now()) {
   const next = await planLocal(spec, now);
   ensure(JSON.stringify(plan) === JSON.stringify(next), 'plan-changed');
   for (const item of next.remove) {
-    const tree = await inspectTree(spec, item.name, true);
-    ensure(tree.fingerprint === item.fingerprint && tree.latest <= now - spec.days * day, 'changed');
+    const tree = await inspectTree(spec, item.name, now);
+    ensure(tree.fingerprint === item.fingerprint, 'changed');
     const dir = join(spec.root, item.name);
     // Never use recursive rm. Leave a failed partial generation for review.
     for (const file of tree.files) await unlink(join(dir, file));
@@ -134,12 +139,22 @@ export async function pruneLocal(spec, plan, now = Date.now()) {
 
 export function checkReceipts(offsite, recovery, now) {
   const age = x => now - Date.parse(x.date);
+  ensure(offsite.policy===policy && offsite.scope==='native-app-snapshots' &&
+    JSON.stringify(offsite.sourceIds)===JSON.stringify(sourceIds) &&
+    /^[a-f0-9]{64}$/.test(offsite.selectionHash) &&
+    offsite.retention?.policy==='7 daily + 4 weekly, capped at 28 days','offsite-policy');
+  ensure(recovery.policy===policy && recovery.scope==='representative' && recovery.results?.length===2,'recovery-policy');
   ensure(offsite.status === 'uploaded-and-metadata-checked' && offsite.sourceCount === sources.length &&
     /^[a-f0-9]{64}$/.test(offsite.snapshot) && offsite.retention?.metadataChecked === true &&
     offsite.retention.kept >= 2 && age(offsite) >= 0 && age(offsite) < 36 * 3600000, 'offsite-guard');
   ensure(recovery.status === 'passed' && age(recovery) >= 0 && age(recovery) < 8 * day &&
     ['freshrss-native-restore','storagebox-encrypted-roundtrip'].every(id =>
       recovery.results?.some(item => item.id === id && item.status === 'passed')), 'recovery-guard');
+}
+
+export function requireAttempt(offsite,attempt) {
+  ensure(attempt.policy===policy && attempt.status==='passed' && attempt.date===offsite.date &&
+    attempt.selectionHash===offsite.selectionHash, 'incomplete-upload');
 }
 
 async function rehearse() {
@@ -165,10 +180,14 @@ async function main() {
   const scheduled = mode === '--scheduled' && process.argv.length === 3 && !!process.env.INVOCATION_ID;
   const apply = supervised || scheduled;
   ensure(process.getuid() === 0 && (process.argv.length === 2 || apply), 'usage');
+  inventoryLock(sources[0].root);
   const now = Date.now();
   const read = async path => JSON.parse(await readFile(path, 'utf8'));
-  if (apply) checkReceipts(await read('/opt/utilibre/storagebox/private/last-success.json'),
-    await read('/var/lib/utilibre-maintenance/recovery.json'), now);
+  if (apply) {
+    const offsite=await read('/opt/utilibre/storagebox/private/last-success.json');
+    checkReceipts(offsite,await read('/var/lib/utilibre-maintenance/recovery.json'),now);
+    requireAttempt(offsite,await read('/opt/utilibre/storagebox/private/upload-attempt.json'));
+  }
   if (apply) await rehearse();
   const plans = [];
   for (const spec of classes) {
@@ -178,7 +197,7 @@ async function main() {
   const digest = planDigest(plans);
   if (supervised) ensure(digest === expected, 'reviewed-plan-changed');
   const result = [];
-  const blocked = plans.some(p => p.blocked);
+  const blocked = plans.some(p => p.blocked || p.held.length);
   for (const [index, plan] of plans.entries()) {
     if (plan.blocked) { result.push(plan); continue; }
     const { id, keep, held, remove } = plan;
@@ -187,9 +206,21 @@ async function main() {
       result.push({ id, keep, held, eligible: remove.length, bytes: remove.reduce((n,t) => n+t.bytes, 0) });
     } catch (e) { result.push({ id, blocked: e.code || e.message }); }
   }
-  console.log(JSON.stringify({ date: new Date(now), apply, digest, result }, null, 2));
+  const summary=result.map(({id,blocked,held,keep,eligible})=>({id,blocked:!!blocked,held:held?.length||0,keep,eligible}));
+  console.log(JSON.stringify({date:new Date(now),apply,digest,result:summary},null,2));
+  if (apply) return summary;
   if (result.some(r => r.blocked || r.held.length)) process.exitCode = 1;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch(e => { console.error('Retention stopped', e.code || e.message); process.exitCode = 1; });
+  const start = new Date().toISOString();
+  const attempt = process.argv[2]==='--scheduled'||process.argv[2]==='--apply';
+  const record=(status,result=[])=>{
+    if(attempt && process.getuid()===0) atomicJSON('/var/lib/utilibre-maintenance/retention.json',
+      {policy,start,date:new Date().toISOString(),status,result});
+  };
+  main().then(result=>{
+    if (!result) return;
+    if(result.some(r=>r.held||r.blocked)) process.exitCode=1;
+    record(process.exitCode?'blocked':'passed',result);
+  }).catch(()=>{process.exitCode=1;record('failed');console.error('Retention stopped. Review private job evidence.');});
 }

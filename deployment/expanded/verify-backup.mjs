@@ -1,9 +1,11 @@
+import { beginVerification } from '../storagebox/completion.mjs';
 // Restore into an isolated, disposable container; no production volumes or network.
 import { execFileSync } from 'node:child_process';
 import { openSync, closeSync, realpathSync, writeFileSync } from 'node:fs';
 const target = realpathSync(process.argv[2] || '');
 const resumeOnly = process.argv.includes('--resume-only');
 if (!/^\/opt\/utilibre\/expanded-backups\/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(target)) throw Error('Pass an exact expanded-backups snapshot directory');
+const publish = beginVerification('expanded', target);
 execFileSync('sha256sum', ['--check', 'SHA256SUMS'], { cwd: target, stdio: 'inherit' });
 // Same reviewed PostgreSQL 17.11 engine/helper as the deployed databases.
 // Maintenance fixtures are not production roles; the live image remains covered
@@ -42,9 +44,9 @@ with tempfile.TemporaryDirectory(prefix='utilibre-sqlite-restore-') as d:
    p=os.path.join(d,name.replace('/','-'))
    with open(p,'wb') as f: f.write(t.extractfile(name).read())
    c=sqlite3.connect(p)
-   assert c.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
+   if c.execute('PRAGMA integrity_check').fetchall()!=[('ok',)]: raise ValueError('integrity')
    if name.startswith('wakapi/'):
-    assert c.execute("SELECT is_admin FROM users WHERE id='utilibre-admin'").fetchone()==(1,)
+    if c.execute("SELECT is_admin FROM users WHERE id='utilibre-admin'").fetchone()!=(1,): raise ValueError('control')
    c.close()
    print(name+': restored SQLite integrity check passed')`, `${target}/files.tar.gz`], { stdio: 'inherit' });
   writeFileSync(`${target}/RESTORE-VERIFIED.txt`, `${new Date().toISOString()}\n${resumeOnly ? 'Resume-only PostgreSQL restore passed.' : 'PostgreSQL restore and SQLite integrity checks passed.'} File archive extraction is not a full end-user workflow test.\n`, { mode: 0o600 });
@@ -52,3 +54,5 @@ with tempfile.TemporaryDirectory(prefix='utilibre-sqlite-restore-') as d:
 } finally {
   if (created) docker('rm', '-f', name);
 }
+
+if (!resumeOnly) publish();

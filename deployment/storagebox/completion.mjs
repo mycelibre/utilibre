@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: 2026 Mycelibre contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { createHash, randomUUID } from 'node:crypto';
+import { lstatSync, readFileSync, renameSync, writeFileSync, openSync, constants, closeSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { basename, join } from 'node:path';
+
+export const policy = 'native-20261223-v2';
+export const receipt = 'verification.json';
+const scopes = {
+  identity: ['postgres-owner-archives', 'identity.dump', 'data.tar.gz', 'private-config.tar.gz'],
+  expanded: ['postgres-sqlite', 'resume.dump', 'penpot.dump', 'files.tar.gz', 'private-config.tar.gz'],
+  community: ['community-databases', 'rallly.dump', 'pollaris.dump', 'pollaris-private.tar.gz', 'private-config.tar.gz'],
+  spliit: ['postgres-schema', 'spliit.dump', 'private-config.tar.gz'],
+  kitchenowl: ['sqlite-archive', 'database.db', 'files-and-private.tar.gz'],
+  newsletters: ['sqlite-archive', 'kill-the-newsletter.db', 'files-and-private.tar.gz'],
+  wishlist: ['sqlite-archive', 'prod.db', 'files-and-private.tar.gz'],
+};
+export function timestamp(name) {
+  const match = /^(?:[a-z]+-)?(\d{4})-?(\d\d)-?(\d\d)[T-](\d\d)-?(\d\d)-?(\d\d)(?:-(\d{3}))?Z?$/.exec(name);
+  if (!match) return NaN;
+  const [,y,m,d,h,i,s,ms='000'] = match;
+  const text = y+'-'+m+'-'+d+'T'+h+':'+i+':'+s+'.'+ms+'Z';
+  const date = Date.parse(text);
+  return Number.isFinite(date) && new Date(date).toISOString() === text ? date : NaN;
+}
+
+export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+export function atomicJSON(file, value) {
+  const tmp = file + '.' + randomUUID();
+  writeFileSync(tmp, JSON.stringify(value) + '\n', { mode:0o600, flag:'wx', flush:true });
+  renameSync(tmp, file);
+}
+
+export function evidence(id, path, digest, checkedAt = new Date().toISOString()) {
+  return { source:id, generation:basename(path), manifest:digest, verifier:1, scope:scopes[id][0],
+    result:'passed', checkedAt };
+}
+
+// Take the manifest identity BEFORE running a verifier. Never renew a receipt
+// for different bytes, a partial verifier or a downloaded rehearsal.
+export function beginVerification(id, path) {
+  const hash = () => sha(readFileSync(join(path, 'SHA256SUMS')));
+  const digest = hash();
+  return () => {
+    if (hash() !== digest) throw Error('changed-verification-input');
+    if (!path.includes('/reports/')) atomicJSON(join(path, receipt), evidence(id, path, digest));
+  };
+}
+
+export function completion(spec, dir, manifest, entries, now) {
+  const { id } = spec;
+  if (!Object.hasOwn(scopes,id)) return [];
+  const file = join(dir,receipt);
+  const st = lstatSync(file);
+  if (!st.isFile() || st.uid !== process.getuid() || (st.mode & 0o077) || st.nlink!==1 || st.size>4096)
+    throw Error('unsafe-receipt');
+  const actual = JSON.parse(readFileSync(file,'utf8'));
+  const time = Date.parse(actual.checkedAt);
+  const expected = evidence(id,dir,sha(manifest),actual.checkedAt);
+  if (!Number.isFinite(time) || time>now || new Date(time).toISOString()!==actual.checkedAt ||
+      !(time>=timestamp(basename(dir))) || time+1<lstatSync(join(dir,spec.marker)).mtimeMs ||
+      Object.entries(expected).some(([k,v])=>actual[k]!==v) ||
+      !scopes[id].slice(1).every(name=>entries.some(([f])=>f===name)))
+    throw Error('invalid-verification-receipt');
+  return [file];
+}
+
+// All producers take shared directory locks. An exclusive open description
+// remains locked in this parent after the short-lived flock helper exits.
+export function inventoryLock(path) {
+  const fd = openSync(path, constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try { execFileSync('flock',['-xn','3'], {stdio:['ignore','ignore','pipe',fd]}); }
+  catch { closeSync(fd); throw Error('inventory-busy'); }
+  return () => closeSync(fd);
+}

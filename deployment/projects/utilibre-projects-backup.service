@@ -8,4 +8,4 @@ UMask=0077
 Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7
-ExecStart=/usr/bin/python3 /home/ubuntu/freetools/deployment/projects/backup.py
+ExecStart=/usr/bin/flock -s -w 90 -o /opt/utilibre/data/backups /usr/bin/python3 /home/ubuntu/freetools/deployment/projects/backup.py

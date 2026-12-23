@@ -1,8 +1,10 @@
+import { beginVerification } from '../storagebox/completion.mjs';
 import { tarExecutable, aclTarOptions } from '../pack/acl-tar.mjs';
 import { execFileSync } from 'node:child_process';
 import { openSync, closeSync, realpathSync, writeFileSync, existsSync, mkdtempSync, lstatSync, rmSync } from 'node:fs';
 const target = realpathSync(process.argv[2] || '');
 if (!/^\/opt\/utilibre\/community-backups\/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(target)) throw Error('Pass one exact community-backups snapshot directory');
+const publish = beginVerification('community', target);
 execFileSync('sha256sum', ['--check', 'SHA256SUMS'], { cwd: target, stdio: 'inherit' });
 if (existsSync(`${target}/binternet-onion-identity.tar.gz`)) {
   const names = execFileSync(tarExecutable, ['-tzf', `${target}/binternet-onion-identity.tar.gz`], { encoding: 'utf8' }).split('\n');
@@ -78,8 +80,8 @@ try {
     if (filename !== 'fmd.sqlite' && !existsSync(`${target}/${filename}`)) continue;
     execFileSync('python3', ['-c', `import sqlite3,sys
 c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)
-assert c.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
-assert c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]>0
+if c.execute('PRAGMA integrity_check').fetchall()!=[('ok',)]: raise ValueError('integrity')
+if c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]<=0: raise ValueError('schema')
 c.close()`, `${target}/${filename}`]);
   }
   writeFileSync(`${target}/RESTORE-VERIFIED.txt`, `${new Date().toISOString()}\nRallly PostgreSQL restore, Pollaris restore (when included), FMD SQLite integrity, Kuma and Mumble SQLite integrity (when included) passed. Private configuration archive structure checked. This is not a full Android, voice, monitoring or SSO workflow test. Backup remains on this VM, not off-site.\n`, { mode: 0o600 });
@@ -87,3 +89,5 @@ c.close()`, `${target}/${filename}`]);
 } finally {
   if (created) docker('rm', '-f', name);
 }
+
+publish();

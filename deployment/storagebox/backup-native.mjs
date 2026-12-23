@@ -7,8 +7,9 @@ import { lstat, readdir, readFile, realpath, mkdir, mkdtemp, writeFile, statfs, 
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyRetention, applyBoundedRetention } from './retention.mjs';
+import { applyBoundedRetention } from './retention.mjs';
 
+import { completion, sha, inventoryLock, atomicJSON, policy, timestamp } from './completion.mjs';
 const iso = /^\d{4}-\d{2}-\d{2}T[\d-]+Z$/;
 const compact = /^\d{8}T\d{6}Z$/;
 const source = (id, root, pattern, marker = 'SHA256SUMS', complete = false) => ({ id, root, pattern, marker, complete });
@@ -52,7 +53,7 @@ export function parseManifest(marker, text) {
 
 async function regularFile(path) {
   const stat = await lstat(path);
-  if (!stat.isFile() || await realpath(path) !== resolve(path)) throw Error('Non-regular or redirected backup file');
+  if (stat.uid!==process.getuid() || (stat.mode&0o022) || !stat.isFile() || await realpath(path) !== resolve(path)) throw Error('Non-regular or redirected backup file');
   return stat;
 }
 async function hashFile(path) {
@@ -61,55 +62,85 @@ async function hashFile(path) {
   return digest.digest('hex');
 }
 export async function inspectSnapshot(spec, now = Date.now()) {
+  const root = await lstat(spec.root);
+  if (!root.isDirectory() || root.uid!==process.getuid() || (root.mode&0o022) || await realpath(spec.root)!==resolve(spec.root)) throw Error('unsafe root');
   const candidates = [];
   for (const item of await readdir(spec.root, { withFileTypes: true })) {
-    if (!item.isDirectory() || !spec.pattern.test(item.name)) continue;
+    if (!spec.pattern.test(item.name)) continue;
+    if (!item.isDirectory()) throw Error('unsafe directory');
     const path = join(spec.root, item.name);
     try {
+      const st = await lstat(path);
+      if (st.uid!==root.uid || (st.mode&0o022) || st.dev!==root.dev) throw Error('unsafe generation');
       const stat = await regularFile(join(path, spec.marker));
       if (spec.complete) await regularFile(join(path, 'COMPLETE'));
       candidates.push({ path, stat });
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  candidates.sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs);
+  candidates.sort((a,b) => b.path.localeCompare(a.path));
   const latest = candidates[0];
   if (!latest) throw Error('No completed native snapshot');
   if (now - latest.stat.mtimeMs > 36 * 3600_000 || latest.stat.mtimeMs > now + 300_000) throw Error('Snapshot stale or clock mismatch');
   if (latest.stat.size > 1024 * 1024) throw Error('Manifest unexpectedly large');
   const manifest = join(latest.path, spec.marker);
-  const entries = parseManifest(spec.marker, await readFile(manifest, 'utf8'));
+  const text = await readFile(manifest, 'utf8');
+  const entries = parseManifest(spec.marker,text);
+  if (sources.some(s=>s.id===spec.id && s.marker===spec.marker && String(s.pattern)===String(spec.pattern))) {
+    const age = now - timestamp(latest.path.split('/').at(-1));
+    if (!(age>=0 && age<=36*3600000)) throw Error('Snapshot name stale or clock mismatch');
+  }
+  const verified = completion(spec, latest.path, text, entries, now);
   // Fail closed rather than republishing a pre-policy snapshot. Configuration
   // and durable account backups remain selected; old snapshots are not erased.
   if ((spec.id === 'core' && entries.some(([name]) => name === 'files/privatebin-data.tar.gz')) ||
       (spec.id === 'family-chess' && entries.some(([name]) => !name.startsWith('private/')))) {
     throw Error('Snapshot includes excluded temporary content; create a new configuration-only generation');
   }
-  const files = [manifest];
+  const files = [manifest,...verified];
   let bytes = latest.stat.size;
   for (const [name, expected] of entries) {
     const path = join(latest.path, name);
     const before = await regularFile(path);
     if (await hashFile(path) !== expected) throw Error('Snapshot checksum mismatch');
     const after = await regularFile(path);
-    if (after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw Error('Snapshot changed during verification');
+    if (after.ino!==before.ino || after.ctimeMs!==before.ctimeMs || after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw Error('Snapshot changed during verification');
     bytes += after.size;
     files.push(path);
   }
   const after = await regularFile(manifest);
-  if (after.size !== latest.stat.size || after.mtimeMs !== latest.stat.mtimeMs) throw Error('Manifest changed during verification');
+  if (after.ino!==latest.stat.ino || after.ctimeMs!==latest.stat.ctimeMs || after.size !== latest.stat.size || after.mtimeMs !== latest.stat.mtimeMs) throw Error('Manifest changed during verification');
   if (spec.complete) files.push(join(latest.path, 'COMPLETE'));
-  return { id: spec.id, directory: latest.path, completedAt: new Date(latest.stat.mtimeMs).toISOString(), bytes, files };
+  return { id: spec.id, manifest:sha(text), directory: latest.path, completedAt: new Date(latest.stat.mtimeMs).toISOString(), bytes, files };
+}
+
+export const sourceIds = sources.map(s=>s.id).sort();
+export async function selectAll(specs, inspect=inspectSnapshot) {
+  const snapshots = [], problems = [];
+  for (const spec of specs) {
+    for (let attempt=0;attempt<2;attempt++) {
+      try {
+        const selected = await inspect(spec);
+        if (selected.id !== spec.id) throw Error('source-mismatch');
+        snapshots.push(selected);
+        break;
+      } catch {
+        if (attempt) problems.push({source:spec.id,reason:'verification-failed'});
+      }
+    }
+  }
+  if (JSON.stringify(snapshots.map(x=>x.id).sort())!==JSON.stringify(sourceIds) && !problems.length)
+    throw Error('incomplete-inventory');
+  return {snapshots,problems};
 }
 
 async function main() {
   if (process.getuid() !== 0) throw Error('Run with sudo');
   if (process.argv.length > 3 || (process.argv[2] && process.argv[2] !== '--apply')) throw Error('Use backup-native.mjs [--apply]');
   process.umask(0o077);
-  const snapshots = [], problems = [];
-  for (const spec of sources) {
-    try { snapshots.push(await inspectSnapshot(spec)); }
-    catch (error) { problems.push({ source: spec.id, reason: error.code || error.message }); }
-  }
+  inventoryLock(sources[0].root);
+  const attempt='/opt/utilibre/storagebox/private/upload-attempt.json';
+  if(process.argv.includes('--apply')) atomicJSON(attempt,{policy,status:'pending',date:new Date().toISOString()});
+  const {snapshots,problems} = await selectAll(sources);
   if (problems.length) {
     // Scope names/validation results only, never database contents or secrets.
     console.error(JSON.stringify({ status: 'blocked', problems }));
@@ -120,7 +151,7 @@ async function main() {
   for (const path of keyFiles) await regularFile(path);
   const bytes = snapshots.reduce((total, snapshot) => total + snapshot.bytes, 0);
   if (!process.argv.includes('--apply')) {
-    console.log(JSON.stringify({ status: 'validated-dry-run', sources: snapshots.map(({ files, ...summary }) => summary), bytes }, null, 2));
+    console.log(JSON.stringify({ status: 'validated-dry-run', sources: snapshots.map(({id,completedAt})=>({id,completedAt})), bytes }, null, 2));
     return;
   }
   const disk = await statfs('/opt/utilibre');
@@ -128,7 +159,10 @@ async function main() {
   const reports = '/opt/utilibre/reports';
   await mkdir(reports, { recursive: true, mode: 0o700 });
   const report = await mkdtemp(join(reports, 'storagebox-native-'));
-  await writeFile(join(report, 'selection.json'), JSON.stringify({ date: new Date().toISOString(), snapshots, keyFiles, bytes }, null, 2), { mode: 0o600 });
+  const hashes={};
+  for(const path of [...snapshots.flatMap(s=>s.files),...keyFiles]) hashes[path]=await hashFile(path);
+  const selection=JSON.stringify({date:new Date().toISOString(),policy,snapshots,keyFiles,bytes,hashes});
+  await writeFile(join(report,'selection.json'),selection,{mode:0o600});
   const files = [...new Set([...snapshots.flatMap(snapshot => snapshot.files), ...keyFiles, join(report, 'selection.json')])];
   await writeFile(join(report, 'files.list'), `${files.join('\0')}\0`, { mode: 0o600 });
   const wrapper = fileURLToPath(new URL('./restic.sh', import.meta.url));
@@ -137,14 +171,19 @@ async function main() {
   const summary = output.trim().split('\n').map(line => JSON.parse(line)).find(item => item.message_type === 'summary');
   if (!/^[a-f0-9]{8,64}$/.test(summary?.snapshot_id ?? '')) throw Error('Missing snapshot confirmation');
   run(['check', '--quiet']);
-  const retain = process.env.UTILIBRE_BOUNDED_RETENTION === '1' ? applyBoundedRetention : applyRetention;
+  if (process.env.UTILIBRE_BOUNDED_RETENTION!=='1') throw Error('bounded-policy-required');
+  const recheck=await selectAll(sources);
+  if (JSON.stringify(recheck.snapshots)!==JSON.stringify(snapshots)) throw Error('source-changed');
+  for(const [file,hash] of Object.entries(hashes))
+    if (await hashFile(file)!==hash) throw Error('changed selection');
+  const retain = applyBoundedRetention;
   const retention = retain(run, summary.snapshot_id);
-  const result = { date: new Date().toISOString(), status: 'uploaded-and-metadata-checked', snapshot: summary.snapshot_id, sourceCount: snapshots.length, bytes, dataAdded: summary.data_added, retention, report };
+  const result = { policy, selectionHash:sha(selection), sourceIds, scope:'native-app-snapshots', date: new Date().toISOString(), status: 'uploaded-and-metadata-checked', snapshot: summary.snapshot_id, sourceCount: snapshots.length, bytes, dataAdded: summary.data_added, retention, report };
   await writeFile(join(report, 'result.json'), JSON.stringify(result, null, 2), { mode: 0o600 });
   const status = '/opt/utilibre/storagebox/private/last-success.json';
-  await writeFile(`${status}.tmp`, JSON.stringify(result, null, 2), { mode: 0o600 });
-  await rename(`${status}.tmp`, status);
-  console.log(JSON.stringify(result, null, 2));
+  atomicJSON(status,result);
+  atomicJSON(attempt,{policy,status:'passed',date:result.date,selectionHash:result.selectionHash});
+  console.log(JSON.stringify({status:result.status,sourceCount:result.sourceCount}));
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => { console.error(`Off-host backup/retention failed (${error.code || 'operation error'}); inspect private reports before retrying.`); process.exitCode = 1; });
