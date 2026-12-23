@@ -22,7 +22,7 @@ unverified throughout. Counts below describe the selected source revision.
 | F05 | Slow sweeps could exceed 30 seconds. Stale rows looked current | Verified locally. Six coalesced workers, 1,050 ms per target, 22 s sweep and 26 s client guard. `status-recovery.spec.ts` exercises success, 503, timeout and recovery in both languages. Missing observations are unknown. Validate slow-service rates before activation. |
 | F06 | A second incident could inherit the first reminder time. Missing timers invisible | Verified locally. `report-health.mjs`, `monitor-alerts.mjs` and `incidents.test.mjs` cover separate confirmation, cooldown, delivery failure, restart, recovery and 22 required jobs. Fake disk mail at minute 0 and backup mail at minute 70 after observations at 65 and 70. Check real timers and independent expiry reports privately. |
 | F07 | EN first/top three/empty 7/9/1, ES 6/7/3 | Verified locally. `discovery.ts`, `task-finder.ts` and `task-ranks.test.ts` give 10/10/0 for each language. Frozen synthetic queries, no visitor data. Keyboard, mobile and SSR navigation exercised in Chromium. |
-| F08 | Renaming from a stale tab could discard a pin | Partial. `toolkits.ts` serializes writers with Web Locks and detects conflicting state. `toolkits.spec.ts` and unit tests cover both save orders, simultaneous additions, recovery, storage refusal and capacity errors. No blanket guarantee across private modes, all edit interleavings or unsupported browser engines. |
+| F08 | Renaming from a stale tab could discard a pin | Partial. `toolkits.ts` serializes writers with Web Locks and detects conflicting state. `toolkits.spec.ts` and unit tests cover both save orders, simultaneous additions, stale removal, reorder, import and reset, shared preview with concurrent start selection, storage refusal and quota errors. A local replacement counter stops stale overwrites even after identical pins are recreated. It contains no collection contents or visitor identifier. No blanket guarantee across private modes, all edit interleavings or unsupported browser engines. |
 | F09a/b | Drafts entered history on a timer. Some entry points omitted cautions | Verified locally. `pages.ts` separates drafts from submitted URLs. `selection.ts` supplies EN/ES ntfy and WBO cautions. `live-catalog-search.spec.ts` and `collections.spec.ts` check navigation and warnings. |
 | F09c | Repeated chunk failure could loop on blocked storage | Verified locally. `main.ts` requires a persisted retry guard or offers manual recovery. `navigation-recovery.test.ts` reloads modules through repeated failures, blocked access and recovery. |
 | F10 | Both large engines started without a file | Partial. Isolated VERT build and conversions passed. `vert-engine.test.mjs` covers coalescing and retry. Final image, published source and public behavior pending. |
@@ -176,12 +176,16 @@ npm run test:coverage
 CI=1 npm run test:e2e -- --workers=3 --retries=0
 ```
 
-- Targeted Node suite 54/54 including local encrypted Restic. Root checks
-  passed with 1,181 Node tests passed and two skips for unavailable cached
+- Targeted Node suite 56/56 including local encrypted Restic. Root checks
+  passed with 1,183 Node tests passed and two skips for unavailable cached
   primary inputs. Nine environment-bound suites excluded. The 62 ancillary
   entries include eight offline, 15 separate CI, 33 host-review, five
   container and one live. Seven offline Python entry points ran by default.
   Private production queue validation skipped because the queue was absent.
+  In a disposable checkout the unmodified probe and ranking fixtures passed.
+  Removing Wikimore from Compose then failed both declaration and rendered
+  approval checks. Substituting the QR route for the Spanish merge route
+  failed the Spanish task test. Neither mutation entered the candidate.
 - Python priorities 14/14, shadow 15/15, SQLite final 22/22 after correcting
   two parent-check failures, runtime 16/16, search reporting 13/13, tracked
   archive case 1/1 and notices 4/4. PostgreSQL used an ordinary user and
@@ -189,13 +193,13 @@ CI=1 npm run test:e2e -- --workers=3 --retries=0
   `node --test --test-name-pattern=kitchenowl deployment/storagebox/restore-drills.test.mjs`,
   replacing the pattern with `newsletters` or `wishlist`.
 - Portal policy, lint and types passed. 26 Node checks and 218 Vitest tests
-  passed. Instrumented portal statements 3,764/3,856 (97.61%), branches
-  2,746/2,874 (95.54%). Both thresholds stay at 95%. Chromium passed 144/144
+  passed. Instrumented portal statements 3,775/3,869 (97.57%), branches
+  2,756/2,886 (95.49%). Both thresholds stay at 95%. Chromium passed 154/154
   with retries disabled across desktop and emulated mobile. This excludes
   physical device claims, the server and hosted application code.
 - Unit file validation used `systemd-analyze verify --root` on 24 repository
   definitions and available companion timers in a disposable filesystem
-  with stub executables. This checks structure only. ShellCheck and Ruff
+  with stub executables. This checks structure only. FSFE REUSE reported\n  licensing and copyright for all 5,170 scanned files. ShellCheck and Ruff
   fatal-error checks covered changed shell and Python files.
 - Reproduce builds only in isolated, pinned source workspaces. In Candlr's
   staged frontend use Node 22, `npm ci --engine-strict --ignore-scripts --no-audit --no-fund`,
