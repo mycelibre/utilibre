@@ -1,15 +1,15 @@
 # Current operations
 
-Updated 28 November 2026. Dated evidence remains in the linked records.
+Catalog reconciled 23 December 2026. Runtime notes date to 28 November. Dated evidence remains in the linked records.
 
 ## Service and release state
 
-- Expansion is closed. The catalog currently contains 122 entries, including
+- Expansion is closed. The catalog currently contains 125 entries for 118 providers, including
   task shortcuts into shared applications. A catalog entry is not a distinct
   container or proof that its full workflow succeeds.
-- This VM currently runs 178 containers. The portal build, TypeScript check,
+- The November inventory recorded 178 containers. The portal build, TypeScript check,
   127 unit tests, and a focused bilingual browser workflow passed on 26 November.
-- The smaller catalog page is deployed as
+- The November catalog page was deployed as
   `utilibre-portal:catalog-slim-20261126`; the public English and Spanish
   catalog routes returned HTTP 200 after deployment.
 - The [service list](services.md) and runtime configuration determine access.
