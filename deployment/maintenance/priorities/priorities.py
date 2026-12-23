@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mycelibre contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Read-only assessment of the existing scanner queue. Writes one private report."""
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, namedtuple
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -18,6 +18,7 @@ FIELDS = ('id', 'package', 'installed', 'fixed', 'severity', 'type', 'scope', 'u
 # Match explicit, pinned local JSON references only. Never run commands from a rationale.
 REFERENCE = re.compile(r'/var/lib/utilibre-maintenance/([A-Za-z0-9._/-]{1,250}\.json) SHA256 ([a-f0-9]{64})\b')
 ACCEPTED = {'mitigated', 'not-affected'}
+PackageBinding = namedtuple('PackageBinding', ['record'])
 
 
 def date(value):
@@ -74,10 +75,26 @@ def read_receipt(root, relative):
         os.close(directory)
 
 
-def index_receipt(raw):
+def matches_binding(entry, row):
+    # Older bindings keep severity outside the stable finding key.
+    if not isinstance(entry, dict) or not isinstance(entry.get('package'), dict):
+        return False
+    package = entry['package']
+    identity = [row.get(k) for k in ('id', 'package', 'installed', 'severity', 'type', 'fixed')]
+    return (row['scope'] == 'runtime-image' and row['containers'] == [entry.get('role')]
+            and entry.get('artifact') == row['artifact'] and entry.get('identity') == identity
+            and package.get('version') == row['installed'] and package.get('issues') == {}
+            and isinstance(package.get('proof'), str)
+            and re.fullmatch('[a-f0-9]{64}', package['proof']) is not None)
+
+
+def index_receipt(raw, relative=''):
     body = json.loads(raw)
     if not isinstance(body, dict):
         return {}, set()
+    if (Path(relative).name == 'bindings.json' and 'byKey' not in body
+            and any(re.fullmatch('[a-f0-9]{64}', key) for key in body)):
+        return {key: PackageBinding(entry) for key, entry in body.items()}, set()
     index, packages = {}, set()
     for key, entry in body.get('byKey', {}).items():
         if isinstance(entry, dict):
@@ -114,7 +131,7 @@ class Receipts:
                         return 'limit'
                     raw = read_receipt(self.root, path)
                     self.remaining -= len(raw)
-                    self.cache[path] = (sha256(raw).hexdigest(), *index_receipt(raw))
+                    self.cache[path] = (sha256(raw).hexdigest(), *index_receipt(raw, path))
                 except (ValueError, OSError, RecursionError, TypeError, AttributeError):
                     self.cache[path] = (None, {}, set())
             observed, index, packages = self.cache[path]
@@ -127,8 +144,10 @@ class Receipts:
             entry = index.get(row['key'])
             if entry is None and (row['artifact'], row['package'], row['installed']) in packages:
                 state = 'package-only'
+            elif isinstance(entry, PackageBinding):
+                state = 'role-and-key' if matches_binding(entry.record, row) else 'check-binding'
             elif isinstance(entry, dict) and entry.get('role') in row['containers'] and all(
-                    entry[k] == row[k] for k in ('id', 'artifact', 'installed', 'package')):
+                    entry.get(k) == row[k] for k in ('id', 'artifact', 'installed', 'package')):
                 state = 'role-and-key'
             elif entry in ([row.get(k) for k in FIELDS], [row.get(k) for k in FIELDS[:-1]]):
                 state = 'key-and-digest'

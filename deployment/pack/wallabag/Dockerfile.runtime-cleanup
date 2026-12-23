@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Use only the recorded parent and the matching offline Composer build context.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+USER 0:0
+RUN --mount=type=bind,target=/inputs,ro \
+    set -eu; \
+    cd /inputs; \
+    test "$(cut -d. -f1,2 /etc/alpine-release)" = 3.24; \
+    test "$(cat /etc/apk/arch)" = x86_64; \
+    echo 'da2f7721e11a44caf98de415d43f7e8cfdf6fb2be9d1edda9585f24647ce7fb2  /etc/apk/world' | sha256sum -c -; \
+    echo '7acf09bbfc947a20e27e61cfc55abe85f486b72ff5ca00b1d68adb0e40e4098b  /lib/apk/db/installed' | sha256sum -c -; \
+    echo '62a785ac27234323eff314f85dde8ab5f90b5a85874d7823e796707a77b209e5  sqlite-libs-3.54.1-r1.apk' | sha256sum -c -; \
+    apk --no-network --repositories-file /dev/null verify ./sqlite-libs-3.54.1-r1.apk; \
+    apk --no-network --no-cache --repositories-file /dev/null add --upgrade ./sqlite-libs-3.54.1-r1.apk; \
+    echo '4472859d0cdcb760b375a13fcc9a1eb6899ba2fe3420fa9c39b1b21bfac0bab9  /etc/apk/world' | sha256sum -c -; \
+    echo '2a0a9f55c43f4f1d1f6021a951ca02653690264352e7a0ff4d80fbe85da3ecca  /usr/lib/libsqlite3.so.0' | sha256sum -c -; \
+    rm -r -- /app/vendor/sentry/sentry /app/vendor/sentry/sentry-symfony \
+        /app/vendor/jean85/pretty-package-versions /app/vendor/symfony/psr-http-message-bridge /app/vendor/composer
+COPY --chown=0:0 app/ /app/
+USER 4007:4007
+RUN php -r 'require "/app/vendor/autoload.php"; \
+    foreach (["sentry/sentry", "sentry/sentry-symfony", "symfony/psr-http-message-bridge", "jean85/pretty-package-versions"] as $name) { \
+      if (Composer\InstalledVersions::isInstalled($name) || file_exists("/app/vendor/".$name)) exit(1); } \
+    if (!Composer\InstalledVersions::isInstalled("scheb/2fa-google-authenticator")) exit(1); \
+    $db = new PDO("sqlite::memory:"); if ($db->query("PRAGMA integrity_check")->fetchColumn() !== "ok") exit(1);'

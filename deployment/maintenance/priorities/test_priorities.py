@@ -131,6 +131,25 @@ class Priorities(unittest.TestCase):
         self.add_receipt(dict(entry, role='other'))
         self.assertEqual(self.report()['evidence'], {'check-binding': 1})
 
+    def test_package_bindings_check_severity_even_when_key_and_digest_match(self):
+        self.review()
+        path = self.root / 'bindings.json'
+        identity = ['CVE-2026-1000', 'db', '1.0', 'HIGH', 'debian', '2.0']
+        package = dict(version='1.0', issues={}, proof='a'*64)
+        entry = dict(artifact='base1', role='role1', identity=identity, package=package)
+        for change in ({}, dict(role='role2'), dict(artifact='base2'),
+                       dict(identity=identity[:3]+['MEDIUM']+identity[4:]),
+                       dict(package=dict(package, proof=None)), dict(package=None),
+                       dict(package=dict(package, issues={'changed': 1}))):
+            with self.subTest(change=change):
+                raw = json.dumps({self.row['key']: {**entry, **change}}).encode()
+                path.write_bytes(raw)
+                path.chmod(0o600)
+                self.row['decision']['reason'] = f'Proof {p.ROOT}/bindings.json SHA256 {sha256(raw).hexdigest()}'
+                result = self.report()
+                self.assertEqual(result['evidence'], {'check-binding' if change else 'role-and-key': 1})
+                self.assertEqual(self.row['status'], 'mitigated')
+
     def test_no_symlinks_or_parent_access(self):
         self.add_receipt({'identity': []})
         (self.root / 'link.json').symlink_to('proof.json')

@@ -40,7 +40,7 @@ services:
       private: {ipv4_address: 172.29.148.30}
   app:
     <<: *runtime
-    image: utilibre-busybox:20261220-8e5798175f8d
+    image: utilibre-busybox:security-20261222-2034-projects-app
     user: '1000:1000'
     env_file: /opt/utilibre/projects/private/runtime.env
     # Never re-run the one-time administrator seed against an existing tenant.

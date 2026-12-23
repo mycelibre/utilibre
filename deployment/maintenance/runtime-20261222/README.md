@@ -13,6 +13,35 @@ the advisory and package pair was absent on the candidate. A finding that
 remains on a newer version is still open. `additionalPairs` counts new
 advisory and package combinations. Multiple roles may share one image.
 
+## Follow-up on 23 December
+
+Projects, Bookplate, WBO and the Chitchatter tracker now use the semver
+versions pinned in the inventory. Verify the [source archive](https://tools.utilibre.org/utilibre-source/semver-20261223-source.tar.gz)
+against each released entry's `source.sha256`. Its README describes the
+offline rebuild with the original parent. Keep the parent available for
+rollback. The [Wallabag update](../../pack/wallabag/README.md) uses the
+22 December Wallabag entry as its parent.
+
+For each of the 14 semver candidates, run the following check on the two
+offline assessment directories. Each needs its own raw scanner report.
+Use the same fresh advisory snapshot for both.
+
+```sh
+python3 -IB deployment/maintenance/runtime-20261222/check_semver.py \
+    projects-app "$before/assessment.json" "$after/assessment.json"
+```
+
+The check compares image configuration and layer identities, rejects new
+findings and checks every removed package occurrence against the pinned
+paths. It grants no release approval. In the four released images, nine
+occurrences corresponded to six queue records for one advisory.
+
+Isolated checks exercised two tracker peers, drawing, reconnect and SVG
+export in WBO, and database and upload restoration for Projects and
+Bookplate. They covered the parent, replacement, rollback and reapplication.
+After each deployment we checked the changed files, local service responses
+and unrelated container identities. These checks did not cover public HTTPS.
+
 ## Recreate an Ubuntu context offline
 
 The archive signer and Ubuntu InRelease hashes are in the inventory.

@@ -46,6 +46,12 @@ The receipt checker reads pinned local JSON files only. It recognizes
 the primary evidence key with the package identity or role (`key-and-digest`
 or `role-and-key`), a package-only record and a digest-only reference.
 Inspect these last two manually along with records lacking pinned files.
+For older `bindings.json` files indexed directly by finding key, the checker
+compares the recorded severity, fix, package type, installed version, advisory,
+image and sole container role. It also checks the proof format and requires an
+empty package issue map. A changed severity can raise `check-binding` even
+when the file checksum and finding key still match. This does not remeasure
+the package files or change the recorded decision.
 Treat missing, changed, unreadable, over-budget or mismatched evidence as
 a priority for investigation. It cannot approve, suppress, renew or extend
 reviews. The original security queue validator still fails on pending records.

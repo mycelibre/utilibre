@@ -1,7 +1,7 @@
 name: utilibre-chitchatter
 services:
   tracker:
-    image: utilibre-busybox:20261220-8b2583c974b0
+    image: utilibre-busybox:security-20261222-2034-chitchatter-tracker
     build: {context: ., dockerfile: Dockerfile.tracker}
     restart: unless-stopped
     read_only: true

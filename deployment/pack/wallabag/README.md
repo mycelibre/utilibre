@@ -5,6 +5,30 @@ passes authenticated workflow and isolation checks on **10 October 2026**.
 This supersedes the former Cloudflare 525 observation. Native accounts remain
 operator-approved; public registration and API clients remain disabled.
 
+## Dependency cleanup on 23 December 2026
+
+The [source supplement](https://tools.utilibre.org/utilibre-source/wallabag-app-20261223-source.tar.gz)
+contains the offline build context and instructions for
+[`Dockerfile.runtime-cleanup`](Dockerfile.runtime-cleanup). Verify SHA-256
+`d78be0c55803f3df0228711353dbc89316551d2e6d743da4f2e55318a91483c3`
+before extracting it. Use the [22 December image](../../maintenance/runtime-20261222/inputs.json)
+with ID `sha256:1c426a2fdfa407182efb0176d0c4912d5c2a7a20a2d88be5a58062ef9569bf36`
+as the parent and rollback image. The deployed amd64 image ID is
+`sha256:6ca71d872621696cedbb2f59765619c5d4c8b2f7e00592ff05da10dfaebaa76a`.
+
+The disabled Sentry integration no longer pulls in `sentry/sentry-symfony`,
+`sentry/sentry`, `jean85/pretty-package-versions` or
+`symfony/psr-http-message-bridge`. Offline Composer resolution kept all
+remaining package versions. The signed Alpine 3.24 package
+`sqlite-libs-3.54.1-r1` contains the same shared library bytes as r0.
+The package revision cleared a scanner match without changing SQLite code.
+Two OTPHP matches remain for review against the existing backport.
+
+Isolated checks included restoring an encrypted backup, signing in with
+MFA and exporting a private article on both images. After rollout we
+checked the local service, changed paths and container boundaries. The
+public checks below describe the earlier October release.
+
 ## Public verification — 10 October 2026
 
 `node deployment/pack/wallabag/check-public.mjs` passed through normal public

@@ -248,6 +248,11 @@
           "version": "7.8.5"
         }
       },
+      "semverLayer": {
+        "addedLayer": "sha256:9c83076b48fb7247f6a207427ce0a54d100f8a6e96bbd9b8241f6eda2d8d7176",
+        "candidateConfig": "sha256:13f81323307d6071f0e50f9291be8fe37240be2c7eee39143290c8f4f47fb749",
+        "parentConfig": "sha256:f16b3dccf65eef028d3e620456a0238780fe5901e799e1faeee006d98ae52c86"
+      },
       "status": "staged"
     },
     "bytestash-bytestash": {
@@ -277,6 +282,11 @@
           "version": "7.6.3"
         }
       },
+      "semverLayer": {
+        "addedLayer": "sha256:82f7ffed9e386b87820d1f8b108b820285aca883c1ca81f645b97299a2b28bff",
+        "candidateConfig": "sha256:836257789e65969c64e9c64757b256ff33be7ed8ec901e281e4d3fee57ebff6c",
+        "parentConfig": "sha256:f988d2d1d1c5cdf8a918023d1c59808399e4e56b8016efb0b62f800fdb5a5b97"
+      },
       "status": "staged"
     },
     "chitchatter-tracker": {
@@ -300,7 +310,17 @@
           "version": "7.8.5"
         }
       },
-      "status": "staged"
+      "semverLayer": {
+        "addedLayer": "sha256:429e0c0477e83eacff2d6e676c5dedf6e6aec71d3e267d533f1d01a592316f46",
+        "candidateConfig": "sha256:16408027dc5e810a67a9b46b42bda51ec10293b6c690284d82728fc9116650d8",
+        "parentConfig": "sha256:0605737c5d839e15e5d56faf2418da05fdf5e1ed194b5a32e5fa3abcbfa06723"
+      },
+      "source": {
+        "files": 68,
+        "name": "semver-20261223-source.tar.gz",
+        "sha256": "34e00f87dedd3922feef205b813b9306406091cc2bff4957bcc8f64474cc4b5b"
+      },
+      "status": "released"
     },
     "collaboration-pilot-wbo": {
       "base": "sha256:b956599485db3209a6c804d96fd2d025d8aaebbf99ebcd09b29dedd7eb7a9bea",
@@ -323,7 +343,17 @@
           "version": "7.8.5"
         }
       },
-      "status": "staged"
+      "semverLayer": {
+        "addedLayer": "sha256:c3727880fb5566531d2e7587bc7b8f22ffdc6e8438a3a3aee81e8c5b5dd7f41a",
+        "candidateConfig": "sha256:83ca8702d136543f8e110a6048f5e5f97b075474ccde6951a19b5662de1e2da1",
+        "parentConfig": "sha256:cdcacbc27a26baaec06c8a26b69e8a1efef42fb2c6f76fc1f14fd3bab6114dac"
+      },
+      "source": {
+        "files": 68,
+        "name": "semver-20261223-source.tar.gz",
+        "sha256": "34e00f87dedd3922feef205b813b9306406091cc2bff4957bcc8f64474cc4b5b"
+      },
+      "status": "released"
     },
     "community-rallly": {
       "base": "sha256:8ba82e72eff33f05e7af8a47c545a840853f173603aaed6f630197aac52456b7",
@@ -351,6 +381,11 @@
           "upgraded": "7.8.6",
           "version": "7.8.5"
         }
+      },
+      "semverLayer": {
+        "addedLayer": "sha256:083b2736d53d0b22d55021f07147397aab8d9f025fa459de634aa130ff3be949",
+        "candidateConfig": "sha256:80533e49200170e2a89d157ac4743e8f80b3a9cbe3df21024dd3570a68f7c1f2",
+        "parentConfig": "sha256:e247adeb31ed74492cc6d90bc1a1de8c2b43076774b2a7e892fe7e6c9ca3d12b"
       },
       "status": "staged"
     },
@@ -381,6 +416,11 @@
           "version": "7.5.4"
         }
       },
+      "semverLayer": {
+        "addedLayer": "sha256:c9ec0a4bd620b21b43b46d8e7b91aa7613bc73f00c714e1efad9654c4367b988",
+        "candidateConfig": "sha256:0c163316f31379357e4694ca75353b76bbebba4f71e0e5c45fa16f08c4a3a238",
+        "parentConfig": "sha256:639fe8e0b3351c0b339004057c639ede84dc82bbc76f67a2103604a78e673a95"
+      },
       "status": "staged"
     },
     "expanded-actual": {
@@ -403,6 +443,11 @@
           "upgraded": "7.8.6",
           "version": "7.7.4"
         }
+      },
+      "semverLayer": {
+        "addedLayer": "sha256:cb508fd62006c84f8f5caee003edc319779e6ad776b13e69189f4655f76addf8",
+        "candidateConfig": "sha256:c0c454b5125cba3feba086bc3dfeaba71e6b2244ac248779b0697e608280bfc9",
+        "parentConfig": "sha256:ec2bdf70c164516a86f8c2295397a90043cde63b101d5150efb200e0d5db7a4e"
       },
       "status": "staged"
     },
@@ -433,6 +478,11 @@
           "version": "6.3.1"
         }
       },
+      "semverLayer": {
+        "addedLayer": "sha256:c45e8db71630f76d54fd8513f592f61c801d09d4bc8ee05d5844392e95979577",
+        "candidateConfig": "sha256:cc741ccff5284a1c3abfdc65364e77644ed1036aaa83dc693844717ac1177008",
+        "parentConfig": "sha256:70b9310db2a450af89bb825d835f1ff32c215470e97f21fc0053b0c95ad9d930"
+      },
       "status": "staged"
     },
     "expanded-resume": {
@@ -461,6 +511,11 @@
           "upgraded": "7.8.6",
           "version": "7.8.5"
         }
+      },
+      "semverLayer": {
+        "addedLayer": "sha256:d4c2d5426461f9ebd3180c40268872e4b092a8c8e25ef2289dacd535a8d8f24e",
+        "candidateConfig": "sha256:297b6375e73f98adc73ff70a806be3828b451cdb86bf65dce1a0d9ac3a8127f6",
+        "parentConfig": "sha256:6d405efd4b08d6584b296ed13a8ed674f60567730d4ee9353034c4a793e1fcc5"
       },
       "status": "staged"
     },
@@ -796,7 +851,17 @@
           "version": "7.5.2"
         }
       },
-      "status": "staged"
+      "semverLayer": {
+        "addedLayer": "sha256:5f362ff74996c468c5dd543739ff89a5d2189cf59e05337451c9b1153c30efa7",
+        "candidateConfig": "sha256:440b27ccec09a09e0ee91e66c1db1388985a028aae68a60481ad1de11b6b2131",
+        "parentConfig": "sha256:b3980a950f044bb66a88fb642730c992f666e85bc1afdd5a4ce5194be0ca32a7"
+      },
+      "source": {
+        "files": 68,
+        "name": "semver-20261223-source.tar.gz",
+        "sha256": "34e00f87dedd3922feef205b813b9306406091cc2bff4957bcc8f64474cc4b5b"
+      },
+      "status": "released"
     },
     "public-utility-redlib": {
       "base": "sha256:3e9a5401c9f34d5d5fd027cbf9879b98f9b699830b2af32c65829c258485fead",
@@ -872,7 +937,17 @@
           "version": "7.8.5"
         }
       },
-      "status": "staged"
+      "semverLayer": {
+        "addedLayer": "sha256:097f13f453718c6fed71de75e787b62812fac25823e85f2f36c4c72845df3383",
+        "candidateConfig": "sha256:2c6e74db00dba04e9395759f9b11c64e3ee517509c8e7e8d43fbd0be1337e578",
+        "parentConfig": "sha256:57413b54c37c2f7d7a3296926174f9cad2051abdda925c956822375fdbba3222"
+      },
+      "source": {
+        "files": 68,
+        "name": "semver-20261223-source.tar.gz",
+        "sha256": "34e00f87dedd3922feef205b813b9306406091cc2bff4957bcc8f64474cc4b5b"
+      },
+      "status": "released"
     },
     "records-grist": {
       "base": "sha256:e5e62c47b7d974f1bb4ce805501c05e5fbc748a1c22ad2af3215d706d5b7a347",
@@ -918,6 +993,11 @@
           "upgraded": "7.8.6",
           "version": "7.7.3"
         }
+      },
+      "semverLayer": {
+        "addedLayer": "sha256:f34f512ebf4b08837f25d9239842afdfce49cfd7252b6bf9dbcd4b94f0aac107",
+        "candidateConfig": "sha256:acb05f26450626cf6dbc2473d7cb7e25d480fa9110378e9badb9a077e3f87a54",
+        "parentConfig": "sha256:722da4472993313eafbe1a1f03c2b0e57059836c304038e4e3372f899ec09245"
       },
       "status": "staged"
     },
@@ -1161,6 +1241,11 @@
           "upgraded": "7.8.6",
           "version": "7.8.5"
         }
+      },
+      "semverLayer": {
+        "addedLayer": "sha256:bc46f18c85c36d203df213b7dfa2297a25a05a1e1ae23002c550e1092d523ba3",
+        "candidateConfig": "sha256:d1757fa1e4af15ba801ad41ee7ef090dc850fdf2b5bf6feac1bccc03cce38a02",
+        "parentConfig": "sha256:22de5fa272244434918d5db72663817a671ec3f2ec3f48785dd5c41b2282e2de"
       },
       "status": "staged"
     },
@@ -1438,6 +1523,11 @@
           "upgraded": "7.8.6",
           "version": "7.8.5"
         }
+      },
+      "semverLayer": {
+        "addedLayer": "sha256:fdd9ea7f3b1cb594b5af692779bb52359ce5ba3b5d23ce2136219b9d5edfb379",
+        "candidateConfig": "sha256:68d2f35fb83b6e7d8575ecd70397161f9bd87acff4dc9512b254d592153402b6",
+        "parentConfig": "sha256:363d191f7fbc4af9a074cfbe4ff0bf791c278c3a83ad673294765bc90d39b8a3"
       },
       "status": "staged"
     }
