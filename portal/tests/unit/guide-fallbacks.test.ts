@@ -174,7 +174,7 @@ describe('partial service configuration', () => {
       publicSearchUrl: 'https://search.example/', enabledServices: ['searxng'], listedServices: ['redlib'],
     });
     vi.mocked(fetch)
-      .mockResolvedValueOnce(Response.json({ checkedAt: '2026-12-16T01:02:00Z', services: [
+      .mockResolvedValueOnce(Response.json({ checkedAt: new Date().toISOString(), services: [
         { id: 'searxng', status: 'operational' }, { id: 'redlib', status: 'operational' },
       ] }))
       .mockResolvedValueOnce(Response.json(null));
@@ -184,7 +184,8 @@ describe('partial service configuration', () => {
     status.querySelector('button')!.click();
     await vi.waitFor(() => expect(status.querySelector('.status-unknown')).toBeTruthy());
     expect(status.querySelector('.status-operational')).toBeNull();
-    expect(status.querySelector('.status-message')?.textContent).toBe(es('status.checked'));
+    expect(status.querySelector('.status-message')?.textContent).toContain(es('status.error'));
+    expect(status.querySelector('.status-message')?.textContent).toContain(es('status.checked'));
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

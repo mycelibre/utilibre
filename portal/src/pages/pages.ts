@@ -558,14 +558,7 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
   append(method, element('summary', '', t('status.methodTitle')), element('p', '', t('status.method')));
   append(section, message, refresh, list, method);
   main.append(section);
-  const load = async (): Promise<void> => {
-    const finishAction = disableActionButton(refresh);
-    message.textContent = t('status.loading');
-    try {
-      const response = await fetch('/_portal/status', { credentials: 'omit', cache: 'no-store' });
-      if (!response.ok) throw new Error('status');
-      const payload = await response.json() as unknown;
-      const states = observedStatusStates(payload);
+  function show(states: Map<string, OperationalStatus>): void {
       list.replaceChildren();
       for (const entry of reviewedServices) {
         if (!config.enabledServices.includes(entry.id) && !config.listedServices.includes(entry.id)) continue;
@@ -574,11 +567,41 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
         const state = configured ? moreSevereStatus(entry.operationalStatus, observed) : 'not-deployed';
         list.append(statusItem(localized(entry.name, language), state, t));
       }
-      const locale = language === 'es' ? 'es' : 'en';
+  }
+  let previous = '';
+  let current: AbortController | undefined;
+  const load = async (): Promise<void> => {
+    current?.abort();
+    const controller = new AbortController();
+    current = controller;
+    const { signal } = controller;
+    const finishAction = disableActionButton(refresh);
+    const timeout = setTimeout(() => controller.abort(), 26000);
+    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => {
+      if (!main.isConnected) controller.abort();
+    });
+    observer?.observe(document, { childList: true, subtree: true });
+    message.textContent = t('status.loading');
+    try {
+      const response = await fetch('/_portal/status', { credentials: 'omit', cache: 'no-store', signal });
+      if (!response.ok) throw new Error('status');
+      const payload = await response.json() as unknown;
       const checkedAt = statusCheckedAt(payload);
-      message.textContent = checkedAt ? `${t('status.checked')}: ${new Date(checkedAt).toLocaleString(locale)}` : t('status.checked');
-    } catch { message.textContent = t('status.error'); }
-    finally { finishAction(); }
+      if (current !== controller) return;
+      if (signal.aborted || !checkedAt || !Array.isArray((payload as { services?: unknown }).services)) throw new Error('stale');
+      show(observedStatusStates(payload));
+      previous = t('status.checked') + ': ' + new Date(checkedAt).toLocaleString(language);
+      message.textContent = previous;
+    } catch {
+      if (current === controller) {
+        show(new Map());
+        message.textContent = [t('status.error'), previous].filter(Boolean).join(' ');
+      }
+    } finally {
+      clearTimeout(timeout);
+      observer?.disconnect();
+      if (current === controller) finishAction();
+    }
   };
   refresh.addEventListener('click', () => { void load(); });
   void load();
@@ -586,7 +609,7 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
 }
 
 function moreSevereStatus(declared: OperationalStatus, observed: OperationalStatus): OperationalStatus {
-  if (observed === 'unknown') return 'unknown';
+  if (observed === 'unknown') return declared === 'operational' ? 'unknown' : declared;
   const severity: Record<OperationalStatus, number> = {
     operational: 0,
     degraded: 1,
@@ -607,7 +630,10 @@ function observedStatusStates(payload: unknown): Map<string, OperationalStatus> 
     if (!item || typeof item !== 'object') continue;
     const { id, status } = item as { id?: unknown; status?: unknown };
     if (typeof id === 'string' && typeof status === 'string' && observedStatuses.has(status as OperationalStatus)) {
-      states.set(id, status as OperationalStatus);
+      const time = (item as { checkedAt?: unknown }).checkedAt;
+      const age = time === undefined ? 0 : Date.now() - Date.parse(String(time));
+      const limit = id === 'mumble' ? 600000 : id === 'redlib' ? 129600000 : 120000;
+      states.set(id, !states.has(id) && age >= 0 && age <= limit ? status as OperationalStatus : 'unknown');
     }
   }
   return states;
@@ -617,7 +643,8 @@ function statusCheckedAt(payload: unknown): string | undefined {
   if (!payload || typeof payload !== 'object') return undefined;
   const checkedAt = (payload as { checkedAt?: unknown }).checkedAt;
   if (typeof checkedAt !== 'string' || !Number.isFinite(Date.parse(checkedAt))) return undefined;
-  return checkedAt;
+  const age = Date.now() - Date.parse(checkedAt);
+  return age >= 0 && age <= 120000 ? checkedAt : undefined;
 }
 
 function renderSoftware(language: Language, config: PublicConfig, t: Translate): HTMLElement {

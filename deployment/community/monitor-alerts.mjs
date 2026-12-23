@@ -43,7 +43,8 @@ try{
  const response=await fetch('http://10.10.1.43:4173/api/status',{signal:AbortSignal.timeout(30000)});
  if(!response.ok)throw Error('Portal probes unavailable');
  const report=await response.json(),date=Date.parse(report.checkedAt);
- if(!Array.isArray(report.services)||report.services.length<50||!Number.isFinite(date)||Date.now()-date>20*60000||date>Date.now()+300000)throw Error('Invalid portal probes');
+ const expected=new Set(JSON.parse(readFileSync(new URL('./delivery-checklist.json',import.meta.url),'utf8')).lastVerifiedPublicServices);
+ if(!Array.isArray(report.services)||report.services.length!==expected.size||report.services.some(row=>!expected.delete(row.id))||!Number.isFinite(date)||Date.now()-date>20*60000||date>Date.now())throw Error('Invalid portal probes');
  for(const item of report.services){
   if(!/^[a-z0-9-]+$/.test(item.id))throw Error('Invalid probe identity');
   if(item.status!=='operational')issues.push(`Catalogue endpoint check failed: ${item.id}`);

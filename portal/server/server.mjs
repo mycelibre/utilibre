@@ -401,11 +401,13 @@ async function serveStatus(response) {
 }
 
 async function checkStatuses() {
-  const checks = await checkStatusTargets(STATUS_SERVICES, async ({ id, url, require2xx }) => {
+  const checks = await checkStatusTargets(STATUS_SERVICES, async ({ id, url, require2xx }, batch) => {
+    const signal = AbortSignal.any([batch, AbortSignal.timeout(1050)]);
+    const checkedAt = new Date().toISOString();
     if (id === 'mumble') {
       try {
         const [page, heartbeat] = await Promise.all([
-          requestStatusJson(new URL('/api/status-page/utilibre', url)), requestStatusJson(url),
+          requestStatusJson(new URL('/api/status-page/utilibre', url), signal), requestStatusJson(url, signal),
         ]);
         return { id, ...mumbleStatusFromKuma(page, heartbeat) };
       } catch {
@@ -414,12 +416,12 @@ async function checkStatuses() {
       }
     }
     try {
-      const statusCode = await requestStatus(url);
+      const statusCode = await requestStatus(url, signal);
       const accepted = statusCode >= 200 && statusCode < (require2xx ? 300 : 400);
-      if (id === 'redlib' && accepted) return { id, status: observedRedlibBrowsing() };
-      return { id, status: accepted ? 'operational' : 'degraded' };
+      if (id === 'redlib' && accepted) return { id, ...observedRedlibBrowsing() };
+      return { id, checkedAt, status: accepted ? 'operational' : 'degraded' };
     } catch {
-      return { id, status: 'unavailable' };
+      return { id, checkedAt, status: signal.aborted ? 'unknown' : 'unavailable' };
     }
   });
   return { checkedAt: new Date().toISOString(), services: checks };
@@ -428,14 +430,18 @@ async function checkStatuses() {
 function observedRedlibBrowsing() {
   try {
     const path = '/run/utilibre-updates/redlib/browsing.json';
-    if (statSync(path).size <= 4096) return redlibBrowsingStatus(JSON.parse(readFileSync(path, 'utf8')));
+    if (statSync(path).size <= 4096) {
+      const receipt = JSON.parse(readFileSync(path, 'utf8'));
+      const status = redlibBrowsingStatus(receipt);
+      return status === 'unknown' ? { status } : { status, checkedAt: receipt.checkedAt };
+    }
   } catch { /* Missing or invalid observations leave Redlib's browsing status unknown. */ }
-  return 'unknown';
+  return { status: 'unknown' };
 }
 
-function requestStatusJson(url) {
+function requestStatusJson(url, signal) {
   return new Promise((resolve, reject) => {
-    const request = httpRequest(url, { method: 'GET' }, (response) => {
+    const request = httpRequest(url, { method: 'GET', signal }, (response) => {
       if (response.statusCode !== 200) {
         response.resume(); finish(new Error('monitor_response')); return;
       }
@@ -464,14 +470,14 @@ function requestStatusJson(url) {
   });
 }
 
-function requestStatus(url) {
+function requestStatus(url, signal) {
   return new Promise((resolve, reject) => {
     const request = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url, {
       method: 'GET',
-      timeout: 2500,
+      signal,
     }, (response) => {
       const statusCode = response.statusCode ?? 0;
-      response.resume();
+      response.destroy();
       resolve(statusCode);
     });
     request.once('timeout', () => request.destroy(new Error('timeout')));

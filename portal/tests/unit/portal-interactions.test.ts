@@ -45,7 +45,7 @@ describe('portal after initial rendering', () => {
     const data = await loadPublicConfig();
     vi.mocked(fetch)
       .mockResolvedValueOnce(Response.json({
-        checkedAt: '2026-12-16T01:02:00Z',
+        checkedAt: new Date().toISOString(),
         services: [null, { id: 'searxng', status: 'unavailable' }, { id: 'other', status: 'operational' }],
       }))
       .mockResolvedValueOnce(Response.json({ checkedAt: 'invalid', services: [{ id: 'searxng', status: 'invalid' }] }))
@@ -59,13 +59,13 @@ describe('portal after initial rendering', () => {
     expect(message.textContent).toContain('Last checked:');
     refresh.click();
     await vi.waitFor(() => expect(list.textContent).toContain('Not checked'));
-    expect(message.textContent).toBe('Last checked');
+    expect(message.textContent).toContain('Last checked:');
     refresh.click();
-    await vi.waitFor(() => expect(message.textContent).toBe(translate('en', 'status.error')));
+    await vi.waitFor(() => expect(message.textContent).toContain(translate('en', 'status.error')));
     expect(refresh.disabled).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(3);
     for (const call of vi.mocked(fetch).mock.calls) {
-      expect(call).toEqual(['/_portal/status', { credentials: 'omit', cache: 'no-store' }]);
+      expect(call).toEqual(['/_portal/status', { credentials: 'omit', cache: 'no-store', signal: expect.any(AbortSignal) }]);
     }
   });
 
