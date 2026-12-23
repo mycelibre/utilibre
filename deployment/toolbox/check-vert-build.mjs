@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Mycelibre contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Run from the repository root in an isolated, network-disabled namespace.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {chromium} from '../../portal/node_modules/playwright/index.mjs';
+import {createServer} from 'node:http';
+import fs from 'node:fs';
+import {resolve,extname} from 'node:path';
+let seen=[],remote=0;
+const dir=fs.realpathSync(process.argv[2]);
+assert(dir.endsWith('/build')&&fs.existsSync(dir+'/pandoc.wasm'));
+const server=createServer((req,res)=>{
+ let path=resolve(dir,'.'+new URL(req.url,'http://localhost').pathname);
+ if(path!==dir&&!path.startsWith(dir+'/')){res.writeHead(400);return res.end();}
+ if(fs.statSync(path,{throwIfNoEntry:false})?.isDirectory())path+='/index.html';
+ const file=fs.statSync(path,{throwIfNoEntry:false});
+ if(!file?.isFile()||!fs.realpathSync(path).startsWith(dir+'/')){res.writeHead(404);return res.end();}
+ const bytes=file.size;
+ const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'}[extname(path)]||'application/octet-stream';
+ res.writeHead(200,{'Content-Length':bytes,'Content-Type':type,'Cache-Control':'public,max-age=600'});
+ res.on('finish',()=>seen.push({bytes,wasm:path.endsWith('.wasm')}));
+ fs.createReadStream(path).pipe(res);
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch();
+try{
+for(const language of ['en','es']){
+ const engines=[];
+ const ctx=await browser.newContext({locale:language,acceptDownloads:true});
+ ctx.on('request',req=>{if(/^https?:/.test(req.url())&&!req.url().startsWith(origin+'/'))remote++});
+ const page=await ctx.newPage();
+ page.setDefaultTimeout(13000);
+ page.on('pageerror',e=>console.log('error',e.name));
+ const trace=async()=>{
+  await page.waitForTimeout(500);
+  const sizes=await page.evaluate(()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((r,e)=>[r[0]+e.transferSize,r[1]+e.decodedBodySize],[0,0]));
+  console.log(language,'served',seen.reduce((s,x)=>s+x.bytes,0),seen.filter(x=>x.wasm).map(x=>x.bytes),'remote',remote,'page',sizes);
+ };
+ const sample=fs.readFileSync('portal/public/examples/fictional-image.jpg');
+ const audio=Buffer.alloc(8044);audio.write('RIFF');audio.writeUInt32LE(audio.length-8,4);audio.write('WAVEfmt ',8);
+ audio.writeUInt32LE(16,16);audio.writeUInt16LE(1,20);audio.writeUInt16LE(1,22);audio.writeUInt32LE(8000,24);
+ audio.writeUInt32LE(16000,28);audio.writeUInt16LE(2,32);audio.writeUInt16LE(16,34);audio.write('data',36);audio.writeUInt32LE(8000,40);
+ for(let i=44;i<audio.length;i+=2)audio.writeInt16LE(Math.round(6000*Math.sin(i*Math.PI*440/8000)),i);
+ for(const [name,mimeType,buffer] of [['image.jpg','image/jpeg',sample],['repeat.jpg','image/jpeg',sample],['document.md','text/markdown',Buffer.from('# Fictional example\n\nWorkshop 1234\n')],['sound.wav','audio/wav',audio]]){
+  seen=[];
+  await page.goto(origin+'/');
+  await page.waitForTimeout(1300);
+  await trace();
+  assert.ok(seen.reduce((s,x)=>s+x.bytes,0)<22000000);
+  await page.locator('input[type=file]').first().setInputFiles({name,mimeType,buffer});
+  await page.locator('a[href*=convert]').first().click();
+  const action=page.locator('button.w-14.h-14');
+  await page.waitForTimeout(600);
+  assert.equal(await action.count(),2);
+  await action.nth(0).click();
+  const [download]=await Promise.all([page.waitForEvent('download'),action.nth(1).click()]);
+  const output=fs.readFileSync(await download.path());
+  console.log('result',download.suggestedFilename().split('.').pop(),output.length);
+  await trace();
+  assert.equal(remote,0);
+  engines.push(...seen.filter(x=>x.wasm&&x.bytes>30000000).map(x=>x.bytes));
+  const size=seen.reduce((s,x)=>s+x.bytes,0);
+  if(name.endsWith('jpg')){
+   assert.ok(size<22000000);
+   assert.deepEqual(engines,[]);
+   assert.equal(output.subarray(1,4).toString(),'PNG');
+   const pixels=await page.evaluate(async ([jpeg,png])=>{
+    async function read(b64){
+      const image=await createImageBitmap(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))]));
+      const canvas=document.createElement('canvas');
+      canvas.width=image.width;canvas.height=image.height;
+      const c=canvas.getContext('2d');c.drawImage(image,0,0);return [canvas.width,canvas.height,c.getImageData(0,0,canvas.width,canvas.height).data];
+    }
+    const [w,h,a]=await read(jpeg), [u,v,b]=await read(png);
+    let sum=0;
+    for(let i=0;i<a.length;i+=37)sum+=Math.abs(a[i]-b[i]);
+    return [w,h,u,v,sum*37/a.length];
+   },[sample.toString('base64'),output.toString('base64')]);
+   assert.deepEqual(pixels.slice(0,4),[1200,800,1200,800]);
+   assert.ok(pixels[4]<1);
+   console.log('sample MAE',pixels[4]);
+  }else if(name.endsWith('md')){
+   assert.deepEqual(engines,[52892061]);
+   assert.ok(size<76000000);
+   execFileSync('python3',['-IB','-c','import sys,io,zipfile; sys.exit(int(b"Workshop 1234" not in zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())).read("word/document.xml")))'],{input:output});
+  }else{
+   assert.deepEqual(engines,[52892061,32232419]);
+   assert.ok(size<55000000);
+   assert.ok(await page.evaluate(async data=>{
+    const audio=new AudioContext();
+    const decoded=await audio.decodeAudioData(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+    await audio.close();
+    return decoded.duration>=0.45&&decoded.duration<1&&decoded.getChannelData(0).some(x=>Math.abs(x)>0.05);
+   },output.toString('base64')));
+  }
+ }
+ await ctx.close();
+}
+}finally{await browser.close();server.close()}

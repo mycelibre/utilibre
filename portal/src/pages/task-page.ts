@@ -67,7 +67,7 @@ function example(id: Task['id'], lang: Language): Practice {
       related: ['board','image','send'],
     };
     case 'convert': return {
-      size:'159 MB', verified:'2026-10-07', scope:say('JPEG conversion and PNG filename in the ZIP. Pixel fidelity was not tested.', 'Conversión de JPEG y nombre del PNG dentro del ZIP. No se comprobó cada píxel.'),
+      size:'159 MB', verified:'2026-10-07', scope:say('The released workflow produced a ZIP. A separate local build tested on 23 December 2026 used about 22 MB for JPEG to PNG and preserved the sampled pixels. Allow for the larger download until it ships.', 'La versión publicada generó un ZIP. En otra versión probada sin publicar el 23 de diciembre de 2026, convertir de JPEG a PNG usó unos 22 MB y conservó los píxeles de la muestra. Contá con la descarga mayor por ahora.'),
       files:[picture],
       action: say('Select the practice JPEG, choose PNG, open the Convert tab and download the result. Extract the ZIP if you receive one.', 'Elegí el JPEG de práctica y seleccioná PNG. Abrí la pestaña Convert y descargá el resultado. Si recibís un ZIP, extraelo.'),
       check: say('Open the PNG. Confirm 1200 × 800 pixels and compare the lettering and colours with the JPEG.', 'Abrí el PNG. Confirmá que mida 1200 × 800 píxeles y compará las letras y los colores con el JPEG.'),
