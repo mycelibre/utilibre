@@ -94,3 +94,34 @@ test('multiple same-day copies use generation names, not equal mtimes. Sunday li
   assert.equal((await planLocal(spec,now)).keep,7);
   assert.equal((await planLocal(weekly,now)).keep,4);
 });
+
+test('foreign core hard links and a newer unfinished set block upload and rotation',async t=>{
+  const root=await sandbox(t), spec={...classes[0],root};
+  const files=['files/configuration.tar.gz','files/freshrss-data.tar.gz','postgres/freshrss.dump'];
+  for(const name of ['daily-20270118-100000','daily-20270117-100000','daily-20270111-100000']){
+    const dir=join(root,name);
+    for(const folder of ['files','postgres'])await mkdir(join(dir,folder),{recursive:true});
+    for(const file of files)await writeFile(join(dir,file),'sample');
+    await writeFile(join(dir,spec.marker),files.map(f=>sha('sample')+'  '+f+'\n').join(''));
+    const time=new Date(name.includes('0111')?now-8*day:now-1);
+    for(const file of [...files,spec.marker,'files','postgres',''])await utimes(join(dir,file),time,time);
+  }
+  const daily=join(root,'daily-20270118-100000');
+  const twin=join(root,'weekly-20270118-100000');
+  const alias=join(root,'unrelated');
+  await link(join(daily,files[0]),alias);
+  await assert.rejects(inspectSnapshot(spec,now));
+  await assert.rejects(planLocal(spec,now));
+  await rm(alias);
+  await mkdir(join(twin,'files'),{recursive:true});
+  await link(join(daily,files[0]),join(twin,files[0]));
+  assert.equal((await inspectSnapshot(spec,now)).directory,daily);
+  const old=join(root,'daily-20270110-100000');
+  await mkdir(old);
+  const held=await planLocal(spec,now);
+  assert.equal(held.held.length,1);
+  assert.equal(held.remove.length,1);
+  await assert.rejects(pruneLocal(spec,held,now));
+  await mkdir(join(root,'daily-20270118-110000'));
+  await assert.rejects(inspectSnapshot(spec,now));
+});

@@ -7,7 +7,7 @@ import { lstat, readFile, readdir, realpath, rmdir, unlink, mkdtemp, rm } from '
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { completion, timestamp, receipt, inventoryLock, atomicJSON, policy } from './completion.mjs';
-import { inspectSnapshot, parseManifest, sources, sourceIds } from './backup-native.mjs';
+import { checkLinks, inspectSnapshot, parseManifest, sources, sourceIds } from './backup-native.mjs';
 
 export const day = 86_400_000;
 const pack = sources.find(s => s.id === 'pack');
@@ -54,14 +54,8 @@ async function inspectTree(spec, name, now) {
         await walk(file);
         subdirs.push(file);
       } else {
-        ensure(info.uid===root.uid && info.isFile() && info.dev === root.dev && !(info.mode & 0o022) &&
-          (info.nlink === 1 || ['weekly','core'].includes(spec.id)), 'unsafe-file');
-        if (info.nlink>1) {
-          ensure(info.nlink===2, 'extra-link');
-          const twin=join(spec.root,(spec.id==='weekly'?'daily':'weekly')+name.slice(name.indexOf('-')),file);
-          const other=await lstat(twin);
-          ensure(other.ino===info.ino && other.dev===info.dev && await realpath(twin)===resolve(twin), 'foreign-link');
-        }
+        ensure(info.uid===root.uid && info.isFile() && info.dev===root.dev && !(info.mode & 0o022), 'unsafe-file');
+        await checkLinks(spec,dir,file,info);
         // Unlinking the daily half of a known Sunday pair changes ctime.
         stats.set(file, [info.dev, info.ino, info.size, info.mtimeMs,
           ['weekly','core'].includes(spec.id) ? info.mode : info.ctimeMs]);
@@ -126,6 +120,7 @@ export async function planLocal(spec, now = Date.now()) {
 export async function pruneLocal(spec, plan, now = Date.now()) {
   const next = await planLocal(spec, now);
   ensure(JSON.stringify(plan) === JSON.stringify(next), 'plan-changed');
+  ensure(!next.held.length, 'unresolved-hold');
   for (const item of next.remove) {
     const tree = await inspectTree(spec, item.name, now);
     ensure(tree.fingerprint === item.fingerprint, 'changed');

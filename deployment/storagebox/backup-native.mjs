@@ -61,14 +61,28 @@ async function hashFile(path) {
   for await (const chunk of createReadStream(path)) digest.update(chunk);
   return digest.digest('hex');
 }
+// The producer links the entire Sunday generation. A different alias (even
+// if owned by the operator) must never be treated as an independent copy.
+export async function checkLinks(spec, directory, file, info) {
+  if (info.nlink === 1) return;
+  if (info.nlink !== 2 || !['core','weekly'].includes(spec.id)) throw Error('unsafe-link');
+  const name = directory.split('/').at(-1);
+  if (!/^(daily|weekly)-[0-9]{8}-[0-9]{6}$/.test(name)) throw Error('unexpected-link');
+  const twin = (spec.id === 'weekly' ? 'daily' : 'weekly') + name.slice(name.indexOf('-'));
+  const other = await regularFile(join(spec.root,twin,file));
+  if (other.ino !== info.ino || other.dev !== info.dev) throw Error('foreign-link');
+}
+
 export async function inspectSnapshot(spec, now = Date.now()) {
   const root = await lstat(spec.root);
   if (!root.isDirectory() || root.uid!==process.getuid() || (root.mode&0o022) || await realpath(spec.root)!==resolve(spec.root)) throw Error('unsafe root');
   const candidates = [];
+  let newest;
   for (const item of await readdir(spec.root, { withFileTypes: true })) {
     if (!spec.pattern.test(item.name)) continue;
     if (!item.isDirectory()) throw Error('unsafe directory');
     const path = join(spec.root, item.name);
+    if (!newest || path.localeCompare(newest)>0) newest=path;
     try {
       const st = await lstat(path);
       if (st.uid!==root.uid || (st.mode&0o022) || st.dev!==root.dev) throw Error('unsafe generation');
@@ -80,6 +94,9 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   candidates.sort((a,b) => b.path.localeCompare(a.path));
   const latest = candidates[0];
   if (!latest) throw Error('No completed native snapshot');
+  if (latest.path !== newest) throw Error('Newest native snapshot unfinished');
+  if (latest.stat.dev !== root.dev) throw Error('Redirected manifest');
+  await checkLinks(spec,latest.path,spec.marker,latest.stat);
   if (now - latest.stat.mtimeMs > 36 * 3600_000 || latest.stat.mtimeMs > now) throw Error('Snapshot stale or clock mismatch');
   if (latest.stat.size > 1024 * 1024) throw Error('Manifest unexpectedly large');
   const manifest = join(latest.path, spec.marker);
@@ -101,7 +118,8 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   for (const [name, expected] of entries) {
     const path = join(latest.path, name);
     const before = await regularFile(path);
-    if (before.dev!==root.dev || (!before.size && spec.id==='core') || (before.nlink!==1 && spec.id!=='core')) throw Error('unsafe payload');
+    if (before.dev!==root.dev || (!before.size && spec.id==='core')) throw Error('unsafe payload');
+    await checkLinks(spec,latest.path,name,before);
     if (await hashFile(path) !== expected) throw Error('Snapshot checksum mismatch');
     const after = await regularFile(path);
     if (after.ino!==before.ino || after.ctimeMs!==before.ctimeMs || after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw Error('Snapshot changed during verification');
