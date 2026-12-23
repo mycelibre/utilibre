@@ -3,6 +3,24 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 
+// Each converter owns its successful promise for this page. A failed transfer
+// is retryable. Keep Pandoc out of both CacheStorage and the HTTP cache.
+export const lazy = (url, bytes, blob) => [
+  'private asset?: Promise<'+(blob?'string':'ArrayBuffer')+'>;',
+  'private engine() {',
+  '  return this.asset ??= fetch("'+url+'", {cache:"no-store",redirect:"error",credentials:"omit"})',
+  '    .then(async response => {',
+  '      if (!response.ok) throw Error("engine unavailable");',
+  '      const bytes = await response.arrayBuffer();',
+  '      if (bytes.byteLength !== '+bytes+' || !WebAssembly.validate(bytes)) throw Error("invalid engine");',
+  blob?'      return URL.createObjectURL(new Blob([bytes],{type:"application/wasm"}));':'      return bytes;',
+  '    }).catch(error => { this.asset = undefined; throw error; });',
+  '}',
+].join('\n');
+
+if (import.meta.main) integrate();
+
+function integrate() {
 // Reject source drift before writing any file. These are the reviewed c7b9f39 inputs.
 const inputs = {
   'src/lib/converters/pandoc/pandoc.svelte.ts':'9650d23f1086a119b654aab0769c5c40c3da6129e041f6306db326bc2ff66997',
@@ -41,20 +59,6 @@ patch('src/lib/sections/settings/vertdSettings.svelte.ts',[
   [/export function useVertdSizeLimit\(\) \{\n\t(?!if \(DISABLE)/g,
     'import { DISABLE_ALL_EXTERNAL_REQUESTS } from "$lib/util/consts";\nexport function useVertdSizeLimit() {\n\tif (DISABLE_ALL_EXTERNAL_REQUESTS) return;\n\t'],
 ]);
-// Each converter owns its successful promise for this page. A failed transfer
-// is retryable. Keep Pandoc out of both CacheStorage and the HTTP cache.
-const lazy = (url, bytes, blob) => [
-  'private asset?: Promise<'+(blob?'string':'ArrayBuffer')+'>;',
-  'private engine() {',
-  '  return this.asset ??= fetch("'+url+'", {cache:"no-store",redirect:"error",credentials:"omit"})',
-  '    .then(async response => {',
-  '      if (!response.ok) throw Error("engine unavailable");',
-  '      const bytes = await response.arrayBuffer();',
-  '      if (bytes.byteLength !== '+bytes+' || !WebAssembly.validate(bytes)) throw Error("invalid engine");',
-  blob?'      return URL.createObjectURL(new Blob([bytes],{type:"application/wasm"}));':'      return bytes;',
-  '    }).catch(error => { this.asset = undefined; throw error; });',
-  '}',
-].join('\n');
 const constructor = [/if \(!browser\) return;\s+[\s\S]*?\t\t\}\)\(\);/g,'this.status = "ready";'];
 const imports = [/import \{ ToastManager \} from "\$lib\/util\/toast.svelte";\n/g,''];
 patch('src/lib/converters/pandoc/pandoc.svelte.ts',[
@@ -107,4 +111,5 @@ for (const [locale, text] of Object.entries(copy)) {
     if (key.startsWith('list_')) data.privacy.conversion_errors[key] = '';
   }
   writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
+}
 }
