@@ -33,7 +33,7 @@ python3 -IB deployment/maintenance/runtime-20261222/check_semver.py \
 
 The check compares image configuration and layer identities, rejects new
 findings and checks every removed package occurrence against the pinned
-paths. It grants no release approval. In the four released images, nine
+paths. It grants no release approval. In the first four semver releases, nine
 occurrences corresponded to six queue records for one advisory.
 
 Isolated checks exercised two tracker peers, drawing, reconnect and SVG
@@ -41,6 +41,63 @@ export in WBO, and database and upload restoration for Projects and
 Bookplate. They covered the parent, replacement, rollback and reapplication.
 After each deployment we checked the changed files, local service responses
 and unrelated container identities. These checks did not cover public HTTPS.
+
+### Second rollout on 23 December
+
+- SimpleLogin now uses `simplelogin-patch` on the web, SMTP and jobs
+  containers. We verified a fresh recovery point, then checked the login
+  page, SMTP greeting and NOOP, worker state and seven files per role.
+  The change and local checks took about 50 seconds. We sent no mail.
+- BiblioReads now uses semver 7.8.6 inside Sharp. The
+  [source supplement](https://tools.utilibre.org/utilibre-source/biblioreads-semver-20261223-source.tar.gz)
+  matches `biblioreads-biblioreads.source.sha256`. Offline trials covered
+  image resizing, WebP output, selector parsing and serialization, the
+  homepage, contact page and JavaScript. They excluded Goodreads.
+- Wakapi now uses the 148-root Debian bundle pinned under `wakapi-ca`.
+  We repeated the isolated account tests with fresh databases and separately
+  started restored copies of the encrypted backup. Both sequences covered
+  the parent, replacement, rollback and reapplication. Checks included
+  SQLite integrity, foreign keys and schema. Production OIDC was outside scope.
+
+BiblioReads and Wakapi each responded locally in under three seconds.
+These timings include checks and do not measure end-user downtime.
+New image identities require fresh review of prior backports even if
+the affected files did not change.
+
+### Check the retained Caddy and Wakapi builds
+
+The module metadata still records go-jose v3.0.5. We rebuilt both programs
+offline from the retained vendored sources with the Linux amd64 Go 1.27.5
+Alpine compiler image (local image ID
+`sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1`).
+The rebuilt Caddy matched the binaries in Wishlist and the three newsletter
+roles. The rebuilt Wakapi matched its running binary.
+
+Run each build in its own project root with network access disabled.
+Set `work` to an empty disk-backed directory and use a local compiler.
+
+```sh
+export CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+export GOCACHE="$work/cache" GOMODCACHE="$work/modules" TMPDIR="$work"
+(cd "$caddy_tree" && GOEXPERIMENT='' go build -p 2 -trimpath -mod=vendor -buildvcs=false -o "$work/caddy" .)
+(cd "$wakapi_tree" && GOEXPERIMENT=jsonv2 go build -p 2 -trimpath -mod=vendor -buildvcs=false -ldflags '-s -w' -o "$work/wakapi" main.go)
+```
+
+With Python 3.11 or later, pass the target name, its source tree, the
+rebuilt output and an independent copy of the deployed binary. Repeat
+for each consuming role. The check reads the files without executing them.
+
+```sh
+check=deployment/maintenance/runtime-20261222/check_rebuild.py
+python3 -IB "$check" caddy "$caddy_tree" "$work/caddy" "$deployed_caddy"
+python3 -IB "$check" wakapi "$wakapi_tree" "$work/wakapi" "$deployed_wakapi"
+```
+
+The check compares three vendored files and both binary digests to
+the December pins. It cannot establish who produced the inputs, validate
+a different version, or approve a finding. Keep the build log and source
+provenance with the review. The [earlier repair inputs](../security-20261028/jose-v3-inputs.json)
+document the pinned JWK change.
 
 ## Recreate an Ubuntu context offline
 
@@ -135,7 +192,7 @@ matching source offer and wait for an idle service or an approved window.
 The scanner reads the mounted lock. A lockfile-only edit would leave the
 code in use unchanged.
 
-## Two additional staged updates after the 21:16 scan
+## Two further builds after the 21:16 scan
 
 These builds used the newly scanned production images as parents. Do not
 sum the eligible counts across snapshots. The inventory includes two

@@ -253,7 +253,12 @@
         "candidateConfig": "sha256:13f81323307d6071f0e50f9291be8fe37240be2c7eee39143290c8f4f47fb749",
         "parentConfig": "sha256:f16b3dccf65eef028d3e620456a0238780fe5901e799e1faeee006d98ae52c86"
       },
-      "status": "staged"
+      "source": {
+        "files": 65,
+        "name": "biblioreads-semver-20261223-source.tar.gz",
+        "sha256": "4e9d5a22a6c7b05efeecc8a19315f6ffc71edf4318f2857174d2778e18c75fc4"
+      },
+      "status": "released"
     },
     "bytestash-bytestash": {
       "base": "sha256:16eed95b64ca6e04164cbf8b999748703c522ec1e54489761d279fcce6bc66c1",
@@ -1024,7 +1029,7 @@
         "old": 104,
         "removed": 1
       },
-      "status": "staged",
+      "status": "released",
       "suite": "jammy",
       "user": "1000:1000"
     },
@@ -1273,7 +1278,7 @@
         "86a1ecba089c4a8d3bbe2734c612ba341d813e043cf9e8a862cd5c57a36bbe6b",
         "d7a7a0fb5d7e2731d771e9484ebcdef71d5f0c3e0a2948782bc83ee0ea699ef4"
       ],
-      "status": "staged"
+      "status": "released"
     },
     "wallabag-app": {
       "base": "sha256:0e7249f9975d7e32d8788b2a922fbc140fd4bf6a4344592d5fb3e5bcd3616294",

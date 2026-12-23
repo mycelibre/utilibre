@@ -103,7 +103,7 @@ services:
 
   wakapi:
     <<: *runtime
-    image: utilibre-wakapi:josefix-20261213
+    image: utilibre-wakapi:security-20261222-2121-expanded-wakapi
     read_only: true
     user: "65532:65532"
     environment:
