@@ -211,7 +211,19 @@ export function jobHealthy(id,timer,service,now=Date.now()){
   ||service?.LoadState!=='loaded'||service.Result!=='success'||!fresh(service.ExecMainStartTimestamp))return false;
  if(['activating','active'].includes(service.ActiveState))return now-Date.parse(service.ExecMainStartTimestamp)<2*3600000;
  return service.ActiveState==='inactive'&&fresh(service.ExecMainExitTimestamp)&&
+   Date.parse(service.ExecMainExitTimestamp)>=Date.parse(timer.LastTriggerUSec)&&
    Date.parse(service.ExecMainExitTimestamp)>=Date.parse(service.ExecMainStartTimestamp);
+}
+// Persist a bounded per-job history in the same atomic record as alert state.
+// A failed or still-running job never advances its successful completion.
+export function jobObservation(id,timer,service,previous={},now=Date.now()){
+ const healthy=jobHealthy(id,timer,service,now);
+ const stamp=value=>Number.isFinite(Date.parse(value))&&Date.parse(value)<=now?Date.parse(value):null;
+ const attempt=stamp(service?.ExecMainStartTimestamp);
+ const complete=healthy&&service.ActiveState==='inactive';
+ return {healthy,trigger:stamp(timer?.LastTriggerUSec),attempt:attempt??previous.attempt??null,
+   lastSuccess:complete?stamp(service.ExecMainExitTimestamp):previous.lastSuccess??null,
+   state:complete?'passed':healthy?'running':'unverified'};
 }
 export function expiryHealthy(record,expected,policy,now=Date.now()){
  const ids=new Set(expected);

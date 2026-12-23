@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
 import {classes,requireAttempt,checkReceipts} from '../storagebox/local-retention.mjs';
 import {policy} from '../storagebox/completion.mjs';
-import {recordDelivery,requiredJobs,jobHealthy,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
@@ -65,11 +65,13 @@ function readUnit(unit){
  const output=execFileSync('systemctl',['show',unit,'--property='+fields],{encoding:'utf8',timeout:3000,env:{PATH:process.env.PATH,LC_ALL:'C',TZ:'UTC'}});
  return Object.fromEntries(output.trim().split('\n').map(line=>line.split('=')));
 }
+const jobs={};
 for(const id of requiredJobs){
  const name='utilibre-'+id;
  try{
-  if(jobHealthy(id,readUnit(name+'.timer'),readUnit(name+'.service')))continue;
- }catch{/* a missing job cannot be healthy */}
+  jobs[id]=jobObservation(id,readUnit(name+'.timer'),readUnit(name+'.service'),previous.jobs?.[id]);
+ }catch{jobs[id]=jobObservation(id,null,null,previous.jobs?.[id]);}
+ if(jobs[id].healthy)continue;
  issues.push('Native maintenance failed: '+name);
 }
 const evidence=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -226,7 +228,7 @@ if(releasesEnabled&&!checkOnly&&!test){
  }
 }
 if(!checkOnly){
- const base={...previous,releaseAvailability,checkedAt:Date.now()};
+ const base={...previous,jobs,releaseAvailability,checkedAt:Date.now()};
  if(test)sendOperatorMail('Utilibre monitoring test','Verified monitoring mail test.');
  else{
   // Persist confirmations before SMTP. Only an accepted message advances delivery.

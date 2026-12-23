@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alertState,recordDelivery,requiredJobs,jobHealthy,expiryHealthy} from './report-health.mjs';
+import {alertState,recordDelivery,requiredJobs,jobObservation,jobHealthy,expiryHealthy} from './report-health.mjs';
 
 test('new urgent incident, SMTP retry, cooldown and individual recovery through restarts',()=>{
  const now=Date.UTC(2026,11,23);
@@ -33,6 +33,14 @@ test('retention has an independent active timer, successful run and complete cla
  const timer={LoadState:'loaded',UnitFileState:'enabled',ActiveState:'active',LastTriggerUSec:date};
  const service={LoadState:'loaded',ActiveState:'inactive',Result:'success',ExecMainStartTimestamp:date,ExecMainExitTimestamp:date};
  assert.ok(jobHealthy('retention',timer,service,now));
+ const ok=jobObservation('retention',timer,service,{},now);
+ assert.equal(ok.lastSuccess,now);
+ const next=new Date(now+60000).toISOString();
+ const missed=jobObservation('retention',{...timer,LastTriggerUSec:next},service,ok,now+60000);
+ assert.equal(missed.healthy,false);
+ const failed=jobObservation('retention',timer,{...service,ExecMainStartTimestamp:next,Result:'exit-code'},missed,now+60000);
+ assert.equal(failed.attempt,now+60000);assert.equal(failed.lastSuccess,now);
+ assert.equal(jobObservation('retention',null,null,failed,now+60000).lastSuccess,now);
  for(const patch of [{UnitFileState:'disabled'},{ActiveState:'failed'},{LoadState:'not-found'},{LastTriggerUSec:''}]){
   assert.ok(!jobHealthy('retention',{...timer,...patch},service,now));
  }
