@@ -43,7 +43,6 @@ const services = [
   { id: 'uptime-kuma', hostKey: 'PUBLIC_STATUS_HOST', urlKey: 'PUBLIC_STATUS_URL', portKey: 'KUMA_PUBLIC_PORT' },
   { id: 'jupyterlite', hostKey: 'PUBLIC_PYTHON_HOST', urlKey: 'PUBLIC_PYTHON_URL', portKey: 'JUPYTERLITE_PORT' },
   { id: 'whisper-web', hostKey: 'PUBLIC_TRANSCRIBE_HOST', urlKey: 'PUBLIC_TRANSCRIBE_URL', portKey: 'WHISPER_PORT' },
-  { id: 'wakapi', hostKey: 'PUBLIC_WAKAPI_HOST', urlKey: 'PUBLIC_WAKAPI_URL', portKey: 'WAKAPI_PORT' },
   { id: 'reactive-resume', hostKey: 'PUBLIC_RESUME_HOST', urlKey: 'PUBLIC_RESUME_URL', portKey: 'RESUME_PORT' },
   { id: 'penpot', hostKey: 'PUBLIC_DESIGN_HOST', urlKey: 'PUBLIC_DESIGN_URL', portKey: 'PENPOT_PORT' },
   { id: 'actual', hostKey: 'PUBLIC_BUDGET_HOST', urlKey: 'PUBLIC_BUDGET_URL', portKey: 'ACTUAL_PORT' },
@@ -75,6 +74,7 @@ const listableServices = new Set([...allowedServices, 'reactive-resume', 'penpot
 // Stale settings should fail loudly instead of silently republishing a service
 // that the project deliberately retired.
 const retiredSettings = [
+  'PUBLIC_GRIST_URL', 'PUBLIC_KITCHEN_URL', 'PUBLIC_DONETICK_URL', 'PUBLIC_WAKAPI_URL', 'PUBLIC_WAKAPI_HOST',
   'PUBLIC_MEDIA_HOST', 'COBALT_PUBLIC_API_URL', 'PORTAL_COBALT_BROWSER_URL',
   'PORTAL_COBALT_RESULT_SOURCE_URL', 'PUBLIC_YOUTUBE_HOST', 'PUBLIC_YOUTUBE_URL',
   'PUBLIC_IMGUR_HOST', 'PUBLIC_IMGUR_URL', 'PUBLIC_NTFY_HOST', 'PUBLIC_NTFY_URL',
@@ -402,7 +402,7 @@ function defaultPort(key) {
     ITTOOLS_PORT: '3109', HATSH_PORT: '3110', DRAWIO_PORT: '3111', MINIQR_PORT: '3112',
     RSSBRIDGE_PORT: '3120', NTFY_PORT: '3121', YOPASS_PORT: '3122', PAIRDROP_PORT: '3124', KUMA_PUBLIC_PORT: '3125',
     JUPYTERLITE_PORT: '3133', WHISPER_PORT: '3137',
-    WAKAPI_PORT: '3136', RESUME_PORT: '3130', PENPOT_PORT: '3131', ACTUAL_PORT: '3132',
+    RESUME_PORT: '3130', PENPOT_PORT: '3131', ACTUAL_PORT: '3132',
     RALLLY_PORT: '3123', PRIVIBLUR_PORT: '3139', MEZZO_PORT: '3140', FMD_PORT: '3141',
   })[key];
 }

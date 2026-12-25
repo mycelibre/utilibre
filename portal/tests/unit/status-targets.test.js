@@ -60,8 +60,13 @@ describe('bounded status targets', () => {
       expect(parseStatusServices(`wallabag=https://wallabag.utilibre.org${suffix}`, '10.10.1.43')).toEqual([]);
     }
   });
+  it('rejects retired account probes even if legacy configuration still lists them', () => {
+    const retired = ['donetick=https://chores.utilibre.org/', 'grist=https://grist.utilibre.org/healthz',
+      'wakapi=http://10.10.1.43:3136/', 'kitchenowl=http://10.10.1.43:3202/'];
+    for (const spec of retired) expect(parseStatusServices(spec, '10.10.1.43')).toEqual([]);
+  });
   it('checks native entry pages without admitting arbitrary probe paths', () => {
-    for (const [id, host] of [['family-chess', 'chess'], ['donetick', 'chores'], ['beaverhabits', 'habits'], ['projects', 'projects'], ['trip', 'trip'], ['addy', 'aliases']]) {
+    for (const [id, host] of [['family-chess', 'chess'], ['beaverhabits', 'habits'], ['projects', 'projects'], ['trip', 'trip'], ['addy', 'aliases']]) {
       const root = `https://${host}.utilibre.org/${['beaverhabits', 'addy'].includes(id) ? 'login' : ''}`;
       expect(parseStatusServices(`${id}=${root}`, '10.10.1.43')).toMatchObject([{ id, require2xx: true }]);
       expect(parseStatusServices(`${id}=${root}private`, '10.10.1.43')).toEqual([]);

@@ -225,8 +225,13 @@ describe('config-gated catalog discovery', () => {
   });
 
   it('requires an explicit URL for approved and existing accounts', () => {
-    const pilot = config({ enabledServices: ['wakapi', 'penpot'], listedServices: ['wakapi', 'penpot'], publicWakapiUrl: 'https://wakapi.example.test/' });
-    expect(entryLaunch(catalogEntry('wakapi')!, 'en', pilot)?.href).toBe('https://wakapi.example.test/');
+    const ids = ['donetick','kitchenowl','grist','wakapi'];
+    const pilot = config({ enabledServices: [...ids,'penpot'], listedServices: [...ids,'penpot'],
+      publicWakapiUrl:'https://wakapi.example.test/', publicDonetickUrl:'https://chores.example.test/',
+      publicGristUrl:'https://grist.example.test/', publicKitchenUrl:'https://kitchen.example.test/' });
+    for (const id of ids) {
+      for (const lang of ['en','es'] as const) expect(entryLaunch(catalogEntry(id)!, lang, pilot)).toBeNull();
+    }
     expect(entryLaunch(catalogEntry('penpot')!, 'en', pilot)).toBeNull();
     expect(catalogEntry('wakapi')!.accountAccess).toBe('closed-registration');
     const approved = config({ enabledServices: ['reactive-resume', 'penpot', 'actual'], publicResumeUrl: 'https://cv.example.test/', publicDesignUrl: 'https://design.example.test/', publicBudgetUrl: 'https://budget.example.test/' });

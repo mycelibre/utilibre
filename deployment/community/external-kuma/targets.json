@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Utilibre public catalogue and /_portal/config",
-  "enabledServiceCount": 111,
+  "enabledServiceCount": 107,
   "targets": [
     {
       "id": "portal-health",
@@ -118,17 +118,6 @@
       "interval": 300,
       "services": [
         "graphite"
-      ]
-    },
-    {
-      "id": "grist",
-      "name": "Grist",
-      "group": "Data",
-      "type": "http",
-      "url": "https://grist.utilibre.org/healthz",
-      "interval": 600,
-      "services": [
-        "grist"
       ]
     },
     {
@@ -257,17 +246,6 @@
       ]
     },
     {
-      "id": "donetick",
-      "name": "Donetick",
-      "group": "Sharing",
-      "type": "http",
-      "url": "https://chores.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "donetick"
-      ]
-    },
-    {
       "id": "beaverhabits",
       "name": "Beaver Habit Tracker",
       "group": "Sharing",
@@ -320,17 +298,6 @@
       "interval": 600,
       "services": [
         "wishlist"
-      ]
-    },
-    {
-      "id": "kitchenowl",
-      "name": "KitchenOwl",
-      "group": "Sharing",
-      "type": "http",
-      "url": "https://kitchen.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "kitchenowl"
       ]
     },
     {
@@ -596,17 +563,6 @@
       "interval": 600,
       "services": [
         "rallly"
-      ]
-    },
-    {
-      "id": "wakapi",
-      "name": "Wakapi",
-      "group": "Data",
-      "type": "http",
-      "url": "https://wakapi.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "wakapi"
       ]
     },
     {

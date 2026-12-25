@@ -25,8 +25,13 @@ failed relay, verifies retry and checks recovery after cooldown. It never
 delivers mail. Separately authorize an operator inbox test before relying
 on delivery.
 
-The inventory expects **99 checks** covering 111 enabled catalogue service IDs
-and the unlisted MicroStudio editor and preview. It includes 98 HTTPS endpoints
+Pause only the Donetick, KitchenOwl, Wakapi and Grist monitors on the outside VM during the coordinated
+withdrawal and retain their history. The importer does not remove old checks.
+Keep Candlr and Bookplate enabled. If an application is restored, resume its existing
+monitor only after sign-in and the health endpoint pass.
+
+The inventory expects **95 checks** covering 107 enabled catalogue service IDs
+and the unlisted MicroStudio editor and preview. It includes 94 HTTPS endpoints
 and one Mumble TCP listener. The generator merges `release-targets.json`
 with the catalogue, preserving service IDs when an endpoint has a dedicated
 release check. It schedules Graphite, LiveCodes and both MicroStudio endpoints
@@ -74,8 +79,8 @@ of the repository and backups sent to others. This is a one-shot operation, so
 interactive entry is preferred.
 
 The final JSON line reports `added`, `reused`, `missing`, and `paused`. `--check`
-must report 99 targets for this inventory. After `--apply`, it should report
-99 `added + reused`
+must report 95 targets for this inventory. After `--apply`, it should report
+95 `added + reused`
 and zero `missing`; inspect `/status/utilibre` on the outside VM and wait for at
 least one check cycle. Configure a single alert after results settle, rather
 than attaching an email notification to every monitor immediately. Map a

@@ -2,18 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { LocalizedText } from './catalog.ts';
 
-// Closing requests changes the catalogue only. Keep launch URLs and recovery available.
-export const existingSignIn = new Map<string, LocalizedText>([
+// Retain recovery guidance even when an old tab still has a launch URL.
+export const retiredAccounts = new Map<string, LocalizedText>([
+  ['grist', {
+    en: 'Keep any native .grist exports you already downloaded.',
+    es: 'Conservá los archivos .grist que ya descargaste.',
+  }],
   ['donetick', {
-    en: 'Copy the chores and schedules you need. Save attachments separately. A circle code only requests membership after sign-in.',
-    es: 'Copiá las tareas y los horarios que necesitás. Guardá los adjuntos por separado. El código de un círculo sirve para pedir acceso al grupo después de iniciar sesión.',
+    en: 'Keep saved schedules and attachments. Circle codes no longer work here.',
+    es: 'Conservá los horarios y adjuntos que guardaste. Los códigos de círculo ya no funcionan aquí.',
   }],
   ['kitchenowl', {
-    en: 'In Household settings, open Danger zone and choose Export. Check the saved file before deleting anything.',
-    es: 'En Household settings, abrí Danger zone y elegí Export. Revisá el archivo guardado antes de borrar nada.',
+    en: 'Keep your existing household export. Disconnect this server in the app.',
+    es: 'Conservá la exportación de tu hogar y desconectá este servidor en la aplicación.',
   }],
   ['wakapi', {
-    en: 'Keep a copy of the reports you need. To stop sending activity, disconnect each editor from Wakapi.',
-    es: 'Guardá una copia de los informes que necesitás. Para dejar de enviar actividad, desconectá cada editor de Wakapi.',
+    en: 'Remove this server and its API key from each editor to stop connection attempts.',
+    es: 'Quitá este servidor y su clave de API de cada editor para evitar nuevos intentos de conexión.',
   }],
 ]);

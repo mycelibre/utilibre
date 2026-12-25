@@ -18,7 +18,7 @@ try {
    assert.equal(await page.locator('h1').count(),1);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow: '+path);
    if(path.includes('view=public'))assert(await page.locator('a[href^="https://vvveb.utilibre.org/"]').count()>0);
-   if(path.includes('view=accounts'))assert(await page.locator('a[href^="https://grist.utilibre.org/"]').count()>0);
+   if(path.includes('view=accounts'))assert.equal(await page.locator('a[href^="https://grist.utilibre.org/"]').count(),0);
    if(path.includes('view=pilots')){
     assert.match(await page.locator('body').innerText(),/microStudio/);
     assert.equal(await page.locator('a[href^="https://microstudio.utilibre.org/"]').count(),0);

@@ -60,7 +60,6 @@ services:
       PUBLIC_TRIP_URL: ${PUBLIC_TRIP_URL:-}
       PUBLIC_SPEED_URL: ${PUBLIC_SPEED_URL:-}
       PUBLIC_LATEX_URL: ${PUBLIC_LATEX_URL:-}
-      PUBLIC_GRIST_URL: ${PUBLIC_GRIST_URL:-}
       PUBLIC_CANDLR_URL: ${PUBLIC_CANDLR_URL:-}
       PUBLIC_BOOKPLATE_URL: ${PUBLIC_BOOKPLATE_URL:-}
       PUBLIC_FLOORPLAN_URL: ${PUBLIC_FLOORPLAN_URL:-}
@@ -76,7 +75,6 @@ services:
       PUBLIC_WALLABAG_URL: ${PUBLIC_WALLABAG_URL:-}
       PUBLIC_CHESS_URL: ${PUBLIC_CHESS_URL:-}
       PUBLIC_PROJECTS_URL: ${PUBLIC_PROJECTS_URL:-}
-      PUBLIC_DONETICK_URL: ${PUBLIC_DONETICK_URL:-}
       PUBLIC_BEAVERHABITS_URL: ${PUBLIC_BEAVERHABITS_URL:-}
       PUBLIC_NEWSLETTERS_URL: ${PUBLIC_NEWSLETTERS_URL:-}
       PUBLIC_ALIASES_URL: ${PUBLIC_ALIASES_URL:-}
@@ -89,7 +87,6 @@ services:
       PUBLIC_TOOLS_URL: ${PUBLIC_TOOLS_URL:-}
       PUBLIC_EXPENSES_URL: ${PUBLIC_EXPENSES_URL:-}
       PUBLIC_WISHLIST_URL: ${PUBLIC_WISHLIST_URL:-}
-      PUBLIC_KITCHEN_URL: ${PUBLIC_KITCHEN_URL:-}
       PUBLIC_SNIPPETS_URL: ${PUBLIC_SNIPPETS_URL:-}
       PUBLIC_BOOKMARKS_URL: ${PUBLIC_BOOKMARKS_URL:-}
       PUBLIC_TASKS_URL: ${PUBLIC_TASKS_URL:-}
@@ -106,7 +103,6 @@ services:
       PUBLIC_STATUS_URL: ${PUBLIC_STATUS_URL:-}
       PUBLIC_PYTHON_URL: ${PUBLIC_PYTHON_URL:-}
       PUBLIC_TRANSCRIBE_URL: ${PUBLIC_TRANSCRIBE_URL:-}
-      PUBLIC_WAKAPI_URL: ${PUBLIC_WAKAPI_URL:-}
       PUBLIC_RESUME_URL: ${PUBLIC_RESUME_URL:-}
       PUBLIC_DESIGN_URL: ${PUBLIC_DESIGN_URL:-}
       PUBLIC_BUDGET_URL: ${PUBLIC_BUDGET_URL:-}
@@ -151,7 +147,7 @@ services:
       STATUS_CACHE_SECONDS: ${STATUS_CACHE_SECONDS:-15}
       STATUS_SERVICES: >-
         livecodes=https://html.utilibre.org/healthz,
-        grist=https://grist.utilibre.org/healthz,candlr=https://candlr.utilibre.org/login,bookplate=https://bookplate.utilibre.org/login,
+        candlr=https://candlr.utilibre.org/login,bookplate=https://bookplate.utilibre.org/login,
         openreel=https://openreel.utilibre.org/,openplan3d=https://floorplan.utilibre.org/,blockbench=https://blockbench.utilibre.org/,
         glyphr=https://glyphr.utilibre.org/,jscad=https://jscad.utilibre.org/,grid=https://grid.utilibre.org/kiri/,fossflow=https://fossflow.utilibre.org/,vvveb=https://vvveb.utilibre.org/,
         graphite=https://graphite.utilibre.org/,
@@ -160,7 +156,7 @@ services:
         wallabag=https://wallabag.utilibre.org/login,
         wikimore=https://wikimore.utilibre.org/healthz,freetar=https://tabs.utilibre.org/healthz,structables=https://structables.utilibre.org/healthz,
         knit=https://tools.utilibre.org/apps/knit/,newton=https://tools.utilibre.org/apps/newton/,
-        family-chess=https://chess.utilibre.org/,donetick=https://chores.utilibre.org/,beaverhabits=https://habits.utilibre.org/login,projects=https://projects.utilibre.org/,trip=https://trip.utilibre.org/,
+        family-chess=https://chess.utilibre.org/,beaverhabits=https://habits.utilibre.org/login,projects=https://projects.utilibre.org/,trip=https://trip.utilibre.org/,
         kokoro-web=https://tools.utilibre.org/apps/kokoro-web/,rustpad=https://tools.utilibre.org/apps/rustpad/,autoredact=https://tools.utilibre.org/apps/autoredact/,gravity=https://tools.utilibre.org/apps/gravity/,
         one-file-core=https://tools.utilibre.org/apps/one-file-core/,tiddlywiki=https://tools.utilibre.org/apps/tiddlywiki/,moocup=https://tools.utilibre.org/apps/moocup/,
         newsletters=https://newsletters.utilibre.org/,addy=https://aliases.utilibre.org/login,
@@ -175,7 +171,6 @@ services:
         radicale=http://${PRIVATE_BIND_IP}:3197/dav/.web/,
         spliit=http://${PRIVATE_BIND_IP}:3190/api/health/readiness,
         wishlist=http://${PRIVATE_BIND_IP}:3193/login,
-        kitchenowl=http://${PRIVATE_BIND_IP}:3202/api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V,
         opengist=http://${PRIVATE_BIND_IP}:3191/healthcheck,
         linkding=http://${PRIVATE_BIND_IP}:3194/health,
         vikunja=http://${PRIVATE_BIND_IP}:3195/api/v1/info,
@@ -204,7 +199,6 @@ services:
         pairdrop=http://${PRIVATE_BIND_IP}:3124/,
         uptime-kuma=http://${PRIVATE_BIND_IP}:3125/api/status-page/utilibre,
         jupyterlite=http://${PRIVATE_BIND_IP}:3133/lab/index.html,
-        wakapi=http://${PRIVATE_BIND_IP}:3136/,
         reactive-resume=http://${PRIVATE_BIND_IP}:3130/,
         penpot=http://${PRIVATE_BIND_IP}:3131/,
         actual=http://${PRIVATE_BIND_IP}:3132/,

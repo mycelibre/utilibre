@@ -10,6 +10,7 @@ x-runtime: &runtime
   tmpfs: ['/tmp:rw,nosuid,nodev,size=128m,mode=1777']
 services:
   grist:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-node:security-20261222-2034-records-grist
     user: '1000:1000'
@@ -35,6 +36,7 @@ services:
       timeout: 5s
       retries: 5
   grist-auth:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-grist-auth-qualified:josefix-20261213
     user: '65532:65532'
@@ -118,6 +120,7 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./proxy.conf:/etc/nginx/records-proxy.conf:ro
       - ./headers.conf:/etc/nginx/records-headers.conf:ro
+      - ../maintenance/retired-account.inc:/etc/nginx/retired-account.inc:ro
       - /opt/utilibre/records/public:/srv/source:ro
     ports:
       - '10.10.1.43:3227:8080'

@@ -11,7 +11,6 @@ x-runtime: &runtime
   logging: {driver: none}
 
 # Account creation is gated by the invitation-only Utilibre identity provider.
-# Wakapi has a provisioned owner and tested backup; public signups stay closed.
 # Port 3109 belongs exclusively to IT Tools, not Wakapi.
 services:
   jupyterlite:
@@ -101,7 +100,23 @@ services:
     networks: [wiki]
     mem_limit: 192m
 
+  wakapi-gateway:
+    <<: *runtime
+    image: utilibre-busybox:20261220-ad66a18d1375
+    user: "101:101"
+    read_only: true
+    entrypoint: [nginx, -g, "daemon off;"]
+    volumes:
+      - ../maintenance/retired-account.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-account.inc:/etc/nginx/retired-account.inc:ro
+    ports: ["10.10.1.43:3136:8080"]
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777"]
+    networks: [wakapi]
+    mem_limit: 64m
+    cpus: 0.5
+
   wakapi:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-wakapi:security-20261222-2121-expanded-wakapi
     read_only: true

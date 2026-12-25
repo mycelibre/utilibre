@@ -9,7 +9,6 @@ import { catalog } from '../../../portal/src/catalog/catalog.ts';
 const here = new URL('./', import.meta.url);
 const specialPaths = {
   searxng: '/healthz',
-  grist: '/healthz',
   librespeed: '/healthz',
   lrclib: '/healthz',
   ntfy: '/v1/health',

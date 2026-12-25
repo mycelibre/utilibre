@@ -12,7 +12,6 @@ from authentik.providers.oauth2.models import OAuth2Provider, ScopeMapping
 
 with transaction.atomic():
     for slug, name, callback in [
-        ('grist', 'Grist', '/oauth2/callback'),
         ('candlr', 'Candlr', '/oidc-callback'),
     ]:
         authorization = Flow.objects.get(slug='default-provider-authorization-implicit-consent')
@@ -42,4 +41,4 @@ with transaction.atomic():
         target = Path('/data/private/' + slug + '-oidc.json')
         with os.fdopen(os.open(target, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600), 'w') as out:
             json.dump({'client_id': provider.client_id, 'client_secret': provider.client_secret}, out)
-print('Grist and Candlr clients configured for existing approved, verified identities.')
+print('Candlr client configured for existing approved, verified identities.')

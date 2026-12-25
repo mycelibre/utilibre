@@ -1,4 +1,4 @@
-import { existingSignIn } from './existing-sign-in';
+import { retiredAccounts } from './existing-sign-in';
 import type { CatalogEntry, LocalizedText } from './catalog';
 import type { Language } from '../i18n';
 
@@ -13,9 +13,7 @@ export function accessMode(entry: CatalogEntry): AccessMode {
 }
 export function accessText(entry: CatalogEntry, language: Language): string {
   const es = language === 'es';
-  if (existingSignIn.has(entry.providerId)) return es
-    ? 'Usá tu cuenta de Utilibre. Cerramos las solicitudes nuevas mientras evaluamos si mantenemos esta herramienta.'
-    : 'Use your existing Utilibre account. New requests are closed while we review whether to keep this tool.';
+  if (retiredAccounts.has(entry.providerId)) return es ? 'Servicio retirado' : 'Service retired';
   if (entry.id === 'cryptpad') return es ? 'Podés probar sin cuenta; creá una cuenta propia para conservar y poseer el trabajo.' : 'Try as a guest; create your own account to keep and own continuing work.';
   if (entry.id === 'liberaforms') return es ? 'Crear: cuenta invitada y clave de cifrado. Responder: sin cuenta, con enlace.' : 'Create: invited account and encryption key. Respond: no account, with a form link.';
   if (entry.id === 'galene') return es ? 'Sala de hasta cuatro personas con moderación e invitación; incluye relay para redes restrictivas.' : 'Moderator-led room for up to four people, by invitation; relay fallback is available.';
@@ -33,13 +31,12 @@ export function accessText(entry: CatalogEntry, language: Language): string {
 }
 export function accountRecoveryText(entry: CatalogEntry, language: Language): string {
   const es = language === 'es';
-  const instructions = existingSignIn.get(entry.providerId);
+  const instructions = retiredAccounts.get(entry.providerId);
   if (instructions) return es
-    ? `Ingresá con Utilibre. ${instructions.es} Si necesitás ayuda para recuperar el acceso o guardar tus datos, escribí a admin@utilibre.org sin enviar contraseñas, claves ni archivos privados.`
-    : `Sign in with Utilibre. ${instructions.en} For help signing in or keeping a copy, contact admin@utilibre.org without sending passwords, keys or private files.`;
+    ? `${instructions.es} Si necesitás ayuda, escribí a admin@utilibre.org sin enviar contraseñas, claves ni archivos privados.`
+    : `${instructions.en} For help, email admin@utilibre.org without sending passwords, keys or private files.`;
   if (entry.id === 'bookplate') return es ? 'Usá tu usuario y contraseña propios de Bookplate, no los de Utilibre. Solo pueden ingresar cuentas existentes. Si perdés el acceso, escribí en privado a admin@utilibre.org sin mandar contraseñas.' : 'Use your separate Bookplate username and password, not your Utilibre credentials. Only existing accounts can sign in. If you lose access, contact admin@utilibre.org privately without sending passwords.';
   if (entry.id === 'freshrss') return es ? 'FreshRSS usa su propio usuario y contraseña, no OpenID de Utilibre. Solo pueden ingresar cuentas existentes. Para recuperar el acceso, escribí en privado a admin@utilibre.org; no mandés contraseñas.' : 'FreshRSS uses its own username and password, not Utilibre OpenID. Only existing accounts can sign in. For recovery, contact admin@utilibre.org privately; never send passwords.';
-  if (entry.id === 'grist') return es ? 'Ingresar te lleva al acceso de Utilibre. Usá tu cuenta aprobada existente; no necesitás crear otra cuenta de Grist. Si el acceso se deniega, escribí a admin@utilibre.org sin enviar contraseñas ni códigos. Cerrá sesión también en Grist.' : 'Sign in takes you to Utilibre login. Use your existing approved account; you do not need a second Grist account. If access is denied, contact admin@utilibre.org without sending passwords or codes. Sign out of Grist too.';
   if (entry.id === 'candlr') return es ? 'Elegí Sign in with Utilibre y usá tu cuenta aprobada existente. No necesitás otra contraseña de Candlr. Si el acceso se deniega, escribí a admin@utilibre.org sin enviar contraseñas ni códigos. Cerrá sesión también en Candlr.' : 'Choose Sign in with Utilibre and use your existing approved account. You do not need another Candlr password. If access is denied, contact admin@utilibre.org without sending passwords or codes. Sign out of Candlr too.';
   if (entry.id === 'wallabag') return es ? 'Solicitá una cuenta propia de Wallabag. Usá su usuario y contraseña, y el código del autenticador si lo activaste. No usa OpenID de Utilibre. Si perdés el acceso, escribí en privado a admin@utilibre.org; no enviés contraseñas ni códigos.' : 'Request a separate Wallabag account. Use its username and password, plus your authenticator code if enabled. It does not use Utilibre OpenID. If you lose access, contact admin@utilibre.org privately; never send passwords or codes.';
   if (entry.id === 'addy') return es ? 'Iniciá sesión con tu cuenta existente de addy.io; no usa OpenID de Utilibre. El registro público está cerrado. La verificación del destinatario ocurre en addy.io y es distinta de la verificación de correo de Utilibre. Conservá las credenciales de esta cuenta y escribí en privado a admin@utilibre.org si perdés el acceso.' : 'Sign in with your existing addy.io account; it does not use Utilibre OpenID. Public registration is closed. Recipient verification happens in addy.io and is separate from Utilibre email verification. Keep this account’s credentials and contact admin@utilibre.org privately if you lose access.';

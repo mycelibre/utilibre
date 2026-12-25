@@ -1,6 +1,6 @@
 # Current operations
 
-Catalog reconciled 23 December 2026. Runtime notes date to 28 November. Dated evidence remains in the linked records.
+Catalog reconciled 25 December 2026. Runtime notes date to 28 November. Dated evidence remains in the linked records.
 
 See the [25 December recheck](records/recheck-2026-12-25.md) for the
 backup rollout gates, release holds, export scope and isolated verification.
@@ -10,6 +10,9 @@ backup rollout gates, release holds, export scope and isolated verification.
 - Expansion is closed. The catalog currently contains 125 entries for 118 providers, including
   task shortcuts into shared applications. A catalog entry is not a distinct
   container or proof that its full workflow succeeds.
+- Four withdrawn account services remain in the historical catalog. The
+  [withdrawal procedure](account-withdrawal.md) keeps existing backup
+  schedules and documents the required independent monitor changes.
 - The November inventory recorded 178 containers. The portal build, TypeScript check,
   127 unit tests, and a focused bilingual browser workflow passed on 26 November.
 - The November catalog page was deployed as
@@ -62,7 +65,7 @@ visitor analytics for ranking services. Initial review groups:
 | Diagrams | draw.io, Excalidraw, Markmap, WBO, One File | Keep distinct drawing, mind-map and collaboration jobs clear in the catalog. |
 | Images | OmniTools image tasks, miniPaint, SVGEdit, Image Scrubber | Compare task overlap; retain safety-specific behavior such as opaque redaction. |
 | Reader frontends | Redlib, Priviblur, BreezeWiki, Rimgo, SafeTwitch and related frontends | Budget for upstream breakage; retire a broken frontend if repair cost exceeds access value. |
-| Planning | Vikunja, Projects, Donetick, KitchenOwl and other account services | Compare distinct jobs and export paths before considering retirement. |
+| Planning | Vikunja, Projects and other retained account services | Compare distinct jobs and export paths before considering retirement. |
 
 No service retirement is approved by this table. Account data needs an export
 and notice plan before a persistent service is shut down.

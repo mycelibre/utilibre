@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Mycelibre contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { existingSignIn } from '../src/catalog/existing-sign-in.ts';
+import { retiredAccounts } from '../src/catalog/existing-sign-in.ts';
 
 // Providers at 91b353b. Do not regenerate from the inventory under review.
 const providers = new Set(`
@@ -30,7 +30,7 @@ const sharedAccess = new Set([
 ]);
 // Only these providers predate the pause and still need a service-level
 // review of existing work, local access or shared links.
-const pendingReview = new Set(['actual', 'candlr', 'grist', 'projects', 'trip']);
+const pendingReview = new Set(['actual', 'candlr', 'projects', 'trip']);
 
 interface AdmissionEntry {
   providerId: string;
@@ -44,8 +44,8 @@ export function checkAdmission(entries: readonly AdmissionEntry[], now = Date.no
     if (now < endsAt && (!providers.has(providerId) || (providerId === 'microstudio' && operationalStatus !== 'not-deployed'))) {
       throw new Error(`Application admission paused through 2027-01-21 23:35 UTC (${providerId})`);
     }
-    if (providers.has(providerId) && existingSignIn.has(providerId)) {
-      if (accountAccess !== 'closed-registration') throw new Error(`Keep existing sign-in only (${providerId})`);
+    if (retiredAccounts.has(providerId)) {
+      if (operationalStatus !== 'unavailable' || accountAccess !== 'closed-registration') throw new Error('Keep retired account service withdrawn');
       continue;
     }
     if (!accountAccess || independent.has(providerId) || sharedAccess.has(providerId)) continue;

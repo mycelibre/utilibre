@@ -13,7 +13,6 @@ dst=sqlite3.connect(sys.argv[1]);src.backup(dst)
 assert dst.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
 dst.close();src.close()`, `${backup}/kuma.sqlite`]);
 const additions = [
-  ['Grist', 'https://grist.utilibre.org/healthz'],
   ['Candlr', 'https://candlr.utilibre.org/login'],
   ['Bookplate', 'https://bookplate.utilibre.org/login'],
   ['OpenReel', 'https://openreel.utilibre.org/'],
@@ -32,7 +31,6 @@ const additions = [
   ['Image Scrubber', 'https://scrub.utilibre.org/'],
   ['Redlib gateway', 'https://redlib.utilibre.org/'],
   ['JupyterLite', 'https://python.utilibre.org/'],
-  ['Wakapi', 'https://wakapi.utilibre.org/'],
   ['Reactive Resume', 'https://cv.utilibre.org/'],
   ['Penpot', 'https://design.utilibre.org/'],
   ['Actual Budget', 'https://budget.utilibre.org/'],

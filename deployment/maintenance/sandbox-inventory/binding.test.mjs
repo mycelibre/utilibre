@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {expectedSettings,digest,boundLock,sandboxSettings} from './binding.mjs';
-import {collectSandboxSources,denoSourceName} from './collect.mjs';
+import {collectDeployedSandboxSources,collectSandboxSources,denoSourceName} from './collect.mjs';
 import {checkedSourceHash} from './review-policy.mjs';
 const manifest=JSON.parse(readFileSync(new URL('./deno/provenance.json',import.meta.url)));
 const wrapper=readFileSync(new URL('../sandbox-final/grist-deno.sh',import.meta.url));
@@ -37,4 +37,17 @@ test('every permission setting and executable fingerprint contributes to identit
  const binding={image:'sha256:'+'a'.repeat(64),wrapperSha256:digest(wrapper),binarySha256:manifest.binarySha256,settings:expectedSettings};
  const lock=Buffer.from('[metadata]\n');const original=digest(boundLock(lock,binding));
  for(const change of [{wrapperSha256:'b'.repeat(64)},{binarySha256:'b'.repeat(64)},{settings:{...expectedSettings,GRIST_SANDBOX_APPEND_ARGS:'--example'}}])assert.notEqual(digest(boundLock(lock,{...binding,...change})),original);
+});
+
+test('retired Grist skips only retired runtime checks and rollback restores both collectors', async()=>{
+ const gateway='utilibre-records-gateway-1',grist='utilibre-records-grist-1',auth='utilibre-records-grist-auth-1';
+ const inventory=(...containers)=>[{containers}];
+ assert.deepEqual(await collectDeployedSandboxSources(inventory(gateway),assert.fail),[]);
+ await assert.rejects(collectDeployedSandboxSources([],assert.fail),/gateway missing/);
+ await assert.rejects(collectDeployedSandboxSources(inventory(gateway,auth),assert.fail),/still running/);
+ const restored=await collectDeployedSandboxSources(inventory(gateway,grist,auth),command());
+ assert.equal(restored.length,2);
+ assert.ok(restored.every(row=>row.bytes?.length));
+ const failed=await collectDeployedSandboxSources(inventory(gateway,grist),async()=>{throw Error('offline')});
+ assert.equal(failed.filter(x=>x.status==='failed').length,2);
 });

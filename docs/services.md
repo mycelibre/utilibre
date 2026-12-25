@@ -64,7 +64,8 @@ direct links to six tasks within OmniTools. Those
 shortcuts are not separate hosted applications. See the concise
 [current tool list](../README.md#tools) and machine-readable
 [delivery checklist](../deployment/community/delivery-checklist.json).
-Reactive Resume, Penpot, Actual Budget, Wakapi and Rallly use approved Utilibre
+See the [account withdrawal procedure](account-withdrawal.md) for Donetick, KitchenOwl, Grist and Wakapi.
+Reactive Resume, Penpot, Actual Budget and Rallly use approved Utilibre
 accounts through Authentik; they are not anonymous tools. Public
 self-registration remains closed for these account services. FMD and Pollaris
 have their own application-specific access and abuse controls.

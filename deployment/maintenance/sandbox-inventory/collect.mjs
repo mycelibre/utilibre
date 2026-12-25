@@ -18,6 +18,15 @@ export function wheelManifest(rows){
  // Include payload identity so changed bytes reopen review even at the same version.
  return rows.map(r=>`# ${r.filename} sha256:${r.sha256}\n${r.name}==${r.version}\n`).sort().join('');
 }
+// A rollback must restore runtime checks even with the withdrawal code installed.
+// A partial stack cannot count as a successful withdrawal.
+export async function collectDeployedSandboxSources(inventory,command){
+ const names=inventory.flatMap(image=>image.containers);
+ if(names.includes(container))return collectSandboxSources(command);
+ assert(!names.includes('utilibre-records-grist-auth-1'),'Grist authentication still running without Grist');
+ assert(names.includes('utilibre-records-gateway-1'),'Records gateway missing');
+ return [];
+}
 export async function collectSandboxSources(command){
  const sources=[];
  try{

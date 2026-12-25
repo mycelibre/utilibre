@@ -1,4 +1,4 @@
-# Accounts and invitations — reviewed 23 December 2026
+# Accounts and invitations — reviewed 25 December 2026
 
 Use **Accounts & sign-in** to see how to enter a service. Where new requests
 are open, the link prepares a draft in the visitor's email app. Approval is
@@ -6,21 +6,22 @@ manual and unrelated to donations. The portal stores no requests or passwords.
 
 ## What stays available
 
-We are reviewing services that require a Utilibre identity for the whole task.
+Review access by the task a person can complete.
 Keep tools with independent credentials, a device token, local access or a useful
 guest path. An invitation label alone cannot distinguish these cases.
 
 | Decision | Providers | Access |
 | --- | --- | --- |
-| Close new requests and retain sign-in | Donetick, KitchenOwl, Wakapi | Use an existing approved Utilibre identity. A circle or household invitation needs sign-in. A Wakapi editor key belongs to a signed-in account. |
-| Review separately and keep available | Actual Budget, Candlr, Grist, Projects, TRIP | Check local work, shared access, ownership of stored records and any extra service permissions before changing access. |
+| Withdraw the hosted service | Donetick, KitchenOwl, Wakapi, Grist | Preserve existing data, recovery, source and shared identity. Disconnect editors from Wakapi. Contact admin@utilibre.org for help with retained data. |
+| Keep available | Actual Budget, Candlr, Projects, TRIP | Protect local budgets and shared calendars, boards and trips. TRIP also needs an extra service grant for account access. |
 | Preserve shared use | ByteStash, Linkding, OpenGist, Penpot, Rallly, Reactive Resume, Vikunja, Wishlist | An organizer or author may need an account. Protect existing links, including votes, published work and previews. Check the deployed sharing settings before considering any change. |
 | Preserve independent access | addy.io, Beaver, Bookplate, Calino, FMD, FreshRSS, Galene, LiberaForms, Radicale, Wallabag | These services have their own access controls. Existing registration restrictions still apply. |
 
-The three closed request links affect only the portal. Decline new requests
-for these tools. An approved identity can already be eligible for several
-services, and an app may create a profile on first sign-in. Keep the shared
-login, groups, app sessions and editor keys intact. No shutdown is scheduled.
+The [withdrawal procedure](account-withdrawal.md) separates portal visibility,
+application access, retained storage and monitoring. Keep the shared login
+and its groups intact. A previously approved identity can qualify for
+multiple applications without requesting each one. The portal changes alone
+cannot disable a service. Confirm the effective routes separately.
 
 ### Before withdrawing an endpoint
 
@@ -91,7 +92,7 @@ email-provider delivery to every recipient.
 
 ## Native additions, 9 October 2026
 
-Donetick and Projects use the existing approved-account OIDC flow with separate application permissions. Donetick creates a separate circle per account; joining requires circle-administrator approval. Projects does not grant administrator rights to new accounts. Both have passed actual public HTTPS/OIDC account and isolation checks and are available through the portal; the separate application permissions remain.
+At that review Donetick and Projects used the existing approved-account OIDC flow with separate application permissions. Donetick creates a separate circle per account; joining requires circle-administrator approval. Projects does not grant administrator rights to new accounts. Both passed public HTTPS/OIDC account and isolation checks in October. See the current decisions above.
 
 Beaver uses its own operator-provisioned email/password accounts. Public registration, trusted-email bypass and email recovery are disabled; an existing Utilibre identity does not automatically create a Beaver account. Its guide explains native API-token revocation and account deletion. No custom registration or account-merging service was added.
 

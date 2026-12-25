@@ -17,7 +17,8 @@ const PRIVATE_PREVIEW = process.env.PRIVATE_PREVIEW === '1';
 const PRIVATE_BIND_IP = normalizeIp(process.env.PRIVATE_BIND_IP || '');
 const MAX_REQUEST_HEADERS = 100;
 const STATUS_CACHE_MS = positiveInt(process.env.STATUS_CACHE_SECONDS, 15) * 1000;
-const ENABLED_SERVICES = new Set(csv(process.env.ENABLED_SERVICES || 'searxng'));
+const retiredAccounts = new Set(['grist','wakapi','donetick','kitchenowl']);
+const ENABLED_SERVICES = new Set(csv(process.env.ENABLED_SERVICES || 'searxng').filter(id => !retiredAccounts.has(id)));
 const DEFAULT_LANGUAGE = process.env.DEFAULT_LANGUAGE === 'es' ? 'es' : 'en';
 const SUPPORT_URL = publicUrl(process.env.SUPPORT_URL);
 const SUPPORT_VISIBLE = Boolean(SUPPORT_URL);
@@ -513,7 +514,6 @@ function publicConfig() {
     publicTripUrl: publicServiceUrl(process.env.PUBLIC_TRIP_URL),
     publicSpeedUrl: publicServiceUrl(process.env.PUBLIC_SPEED_URL),
     publicLatexUrl: publicServiceUrl(process.env.PUBLIC_LATEX_URL),
-    publicGristUrl: publicServiceUrl(process.env.PUBLIC_GRIST_URL),
     publicCandlrUrl: publicServiceUrl(process.env.PUBLIC_CANDLR_URL),
     publicBookplateUrl: publicServiceUrl(process.env.PUBLIC_BOOKPLATE_URL),
     publicFloorplanUrl: publicServiceUrl(process.env.PUBLIC_FLOORPLAN_URL),
@@ -529,7 +529,6 @@ function publicConfig() {
     publicWallabagUrl: publicServiceUrl(process.env.PUBLIC_WALLABAG_URL),
     publicChessUrl: publicServiceUrl(process.env.PUBLIC_CHESS_URL),
     publicProjectsUrl: publicServiceUrl(process.env.PUBLIC_PROJECTS_URL),
-    publicDonetickUrl: publicServiceUrl(process.env.PUBLIC_DONETICK_URL),
     publicBeaverHabitsUrl: publicServiceUrl(process.env.PUBLIC_BEAVERHABITS_URL),
     publicNewslettersUrl: publicServiceUrl(process.env.PUBLIC_NEWSLETTERS_URL),
     publicAliasesUrl: publicServiceUrl(process.env.PUBLIC_ALIASES_URL),
@@ -542,7 +541,6 @@ function publicConfig() {
     publicToolsUrl: publicServiceUrl(process.env.PUBLIC_TOOLS_URL),
     publicExpensesUrl: publicServiceUrl(process.env.PUBLIC_EXPENSES_URL),
     publicWishlistUrl: publicServiceUrl(process.env.PUBLIC_WISHLIST_URL),
-    publicKitchenUrl: publicServiceUrl(process.env.PUBLIC_KITCHEN_URL),
     publicSnippetsUrl: publicServiceUrl(process.env.PUBLIC_SNIPPETS_URL),
     publicBookmarksUrl: publicServiceUrl(process.env.PUBLIC_BOOKMARKS_URL),
     publicTasksUrl: publicServiceUrl(process.env.PUBLIC_TASKS_URL),
@@ -560,7 +558,6 @@ function publicConfig() {
     publicStatusUrl: publicServiceUrl(process.env.PUBLIC_STATUS_URL),
     publicPythonUrl: publicServiceUrl(process.env.PUBLIC_PYTHON_URL),
     publicTranscribeUrl: publicServiceUrl(process.env.PUBLIC_TRANSCRIBE_URL),
-    publicWakapiUrl: publicServiceUrl(process.env.PUBLIC_WAKAPI_URL),
     publicResumeUrl: publicServiceUrl(process.env.PUBLIC_RESUME_URL),
     publicDesignUrl: publicServiceUrl(process.env.PUBLIC_DESIGN_URL),
     publicBudgetUrl: publicServiceUrl(process.env.PUBLIC_BUDGET_URL),
@@ -601,7 +598,7 @@ function publicConfig() {
     publicMumbleUrl: process.env.PUBLIC_MUMBLE_URL === 'mumble://mumble.utilibre.org:64738/' ? process.env.PUBLIC_MUMBLE_URL : '',
     searxngDeployedVersion: deployedSearchVersion(),
     privatebinDeployedVersion: deployedPrivateBinVersion(),
-    listedServices: csv(process.env.LISTED_SERVICES || ''),
+    listedServices: csv(process.env.LISTED_SERVICES || '').filter(id => !retiredAccounts.has(id)),
     enabledServices: [...ENABLED_SERVICES],
     defaultLanguage: DEFAULT_LANGUAGE,
   };

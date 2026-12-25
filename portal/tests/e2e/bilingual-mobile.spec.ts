@@ -181,12 +181,17 @@ test('expanded toolbox is gated, bilingual, and launches within the first mobile
     }
     for (const id of ['reactive-resume', 'penpot', 'actual', 'wakapi']) {
       const row = page.locator(`[data-catalog-id="${id}"]`);
-      await expect(row.locator('.catalog-ledger-access').first()).toContainText(id === 'wakapi' ? (language === 'es' ? 'Cerramos las solicitudes' : 'New requests are closed') : (language === 'es' ? 'Cuenta aprobada' : 'Approved accounts'));
+      if (id === 'wakapi') {
+        await expect(row.locator('.catalog-ledger-access').first()).toContainText(language === 'es' ? 'Servicio retirado' : 'Service retired');
+        await expect(row.locator('.catalog-ledger-launch')).toHaveCount(0);
+        await expect(row.locator('a[href^="mailto:"]')).toHaveCount(0);
+        continue;
+      }
+      await expect(row.locator('.catalog-ledger-access').first()).toContainText(language === 'es' ? 'Cuenta aprobada' : 'Approved accounts');
       await expect(row.locator('.catalog-ledger-launch')).toHaveCount(1);
       await row.locator('.catalog-help summary').click();
       const contact = row.locator('a[href^="mailto:admin@utilibre.org"]');
-      if (id === 'wakapi') await expect(contact).toHaveCount(0);
-      else await expect(contact).toBeVisible();
+      await expect(contact).toBeVisible();
       await row.locator('.catalog-help summary').click();
     }
     await page.evaluate(() => document.fonts.ready);

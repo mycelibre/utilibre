@@ -7,7 +7,7 @@ import {mkdir,readFile,writeFile,rename,copyFile,mkdtemp,rm,statfs} from 'node:f
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
-import {collectSandboxSources,denoLockPath} from './sandbox-inventory/collect.mjs';
+import {collectDeployedSandboxSources,denoLockPath} from './sandbox-inventory/collect.mjs';
 import {sourceScanStatus} from './sandbox-inventory/source-scan-status.mjs';
 import {scanRunningKernel} from './running-kernel.mjs';
 const exec=promisify(execFile), root=fileURLToPath(new URL('../../',import.meta.url));
@@ -172,7 +172,7 @@ export async function run({refreshDatabase=true,cache=defaultCache,scratchRoot=d
   // interpreted as proof of what is bundled in a deployed static application.
   stage='source-inventory';
   const tracked=(await command('git',['ls-files','-z'])).split('\0').filter(trackedBuildInput);
-  const sources=[...tracked.filter(p=>p!==denoLockPath).map(p=>({path:path.join(root,p),name:p,scope:'tracked-build-input'})),{path:'/opt/utilibre/src/cryptpad/package-lock.json',name:'cryptpad/package-lock.json',scope:'mounted-runtime-code'},...await collectSandboxSources(command)];
+  const sources=[...tracked.filter(p=>p!==denoLockPath).map(p=>({path:path.join(root,p),name:p,scope:'tracked-build-input'})),{path:'/opt/utilibre/src/cryptpad/package-lock.json',name:'cryptpad/package-lock.json',scope:'mounted-runtime-code'},...await collectDeployedSandboxSources(inventory,command)];
   for(const source of sources){
    if(source.status==='failed'){report.sources.push(source);continue;}
    try{

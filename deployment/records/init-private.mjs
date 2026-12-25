@@ -18,23 +18,6 @@ function save(name,values) {
 }
 const db=key();
 save('database',{POSTGRES_USER:'bookplate',POSTGRES_DB:'bookplate',POSTGRES_PASSWORD:db,POSTGRES_INITDB_ARGS:'--auth-host=scram-sha-256'});
-save('grist',{
- APP_HOME_URL:'https://grist.utilibre.org',GRIST_IN_SERVICE:'true',GRIST_FORCE_LOGIN:'true',
- GRIST_FORWARD_AUTH_HEADER:'X-Forwarded-Email',GRIST_IGNORE_SESSION:'true',
- GRIST_FORWARD_AUTH_LOGOUT_PATH:'/oauth2/sign_out',GRIST_SESSION_SECRET:key(),
- GRIST_DEFAULT_EMAIL:'admin@utilibre.org',GRIST_TELEMETRY_LEVEL:'off',
- GRIST_ALLOW_AUTOMATIC_VERSION_CHECKING:'false',GRIST_SUPPORT_ANON:'false',
- GRIST_HIDE_UI_ELEMENTS:'helpCenter,billing,templates,createSite,multiSite,multiAccounts,importFromAirtable,sendToDrive,tutorials,supportGrist,automations',
- GRIST_SANDBOX_FLAVOR:'pyodide',GRIST_PYODIDE_SKIP_DENO:'0',GRIST_SANDBOX:'/usr/local/bin/grist-deno',GRIST_MAX_UPLOAD_IMPORT_MB:'10',GRIST_MAX_UPLOAD_ATTACHMENT_MB:'5',
- GRIST_MAX_PARALLEL_REQUESTS_PER_DOC:'5',GRIST_WIDGET_LIST_URL:'',GRIST_LOG_LEVEL:'error',
- GRIST_ENABLE_REQUEST_FUNCTION:'false',GRIST_ENABLE_SERVICE_ACCOUNTS:'false',
- GRIST_ENABLE_SCIM:'false',GRIST_ENABLE_OIDC_SERVER:'false',GRIST_ENABLE_OIDC_DCR:'false',
- GRIST_ENABLE_USER_PRESENCE:'true',GRIST_MCP_ENABLED:'false',ALLOWED_WEBHOOK_DOMAINS:'',
-});
-save('grist-auth',{
- OAUTH2_PROXY_CLIENT_ID:oidc('grist').client_id,OAUTH2_PROXY_CLIENT_SECRET:oidc('grist').client_secret,
- OAUTH2_PROXY_COOKIE_SECRET:randomBytes(32).toString('base64url')
-});
 save('candlr',{
  SECRET_KEY:key(),COOKIE_SECURE:'true',ENABLE_REGISTRATIONS:'false',DOCS_ENABLED:'false',
  BACKEND_PORT:'8000',SERVER_URL:'https://candlr.utilibre.org',TIMEZONE:'America/Guatemala',

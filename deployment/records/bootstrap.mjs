@@ -1,13 +1,9 @@
 // Run before enabling the gateway. Native account creation only; no public signup.
-import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {writeFileSync,existsSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 process.umask(0o077);
 const dir='/opt/utilibre/records/private';
-const auth=dir+'/grist-auth.env';
-// OAuth2 Proxy expects URL-safe base64 (the original bytes are preserved).
-const env=readFileSync(auth,'utf8');
-writeFileSync(auth,env.replace(/^(OAUTH2_PROXY_COOKIE_SECRET=)(.+)$/m,(_,k,v)=>k+Buffer.from(v,'base64').toString('base64url')),{mode:0o600});
 execFileSync('docker',['exec','-i','-w','/app/backend','utilibre-records-candlr-1','python','-'],{input:`
 from app.database import SessionLocal
 from app.models import User

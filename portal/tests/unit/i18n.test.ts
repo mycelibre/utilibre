@@ -6,16 +6,17 @@ import { en } from '../../src/i18n/en';
 import { es } from '../../src/i18n/es';
 
 describe('bilingual content', () => {
-  it('keeps sign-in and recovery for the three tools under review', () => {
-    for (const [id, hint] of [['kitchenowl', 'Export'], ['donetick', 'Circle'], ['wakapi', 'editor']] as const) {
+  it('keeps recovery advice without inviting people into retired services', () => {
+    for (const id of ['donetick','kitchenowl','grist','wakapi']) {
       const entry = catalog.find(e => e.id === id)!;
-      expect(accessMode(entry)).toBe('existing');
+      expect(entry.operationalStatus).toBe('unavailable');
+      expect(entry.accountAccess).toBe('closed-registration');
       for (const lang of ['en', 'es'] as const) {
-        expect(accessText(entry, lang)).toContain(lang === 'en' ? 'New requests are closed' : 'Cerramos las solicitudes nuevas');
+        expect(accessText(entry, lang)).toContain(lang === 'en' ? 'Service retired' : 'Servicio retirado');
         const recovery = accountRecoveryText(entry, lang);
         expect(recovery).toContain('admin@utilibre.org');
-        expect(recovery.toLowerCase()).toContain(lang === 'es' && id === 'donetick' ? 'círculo' : hint.toLowerCase());
-        expect(recovery).not.toContain('48');
+        expect(recovery).not.toMatch(/Sign in|Ingresá/);
+        if (id === 'wakapi') expect(recovery).toContain('editor');
       }
     }
     const poll = catalog.find(e => e.id === 'rallly')!;
@@ -105,7 +106,7 @@ describe('bilingual content', () => {
       .map((entry) => [entry.id, entry.accountAccess]));
 
     expect(accountAccess).toEqual({
-      grist: 'invite-required', candlr: 'invite-required', bookplate: 'closed-registration',
+      grist: 'closed-registration', candlr: 'invite-required', bookplate: 'closed-registration',
       wallabag: 'invite-required',
       addy: 'closed-registration',
       projects: 'invite-required',

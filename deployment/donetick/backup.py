@@ -5,14 +5,17 @@ os.umask(0o077)
 base=pathlib.Path('/opt/utilibre/donetick')
 if shutil.disk_usage(base).free < 5*1024**3:raise SystemExit('Less than 5 GiB free; backup refused')
 out=base/'backups'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H-%M-%SZ');out.mkdir(mode=0o700)
-# Pause only this application briefly so SQLite and uploaded files share a point in time.
-subprocess.run(['docker','pause','utilibre-donetick-app-1'],check=True,stdout=subprocess.DEVNULL)
-try:
- for name in ['donetick.db','donetick.db-wal','donetick.db-shm','donetick.db-journal']:
-  if (base/'data'/name).exists():shutil.copy2(base/'data'/name,out/name)
- with tarfile.open(out/'files-and-private.tar.gz','w:gz') as a:
-  a.add(base/'data/storage',arcname='storage');a.add(base/'private/app.env',arcname='private/app.env')
-finally:subprocess.run(['docker','unpause','utilibre-donetick-app-1'],check=True,stdout=subprocess.DEVNULL)
+# The app is withdrawn. Do not start it to back up its retained volume.
+# Reject a rollback or another running container with the same data mount.
+def require_offline():
+ ids=subprocess.check_output(['docker','ps','--quiet','--filter','volume='+str(base/'data')],text=True)
+ if ids.strip():raise RuntimeError('Donetick volume in use. Stop here and review rollback status.')
+require_offline()
+with sqlite3.connect((base/'data/donetick.db').as_uri()+'?mode=ro',uri=True) as src,sqlite3.connect(out/'donetick.db') as dst:
+ src.backup(dst)
+with tarfile.open(out/'files-and-private.tar.gz','w:gz') as a:
+ a.add(base/'data/storage',arcname='storage');a.add(base/'private/app.env',arcname='private/app.env')
+require_offline()
 with tempfile.TemporaryDirectory(prefix='donetick-restore-',dir='/opt/utilibre/reports') as td:
  r=pathlib.Path(td)
  for dbfile in out.glob('donetick.db*'):shutil.copy2(dbfile,r/dbfile.name)

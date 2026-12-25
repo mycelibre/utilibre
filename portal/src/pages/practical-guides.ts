@@ -1,3 +1,4 @@
+import { retiredAccounts } from '../catalog/existing-sign-in';
 import { tasks, taskPath } from './task-index';
 import { catalogEntry } from '../catalog/catalog';
 import { entryLaunch } from '../catalog/discovery';
@@ -126,6 +127,12 @@ export function renderPracticalGuides(language: Language, config: PublicConfig, 
   const actions = element('div', 'guide-actions');
   for (const tool of guide.tools) {
     const entry = catalogEntry(tool.id); const launch = entry && entryLaunch(entry, language, config);
+    if (retiredAccounts.has(tool.id)) {
+      actions.append(element('p', 'notice', es
+        ? 'Retiramos este servicio de Utilibre. Estos pasos se conservan como referencia para otras instalaciones. Si necesitás ayuda con tus datos, escribí a admin@utilibre.org.'
+        : 'Utilibre has retired this service. These steps remain available for other installations. For help with stored data, email admin@utilibre.org.'));
+      continue;
+    }
     if (!launch) { actions.append(element('p', 'notice', `${tool.label[language]}: ${es ? 'no disponible por ahora' : 'currently unavailable'}`)); continue; }
     const a = link(tool.path ? localizedServiceUrl(entry!.providerId, launch.href, language, tool.path) : launch.href,
       `${tool.label[language]} · ${es ? 'pestaña nueva' : 'new tab'}`);
