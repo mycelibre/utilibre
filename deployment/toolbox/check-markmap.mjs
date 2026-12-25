@@ -1,11 +1,17 @@
 // Synthetic, bounded functional/security checks. No visitor data or outside calls.
 import { createRequire } from 'node:module';
 import { strict as assert } from 'node:assert';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
+import { readFile, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises';
 const require = createRequire(new URL('../../portal/package.json', import.meta.url));
 const { chromium } = require('@playwright/test');
-const base = process.env.MARKMAP_TEST_URL || 'http://10.10.1.43:3168';
-const shots = '/home/ubuntu/freetools/.impeccable/captures/markmap';
+const packaged = process.argv.includes('--packaged');
+if (packaged) assert.ok(Object.values(networkInterfaces()).flat().every(link => link.internal),
+  'Run in a network namespace with loopback only');
+const base = packaged ? 'http://127.0.0.1:8080' : process.env.MARKMAP_TEST_URL || 'http://10.10.1.43:3168';
+const root = packaged && await realpath(process.env.TMPDIR || '.');
+if (packaged) assert.ok(root.startsWith('/var/tmp/codex/'), 'Use private disk-backed scratch');
+const shots = packaged ? await mkdtemp(root + '/markmap-') : '/home/ubuntu/freetools/.impeccable/captures/markmap';
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1365, height: 1000 }, acceptDownloads: true });

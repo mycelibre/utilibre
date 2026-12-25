@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {chromium} from '../../portal/node_modules/playwright/index.mjs';
-import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
+import {networkInterfaces} from 'node:os';
+import {createServer,get} from 'node:http';
 import fs from 'node:fs';
 import {resolve,extname} from 'node:path';
 let seen=[],remote=0;
@@ -12,6 +14,12 @@ const dir=fs.realpathSync(process.argv[2]);
 assert(dir.endsWith('/build')&&fs.existsSync(dir+'/pandoc.wasm'));
 // Optional legacy script is a pinned, trusted local build input, never a URL.
 const previous=process.argv[3] && fs.readFileSync(process.argv[3]);
+// In image mode, keep the old worker fixture but forward asset requests
+// to the candidate Nginx listening only inside an isolated container.
+const packaged=process.argv[4]==='--packaged';
+assert.ok(process.argv.length<=4 || (process.argv.length===5 && packaged),'Invalid fixture mode');
+if(packaged)assert.ok(Object.values(networkInterfaces()).flat().every(link=>link.internal),
+ 'Run in a network namespace with loopback only');
 let legacy=false;
 const server=createServer((req,res)=>{
  if(req.url==='/upgrade-fixture'){
@@ -21,6 +29,20 @@ const server=createServer((req,res)=>{
  if(req.url==='/sw.js'&&legacy){
   res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
   return res.end(previous);
+ }
+ if(packaged){
+  const path=new URL(req.url,'http://localhost').pathname;
+  const upstream=get({host:'127.0.0.1',port:8080,path,timeout:13000},reply=>{
+   let bytes=0;
+   res.writeHead(reply.statusCode,reply.headers);
+   reply.on('data',chunk=>{bytes+=chunk.length;});
+   reply.on('end',()=>seen.push({bytes,wasm:path.endsWith('.wasm')}));
+   reply.on('error',()=>res.destroy());
+   reply.pipe(res);
+  });
+  upstream.on('timeout',()=>upstream.destroy());
+  upstream.on('error',()=>res.destroy());
+  return;
  }
  let path=resolve(dir,'.'+new URL(req.url,'http://localhost').pathname);
  if(path!==dir&&!path.startsWith(dir+'/')){res.writeHead(400);return res.end();}
@@ -35,6 +57,17 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
+if(packaged){
+ // Docker's default upstream context drops LICENSE. Check the actual served
+ // file as well as the builder's pinned input and the extracted runtime tree.
+ const file=fs.readFileSync(dir+'/LICENSE.txt');
+ assert.equal(createHash('sha256').update(file).digest('hex'),
+  '8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef');
+ const response=await fetch(origin+'/LICENSE.txt',{redirect:'error',signal:AbortSignal.timeout(5000)});
+ assert.equal(response.status,200);
+ assert.deepEqual(Buffer.from(await response.arrayBuffer()),file);
+ seen=[];
+}
 const browser=await chromium.launch();
 try{
 for(const upgrade of previous?[false,true]:[false])for(const language of ['en','es']){

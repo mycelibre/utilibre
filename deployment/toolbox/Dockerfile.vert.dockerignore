@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The upstream context excludes LICENSE. Keep it for the runtime COPY.
+**
+!LICENSE
+!bun.lock
+!package.json
+!tsconfig.json
+!*.config.js
+!*.config.ts
+!src/
+!static/
+!messages/
+!project.inlang/
+!scripts/
+**/.git
+**/.env*
+**/node_modules
+**/.npmrc
