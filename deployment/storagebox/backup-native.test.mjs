@@ -6,6 +6,14 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { inspectSnapshot, parseManifest, sources } from './backup-native.mjs';
 
+// Filesystem time can be fractionally ahead of Date.now() on CI runners.
+// Give both sides of the freshness check a deterministic, whole-second clock.
+const now = Date.parse('2026-10-10T12:01:00Z');
+async function writeManifest(path, contents) {
+  await writeFile(path, contents);
+  const completed = new Date(now - 60_000);
+  await utimes(path, completed, completed);
+}
 const text = 'Fictional database archive for a selector test.\n';
 const hash = createHash('sha256').update(text).digest('hex');
 test('native manifest formats preserve names and reject traversal/duplicates/invalid digests', () => {
@@ -25,23 +33,26 @@ test('completed selection checks checksums, freshness, completion markers and sy
   const dir = join(root, '20261010T120000Z');
   await mkdir(dir);
   await writeFile(join(dir, 'app.dump'), text);
-  await writeFile(join(dir, 'SHA256SUMS'), `${hash}  app.dump\n`);
+  await writeManifest(join(dir, 'SHA256SUMS'), `${hash}  app.dump\n`);
   const spec = { root, id: 'fixture', pattern: /^\d{8}T\d{6}Z$/, marker: 'SHA256SUMS' };
-  assert.equal((await inspectSnapshot(spec)).files.length, 2);
-  await assert.rejects(inspectSnapshot({ ...spec, complete: true }), /No completed/);
+  assert.equal((await inspectSnapshot(spec, now)).files.length, 2);
+  await assert.rejects(inspectSnapshot({ ...spec, complete: true }, now), /No completed/);
   await writeFile(join(dir, 'COMPLETE'), 'completed');
-  assert.equal((await inspectSnapshot({ ...spec, complete: true })).files.length, 3);
+  assert.equal((await inspectSnapshot({ ...spec, complete: true }, now)).files.length, 3);
   await writeFile(join(dir, 'app.dump'), 'corrupted');
-  await assert.rejects(inspectSnapshot(spec), /checksum mismatch/);
+  await assert.rejects(inspectSnapshot(spec, now), /checksum mismatch/);
   await rm(join(dir, 'app.dump'));
   await writeFile(join(root, 'outside'), text);
   await symlink(join(root, 'outside'), join(dir, 'app.dump'));
-  await assert.rejects(inspectSnapshot(spec), /Non-regular/);
+  await assert.rejects(inspectSnapshot(spec, now), /Non-regular/);
   await rm(join(dir, 'app.dump'));
   await writeFile(join(dir, 'app.dump'), text);
-  const old = new Date(Date.now() - 37 * 3600_000);
+  const future = new Date(now + 1000);
+  await utimes(join(dir, 'SHA256SUMS'), future, future);
+  await assert.rejects(inspectSnapshot(spec, now), /clock mismatch/);
+  const old = new Date(now - 37 * 3600_000);
   await utimes(join(dir, 'SHA256SUMS'), old, old);
-  await assert.rejects(inspectSnapshot(spec), /stale/);
+  await assert.rejects(inspectSnapshot(spec, now), /stale/);
 });
 test('pooled directories retain distinct application selections', () => {
   const community = sources.filter(item => item.root.endsWith('/community-backups'));
@@ -65,11 +76,11 @@ test('temporary-content generations cannot be copied off-host again', async t =>
     ['family-chess', 'chess.sqlite3', 'private/app.env'],
   ]) {
     await writeFile(join(dir, forbidden), text);
-    await writeFile(join(dir, 'SHA256.json'), JSON.stringify({ [forbidden]: hash }));
-    await assert.rejects(inspectSnapshot({ ...spec, id }), /excluded temporary content/);
+    await writeManifest(join(dir, 'SHA256.json'), JSON.stringify({ [forbidden]: hash }));
+    await assert.rejects(inspectSnapshot({ ...spec, id }, now), /excluded temporary content/);
     await writeFile(join(dir, allowed), text);
-    await writeFile(join(dir, 'SHA256.json'), JSON.stringify({ [allowed]: hash }));
-    const selected = await inspectSnapshot({ ...spec, id });
+    await writeManifest(join(dir, 'SHA256.json'), JSON.stringify({ [allowed]: hash }));
+    const selected = await inspectSnapshot({ ...spec, id }, now);
     assert.deepEqual(selected.files, [join(dir, 'SHA256.json'), join(dir, allowed)]);
   }
 });
