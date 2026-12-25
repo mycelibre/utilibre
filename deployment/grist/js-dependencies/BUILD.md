@@ -29,11 +29,17 @@ and refuses an existing directory.
 "$REPO/deployment/grist/js-dependencies/prepare-source.sh" grist-source.tar.gz vendor prepared
 ```
 
+Use the retained source archive matching the reviewed digest if a freshly
+generated upstream archive differs. Check it and all five vendor files with
+the preparation script. Repacking or substituting a new digest requires
+independent provenance review. The 25 December replay used the original
+bytes and the existing pin.
+
 Preserve the existing runtime repair and confirm both the built
 ActiveDoc and installed module match before release. In addition to the normal
 build, run the upstream ActiveDoc, Archive and DocApiAttachments tests.
 
-With Yarn 1.22.22 and Node 22.23.4 from the exact base image in `images.json`,
+With Yarn 1.22.22 and Node 22.23.4 from the exact base image in `inputs.json`,
 run `yarn install --frozen-lockfile --ignore-scripts --production=false`.
 Disconnect networking before running the build. CSS selectors 4 and 5
 and htmlparser2 6 still expect the legacy adapter exports. Apply the

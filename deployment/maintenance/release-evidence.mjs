@@ -57,6 +57,9 @@ export function releaseSummary(approved,observations,now=Date.now()){
     const results=approved.map(t=>assess(t,observations,now));
     const count=k=>results.filter(r=>r.stage===k).length;
     return 'Release evidence — '+['proposed','built','rehearsed','released','rescanned']
-      .map(k=>k+' '+count(k)).join(', ')+'. Pending checks on '+results.filter(r=>r.pending.length).length+' targets.';
+      .map(k=>k+' '+count(k)).join(', ')+'. Pending checks on '+results.filter(r=>r.pending.length).length+' targets. '+
+      'edge pending '+results.filter((r,i)=>approved[i].scopes.includes('edge')&&
+        (!['released','rescanned'].includes(r.stage)||r.pending.includes('edge'))).length+
+      ', scan pending '+results.filter(r=>r.stage!=='rescanned').length+'.';
   }catch{return pending;}
 }

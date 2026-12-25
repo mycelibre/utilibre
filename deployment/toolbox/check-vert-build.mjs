@@ -10,7 +10,18 @@ import {resolve,extname} from 'node:path';
 let seen=[],remote=0;
 const dir=fs.realpathSync(process.argv[2]);
 assert(dir.endsWith('/build')&&fs.existsSync(dir+'/pandoc.wasm'));
+// Optional legacy script is a pinned, trusted local build input, never a URL.
+const previous=process.argv[3] && fs.readFileSync(process.argv[3]);
+let legacy=false;
 const server=createServer((req,res)=>{
+ if(req.url==='/upgrade-fixture'){
+  res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});
+  return res.end('<!doctype html><title>Upgrade fixture</title>');
+ }
+ if(req.url==='/sw.js'&&legacy){
+  res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
+  return res.end(previous);
+ }
  let path=resolve(dir,'.'+new URL(req.url,'http://localhost').pathname);
  if(path!==dir&&!path.startsWith(dir+'/')){res.writeHead(400);return res.end();}
  if(fs.statSync(path,{throwIfNoEntry:false})?.isDirectory())path+='/index.html';
@@ -26,13 +37,30 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch();
 try{
-for(const language of ['en','es']){
+for(const upgrade of previous?[false,true]:[false])for(const language of ['en','es']){
  const engines=[];
  const ctx=await browser.newContext({locale:language,acceptDownloads:true});
  ctx.on('request',req=>{if(/^https?:/.test(req.url())&&!req.url().startsWith(origin+'/'))remote++});
  const page=await ctx.newPage();
  page.setDefaultTimeout(13000);
  page.on('pageerror',e=>console.log('error',e.name));
+ if(upgrade){
+  legacy=true;
+  await page.goto(origin+'/upgrade-fixture');
+  await page.evaluate(async()=>{
+    await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});
+    await navigator.serviceWorker.ready;
+    const cache=await caches.open('vert-wasm-cache-v3');
+    await cache.put('/pandoc.wasm',new Response('stale placeholder'));
+    await cache.put('/ffmpeg/ffmpeg-core.wasm',new Response('stale placeholder'));
+  });
+  assert.equal(await page.evaluate(()=>caches.has('vert-wasm-cache-v3')),true);
+  legacy=false;
+  await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
+  await page.waitForFunction(async()=>!!navigator.serviceWorker.controller&&
+    await caches.has('vert-wasm-cache-v4')&&!(await caches.has('vert-wasm-cache-v3')));
+  console.log(language,'upgraded v3 cache');
+ }
  const trace=async()=>{
   await page.waitForTimeout(500);
   const sizes=await page.evaluate(()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((r,e)=>[r[0]+e.transferSize,r[1]+e.decodedBodySize],[0,0]));

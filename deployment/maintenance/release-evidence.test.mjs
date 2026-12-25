@@ -35,6 +35,10 @@ test('exact candidates need separate coherent post-release and task receipts',()
   }
   assert.ok(state([...records,records[0]]).pending.length);
   assert.match(releaseSummary([target],records,now),/rescanned 1/);
+  const omit=stage=>records.filter(r=>r.stage!==stage);
+  assert.match(releaseSummary([target],omit('edge'),now),/rescanned 1.*edge pending 1, scan pending 0/);
+  assert.match(releaseSummary([target],omit('scan'),now),/rescanned 0.*scan pending 1/);
+  assert.match(releaseSummary([target],[],now),/proposed 1.*Pending checks on 1.*edge pending 1, scan pending 1/);
   assert.match(releaseSummary([target,target],records,now),/pending/);
   assert.match(releaseSummary([target],null,now),/pending/);
 });
