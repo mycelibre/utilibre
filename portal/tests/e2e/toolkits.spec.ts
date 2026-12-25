@@ -213,6 +213,7 @@ test('stale remove, reorder, import and reset cannot overwrite another tab',asyn
     {id:'default',label:'Sample',tools:['drawio','vert']}
   ]});
   await page.goto('/en/my-utilibre');
+  await expect(page.locator('#toolkit-add')).toBeVisible();
   await page.evaluate(({key,original})=>localStorage.setItem(key,original),{key,original});
   await page.reload();
   const other=await context.newPage();
@@ -262,4 +263,36 @@ test('a concurrent shared preview and starting selection preserve each other',as
     return [v.start,v.collections.length,v.collections.at(-1).tools];
   },key)).toEqual([start,3,['vert']]);
   await other.close();
+});
+
+for(const lang of ['en','es'])test(lang+' queues two pins behind a remote write and exports the committed state',async({page,context})=>{
+  const second=await context.newPage();
+  const path=lang==='en'?'/en/my-utilibre':'/es/mi-utilibre';
+  await page.goto(path);
+  await second.goto(path);
+  const pin=async(tab:typeof page,id:string)=>{
+    await tab.locator('#toolkit-add').selectOption(id);
+    await tab.getByRole('button',{name:lang==='en'?'Pin tool':'Fijar herramienta',exact:true}).click();
+  };
+  const ids=(tab:typeof page)=>tab.evaluate(()=>JSON.parse(localStorage.getItem('portal.toolkits.v1')||'null')?.collections[0].tools);
+  await pin(second,'vert');
+  await expect.poll(()=>ids(second)).toEqual(['vert']);
+  await second.evaluate(()=>new Promise<void>(ready=>{
+    void navigator.locks.request('portal.toolkits.v1',()=>new Promise<void>(release=>{
+      window.addEventListener('release-test',()=>release(),{once:true});
+      ready();
+    }));
+  }));
+  await pin(page,'drawio');
+  await pin(page,'bentopdf');
+  await expect.poll(()=>page.evaluate(async()=>(await navigator.locks.query()).pending?.length)).toBe(2);
+  await second.evaluate(()=>window.dispatchEvent(new Event('release-test')));
+  const expected=['vert','drawio','bentopdf'];
+  await expect.poll(()=>ids(second)).toEqual(expected);
+  await page.locator('.toolkit-portability summary').click();
+  const downloaded=page.waitForEvent('download');
+  await page.getByRole('button',{name:lang==='en'?'Export all collections':'Exportar todas las colecciones'}).click();
+  const {readFile}=await import('node:fs/promises');
+  const data=JSON.parse(await readFile(await (await downloaded).path(),'utf8'));
+  expect(data.collections[0].tools).toEqual(expected);
 });

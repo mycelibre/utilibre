@@ -50,27 +50,45 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     localStorage.setItem(revisionKey, next);
     revision = next;
   }
+  // Each lock request carries only the change from the preceding local
+  // draft. An earlier callback must never replace a newer, exportable draft.
+  const queue: (typeof state)[] = [];
+  let interrupted = false;
   function persist(replace = false, removing = false) {
     state.language = lang;
     const edit = structuredClone(state);
-    const expected = base;
+    const priorDraft = queue.at(-1);
+    if (!priorDraft) interrupted = false;
+    queue.push(edit);
+    importButton.disabled = reset.disabled = true;
+    setStatus(status, txt('Saving…', 'Guardando…'), 'normal');
     toolkitTransaction(() => {
-      if (expected !== base) throw Error('conflict');
+      if (interrupted || queue[0] !== edit) throw Error('conflict');
       if (base === undefined || (!persisted && !replace)) throw Error('read');
       const current = localStorage.getItem(toolkitKey);
       let result = edit;
-      if (current !== base) {
+      if (current !== base || priorDraft) {
         if (replace || current === null) throw Error('conflict');
-        result = reconcileToolkit(base === null ? emptyToolkit(lang) : parseToolkit(base),edit,parseToolkit(current));
+        const before = priorDraft ?? (base === null ? emptyToolkit(lang) : parseToolkit(base));
+        result = reconcileToolkit(before, edit, parseToolkit(current));
       }
       const bytes = JSON.stringify(parseToolkit(JSON.stringify(result)));
       checkRevision(replace || removing);
       localStorage.setItem(toolkitKey,bytes);
       base = bytes;
       persisted = true;
+      queue.shift();
+      if (queue.length) return;
+      importButton.disabled = reset.disabled = false;
       if (result !== edit) { state = result; draw(); }
       setStatus(status, txt('Selection saved in this browser.', 'Selección guardada en este navegador.'), 'success');
-    }, failed);
+    }, error => {
+      interrupted = true;
+      const index = queue.indexOf(edit);
+      if (index >= 0) queue.splice(index, 1);
+      importButton.disabled = reset.disabled = queue.length > 0;
+      failed(error);
+    });
   }
   function addCollection(c: Omit<Collection, 'id'>): void {
     if (state.collections.length >= 12 || state.collections.reduce((n,v) => n+v.tools.length,0) + c.tools.length > 256) { setStatus(status, txt('Limit reached: 12 collections and 256 pins. Remove an item first.', 'Límite alcanzado: 12 colecciones y 256 elementos. Quitá alguno primero.'), 'error'); return; }
@@ -185,6 +203,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     const file = upload.input.files?.[0]; if (!file) { setStatus(status, txt('Choose a JSON export first.', 'Elegí primero un archivo JSON.'), 'error'); return; }
     try {
       if (file.size > toolkitLimit) throw new Error('size'); const incoming = parseToolkit(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
+      if (queue.length) return;
       if (!confirm(txt('Replace your collections with this export? Export your current selection first if needed. Application documents are not affected.', '¿Reemplazar tus colecciones con este archivo? Exportá primero las actuales si las necesitás. Los documentos de las aplicaciones no cambian.'))) return;
       state = incoming; selected = state.start; persist(true); draw();
     } catch { setStatus(status, txt('Import rejected: malformed, oversized or unsupported format. Current collections were not changed.', 'Importación rechazada: formato inválido, demasiado grande o no compatible. Tus colecciones no cambiaron.'), 'error'); }
@@ -192,6 +211,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
   append(portability, element('p', '', txt('The export contains your tool selections. Application documents and account access are excluded. You can keep up to 12 collections, 64 tools per collection and 256 pins in total. Retired or unknown tool IDs stay visible until you remove them.', 'El archivo exportado contiene tu selección de herramientas. No incluye documentos de las aplicaciones ni acceso a cuentas. Podés guardar hasta 12 colecciones, 64 herramientas por colección y 256 elementos en total. Los ID retirados o desconocidos siguen visibles hasta que los quités.')), download, upload.wrapper, importButton); main.append(portability);
   const reset = actionButton(txt('Reset only toolkit preferences', 'Restablecer solo las colecciones'), true);
   reset.addEventListener('click', () => {
+    if (queue.length) return;
     if (!confirm(txt('Remove your collections from this browser? Export first if needed. This does not clear application files, drafts, theme or other sites.', '¿Borrar las colecciones de este navegador? Exportalas primero si las necesitás. No borra archivos, borradores, tema ni datos de otros sitios.'))) return;
     toolkitTransaction(() => {
       if (base === undefined || base !== localStorage.getItem(toolkitKey)) throw Error('conflict');

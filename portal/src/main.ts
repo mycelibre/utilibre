@@ -100,7 +100,7 @@ window.addEventListener('hashchange', () => { if (route.page === 'my') void rend
 document.addEventListener('click', (event) => {
   if (event.defaultPrevented || !(event.target instanceof Element)) return;
   const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
-  if (!anchor || anchor.target || anchor.download || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!anchor || anchor.target || anchor.hasAttribute('download') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   if (anchor.classList.contains('skip-link')) return;
   const destination = new URL(anchor.href, window.location.href);
   if (destination.origin !== window.location.origin) return;
