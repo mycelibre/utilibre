@@ -1,7 +1,9 @@
 // Native customization files, no changes to editors or encryption protocols.
 import {readFile,writeFile,copyFile} from 'node:fs/promises';
+import {validateEditor} from './cryptpad-editor.mjs';
 import assert from 'node:assert/strict';
 const root='/opt/utilibre/src/cryptpad';
+validateEditor(root);
 let config=await readFile(`${root}/customize.dist/ckeditor-config.js`,'utf8');
 const marker='    config.disableObjectResizing = true;';
 assert.equal(config.split(marker).length,2,'Re-review the upstream CKEditor config.');

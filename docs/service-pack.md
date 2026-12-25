@@ -747,7 +747,24 @@ Sources are under `/opt/utilibre/src`. Build one heavy app at a time, outside re
   Run `prepare-static.mjs plan`; do not start upstream test databases/SuperSync.
 - CryptPad: native dependency install and current `npm run install:components`,
   official Office/x2t 9.3.2+3 installer with upstream SHA512 verification, then
-  `node deployment/pack/prepare-cryptpad.mjs`. Retain all component licenses.
+  run the following check on the **isolated complete staging root** before
+  preparing privacy customizations or promoting any image or dependency overlay.
+  Retain all component licenses.
+
+  ```sh
+  node deployment/pack/cryptpad-editor.mjs "$staging"
+  ```
+
+  The same check runs before `node deployment/pack/prepare-cryptpad.mjs`
+  writes to its configured installation. It compares the upstream dependency,
+  archive integrity and complete installed and browser editor trees. The reference
+  is the public package in the lock at `fd2850ba`. A match only establishes
+  provenance. A security and license review plus native Rich Text save, reload
+  and export remain mandatory. The 25 December isolated check found different
+  editor assets and a failed Rich Text launch. Hold promotion. Do not downgrade
+  to the reference, suppress license checks or block access to corresponding
+  source or backups. Review fixes with upstream and update the pin and both
+  tree checks together when a supported FOSS build passes the complete drill.
 - Forms: `docker build --build-context pack=deployment/pack -f deployment/pack/Dockerfile.liberaforms
   -t utilibre-liberaforms:4.11.1-p5 /opt/utilibre/src/liberaforms`.
   Bootstrap/state/key scripts are initial setup only, not credential resets.
