@@ -223,7 +223,7 @@ Native configuration references checked 11 October:
 Source evidence: `compose.yaml`, the selected deployment Compose files,
 `deployment/family-chess/settings.py`, and the pinned DeGoog cache/disk-bus source.
 
-## Current application-copy coverage, 12 October 2026
+## Historical application-copy coverage, 12 October 2026
 
 The existing off-host Storage Box is in **Falkenstein, Germany** (`fsn1`).
 A 12 October read-only API check matched the active restricted SSH account;
@@ -550,11 +550,14 @@ The script:
 - archives deployment configuration and FreshRSS files, not PrivateBin data;
 - writes checksums before making the backup directory visible as complete;
 - refuses concurrent runs; and
-- retains the scripted daily/weekly generations.
+- publishes daily snapshots and Sunday hard links without expiring any generation.
 
-The built-in retention is an operational default, not a public promise. Copy
-completed backups to an encrypted failure domain outside the application VM
-and document the actual retention before account requests open.
+Only the [guarded retention job](../deployment/storagebox/RETENTION.md)
+owns local expiry. The last observed installation still had a legacy producer.
+Verify both the selected script and the effective service command. Keep
+`--no-prune` on the scheduled command during upgrades and rollback.
+Expiry stays blocked until the complete off-site upload, independent
+recovery and per-source replacement gates agree on the new policy.
 
 Read `backup.log` and verify `SHA256SUMS`. A successful exit is not enough if
 the copy off-host failed or no restore has ever been rehearsed.
@@ -580,7 +583,19 @@ claiming that recovery works.
 Isolate ingress and all writers, mail, feeds, background jobs and sync.
 Check the mounted target and verify the selected manifest against the
 independently retained generation. Keep the pre-change recovery pair.
+Before authorizing cutover, restore the selected pair into a separate
+private instance with an isolated database and the selected FreshRSS image.
+Block external traffic, feed refresh, mail and sync. Check the native app
+can read the expected feed, article and tag, including their relationship.
+If no control is available, stop and resolve the evidence gap. Record the
+generation, independently retained SHA-256 of `SHA256SUMS`, app identity,
+duration and result privately. Never run restored PHP on the host.
+
 Only an operator-authorized paired cutover accepts interactive confirmation.
+After the staging checks, supply that independently recorded manifest digest
+at the second prompt. This is a human attestation of the native read. The
+automatic checks cover configuration literals, per-user table ownership
+and joins. A files-only rehearsal cannot satisfy the paired procedure.
 
 ```sh
 cd deployment/utilibre

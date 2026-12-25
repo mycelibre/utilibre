@@ -4,11 +4,11 @@
 import hashlib
 import importlib.util
 import os
-from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
 import time
+from pathlib import Path
 
 if os.geteuid() == 0 or not os.environ.get('TMPDIR'):
     raise SystemExit('Use an unprivileged private worker with a disk TMPDIR')
@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
     def pg(*args, source=None):
         return subprocess.run(args, cwd=root, env=env, check=True, timeout=40,
                               stdin=source or subprocess.DEVNULL,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.strip()
+                              capture_output=True).stdout.strip()
 
     app.pg = pg
     pg('initdb', '-U', 'postgres', '-D', 'db', '-A', 'trust', '--locale=C', '-E', 'UTF8')
@@ -39,10 +39,16 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
         app.sql('postgres', 'CREATE ROLE freshrss')
         pg('createdb', '-O', 'freshrss', 'seed')
         app.sql('seed', """SET ROLE freshrss;
-          CREATE TABLE fixture_feed(id int primary key);
-          CREATE TABLE fixture_entry(id int primary key, title text);
-          CREATE TABLE fixture_category(id int primary key);
-          INSERT INTO fixture_entry VALUES(1,'survives'),(2,'delete');
+          CREATE TABLE freshrss_fiction_feed(id int primary key, url text);
+          CREATE TABLE freshrss_fiction_entrytmp(id int);
+          CREATE TABLE freshrss_fiction_tag(id int, name text);
+          CREATE TABLE freshrss_fiction_entrytag(id_tag int, id_entry int);
+          INSERT INTO freshrss_fiction_feed VALUES (5,'https://example.invalid/rss');
+          INSERT INTO freshrss_fiction_tag VALUES (7,'control');
+          INSERT INTO freshrss_fiction_entrytag VALUES (7,1);
+          CREATE TABLE freshrss_fiction_entry(id int primary key, title text, id_feed int default 5);
+          CREATE TABLE freshrss_fiction_category(id int primary key);
+          INSERT INTO freshrss_fiction_entry VALUES(1,'survives'),(2,'delete');
           CREATE TABLE permissions(id int primary key, permitted boolean);
           INSERT INTO permissions VALUES(3,true);""")
         snapshot = root / 'generation'
@@ -55,8 +61,8 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
         tree = root / 'freshrss'
         (tree / 'extensions').mkdir(parents=True)
         (tree / 'data/users/fiction').mkdir(parents=True)
-        for file in ('data/config.php', 'data/users/fiction/config.php'):
-            (tree / file).write_text('<?php // fictional')
+        (tree / 'data/config.php').write_text("<?php return array('db'=>array('type'=>'pgsql','base'=>'freshrss','user'=>'freshrss','prefix'=>'freshrss_'),'default_user'=>'fiction');")
+        (tree / 'data/users/fiction/config.php').write_text("<?php return array('enabled'=>true,'language'=>'en');")
         with tarfile.open(archive, 'w:gz') as package:
             package.add(tree, arcname='freshrss')
         (snapshot / 'SHA256SUMS').write_text(''.join(
@@ -65,11 +71,20 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
         checked = []
         check = app.verify_db
 
-        def verify(db):
-            check(db)
-            app.ensure(app.sql(db, 'select title from fixture_entry where id=1') == b'survives')
-            app.sql(db, 'DELETE FROM fixture_entry WHERE id=2; UPDATE permissions SET permitted=false WHERE id=3')
-            app.ensure(app.sql(db, 'SELECT count(*) FROM fixture_entry') == b'1')
+        def verify(db, users):
+            check(db, users)
+            try:
+                check(db, ['unrelated'])
+            except ValueError:
+                pass
+            else:
+                raise RuntimeError('Unrelated user accepted')
+            app.ensure(app.sql(db, '''SELECT t.name FROM freshrss_fiction_entry e
+              JOIN freshrss_fiction_entrytag a ON e.id=a.id_entry
+              JOIN freshrss_fiction_tag t ON t.id=a.id_tag WHERE e.id=1''') == b'control')
+            app.ensure(app.sql(db, 'select title from freshrss_fiction_entry where id=1') == b'survives')
+            app.sql(db, 'DELETE FROM freshrss_fiction_entry WHERE id=2; UPDATE permissions SET permitted=false WHERE id=3')
+            app.ensure(app.sql(db, 'SELECT count(*) FROM freshrss_fiction_entry') == b'1')
             app.ensure(app.sql(db, 'SELECT permitted FROM permissions WHERE id=3') == b'f')
             checked.append(True)
 
@@ -77,7 +92,7 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
         app.recover(snapshot, True, False)
         app.ensure(checked == [True])
         try:
-            check('postgres')
+            check('postgres', ['fiction'])
         except ValueError:
             pass
         else:

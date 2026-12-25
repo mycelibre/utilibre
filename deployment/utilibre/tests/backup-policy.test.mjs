@@ -63,8 +63,8 @@ test('ordinary file restore is private and ignores inherited archive filters', a
   for (const file of ['restore.sh', 'check-backup-input.py', 'recover.py']) await copyFile(new URL(`../scripts/${file}`, import.meta.url), join(root, 'scripts', file));
   await mkdir(join(root,'fixture/freshrss/data/users/control'),{recursive:true});
   await mkdir(join(root,'fixture/freshrss/extensions'));
-  await writeFile(join(root,'fixture/freshrss/data/config.php'),'<?php return [];');
-  await writeFile(join(root,'fixture/freshrss/data/users/control/config.php'),'<?php return [];');
+  await writeFile(join(root,'fixture/freshrss/data/config.php'),"<?php return array('db'=>array('type'=>'pgsql','base'=>'freshrss','user'=>'freshrss','prefix'=>'freshrss_'),'default_user'=>'control');");
+  await writeFile(join(root,'fixture/freshrss/data/users/control/config.php'),"<?php return array('enabled'=>true,'language'=>'en');");
   await writeFile(join(root, 'fixture/freshrss/account'), 'FICTIONAL_SAVED_WORK');
   execFileSync('/usr/bin/tar', ['-C', join(root, 'fixture'), '-czf', join(root, 'snapshot/files/freshrss-data.tar.gz'), 'freshrss']);
   const sum = execFileSync('sha256sum', ['files/freshrss-data.tar.gz'], { cwd: join(root, 'snapshot'), encoding: 'utf8' });
