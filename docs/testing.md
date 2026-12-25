@@ -81,12 +81,15 @@ cannot establish project-wide coverage or production availability.
 
 Tests must prove that:
 
-- the operated set is SearXNG, FreshRSS, Redlib, and PrivateBin;
+- the minimal Compose defaults are SearXNG, FreshRSS, Redlib and PrivateBin.
+  Compare the complete approved probe set to the independent delivery checklist.
+  Document deliberate reductions in `disabledPortalProbes` before activation.
+  A filtered response cannot approve its own omissions;
 - RSSHub is internal support and cannot become a public catalog/service URL;
 - the intended RSSHub route set is described as policy, not a currently
   enforced allowlist;
-- no removed or cancelled application remains in runtime configuration,
-  status targets, routes, source registries, generated catalogs, or navigation;
+- retired applications have no launch target or live probe. Keep intentional
+  retirement pages and corresponding-source offers for previous builds;
 - every hosted entry maps to an approved independent FOSS provider; and
 - FreshRSS copy says operator-provisioned or request-process-not-yet-open,
   never open registration or currently available requests.
@@ -175,10 +178,12 @@ RSSHub must remain unreachable from the edge and unauthorized host networks.
 
 ## Backup and restore checks
 
-Run the additional backup, verify checksums, copy it to the intended encrypted
-failure domain, and rehearse FreshRSS database, FreshRSS files, and PrivateBin
-restores. A passing backup command without an isolated restore is incomplete
-evidence.
+Use fictional data and disposable targets for normal tests. Rehearse the
+FreshRSS file and database pair from one generation, including the native
+read and reconciliation described in [backups](backups.md). Check PrivateBin
+configuration only. Expiring paste content and guest chess sessions are excluded.
+Keep producer completion, successful restore, off-site confirmation and expiry
+separate. Real remote checks and operator cutover require separate authority.
 
 ## Removal assertions
 

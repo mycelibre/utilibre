@@ -2,6 +2,9 @@
 
 Catalog reconciled 23 December 2026. Runtime notes date to 28 November. Dated evidence remains in the linked records.
 
+See the [25 December recheck](records/recheck-2026-12-25.md) for the
+backup rollout gates, release holds, export scope and isolated verification.
+
 ## Service and release state
 
 - Expansion is closed. The catalog currently contains 125 entries for 118 providers, including
