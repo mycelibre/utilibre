@@ -67,7 +67,9 @@ function example(id: Task['id'], lang: Language): Practice {
       related: ['board','image','send'],
     };
     case 'convert': return {
-      size:'159 MB', verified:'2026-10-07', scope:say('The released workflow produced a ZIP. A separate local build tested on 23 December 2026 used about 22 MB for JPEG to PNG and preserved the sampled pixels. Allow for the larger download until it ships.', 'La versión publicada generó un ZIP. En otra versión probada sin publicar el 23 de diciembre de 2026, convertir de JPEG a PNG usó unos 22 MB y conservó los píxeles de la muestra. Contá con la descarga mayor por ahora.'),
+      size:'22 MB', verified:'2026-12-25', scope:say(
+        'The PNG kept the original dimensions and matched the sampled pixels. Only the document and audio tests needed extra downloads. Markdown to DOCX loaded Pandoc (53 MB) and WAV to MP3 loaded FFmpeg (32 MB).',
+        'El PNG conservó las dimensiones originales y los píxeles que comparamos. Solo las pruebas de documentos y audio necesitaron descargas adicionales. Para pasar de Markdown a DOCX se descargó Pandoc (53 MB) y de WAV a MP3, FFmpeg (32 MB).'),
       files:[picture],
       action: say('Select the practice JPEG, choose PNG, open the Convert tab and download the result. Extract the ZIP if you receive one.', 'Elegí el JPEG de práctica y seleccioná PNG. Abrí la pestaña Convert y descargá el resultado. Si recibís un ZIP, extraelo.'),
       check: say('Open the PNG. Confirm 1200 × 800 pixels and compare the lettering and colours with the JPEG.', 'Abrí el PNG. Confirmá que mida 1200 × 800 píxeles y compará las letras y los colores con el JPEG.'),
@@ -134,7 +136,7 @@ export function renderTask(id: string, lang: Language, config: PublicConfig) {
   } else actions.append(element('p','notice',es ? 'Herramienta no disponible por ahora' : 'Tool currently unavailable'));
   const size = es ? info.size.replace(/(\d)\.(\d)/g,'$1,$2') : info.size;
   const estimate = element('p','task-download', (es ? 'Descarga estimada de la herramienta · ' : 'Estimated tool download · ') + size);
-  if (task.id === 'convert') estimate.append(es ? ' · Si tenés pocos datos, esperá a tener wifi.' : ' · Consider Wi-Fi on a limited data plan.');
+  if (task.id === 'convert') estimate.append(es ? ' para convertir de JPEG a PNG por primera vez. Si tenés pocos datos, esperá a tener wifi.' : ' for your first JPEG to PNG conversion. Consider Wi-Fi on a limited data plan.');
   if (entry.limitation) header.append(element('p','task-caution',entry.limitation[lang]));
   header.append(estimate, actions, privacyLabels(entry.labels, key => translate(lang,key)));
   const summary = task.id === 'send' ? entry.dataFlow[lang] : task.id === 'qr'
@@ -161,9 +163,10 @@ export function renderTask(id: string, lang: Language, config: PublicConfig) {
   limits.append(element('p','',es
     ? 'Usá un navegador actualizado con JavaScript. Probá primero el ejemplo si tenés poca memoria. Los ejemplos se explican en español. Algunos controles pueden aparecer en inglés.'
     : 'Use a current browser with JavaScript. Try the sample first on low-memory devices. The examples use English. Some tools follow your browser’s language settings.'));
+  const measuredDay = task.id === 'convert' ? 25 : 22;
   limits.append(element('p','',es
-    ? 'Medimos los archivos de la herramienta en una prueba aislada el 22 de diciembre de 2026. La caché, la compresión y el navegador pueden cambiar el consumo. Tu archivo se cuenta aparte.'
-    : 'We measured tool assets in an isolated test on 22 December 2026. Caching, network compression and browser choice affect usage. The estimate excludes your file.'));
+    ? `Medimos los archivos de la herramienta en una prueba aislada el ${measuredDay} de diciembre de 2026. La caché, la compresión y el navegador pueden cambiar el consumo. Tu archivo se cuenta aparte.`
+    : `We measured tool assets in an isolated test on ${measuredDay} December 2026. Caching, network compression and browser choice affect usage. The estimate excludes your file.`));
   if (task.id !== 'send') limits.append(element('p','',entry.dataFlow[lang]));
   const verification = section(es ? 'Qué probamos' : 'What we tested');
   verification.append(element('p','',info.verified+' · '+info.scope));

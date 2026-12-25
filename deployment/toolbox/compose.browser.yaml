@@ -23,7 +23,7 @@ x-browser: &browser
 services:
   markmap:
     <<: *browser
-    image: utilibre-busybox:20261220-9adc95b42890
+    image: utilibre-markmap:20261225-e9f0fb24514f
     build:
       context: ./markmap
       dockerfile: ../Dockerfile.markmap

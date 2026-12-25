@@ -144,6 +144,13 @@ for (const lang of ['en','es'] as const) test(lang+' task pages launch the selec
     await page.goto(taskPath(task,lang));
     await expect(page.locator('h1')).toHaveText(task.title[lang]);
     await expect(page.locator('.task-download')).toContainText('MB');
+    if (task.id === 'convert') {
+      await expect(page.locator('.task-download')).toContainText('22 MB');
+      await expect(page.locator('.task-download')).toContainText(lang === 'es' ? 'JPEG a PNG' : 'JPEG to PNG');
+      await expect(page.locator('main')).toContainText(lang === 'es' ? '25 de diciembre de 2026' : '25 December 2026');
+      await expect(page.locator('main')).toContainText('Pandoc');
+      await expect(page.locator('main')).toContainText('FFmpeg');
+    }
     const button = page.locator('.task-launch');
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute('rel','noopener noreferrer');

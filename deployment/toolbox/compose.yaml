@@ -37,7 +37,7 @@ services:
       - *source
   vert:
     <<: *static
-    image: utilibre-busybox:20261220-3e80a8511e4c
+    image: utilibre-vert:20261225-5e76a13b1dc0
     build:
       context: ${TOOLBOX_SOURCE_ROOT:-/opt/utilibre/src}/vert
       dockerfile: ${TOOLBOX_CONFIG_ROOT:-/home/ubuntu/freetools/deployment/toolbox}/Dockerfile.vert
