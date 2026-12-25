@@ -175,7 +175,7 @@ describe('partial service configuration', () => {
     });
     vi.mocked(fetch)
       .mockResolvedValueOnce(Response.json({ checkedAt: new Date().toISOString(), services: [
-        { id: 'searxng', status: 'operational' }, { id: 'redlib', status: 'operational' },
+        { id: 'searxng', status: 'operational', checkedAt: new Date().toISOString() }, { id: 'redlib', status: 'operational', checkedAt: new Date().toISOString() },
       ] }))
       .mockResolvedValueOnce(Response.json(null));
     const status = await renderPage({ page: 'status', language: 'es' }, config, es);

@@ -26,3 +26,10 @@ test('policy gaps, stale references, lifecycle and guidance drift stop checks',(
   assert.throws(()=>checkInventory(catalog,ids.slice(1),ops));
   assert.throws(()=>checkInventory(catalog,ids,'122 entries'));
 });
+test('patch suffixes have meaning in both directions, presentation notes do not',async()=>{
+  const {needsReview}=await import('../../portal/src/catalog/export-guides.ts');
+  assert.equal(needsReview('6.0.0','6.0.0-p1'),true);
+  assert.equal(needsReview('4.11.1-p6','4.11.1'),true);
+  assert.equal(needsReview('2.18.2','2.18.2 · operator note'),false);
+  assert.equal(needsReview('2.18.2',undefined),true);
+});

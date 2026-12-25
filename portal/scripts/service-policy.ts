@@ -134,8 +134,8 @@ const shortcuts: Record<string,string> = {
   'private-router':'redlib'
 };
 const pending = [
+  'reactive-resume 6.0.0 6.0.0-p1','liberaforms 4.11.1-p6 4.11.1',
   'cryptpad 2026.9.0 2026.10.1','freshrss 1.29.1 1.30.4',
-  'penpot 2.18.3 2.19.5','wakapi 2.18.1 2.18.2'
 ];
 function same(a:string[],b:string[]){
   return [...a].sort().join('|')===[...b].sort().join('|');
