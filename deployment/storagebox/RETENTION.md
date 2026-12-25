@@ -28,6 +28,38 @@ other causes. No preview authorizes a deletion. Follow the [transition
 steps](#transition-to-native-20261225-v3) and [approval procedure](#safe-activation-and-monitoring)
 below. Recheck the effective timers before relying on any earlier record.
 
+### Track the transition without running a job
+
+After each producer cycle, run this summary from the reviewed checkout
+as root during a quiet window. It reads local manifests, payloads and
+receipts under the job and inventory locks. It cannot start a backup,
+contact remote storage, issue a receipt or remove a generation.
+
+```sh
+flock -n -E 75 /run/lock/utilibre-storagebox-job.lock node deployment/storagebox/transition-status.mjs
+```
+
+Check each signal separately.
+
+- `unselectable` lists native producers whose newest snapshot failed
+  selection. Recheck the named producer and verifier before the next
+  upload. One newly verified copy may clear this list for that source.
+- `blockedClasses` reports the local planner's replacement checks,
+  including the weekly set and standalone Wallabag archives. The count of
+  classes differs from the native upload inventory. One good replacement
+  cannot satisfy a two-copy rule.
+- `holds` includes unresolved older generations even when a class now has
+  sufficient replacements. Follow the individual review procedure below.
+- `uploadAndRecovery` checks the current policy and both freshness gates.
+  `matchingAttempt` checks whether the latest attempt matches the last
+  successful selection. A previous success alone cannot clear a failed retry.
+
+Exit 1 means at least one check remains blocked. Exit 2 means the review
+could not finish. Exit 75 means the outer lock was busy. Retry after the
+other job finishes. Even exit 0 only describes this observation. Obtain
+fresh previews, review the exact plan and follow the activation procedure
+separately. Never use this command as an expiry trigger.
+
 ## Recorded rotation on 22 December 2026
 
 A successful deletion removes an item from the application according to that
