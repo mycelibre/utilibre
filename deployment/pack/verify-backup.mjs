@@ -3,13 +3,14 @@ import { tarExecutable, aclTarOptions } from './acl-tar.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp, mkdir, readFile, rm, access} from 'node:fs/promises';
 import {pbkdf2Sync, timingSafeEqual} from 'node:crypto';
+import {checkGeneration,wallabagStatus} from './membership.mjs';
 import assert from 'node:assert/strict';
 process.umask(0o077);
 const snapshot=process.argv[2];
 if(!/^\/opt\/utilibre\/pack-backups\/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(snapshot||''))throw Error('Pass one exact completed pack snapshot directory.');
 await access(`${snapshot}/COMPLETE`);
 const checks=await readFile(`${snapshot}/SHA256SUMS`,'utf8');
-assert.ok([4,5].includes(checks.trim().split('\n').length));
+checkGeneration(snapshot,checks.trim().split('\n').map(line=>line.slice(66)));
 assert.ok(checks.trim().split('\n').every(row=>/^[a-f0-9]{64}  (?:forms.dump|forms-files.tar.gz|cryptpad.tar.gz|private-config.tar.gz|wallabag.sqlite)\.cms$/.test(row)));
 execFileSync('sha256sum',['-c','SHA256SUMS'],{cwd:snapshot,stdio:'ignore'});
 const temp=await mkdtemp('/opt/utilibre/pack-restore-');
@@ -25,7 +26,7 @@ try {
       assert.ok(entries.length>0);
     }
   }
-  if(await existsWallabag()) {
+  if(wallabagStatus==='required') {
     execFileSync('openssl',['cms','-decrypt','-binary','-inform','DER','-in',`${snapshot}/wallabag.sqlite.cms`,'-inkey','/opt/utilibre/pack-backup-key/private.pem','-out',`${temp}/wallabag.sqlite`],{stdio:'ignore'});
     execFileSync('docker',['run','--rm','--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--log-driver=none','--user=0:0','--memory=96m','--cpus=0.5','-v',`${temp}/wallabag.sqlite:/restore.sqlite:ro`,'--entrypoint=php','sha256:377062036d58e98a69df2de531499219703a7b0129d51077cbd56e4a42040c7a','-r','$d=new PDO("sqlite:/restore.sqlite");if($d->query("PRAGMA integrity_check")->fetchColumn()!=="ok")exit(1);if($d->query("SELECT count(*) FROM wallabag_user")->fetchColumn()<1)exit(2);'],{stdio:'ignore'});
     console.log('Encrypted Wallabag snapshot authenticated and restored SQLite integrity/account table passed; browser/MFA recovery is a separate dated check.');
@@ -94,4 +95,3 @@ print('Restored native login, authorized form access and encrypted synthetic ans
   if(!/^\/opt\/utilibre\/pack-restore-[A-Za-z0-9]+$/.test(temp))throw Error('Unexpected rehearsal directory; refusing cleanup.');
   await rm(temp,{recursive:true});
 }
-async function existsWallabag(){return access(`${snapshot}/wallabag.sqlite.cms`).then(()=>true,()=>false);}

@@ -1,4 +1,4 @@
-// The existing pack backup schedule calls this optional native SQLite backup.
+// The existing pack backup schedule calls this required native SQLite backup.
 import {execFileSync,spawn} from 'node:child_process';
 import {readFile,mkdir,writeFile,statfs} from 'node:fs/promises';
 import {pipeline} from 'node:stream/promises';

@@ -5,7 +5,9 @@ import { lstatSync, readFileSync, renameSync, writeFileSync, openSync, constants
 import { execFileSync } from 'node:child_process';
 import { basename, join } from 'node:path';
 
-export const policy = 'native-20261223-v2';
+import {checkGeneration} from '../pack/membership.mjs';
+
+export const policy = 'native-20261225-v3';
 export const receipt = 'verification.json';
 const scopes = {
   identity: ['postgres-owner-archives', 'identity.dump', 'data.tar.gz', 'private-config.tar.gz'],
@@ -55,6 +57,7 @@ export function completion(spec, dir, manifest, entries, now) {
     if (JSON.stringify(entries.map(([name])=>name).sort())!==JSON.stringify(required))
       throw Error('unexpected-core-content');
   }
+  if (id==='pack'||id==='wallabag') checkGeneration(dir,entries.map(([name])=>name),id==='wallabag');
   if (!Object.hasOwn(scopes,id)) return [];
   const file = join(dir,receipt);
   const st = lstatSync(file);

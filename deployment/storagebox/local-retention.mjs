@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { completion, timestamp, receipt, inventoryLock, atomicJSON, policy } from './completion.mjs';
 import { checkLinks, inspectSnapshot, parseManifest, sources, sourceIds } from './backup-native.mjs';
 
+import {wallabagStatus,wallabagPayload} from '../pack/membership.mjs';
+
 export const day = 86_400_000;
 const pack = sources.find(s => s.id === 'pack');
 export const classes = [
@@ -82,7 +84,8 @@ async function inspectTree(spec, name, now) {
     }
   }
   const fingerprint = createHash('sha256').update(JSON.stringify([st.dev, st.ino, st.ctimeMs, manifest, ...stats])).digest('hex');
-  return { name, fingerprint, bytes, latest, files: [...stats.keys()], subdirs };
+  const wallabagDigest = spec.id === 'pack' ? entries.find(([file])=>file===wallabagPayload)?.[1] : undefined;
+  return { name, fingerprint, bytes, latest, files: [...stats.keys()], subdirs, wallabagDigest };
 }
 
 export async function planLocal(spec, now = Date.now()) {
@@ -101,19 +104,28 @@ export async function planLocal(spec, now = Date.now()) {
   }
   // Old standalone Wallabag archives are replaced by the current pack. Weekly
   // hardlinks have separate slots. Never use an expired copy as a safety floor.
+  let replacements;
   if (spec.id === 'wallabag') {
+    ensure(wallabagStatus==='required','standalone-retirement-requires-review');
     const backups = await planLocal({ ...pack, days: 14 }, now);
-    ensure(backups.keep >= 2, 'missing-pack');
+    ensure(!backups.held.length && backups.retained.length >= 2, 'missing-pack');
+    replacements=backups.retained;
     const current = await inspectSnapshot(pack, now);
-    ensure(current.files.includes(join(current.directory, 'wallabag.sqlite.cms')), 'missing-wallabag');
+    ensure(current.files.includes(join(current.directory, wallabagPayload)), 'missing-wallabag');
   } else {
     const interval = spec.id === 'weekly' ? 8 * day : 36 * 3600000;
     const valid = keep.filter(t => timestamp(t.name) > now - spec.days * day)
       .sort((a,b) => timestamp(b.name) - timestamp(a.name));
     ensure(valid.length >= 2 && timestamp(valid[0].name) >= now - interval, 'insufficient-fresh-copies');
+    if (spec.id === 'pack' && wallabagStatus === 'required') {
+      // Encryption is randomized on each run. A copied ciphertext, even in a
+      // second directory with a fresh timestamp, is one recovery point.
+      const independent = new Set(valid.map(item=>item.wallabagDigest).filter(Boolean));
+      ensure(independent.size >= 2, 'insufficient-independent-wallabag');
+    }
     if (spec.id !== 'weekly') await inspectSnapshot(spec, now);
   }
-  return { id: spec.id, policy, days:spec.days, root:spec.root, keep:keep.length,
+  return { id: spec.id, policy, ...(replacements ? {replacements} : {}), days:spec.days, root:spec.root, keep:keep.length,
     retained:keep.map(({name,fingerprint})=>({name,fingerprint})),held,remove:remove.reverse() };
 }
 
@@ -122,6 +134,10 @@ export async function pruneLocal(spec, plan, now = Date.now()) {
   ensure(JSON.stringify(plan) === JSON.stringify(next), 'plan-changed');
   ensure(!next.held.length, 'unresolved-hold');
   for (const item of next.remove) {
+    if(spec.id==='wallabag'){
+      const fresh=await planLocal({...pack,days:14},now);
+      ensure(!fresh.held.length&&JSON.stringify(fresh.retained)===JSON.stringify(next.replacements),'replacement-changed');
+    }
     const tree = await inspectTree(spec, item.name, now);
     ensure(tree.fingerprint === item.fingerprint, 'changed');
     const dir = join(spec.root, item.name);

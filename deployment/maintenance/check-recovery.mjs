@@ -1,4 +1,5 @@
 // Reuse native FreshRSS restore + off-host Restic round trip, with synthetic input.
+import { policy } from '../storagebox/completion.mjs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdir,writeFile,rename,open,readdir,readFile,rm} from 'node:fs/promises';
@@ -27,6 +28,6 @@ for(const entry of await readdir(reports,{withFileTypes:true})){
   if((result.passed||result.restoreBytes==='matched')&&Date.now()-Date.parse(result.checkedAt||result.date)>14*86400000)await rm(reports+'/'+entry.name,{recursive:true});
  }catch{/* A missing result never authorizes cleanup. */}
 }
-const report={policy:'native-20261223-v2',scope:'representative',date:new Date().toISOString(),status:results.every(x=>x.status==='passed')?'passed':'failed',results,limitations:['FreshRSS is the scheduled representative account restore, not every application or a whole-VM recovery.','Storage Box exercise restores only its own fictional snapshot; scheduled application uploads have separate freshness checks.','No real mobile hardware or human inbox delivery verification.']};
+const report={policy,scope:'representative',date:new Date().toISOString(),status:results.every(x=>x.status==='passed')?'passed':'failed',results,limitations:['FreshRSS is the scheduled representative account restore, not every application or a whole-VM recovery.','Storage Box exercise restores only its own fictional snapshot; scheduled application uploads have separate freshness checks.','No real mobile hardware or human inbox delivery verification.']};
 await writeFile(directory+'/recovery.json.tmp',JSON.stringify(report,null,2)+'\n',{mode:0o600});await rename(directory+'/recovery.json.tmp',directory+'/recovery.json');
 if(report.status!=='passed')process.exitCode=1;

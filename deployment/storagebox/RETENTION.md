@@ -48,7 +48,26 @@ window. Alert on every failed unit, investigate within 24 hours and record
 the affected class, reason, owner and next review. Do not promise physical
 erasure of deduplicated storage, logs, VM snapshots or independent copies.
 
-## Transition to native-20261223-v2
+## Transition to native-20261225-v3
+
+The approved pack consists of the Forms dump, Forms files, CryptPad
+archive, private configuration and Wallabag SQLite database. See
+[`membership.mjs`](../pack/membership.mjs). Both selectors reject a
+missing required member, unexpected file, unsafe link, invalid envelope
+or checksum mismatch. The producer checks the newly created SQLite snapshot
+before streaming a new native snapshot. Envelope shape and checksums
+alone cannot prove decryption or application recovery.
+
+Require two distinct, complete packs from the past 14 days, the newest
+within 36 hours, before retiring a standalone Wallabag generation.
+The plan binds replacement identities and fingerprints. Recheck them
+before each removal. A decommission requires an explicit reviewed policy
+change and separate disposition of historic standalone copies. Never
+infer it from absence on disk. A v2 upload, recovery report or previous
+expiry plan cannot authorize v3 rotation. Keep production of backups
+running and obtain new successful evidence before enabling expiry.
+The seven October exceptions above were a one-time operator decision.
+They give no authority to discard another incomplete backup.
 
 Core creation publishes only. Retain the unit's `--no-prune` argument as a
 second safeguard across rollbacks. Do not roll back the producer to a
@@ -129,6 +148,12 @@ clear a hold by deleting a directory to recover space.
    bounded-policy setting or re-enable legacy count-only rotation. Never
    interrupt a running unlink or Restic prune. Stopping a timer cannot undo
    an earlier expiry.
+
+Two folders containing the same Wallabag ciphertext count as one recovery
+point. Each new producer run encrypts a fresh SQLite snapshot with randomized
+encryption. Missing or duplicate evidence cannot authorize standalone expiry.
+The planner checks membership, checksums and the envelope. Confirm decryption
+and a native read in the separate authorized recovery drill.
 
 ## Verification gate for each service
 
