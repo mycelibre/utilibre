@@ -10,12 +10,17 @@ import tempfile
 import time
 
 REPO = Path(__file__).resolve().parents[3]
-IMAGE = 'docker.io/freshrss/freshrss:1.30.1@sha256:48b63b9bc3d042a1301c32971b01af8841c7f059b452589c5bf77f475ba44c61'
+IMAGE = 'sha256:b877fca05695f0e1df6dac368fb0665913fad74b3154d4a95c19e00abc817560'
+if not __debug__:
+    raise RuntimeError('Assertions are required for this rehearsal')
 PGIMAGE = 'sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73'
 os.umask(0o077)
-REPORT = Path(tempfile.mkdtemp(prefix='freshrss-articles-', dir='/opt/utilibre/reports'))
+scratch = Path(os.environ['TMPDIR']).resolve(strict=True)
+if not scratch.is_relative_to('/var/tmp/codex') or scratch == Path('/var/tmp/codex'):
+    raise ValueError('Use private scratch under /var/tmp/codex')
+REPORT = Path(tempfile.mkdtemp(prefix='freshrss-articles-', dir=scratch))
 TOKEN = secrets.token_hex(5)
-NAME = 'utilibre-freshrss-articles-' + TOKEN
+NAME = 'fixture-freshrss-articles-' + TOKEN
 PG = NAME + '-db'
 CREATED = []
 
@@ -44,7 +49,13 @@ def snapshot(user):
     code = """require '/var/www/FreshRSS/cli/_cli.php';
 cliInitUser(USER);
 $s=new FreshRSS_Export_Service(USER);
-foreach($s->generateAllFeedEntries(-1) as $content) echo $content;
+$paths = $s->generateAllFeedEntries(100);
+if (count($paths) !== 1) throw new Exception('expected exactly one feed');
+foreach ($paths as $path) {
+    try {
+        if (readfile($path) === false) throw new Exception('cannot read generated feed');
+    } finally { unlink($path); }
+}
 """.replace('USER', json.dumps(user))
     return json.loads(php(code))
 
@@ -57,7 +68,7 @@ def normalize(item):
 
 def main():
     try:
-        docker('run', '-d', '--name', PG, '--network', 'none', '--memory', '256m', '--cpus', '0.5',
+        docker('run', '--pull=never', '-d', '--name', PG, '--network', 'none', '--memory', '256m', '--cpus', '0.5',
                '--pids-limit', '64', '--log-driver', 'none', '--tmpfs', '/var/lib/postgresql/data:rw,size=128m',
                '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', PGIMAGE)
         CREATED.append(PG)
@@ -70,7 +81,7 @@ def main():
         else:
             raise RuntimeError('Fictional database did not start')
         docker('exec', PG, 'createdb', '-h', '127.0.0.1', '-U', 'postgres', 'freshrss')
-        docker('run', '-d', '--name', NAME, '--network', 'container:' + PG, '--memory', '384m', '--cpus', '0.5',
+        docker('run', '--pull=never', '-d', '--name', NAME, '--network', 'container:' + PG, '--memory', '384m', '--cpus', '0.5',
                '--pids-limit', '64', '--log-driver', 'none', '--security-opt', 'no-new-privileges:true',
                '--entrypoint', 'sh', '--tmpfs', '/var/www/FreshRSS/data:rw,size=64m,uid=33,gid=33',
                IMAGE, '-c', 'php /var/www/FreshRSS/cli/prepare.php; chown -R www-data:www-data /var/www/FreshRSS/data; sleep 600')
@@ -82,7 +93,7 @@ def main():
         cli('do-install.php', '--default-user', 'fixturea', '--base-url', 'http://127.0.0.1:8080',
             '--language', 'en', '--auth-type', 'form', '--environment', 'silent', '--disable-update',
             '--db-type', 'pgsql', '--db-host', '127.0.0.1', '--db-user', 'postgres', '--db-base', 'freshrss', '--db-prefix', 'fixture_')
-        fixture = {'password': secrets.token_urlsafe(24), 'users': ['fixturea', 'fixtureb', 'fixturec']}
+        fixture = {'password': secrets.token_urlsafe(24), 'users': ['fixturea', 'fixtureb', 'fixturec', 'fixtured']}
         for user in fixture['users']:
             cli('create-user.php', '--user', user, '--password', fixture['password'], '--language', 'en', '--no-default-feeds')
         code = """require '/var/www/FreshRSS/cli/_cli.php';
@@ -94,6 +105,7 @@ $tag1=$td->addTag(['name'=>'Archive fixture']); $tag2=$td->addTag(['name'=>'Lect
 for ($i=1;$i<=53;$i++) {
  $read=!in_array($i,[2,3,52],true); $star=in_array($i,[1,3,51],true);
  $entry=new FreshRSS_Entry($feed,'urn:utilibre:article-fixture:'.$i,'Fictional article '.str_pad((string)$i,2,'0',STR_PAD_LEFT),'Fictional Author', '<p>Fictional body '.$i.' with <strong>formatting</strong>.</p>', 'https://fixture.example.invalid/article/'.$i,1791500000+$i,$read,$star,['source-topic']);
+ if ($i===1) $entry->_attribute('enclosures', [['url'=>'https://fixture.example.invalid/attachment.mp3', 'type'=>'audio/mpeg', 'length'=>123]]);
  $entry->_id((string)(1791500000000000+$i));
  if (!$ed->addEntry($entry->toArray(),false)) throw new Exception('fixture entry');
  if (in_array($i,[1,2,52],true)) $td->tagEntry($tag1,$entry->id());
@@ -108,9 +120,17 @@ echo $feed;
         (REPORT / 'source-all-articles.json').write_text(json.dumps(source, ensure_ascii=False, indent=2))
         docker('exec', '-d', '-u', 'www-data', NAME, 'php', '-S', '127.0.0.1:8080', '-t', '/var/www/FreshRSS/p')
         pid = docker('inspect', '-f', '{{.State.Pid}}', NAME).decode().strip()
+        if not pid.isdecimal() or int(pid) <= 1:
+            raise RuntimeError('No live fixture namespace')
         run('nsenter', '-t', pid, '-n', 'node', str(REPO / 'deployment/utilibre/tests/check-freshrss-articles-browser.mjs'), str(REPORT), timeout=120)
+        from xml.etree import ElementTree
+        def subscription(opml):
+            return [n.attrib.get('xmlUrl') for n in ElementTree.fromstring(opml).iter('outline') if 'xmlUrl' in n.attrib]
+        expected_url = ['https://fixture.example.invalid/articles.xml']
+        assert subscription((REPORT / 'subscriptions.opml').read_bytes()) == expected_url
+        assert subscription(cli('export-opml-for-user.php', '--user', 'fixtured')) == expected_url
         source_by_guid = {x['guid']: normalize(x) for x in source['items']}
-        observations = {}
+        observations = {'opml_import': True}
         for user, expected in [('fixtureb', 50), ('fixturec', 52)]:
             imported = snapshot(user)
             assert len(imported['items']) == expected, (user, len(imported['items']))
@@ -135,10 +155,19 @@ echo $feed;
         with zipfile.ZipFile(io.BytesIO(archive)) as z:
             feeds = [json.loads(z.read(n)) for n in z.namelist() if n.startswith('feed_')]
             assert len(feeds) == 1 and len(feeds[0]['items']) == 53
+        with zipfile.ZipFile(REPORT / 'selected-articles.zip') as z:
+            assert all(member.endswith('.json') for member in z.namelist())
+            assert any(b'attachment.mp3' in z.read(n) for n in z.namelist())
+            observations['enclosure_link_in_export'] = True
         observations['operator_cli_all'] = {'feed_count': 53, 'option': '--max-feed-entries=100', 'not_a_web_control': True, 'unlimited_export_claimed': False}
+        users = set(cli('list-users.php').decode().splitlines())
+        assert set(fixture['users']) <= users
         for user in fixture['users'][1:]:
             cli('delete-user.php', '--user', user)
-        (REPORT / 'result.json').write_text(json.dumps({'passed': True, 'version': '1.29.1', 'backend': 'PostgreSQL',
+        remaining = set(cli('list-users.php').decode().splitlines())
+        assert remaining == users - set(fixture['users'][1:])
+        assert len(snapshot('fixturea')['items']) == 53
+        (REPORT / 'result.json').write_text(json.dumps({'passed': True, 'version': '1.30.4', 'backend': 'PostgreSQL',
             'image': IMAGE, 'database_image': PGIMAGE, 'source_count': 53, 'observations': observations,
             'no_production_data_or_real_feed': True, 'native_imported_users_deleted': True,
             'source_default_account_disposed_with_fixture': True}, indent=2) + '\n')

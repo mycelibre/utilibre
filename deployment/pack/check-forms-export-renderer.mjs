@@ -1,12 +1,19 @@
 // Check the installed browser export component using fictional post-decryption data.
 // No app account, production record, cryptographic key or SMTP connection is used.
+import {randomUUID} from 'node:crypto';
+import {networkInterfaces} from 'node:os';
 import {chromium} from '../../portal/node_modules/playwright/index.mjs';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,readFile,writeFile,rm,mkdir} from 'node:fs/promises';
+import {realpath,mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 process.umask(0o077);
-const ram=await mkdtemp('/dev/shm/forms-renderer-'), report=await mkdtemp('/opt/utilibre/reports/forms-renderer-');
-const image='utilibre-liberaforms:4.11.1-p5', container='utilibre-forms-renderer-'+process.pid;
+assert.ok(Object.values(networkInterfaces()).flat().every(link=>link.internal),
+ 'Run in a network namespace with loopback only');
+const scratch=await realpath(process.env.TMPDIR || '.');
+assert.ok(scratch.startsWith('/var/tmp/codex/'), 'Use a private on-disk TMPDIR under /var/tmp/codex');
+const assets=await mkdtemp(scratch+'/forms-static-'), report=await mkdtemp(scratch+'/forms-renderer-');
+const image='utilibre-pack-forms-app:shadow-fts5-20261222';
+let fixture;
 const docker=(...a)=>execFileSync('docker',a,{encoding:'utf8',stdio:['ignore','pipe','pipe']});
 let browser,page;
 const base='http://127.0.0.1:3435';
@@ -18,12 +25,13 @@ const source='/static/js/data-display/v5.6.0';
 const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/static/vendor/bootstrap-5.3.7/dist/css/bootstrap.min.css"></head><body><div vue-component="data-display" data-endpoint="/data-display/form/1" data-ui_language="en" data-display_as="table" data-csrf_token="fictional"></div><div vue-component="items-renderer"></div><div vue-component="graph-renderer"></div><div vue-component="pdf-builder"></div>${['data-display','items-renderer','graph-renderer','pdf-builder'].map(x=>`<script src="${source}/${x}.js"></script>`).join('')}</body></html>`;
 try{
  const id=docker('image','inspect',image,'--format','{{.Id}}').trim();
- assert.equal(id,'sha256:1796ba695c368e3c439338d551fce576cb0afd9fc58de961dbcb233a4eb8766e');
- docker('create','--network','none','--name',container,image);
- docker('cp',container+':/app/liberaforms/static',ram+'/static');
- docker('rm',container);
+ assert.equal(id,'sha256:bf4c496a45d14a3db94c2b22b60a0829a53e5f4b6506643b2a7ade6959eb65b7');
+ fixture=docker('create','--pull=never','--network','none','--name','fixture-forms-'+randomUUID(),id).trim();
+ assert.match(fixture,/^[0-9a-f]{64}$/);
+ docker('cp',fixture+':/app/liberaforms/static',assets+'/static');
+ docker('rm','-v',fixture);fixture=null;
  browser=await chromium.launch();const context=await browser.newContext({acceptDownloads:true});const outside=[];
- await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base){outside.push(u.origin);return r.abort();}if(['/pdfjs/pdf.mjs','/pdfjs/pdf.worker.mjs'].includes(u.pathname))return r.fulfill({contentType:'text/javascript',body:await readFile('/opt/utilibre/pack-static/bentopdf-2.8.8-p3/pdfjs-viewer/'+u.pathname.split('/').pop())});if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:html});if(u.pathname.startsWith('/data-display/'))return r.fulfill({json:payload});if(u.pathname.startsWith('/static/')){try{return r.fulfill({body:await readFile(ram+u.pathname),contentType:u.pathname.endsWith('.js')?'text/javascript':u.pathname.endsWith('.css')?'text/css':'application/octet-stream'});}catch{return r.fulfill({status:404});}}return r.fulfill({status:404});});
+ await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base){outside.push(u.origin);return r.abort();}if(['/pdfjs/pdf.mjs','/pdfjs/pdf.worker.mjs'].includes(u.pathname))return r.fulfill({contentType:'text/javascript',body:await readFile('/opt/utilibre/pack-static/bentopdf-2.8.11-p1/pdfjs-viewer/'+u.pathname.split('/').pop())});if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:html});if(u.pathname.startsWith('/data-display/'))return r.fulfill({json:payload});if(u.pathname.startsWith('/static/')){try{return r.fulfill({body:await readFile(assets+u.pathname),contentType:u.pathname.endsWith('.js')?'text/javascript':u.pathname.endsWith('.css')?'text/css':'application/octet-stream'});}catch{return r.fulfill({status:404});}}return r.fulfill({status:404});});
  page=await context.newPage();page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/');await page.getByText('Total answers: 2',{exact:true}).waitFor();await page.waitForTimeout(500);
  for (const type of ['CSV','JSON']) {
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:type,exact:true}).click()]);
@@ -40,4 +48,4 @@ try{
  await writeFile(report+'/body.txt',await page.locator('body').innerText());await writeFile(report+'/errors.json',JSON.stringify(errors));await writeFile(report+'/elements.json',JSON.stringify(await page.locator('button,a').evaluateAll(es=>es.map(e=>({tag:e.tagName,text:e.textContent.trim(),title:e.title,aria:e.getAttribute('aria-label')}))),null,2));
  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
  await writeFile(report+'/result.json',JSON.stringify({checkedAt:new Date().toISOString(),image:id,scope:'Installed native export renderer with fictional post-decryption table data; not an authentication or E2EE test.',errors,outside,result:'passed',csvJsonPdfContent:true}));
-}catch(e){await writeFile(report+'/failure.txt',String(e.stack));if(page)await writeFile(report+'/body.txt',await page.locator('body').innerText());process.exitCode=1;}finally{await browser?.close();try{docker('rm','-f',container);}catch{}await rm(ram,{recursive:true,force:true});console.log(report);}
+}catch(e){await writeFile(report+'/failure.txt',String(e.stack));if(page)await writeFile(report+'/body.txt',await page.locator('body').innerText());process.exitCode=1;}finally{await browser?.close();if(fixture)docker('rm','-v',fixture);await rm(assets,{recursive:true,force:true});console.log(report);}

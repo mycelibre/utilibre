@@ -191,9 +191,19 @@ describe('catalogue discovery', () => {
       const page = await renderPage({ page: 'your-data', language }, config, t);
       const note = page.querySelector('#backups')?.textContent ?? '';
       expect(note).toContain(language === 'en' ? 'exceptions can last longer' : 'excepciones pueden durar más');
+      const paused = language === 'en' ? 'Automatic local backup deletion is paused' : 'Pausamos el borrado automático de respaldos locales';
+      expect(note).toContain(paused);
+      expect(note).not.toMatch(/Seven older copies were held|Siete copias antiguas quedaron pendientes/);
+      expect(page.querySelector('#reactive-resume h2')?.textContent).toContain('6.0.0-p1');
+      expect(page.querySelector('#freshrss h2')?.textContent).toContain('1.30.4');
+      const warning = language === 'en' ? 'The version changed.' : 'La versión cambió.';
+      for (const id of ['cryptpad', 'liberaforms']) expect(page.querySelector('#' + id)?.textContent).toContain(warning);
+      for (const id of ['reactive-resume', 'freshrss']) expect(page.querySelector('#' + id)?.textContent).not.toContain(warning);
+      expect(page.querySelector('#freshrss')?.textContent).toContain('MP3');
       for (const days of [7, 14, 28, 31]) expect(note).toContain(days + (language === 'en' ? ' days' : ' días'));
       for (const id of ['wallabag', 'beaverhabits', 'donetick']) {
         const card = catalog.find(entry => entry.id === id);
+        expect(card?.retention?.[language]).toContain(paused);
         expect(card?.retention?.[language]).toContain(language === 'en' ? '31 days' : '31 días');
       }
     }
