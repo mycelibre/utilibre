@@ -31,6 +31,12 @@ A perfect checklist does not establish a percentile or guarantee safety.
 | 09 · Usability and accessibility | Complete the task with keyboard and assistive technology, on a small screen and under zoom. Check contrast, focus, errors, translation and recovery. No critical barrier or misleading result. |
 | 10 · Transparency and upkeep | Reconcile data flows, logs, retention and deletion with clear public disclosures. Check maintainer identity, working contact or issue tracker, maintenance history and repeated success. |
 
+An author may link to their own services in a clearly identified,
+optional note, as in OmniTools. Check where the link leads and what loads
+before anyone chooses it. Paid placement, affiliate incentives, a hidden
+redirect, tracking or interference with the task still fail the relevant
+checks. Apply this distinction equally to every author.
+
 Review technical metadata too. For example, an IP address needed to deliver
 a response and a local preference are different from a persistent identifier
 used to study visits. Check purpose, reuse, lifetime and recipients. Treat
