@@ -726,7 +726,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .software-item h3 { margin-bottom: 0.2rem; font-family: var(--font-body); font-size: var(--type-body); font-weight: 750; letter-spacing: 0; }
 .software-item p { margin: 0.2rem 0; overflow-wrap: anywhere; }
 .software-modification { color: var(--ink-soft); }
-.software-sources { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-block-start: 0.5rem; }
+.software-sources { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-block-start: 0.5rem; }
 .software-sources a { min-height: 2.75rem; display: inline-flex; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
 
 .site-footer {

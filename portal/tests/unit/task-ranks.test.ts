@@ -31,3 +31,26 @@ it('recognizes ordinary inflections and rejects unsupported actions',()=>{
     expect(rankCatalogEntries(catalog,'es',q)[0]?.id).toBe(id);
   expect(rankCatalogEntries(catalog,'en','pdf holographic unicorns')).toEqual([]);
 });
+
+const alternatives = [
+ ['combine two PDFs','juntar dos PDF'],['make a scanned PDF searchable','hacer un PDF escaneado buscable'],
+ ['make a QR code','hacer un código QR'],['convert JPEG to PNG','convertir JPG a PNG'],
+ ['send file to phone','enviar un archivo al teléfono'],['reduce PDF file size','reducir peso PDF'],
+ ['extract pages from a PDF','extraer páginas de un PDF'],['compress photos','comprimir una foto'],
+ ['remove EXIF data','borrar metadatos de foto'],['draw on a whiteboard','dibujar en una pizarra']
+] as const;
+for(const lang of ['en','es'] as const)it('handles ten independent task phrasings in '+lang,()=>{
+ const rows=alternatives.map((options,i)=>{
+   const hits=rankCatalogEntries(catalog,lang,options[lang==='en'?0:1]);
+   return hits.length?hits.findIndex(e=>e.id===baseline[i]![0])+1||Infinity:0;
+ });
+ expect(rows).toEqual(Array(10).fill(1));
+});
+it('recognizes additional wording and rejects conflicting or unavailable tasks',()=>{
+ for (const [q,id] of [['juntar tres archivos PDF','bentopdf'],['make scanned PDFs searchable','bentopdf'],
+   ['pasar archivos al celular','pairdrop'],['strip EXIF from photos','image-scrubber'],
+   ['generar código QR estático','qr-offline']] as const)
+   expect(rankCatalogEntries(catalog,'es',q)[0]?.id,q).toBe(id);
+ for (const q of ['merge and split pdf','unir dividir pdf','generate hologram','send files to faxmachine'])
+   expect(rankCatalogEntries(catalog,'en',q)).toEqual([]);
+});

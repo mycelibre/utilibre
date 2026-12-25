@@ -85,26 +85,30 @@ const synonyms: Record<string, string> = {
   bookbinder: 'pdf booklet zine signatures imposition print binding cuadernillo folleto fanzine imprimir encuadernar',
   wbo: 'collab whiteboard shared collaboration group pizarra compartida colaborar grupo dibujar',
   markmap: 'mind map outline markdown study notes mapa mental esquema estudiar apuntes ideas',
-  bentopdf: 'reduce size reducir tamano archivo file merge compress combine scan scanned text extract escaneo escaneado texto extraer juntar unir pdf ocr markdown imprimir print booklet folleto cuadernillo imposition imposición',
+  bentopdf: 'make hacer searchable buscable buscar escaneada digitalizado peso achicar fusionar combinar reduce size reducir tamano archivo file merge compress combine scan scanned text extract escaneo escaneado texto extraer juntar unir pdf ocr markdown imprimir print booklet folleto cuadernillo imposition imposición',
   vert: 'convert conversion convertir conversión formatos archivos heic to jpg jpeg png a',
-  pairdrop: 'phone computer transfer send archivo teléfono celular computadora transferir enviar',
+  pairdrop: 'movil pasar compartir phone computer transfer send archivo teléfono celular computadora transferir enviar',
   pollaris: 'meeting date schedule encuesta reunión fecha horario votar poll',
   'omni-compress-image': 'photo image smaller size compress foto imagen comprimir reducir peso tamaño',
   'omni-background': 'remove background transparent quitar fondo transparente',
   'omni-image-editor': 'crop resize recortar redimensionar anotar image imagen foto',
-  'image-scrubber': 'redact cover hide exif metadata viewer inspect view visor ver revisar inspeccionar tapar ocultar metadatos foto privacidad',
+  'image-scrubber': 'borrar eliminar quitar remove strip erase data datos fotografia photograph photo redact cover hide exif metadata viewer inspect view visor ver revisar inspeccionar tapar ocultar metadatos foto privacidad',
   drawio: 'flowchart diagram diagrama flujo', excalidraw: 'sketch whiteboard boceto pizarra',
   svgedit: 'vector vectors vectorial vectores svg',
   ittools: 'developer development desarrollo json jwt uuid regex password passphrase token generator contraseña contraseñas clave claves frase palabras generar generador bip39 markdown html convert convertir',
   privatebin: 'pastebin syntax code snippet source share encrypted attachment file resaltar sintaxis código fuente fragmento pegar compartir texto archivo adjunto cifrado',
   cyberchef: 'file type identify inspect hash verify checksum sha256 sha 256 archivo tipo identificar inspeccionar verificar comprobar suma huella',
   rawgraphs: 'csv chart graph gráfica grafica gráfico barras datos',
-  'qr-offline': 'static qr code código qr estático cámara crear leer', miniqr: 'qr wifi wi fi code código cámara crear leer',
+  'qr-offline': 'make hacer generar static qr code código qr estático cámara crear leer', miniqr: 'qr wifi wi fi code código cámara crear leer',
 };
-const filler = new Set(['a','an','the','el','la','los','las','de','del','un','una','en','tu']);
-const singular: Record<string, string> = { files:'file', archivos:'archivo', fotos:'foto', photos:'photo', pdfs:'pdf', images:'image', imagenes:'imagen' };
+const filler = new Set(['a','an','the','el','la','los','las','de','del','un','una','en','tu','from']);
+const counts = new Set(['two','three','dos','tres','varios','multiple','several']);
+const singular: Record<string, string> = { phones:'phone',telefonos:'telefono',paginas:'pagina',pages:'page',escaneados:'escaneado',pictures:'photo',fotografias:'fotografia', files:'file', archivos:'archivo', fotos:'foto', photos:'photo', pdfs:'pdf', images:'image', imagenes:'imagen' };
 function phrase(value: string, language: Language) {
-  return normalizeCatalogSearch(value, language).split(' ').filter(term => !filler.has(term))
+  const terms = normalizeCatalogSearch(value, language).split(' ');
+  const document = terms.some(term => ['pdf','pdfs','files','archivos','fotos','photos'].includes(term));
+  return terms.filter(term => !filler.has(term) && term !== 'al' && term !== 'to' &&
+    !(document && (counts.has(term) || /^[2-9]$/.test(term))))
     .map(term => Object.hasOwn(singular, term) ? singular[term] : term).join(' ');
 }
 const index = new WeakMap<CatalogEntry, Map<Language, { words: string; actions: string[] }>>();
@@ -128,6 +132,8 @@ export function rankCatalogEntries(entries: readonly CatalogEntry[], language: L
   const needle = phrase(query, language);
   if (!needle) return query.trim() ? [] : sortByName([...entries], language);
   const terms = needle.split(' ');
+  if (terms.some(t => ['merge','combine','unir','juntar','fusionar'].includes(t)) &&
+      terms.some(t => ['split','dividir','separar'].includes(t))) return [];
   const fieldScore = (value: string): number => {
     const field = phrase(value, language);
     const words = field.split(' ');

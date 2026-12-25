@@ -440,7 +440,7 @@ test('configured Redlib appears across the portal and routes only to its fixed h
     },
   }));
   await page.route('**/_portal/status', async (route) => route.fulfill({
-    json: { checkedAt: new Date().toISOString(), services: [{ id: 'redlib', status: 'operational' }] },
+    json: { checkedAt: new Date().toISOString(), services: [{ id: 'redlib', status: 'operational', checkedAt: new Date().toISOString() }] },
   }));
 
   await page.goto('/en/?view=all');
@@ -483,7 +483,7 @@ test('only retained Utilibre services appear when stale service IDs are still co
   await page.route('**/_portal/status', async (route) => route.fulfill({
     json: {
       checkedAt: new Date().toISOString(),
-      services: services.map((service) => ({ id: service.id, status: 'operational' })),
+      services: services.map((service) => ({ id: service.id, status: 'operational', checkedAt: new Date().toISOString() })),
     },
   }));
 
@@ -513,7 +513,7 @@ test('withdrawn Whisper disappears from bilingual discovery, software and status
     listedServices: [],
   });
   await page.route('**/_portal/status', async (route) => route.fulfill({
-    json: { checkedAt: new Date().toISOString(), services: [{ id: 'searxng', status: 'operational' }, { id: 'whisper-web', status: 'operational' }] },
+    json: { checkedAt: new Date().toISOString(), services: [{ id: 'searxng', status: 'operational', checkedAt: new Date().toISOString() }, { id: 'whisper-web', status: 'operational', checkedAt: new Date().toISOString() }] },
   }));
   for (const language of ['en', 'es'] as const) {
     await page.goto(`/${language}/?view=all`);
