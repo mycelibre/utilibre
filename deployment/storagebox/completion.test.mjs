@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evidence, inventoryLock, sha, receipt, policy } from './completion.mjs';
 import { inspectSnapshot, sources, selectAll } from './backup-native.mjs';
-import { classes, day, planLocal, pruneLocal, requireAttempt } from './local-retention.mjs';
+import { classes, reviewLocal, summarizeLocal, day, planLocal, pruneLocal, requireAttempt } from './local-retention.mjs';
 
 const now=Date.parse('2027-01-18T12:00:00Z');
 async function sandbox(t) {
@@ -39,6 +39,13 @@ for(const [id,payload] of Object.entries({
   const file=join(dir(0),receipt);
   await assert.rejects(inspectSnapshot(spec,now));
   await assert.rejects(planLocal(spec,now),/insufficient/);
+  // The missing receipt must still be counted when the replacement floor fails.
+  const blocked=await reviewLocal(spec,now);
+  assert.equal(blocked.blocked,'insufficient-fresh-copies');
+  assert.equal(blocked.remove,undefined);
+  assert.deepEqual(summarizeLocal(blocked),{
+    id,blocked:true,held:1,keep:1,eligible:undefined,reasons:{'missing-receipt':1}
+  });
   for(const changes of [{source:'other'},{manifest:hash},{result:'failed'},verified(1),{scope:'wrong'},{checkedAt:new Date(now+1).toISOString()},{verifier:0}]){
     await writeFile(file,JSON.stringify({...verified(0),...changes}),{mode:0o600});
     await assert.rejects(inspectSnapshot(spec,now),/receipt/);
@@ -50,6 +57,8 @@ for(const [id,payload] of Object.entries({
   await utimes(dir(0),new Date(now),new Date(now));
   assert.ok((await inspectSnapshot(spec,now)).files.includes(file));
   const plan=await planLocal(spec,now);
+  assert.deepEqual(await reviewLocal(spec,now),plan);
+  assert.deepEqual(summarizeLocal({...plan,eligible:plan.remove.length}),{id,blocked:false,keep:2,held:0,eligible:1});
   assert.equal(plan.keep,2);assert.equal(plan.remove.length,1);
   await pruneLocal(spec,plan,now);
   assert.equal((await planLocal(spec,now)).remove.length,0);
@@ -124,4 +133,15 @@ test('foreign core hard links and a newer unfinished set block upload and rotati
   await assert.rejects(pruneLocal(spec,held,now));
   await mkdir(join(root,'daily-20270118-110000'));
   await assert.rejects(inspectSnapshot(spec,now));
+});
+
+test('blocked inventory reports unknown counts and only approved failure categories',async t=>{
+  const root=await sandbox(t);
+  const missing=await reviewLocal({...classes[0],root:join(root,'not-there')},now);
+  assert.equal(missing.blocked,'ENOENT');
+  assert.equal(summarizeLocal(missing).held,null);
+  const summary=summarizeLocal({id:'fixture',blocked:'failed',held:[
+    {name:'synthetic',reason:'unapproved diagnostic'},{reason:'unsafe-file'},{reason:'unsafe-file'}]});
+  assert.deepEqual(summary.reasons,{'unsafe-file':2,other:1});
+  assert.doesNotMatch(JSON.stringify(summary),/diagnostic|synthetic/);
 });

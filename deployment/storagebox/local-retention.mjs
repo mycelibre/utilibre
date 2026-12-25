@@ -71,7 +71,12 @@ async function inspectTree(spec, name, now) {
   const manifest = await readFile(join(dir, spec.marker), 'utf8');
   const entries = parseManifest(spec.marker, manifest);
   const allowed = new Set([spec.marker, ...(ancillary[spec.id] || []), ...entries.map(([file]) => file)]);
-  if (completion(spec,dir,manifest,entries,now).length) allowed.add(receipt);
+  try {
+    if (completion(spec,dir,manifest,entries,now).length) allowed.add(receipt);
+  } catch (error) {
+    if (error.code === 'ENOENT' && error.path === join(dir,receipt)) throw Error('missing-receipt');
+    throw error;
+  }
   if (spec.complete) allowed.add('COMPLETE');
   ensure([...stats.keys()].every(f => allowed.has(f)) &&
     subdirs.every(d => [...stats.keys()].some(f => f.startsWith(d+'/'))), 'unexpected-content');
@@ -88,7 +93,7 @@ async function inspectTree(spec, name, now) {
   return { name, fingerprint, bytes, latest, files: [...stats.keys()], subdirs, wallabagDigest };
 }
 
-export async function planLocal(spec, now = Date.now()) {
+async function inventory(spec, now) {
   await safeDir(spec.root);
   const names = (await readdir(spec.root)).filter(n => spec.pattern.test(n));
   const held = [], keep = [], remove = [];
@@ -102,6 +107,10 @@ export async function planLocal(spec, now = Date.now()) {
       else keep.push(tree);
     } catch (e) { held.push({ name, reason: e.code || e.message }); }
   }
+  return { held, keep, remove };
+}
+
+async function qualify(spec, now, { held, keep, remove }) {
   // Old standalone Wallabag archives are replaced by the current pack. Weekly
   // hardlinks have separate slots. Never use an expired copy as a safety floor.
   let replacements;
@@ -127,6 +136,40 @@ export async function planLocal(spec, now = Date.now()) {
   }
   return { id: spec.id, policy, ...(replacements ? {replacements} : {}), days:spec.days, root:spec.root, keep:keep.length,
     retained:keep.map(({name,fingerprint})=>({name,fingerprint})),held,remove:remove.reverse() };
+}
+
+export async function planLocal(spec, now = Date.now()) {
+  return qualify(spec, now, await inventory(spec, now));
+}
+
+// Keep diagnostics when the two-copy floor or latest selection fails.
+// A blocked review never returns a removal list. Execution still requires a
+// complete planLocal() and reinspection, even for an unblocked review.
+export async function reviewLocal(spec, now = Date.now()) {
+  let scanned;
+  try {
+    scanned = await inventory(spec, now);
+    return await qualify(spec, now, scanned);
+  } catch (error) {
+    return { id:spec.id, blocked:error.code || error.message || 'failed',
+      held:scanned?.held, keep:scanned?.keep.length };
+  }
+}
+
+// Never serialize exceptions, backup names or file paths into job output.
+const categories = new Set(['missing-receipt','invalid-verification-receipt','unsafe-receipt',
+  'unsafe-file','unsafe-directory','checksum','missing-payload','clock','incomplete','unexpected-content']);
+export function summarizeLocal({id,blocked,held,keep,eligible}) {
+  const summary={id,blocked:!!blocked,held:held?.length ?? null,keep,eligible};
+  if (held?.length) {
+    const reasons={};
+    for (const {reason} of held) {
+      const key=categories.has(reason) ? reason : 'other';
+      reasons[key]=(reasons[key] || 0)+1;
+    }
+    summary.reasons=reasons;
+  }
+  return summary;
 }
 
 export async function pruneLocal(spec, plan, now = Date.now()) {
@@ -201,10 +244,7 @@ async function main() {
   }
   if (apply) await rehearse();
   const plans = [];
-  for (const spec of classes) {
-    try { plans.push(await planLocal(spec, now)); }
-    catch (e) { plans.push({ id: spec.id, blocked: e.code || e.message }); }
-  }
+  for (const spec of classes) plans.push(await reviewLocal(spec, now));
   const digest = planDigest(plans);
   if (supervised) ensure(digest === expected, 'reviewed-plan-changed');
   const result = [];
@@ -217,7 +257,7 @@ async function main() {
       result.push({ id, keep, held, eligible: remove.length, bytes: remove.reduce((n,t) => n+t.bytes, 0) });
     } catch (e) { result.push({ id, blocked: e.code || e.message }); }
   }
-  const summary=result.map(({id,blocked,held,keep,eligible})=>({id,blocked:!!blocked,held:held?.length||0,keep,eligible}));
+  const summary=result.map(summarizeLocal);
   console.log(JSON.stringify({date:new Date(now),apply,digest,result:summary},null,2));
   if (apply) return summary;
   if (result.some(r => r.blocked || r.held.length)) process.exitCode = 1;

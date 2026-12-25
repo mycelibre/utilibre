@@ -1,5 +1,33 @@
 # Deletion and recovery
 
+## Local expiry paused on 25 December 2026
+
+Keep creating backups. Local automatic expiry is suspended. The schedules
+below are targets and deleted content can remain in backups beyond those
+limits. The timing of final removal is uncertain while a hold is open.
+
+The read-only v3 preview on 25 December found 8 blocked classes out of
+27. In seven classes, 102 generations lacked a verification receipt.
+Vikunja had 14 generations with unsafe file metadata. These are separate
+from the October exceptions. Check the producer user, file owner and mode,
+hard links and expected manifest for each affected dump in private. Compare
+with a new successful run. Do not change ownership recursively or trust a
+receipt from another copy. Escalate unresolved holds within 24 hours.
+
+Run both previews separately, with no arguments, in a quiet window.
+
+```sh
+flock -n /run/lock/utilibre-storagebox-job.lock node deployment/storagebox/backup-native.mjs
+flock -n /run/lock/utilibre-storagebox-job.lock node deployment/storagebox/local-retention.mjs
+```
+
+A blocked class can have a nonzero hold count. A null count means that
+inventory was unavailable. Investigate both before approval. The reason
+counts expose only fixed categories. Use private diagnostics to resolve
+other causes. No preview authorizes a deletion. Follow the [transition
+steps](#transition-to-native-20261225-v3) and [approval procedure](#safe-activation-and-monitoring)
+below. Recheck the effective timers before relying on any earlier record.
+
 ## Recorded rotation on 22 December 2026
 
 A successful deletion removes an item from the application according to that
