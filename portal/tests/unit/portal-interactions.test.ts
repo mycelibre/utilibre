@@ -46,7 +46,7 @@ describe('portal after initial rendering', () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(Response.json({
         checkedAt: new Date().toISOString(),
-        services: [null, { id: 'searxng', status: 'unavailable' }, { id: 'other', status: 'operational' }],
+        services: [null, { id: 'searxng', checkedAt: new Date().toISOString(), status: 'unavailable' }, { id: 'other', status: 'operational' }],
       }))
       .mockResolvedValueOnce(Response.json({ checkedAt: 'invalid', services: [{ id: 'searxng', status: 'invalid' }] }))
       .mockResolvedValueOnce(new Response('', { status: 503 }));
@@ -305,4 +305,72 @@ it.each(['en','es'] as const)('rejects future, stale and duplicate health data i
   await vi.waitFor(()=>expect(main.querySelector('.status-unknown')).toBeTruthy());
   expect(main.querySelector('.status-operational')).toBeNull();
  }
+});
+
+it.each(['en','es'] as const)('ages dated observations on resume, timeout and teardown (%s)',async lang=>{
+  const {document}=setup();
+  const data=await loadPublicConfig();
+  const now=Date.now();
+  const stamp=(age=0)=>new Date(now-age).toISOString();
+  const services=['mumble','redlib','searxng'].map((id,i)=>({
+    id,status:'operational',checkedAt:stamp([600000,129600000,119000][i])
+  }));
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({checkedAt:stamp(),services}));
+  vi.useFakeTimers({now});
+  try {
+    const callbacks:(()=>void)[]=[];
+    vi.stubGlobal('MutationObserver',class {
+      constructor(fn:()=>void){callbacks.push(fn);}
+      observe(){}
+      disconnect(){}
+    });
+    const main=await renderPage({page:'status',language:lang},data,key=>translate(lang,key));
+    document.body.append(main);
+    callbacks.forEach(fn=>fn());
+    await vi.waitFor(()=>expect(main.querySelector('.status-operational'),main.querySelector('.status-message')?.textContent??'').toBeTruthy());
+    window.dispatchEvent(new Event('pageshow'));
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(main.querySelector('.status-unknown')).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(120001);
+    expect(main.querySelector('.status-message')?.textContent).toContain(lang==='es'?'vencidos':'expired');
+    window.dispatchEvent(new Event('pageshow'));
+    main.remove();
+    callbacks.forEach(fn=>fn());
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  } finally {vi.useRealTimers();}
+});
+
+it.each(['other-tab','reset','refused'])('serializes multiple held edits across %s',async mode=>{
+  const {values}=setup('/en/my-utilibre');
+  const held: (()=>void)[]=[];
+  vi.stubGlobal('navigator',{locks:{request:(_key:string,write:()=>void)=>{
+    held.push(write);
+    return Promise.resolve();
+  }}});
+  const base=emptyToolkit('en');
+  values.set(toolkitKey,JSON.stringify(base));
+  const main=await renderPage({page:'my',language:'en'},await loadPublicConfig(),key=>translate('en',key));
+  const button=(label:string)=>[...main.querySelectorAll('button')].find(x=>x.textContent===label)!;
+  for(const id of ['drawio','bentopdf']){
+    const select=main.querySelector<HTMLSelectElement>('#toolkit-add')!;
+    property(select,'value',{value:id,writable:true});
+    button('Pin tool').click();
+    expect(button('Reset only toolkit preferences').disabled).toBe(true);
+  }
+  expect(held).toHaveLength(2);
+  if(mode==='reset')values.delete(toolkitKey);
+  if(mode==='refused')vi.spyOn(localStorage,'setItem').mockImplementation(()=>{throw Error('refused');});
+  if(mode==='other-tab'){
+    base.collections[0]!.tools=['vert'];
+    values.set(toolkitKey,JSON.stringify(base));
+  }
+  for(const write of held)write();
+  expect(button('Reset only toolkit preferences').disabled).toBe(false);
+  if(mode==='other-tab'){
+    expect(parseToolkit(values.get(toolkitKey)!).collections[0]!.tools).toEqual(['vert','drawio','bentopdf']);
+  }else{
+    expect(main.textContent).toContain('Not saved');
+    expect(values.get(toolkitKey)).toBe(mode==='reset'?undefined:JSON.stringify(base));
+  }
 });

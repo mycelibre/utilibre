@@ -9,9 +9,21 @@ GitHub for checks or status hosting.
 
 The VM monitor verifies the offsite Kuma API over HTTPS and checks heartbeat
 freshness for every target in `targets.json`. GitHub Actions still runs its
-content probes. Late GitHub cron deliveries are logged while all offsite
-heartbeats are fresh and healthy. A failed GitHub probe or missing, stale or
-failed offsite heartbeat remains alertable.
+content probes. A gap longer than 90 minutes in completed scheduled
+GitHub checks now alerts independently of fresh Kuma heartbeats. Manual runs
+and notification drills do not count as scheduled samples. A missing sample
+leaves availability unknown. An endpoint failure is a separate incident.
+
+Keep this scheduler outside the application VM. Compare the effective
+monitor IDs with the reviewed inventory, inspect fresh heartbeats on the
+other VM and arrange an independent notification path there. The application
+monitor checks both outside schedulers. A stopped application monitor
+cannot report its own outage. For an offline delivery drill run
+`node --test deployment/community/tests/portal-status.test.mjs` with
+a disconnected Docker endpoint. The fixture injects stale samples and a
+failed relay, verifies retry and checks recovery after cooldown. It never
+delivers mail. Separately authorize an operator inbox test before relying
+on delivery.
 
 The inventory expects **99 checks** covering 111 enabled catalogue service IDs
 and the unlisted MicroStudio editor and preview. It includes 98 HTTPS endpoints

@@ -293,11 +293,11 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
   // Filter locally without replacing the focused field. Keep native GET/Enter
   // submission available before hydration and when JavaScript is unavailable.
   let frame = 0;
-  const updateSearch = () => {
+  const updateSearch = (view: CatalogDiscoveryState['view'] = 'all', group?: DiscoveryGroup) => {
     window.cancelAnimationFrame(frame);
     frame = window.requestAnimationFrame(() => {
       if (!main.isConnected) return;
-      const next: CatalogDiscoveryState = { query: input.value.trim().slice(0, 160) || undefined, view: 'all' };
+      const next: CatalogDiscoveryState = { query: input.value.trim().slice(0, 160) || undefined, view, group };
       const matches = discoverEntries(config, language, next);
       const label = catalogStateLabel(next, t);
       const replacement = renderCatalogList(matches, language, config, t, {
@@ -308,24 +308,36 @@ function renderHome(language: Language, config: PublicConfig, t: Translate, sear
       title.textContent = label;
       stateCode.textContent = catalogStateCode(next, language);
       resultCount.textContent = `${matches.length} ${matches.length === 1 ? t('home.catalog.oneResult') : t('home.catalog.results')}`;
-      accessNote.textContent = t('home.catalog.allNote');
+      accessNote.textContent = t(`home.catalog.${view}Note`);
       clear.hidden = false; collections.hidden = true;
       verification.remove();
       taskList.querySelectorAll<HTMLAnchorElement>('a').forEach((link, index) => {
-        link.href = catalogUrl(language, { query: state.query, view: 'all', group: discoveryGroups[index] });
-        link.removeAttribute('aria-current');
+        link.href = catalogUrl(language, { view: 'all', group: discoveryGroups[index] });
+        if (discoveryGroups[index] === group) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
       views.querySelectorAll<HTMLAnchorElement>('a').forEach((link, index) => {
-        const view = visibleViews[index];
-        link.href = catalogUrl(language, view === 'featured' ? {} : { query: state.query, view });
-        if (view === 'all') link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+        const choice = visibleViews[index];
+        link.href = catalogUrl(language, choice === 'featured' ? {} : { view: choice });
+        if (choice === view) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
       // Only a submitted GET may move a draft into navigation or history.
     });
   };
-  input.addEventListener('input', event => { if (!(event as InputEvent).isComposing) updateSearch(); });
+  let editing = false;
+  const draft = () => { editing = true; updateSearch(); };
+  for (const container of [views,taskList]) {
+    container.querySelectorAll('a').forEach((link,index) => {
+      link.addEventListener('click', event => {
+        if (!editing || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+        event.preventDefault();
+        if (container === views) updateSearch(visibleViews[index]);
+        else updateSearch('all',discoveryGroups[index]);
+      });
+    });
+  }
+  input.addEventListener('input', event => { if (!(event as InputEvent).isComposing) draft(); });
   input.addEventListener('compositionstart', () => { window.cancelAnimationFrame(frame); });
-  input.addEventListener('compositionend', updateSearch);
+  input.addEventListener('compositionend', draft);
   return main;
 }
 
@@ -559,6 +571,36 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
       }
   }
   let previous = '';
+  let last: unknown;
+  let expiry: ReturnType<typeof setTimeout>;
+  const ageRows = () => {
+    clearTimeout(expiry);
+    if (!last || !main.isConnected) return;
+    if (!statusCheckedAt(last)) {
+      last = undefined;
+      show(new Map());
+      message.textContent = [language === 'es' ? 'Resultados vencidos. Actualizá el estado.' :
+        'Results expired. Refresh the status.', previous].join(' ');
+      return;
+    }
+    show(observedStatusStates(last));
+    const remaining = (last as {services: {id?:string; checkedAt?:string}[]}).services.map(row =>
+      (row?.id === 'mumble' ? 600000 : row?.id === 'redlib' ? 129600000 : 120000) - observationAge(row?.checkedAt));
+    const ttl = 120000 - observationAge((last as {checkedAt:string}).checkedAt);
+    expiry = setTimeout(ageRows, Math.max(1, Math.min(ttl,...remaining.filter(v => v >= 0 && v <= 120000)) + 1));
+  };
+  if (typeof window !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange',ageRows);
+    window.addEventListener('pageshow',ageRows);
+    const cleanup = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => {
+      if (main.isConnected) return;
+      clearTimeout(expiry);
+      document.removeEventListener('visibilitychange',ageRows);
+      window.removeEventListener('pageshow',ageRows);
+      cleanup?.disconnect();
+    });
+    cleanup?.observe(document,{childList:true,subtree:true});
+  }
   let current: AbortController | undefined;
   const load = async (): Promise<void> => {
     current?.abort();
@@ -579,11 +621,14 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
       const checkedAt = statusCheckedAt(payload);
       if (current !== controller) return;
       if (signal.aborted || !checkedAt || !Array.isArray((payload as { services?: unknown }).services)) throw new Error('stale');
-      show(observedStatusStates(payload));
+      last = payload;
+      if (main.isConnected) ageRows(); else show(observedStatusStates(payload));
       previous = t('status.checked') + ': ' + new Date(checkedAt).toLocaleString(language);
       message.textContent = previous;
     } catch {
       if (current === controller) {
+        last = undefined;
+        clearTimeout(expiry);
         show(new Map());
         message.textContent = [t('status.error'), previous].filter(Boolean).join(' ');
       }
@@ -621,7 +666,7 @@ function observedStatusStates(payload: unknown): Map<string, OperationalStatus> 
     const { id, status } = item as { id?: unknown; status?: unknown };
     if (typeof id === 'string' && typeof status === 'string' && observedStatuses.has(status as OperationalStatus)) {
       const time = (item as { checkedAt?: unknown }).checkedAt;
-      const age = time === undefined ? 0 : Date.now() - Date.parse(String(time));
+      const age = observationAge(time);
       const limit = id === 'mumble' ? 600000 : id === 'redlib' ? 129600000 : 120000;
       states.set(id, !states.has(id) && age >= 0 && age <= limit ? status as OperationalStatus : 'unknown');
     }
@@ -629,11 +674,17 @@ function observedStatusStates(payload: unknown): Map<string, OperationalStatus> 
   return states;
 }
 
+function observationAge(value: unknown): number {
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)) ||
+      new Date(value).toISOString() !== value) return NaN;
+  return Date.now() - Date.parse(value);
+}
+
 function statusCheckedAt(payload: unknown): string | undefined {
   if (!payload || typeof payload !== 'object') return undefined;
   const checkedAt = (payload as { checkedAt?: unknown }).checkedAt;
   if (typeof checkedAt !== 'string' || !Number.isFinite(Date.parse(checkedAt))) return undefined;
-  const age = Date.now() - Date.parse(checkedAt);
+  const age = observationAge(checkedAt);
   return age >= 0 && age <= 120000 ? checkedAt : undefined;
 }
 

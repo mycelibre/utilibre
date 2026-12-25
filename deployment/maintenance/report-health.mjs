@@ -93,11 +93,51 @@ export function queueIssues(queue,scan,now=Date.now()){
  if(overdue)issues.push(`Security review queue: ${overdue} findings past their triage target`);
  return issues;
 }
+// Exemptions are reviewed with the checklist. Runtime configuration and the
+// probe response are observations, neither is allowed to lower expectations.
+export function portalProbeIssues(report, checklist, enabled, now=Date.now()){
+ const {lastVerifiedPublicServices:declared, disabledPortalProbes:disabled}=checklist;
+ const valid=ids=>Array.isArray(ids)&&ids.every(id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id))&&new Set(ids).size===ids.length;
+ if(!valid(declared)||!declared.length||!valid(disabled)||disabled.some(id=>!declared.includes(id))||disabled.length===declared.length)
+   return ['Catalogue endpoint monitoring inventory invalid'];
+ const expected=declared.filter(id=>!disabled.includes(id));
+ const fresh=(value,ttl)=>{
+  if(typeof value!=='string')return false;
+  const stamp=Date.parse(value);
+  return Number.isFinite(stamp)&&new Date(stamp).toISOString()===value&&stamp<=now&&now-stamp<=ttl;
+ };
+ const issues=[];
+ if(!valid(enabled)||expected.some(id=>!enabled.includes(id))||disabled.some(id=>enabled.includes(id)))
+  issues.push('Catalogue endpoint monitoring enablement mismatch');
+ if(!fresh(report?.checkedAt,120000)||!Array.isArray(report.services))
+  return [...issues,'Catalogue endpoint monitoring unavailable or stale'];
+ const rows=new Map();
+ let unexpected=false;
+ for(const row of report.services){
+  if(!expected.includes(row?.id)){unexpected=true;continue;}
+  rows.set(row.id,rows.has(row.id)?null:row);
+ }
+ if(unexpected)issues.push('Catalogue endpoint monitoring unexpected identity');
+ for(const id of expected){
+  const row=rows.get(id);
+  const ttl=id==='mumble'?600000:id==='redlib'?129600000:120000;
+  if(!fresh(row?.checkedAt,ttl)||!['operational','unavailable','maintenance','degraded'].includes(row.status)){
+   issues.push('Catalogue endpoint monitoring unknown: '+id);
+  }else if(row.status==='unavailable'){
+   issues.push('Catalogue endpoint check failed: '+id);
+  }else if(row.status!=='operational'){
+   issues.push('Catalogue endpoint '+row.status+': '+id);
+  }
+ }
+ return issues;
+}
+
 export function externalIssues(workflow,runs,now=Date.now()){
  if(workflow?.state!=='active')return ['Independent external monitoring workflow is disabled or unavailable'];
  // Explicit notification drills aren't availability evidence.
- const completed=runs?.workflow_runs?.filter(r=>r.status==='completed'&&!/alert drill/i.test(r.display_title||''))||[];
- const fresh=r=>r&&Number.isFinite(Date.parse(r.updated_at))&&now-Date.parse(r.updated_at)<=90*60000&&Date.parse(r.updated_at)<=now+300000;
+ const completed=runs?.workflow_runs?.filter(r=>r.status==='completed'&&Date.parse(r.updated_at)<=now&&!/alert drill/i.test(r.display_title||''))||[];
+ const fresh=r=>r&&Number.isFinite(Date.parse(r.updated_at))&&now-Date.parse(r.updated_at)<=90*60000&&Date.parse(r.updated_at)<=now;
+ completed.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
  const issues=[],latest=completed[0],scheduled=completed.find(r=>r.event==='schedule');
  if(!fresh(latest))issues.push('Independent external monitoring has no recent completed run (90 minutes)');
  else if(latest.conclusion!=='success')issues.push('Independent external monitoring failed; inspect GitHub Actions');
@@ -136,7 +176,7 @@ export function unattendedIssues(unit,upgradeStamp,now=Date.now()){
 const MAIL_COOLDOWN=60*60*1000;
 const ALERT_REPEAT=12*60*60*1000;
 export function urgentIssue(issue){
- return /^(?:Availability check failed:|Stale monitoring:|Kuma heartbeat API|Catalogue endpoint (?:check failed:|monitoring)|Independent external monitoring failed|Independent scheduled monitoring failed|Application disk|Available host memory|Native maintenance failed:|Off-host application backup)/.test(issue);
+ return /^(?:Availability check failed:|Stale monitoring:|Kuma heartbeat API|Catalogue endpoint (?:check failed:|monitoring)|Independent external monitoring|Independent offsite monitoring|Cannot verify independent external monitoring|Independent scheduled monitoring failed|Application disk|Available host memory|Native maintenance failed:|Off-host application backup)/.test(issue);
 }
 function incidentKey(message) {
   return message.replace(/\b\d+(?:\.\d+)?(?=\s|%|$)/g,'#');

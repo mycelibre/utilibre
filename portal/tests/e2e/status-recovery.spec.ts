@@ -41,3 +41,22 @@ for (const language of ['en', 'es']) {
     expect(calls).toBe(4);
   });
 }
+
+for(const language of ['en','es'])test(language+' drops undated observations and expires idle rows without polling',async({page})=>{
+  await page.clock.install();
+  await page.route('**/_portal/config',route=>route.fulfill({json:{projectName:'Utilibre',defaultLanguage:language,supportUrl:'',
+    publicPdfUrl:'https://pdf.utility.test/',enabledServices:['bentopdf']}}));
+  let calls=0;
+  await page.route('**/_portal/status',async route=>{
+    const checkedAt=new Date(await page.evaluate(()=>Date.now())).toISOString();
+    await route.fulfill({json:{checkedAt,services:[{id:'bentopdf',checkedAt:++calls===1?undefined:checkedAt,status:'operational'}]}});
+  });
+  await page.goto(language==='es'?'/es/estado':'/en/status');
+  await expect(page.locator('.status-item .status-unknown')).toHaveCount(1);
+  await page.locator('.status-message + button').click();
+  await expect(page.locator('.status-item .status-operational')).toHaveCount(1);
+  await page.clock.fastForward(121000);
+  await expect(page.locator('.status-item .status-unknown')).toHaveCount(1);
+  await expect(page.locator('.status-message')).toContainText(language==='es'?'vencidos':'expired');
+  expect(calls).toBe(2);
+});

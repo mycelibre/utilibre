@@ -75,3 +75,24 @@ test('composition waits for completed text and rapid edits use the latest query'
   await page.reload();
   await expect(field).toHaveValue('qr');
 });
+
+for (const language of ['en','es']) test(language+' filters the visible draft without reviving the submitted query',async({page})=>{
+  await page.route('**/_portal/config',route=>route.fulfill({json:config}));
+  await page.goto('/'+language+'/?q=qr&view=all');
+  const field=page.locator('#catalog-query');
+  const draft=language==='en'?'combine two PDFs':'juntar dos PDF';
+  await field.fill(draft);
+  const pdf=page.locator('[data-catalog-id="bentopdf"]');
+  await expect(pdf).toBeVisible();
+  const link=page.locator('.catalog-views a[href*="view=browser"]');
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveValue(draft);
+  await expect(link).toHaveAttribute('aria-current','page');
+  await expect(pdf).toBeVisible();
+  await page.locator('.task-index-list a').first().click();
+  await expect(field).toHaveValue(draft);
+  await expect(page.locator('.task-index-list [aria-current]')).toHaveCount(1);
+  expect(new URL(page.url()).searchParams.get('q')).toBe('qr');
+  expect(await page.evaluate(value=>[...document.links].some(a=>decodeURIComponent(a.href).includes(value)),draft)).toBe(false);
+});

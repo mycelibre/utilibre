@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
 import {classes,requireAttempt,checkReceipts} from '../storagebox/local-retention.mjs';
 import {policy} from '../storagebox/completion.mjs';
-import {recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
@@ -41,18 +41,11 @@ try{
 }catch{issues.push('Kuma heartbeat API is unavailable or invalid')}
 // Reuse the portal's complete configured probe list, including static tools
 // that share a gateway. These are application probes, not visitor requests.
+let catalogueReport;
 try{
- const response=await fetch('http://10.10.1.43:4173/api/status',{signal:AbortSignal.timeout(30000)});
- if(!response.ok)throw Error('Portal probes unavailable');
- const report=await response.json(),date=Date.parse(report.checkedAt);
- const expected=new Set(JSON.parse(readFileSync(new URL('./delivery-checklist.json',import.meta.url),'utf8')).lastVerifiedPublicServices);
- if(!Array.isArray(report.services)||report.services.length!==expected.size||report.services.some(row=>!expected.delete(row.id))||!Number.isFinite(date)||Date.now()-date>20*60000||date>Date.now())throw Error('Invalid portal probes');
- for(const item of report.services){
-  if(!/^[a-z0-9-]+$/.test(item.id))throw Error('Invalid probe identity');
-  if(item.status!=='operational')issues.push(`Catalogue endpoint check failed: ${item.id}`);
- }
- console.log(`Read ${report.services.length} configured catalogue endpoint probes.`);
-}catch{issues.push('Catalogue endpoint monitoring unavailable or stale')}
+ const response=await fetch('http://10.10.1.43:4173/api/status',{redirect:'error',signal:AbortSignal.timeout(30000)});
+ if(response.ok)catalogueReport=await response.json();
+}catch{/* Reconcile absent observations below. */}
 const disk=statfsSync('/opt/utilibre');
 // Warn while there is still room for a large release build and a recovery copy.
 if(disk.bavail*disk.bsize<60*1024**3)issues.push('Application disk has less than 60 GiB free; review build artifacts and backups');
@@ -117,7 +110,6 @@ for(const [file,name,hours,unit]of [
  catch{issues.push(`${name}: report unavailable`);}
 }
 // The offsite VM runs its own schedule. Verify every configured check directly.
-let offsiteHealthy=false;
 try{
  const {targets}=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
  const offsiteJson=async(path)=>{
@@ -129,29 +121,32 @@ try{
  const [page,heartbeats]=await Promise.all([offsiteJson('utilibre'),offsiteJson('heartbeat/utilibre')]);
  const offsite=offsiteKumaIssues(page,heartbeats,targets);
  issues.push(...offsite);
- offsiteHealthy=offsite.length===0;
  console.log(`Offsite heartbeats healthy for ${targets.length-offsite.length} of ${targets.length} expected monitors.`);
 }catch{issues.push('Independent offsite monitoring API is unavailable or invalid');}
+let enabled;
 try{
- const response=await fetch('http://10.10.1.43:4173/_portal/config',{signal:AbortSignal.timeout(10000)});
+ const response=await fetch('http://10.10.1.43:4173/_portal/config',{redirect:'error',signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('Public catalogue configuration unavailable');
  const {targets}=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
  const config=await response.json();
+ enabled=config.enabledServices;
  for(const id of uncoveredServices(config,targets))issues.push(`Independent offsite monitoring coverage missing: ${id}`);
  if(config.enabledServices.includes('cryptpad')){
   issues.push(...cryptpadStartupIssues(path=>readFileSync('/opt/utilibre/src/cryptpad/'+path,'utf8')));
  }
 }catch{issues.push('Cannot compare the public catalogue with offsite monitoring coverage');}
-// Preserve GitHub content-probe failures. An independently healthy Kuma
-// schedule covers missing GitHub cron deliveries, which remain in the journal.
+try{
+ const checklist=JSON.parse(readFileSync(new URL('./delivery-checklist.json',import.meta.url),'utf8'));
+ issues.push(...portalProbeIssues(catalogueReport,checklist,enabled));
+}catch{issues.push('Catalogue endpoint monitoring inventory unavailable');}
+// The offsite scheduler and GitHub content checks are independent evidence.
 try{
  const base='repos/mycelibre/utilibre/actions/workflows/independent-availability.yml';
  const query=p=>JSON.parse(execFileSync('gh',['api',p],{encoding:'utf8',timeout:10000,maxBuffer:512*1024}));
  const workflow=query(base),recent=query(base+'/runs?per_page=10');
  const scheduled=query(base+'/runs?event=schedule&status=completed&per_page=1');
  for(const issue of externalIssues(workflow,{workflow_runs:[...(recent.workflow_runs||[]),...(scheduled.workflow_runs||[])]})){
-  if(offsiteHealthy&&issue.includes('has no recent'))console.log('GitHub Actions: '+issue);
-  else issues.push(issue);
+  issues.push(issue);
  }
 }catch{issues.push('Cannot verify independent external monitoring schedule/results');}
 {
