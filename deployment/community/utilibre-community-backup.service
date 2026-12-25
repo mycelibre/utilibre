@@ -1,11 +1,25 @@
 [Unit]
 Description=Consistent scoped backups for Utilibre community applications
-After=docker.service
+After=docker.service network-online.target
 Requires=docker.service
+
 [Service]
 Type=oneshot
+User=root
+WorkingDirectory=/home/ubuntu/freetools
+Environment=GH_TELEMETRY=disabled
+Environment=PATH=/root/.nvm/versions/node/v24.22.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=/usr/bin/flock -s -w 90 -o /opt/utilibre/data/backups /usr/bin/python3 /home/ubuntu/freetools/deployment/community/new-services-backup.py
 UMask=0077
+TimeoutStartSec=10min
 Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/utilibre/community-backups /opt/utilibre/calendar-backups /opt/utilibre/community-data/vikunja /run/lock
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

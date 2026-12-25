@@ -10,7 +10,7 @@
     "previousBinarySha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
     "templates": [
       "deployment/utilibre/systemd/utilibre-account-backup.service",
-      "deployment/utilibre/systemd/utilibre-community-backup.service",
+      "deployment/community/utilibre-community-backup.service",
       "deployment/utilibre/systemd/utilibre-journeys.service",
       "deployment/utilibre/systemd/utilibre-maintenance-digest.service",
       "deployment/utilibre/systemd/utilibre-maintenance-review.service",
