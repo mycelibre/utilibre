@@ -31,6 +31,10 @@ test('all practical guides preserve language, real launch paths and downloadable
   for (const guide of practicalGuides) {
     await page.goto(practicalGuidePath(guide.id, 'en'));
     await expect(page.locator('main ol li').first()).toBeVisible();
+    if (guide.id === 'link-cleaner') {
+      await expect(page.getByText(/Check older downloads before sharing\. In version 1\.3\.2-p1/)).toBeVisible();
+      await expect(page.getByText(/Check domains, paths and parameter names/)).toBeVisible();
+    }
     const unavailable = guide.tools.filter(tool => ['not-deployed', 'maintenance', 'unavailable'].includes(catalogEntry(tool.id)!.operationalStatus));
     await expect(page.locator('.guide-actions a')).toHaveCount(guide.tools.length - unavailable.length + (guide.portalLinks?.length || 0));
     await expect(page.locator('.guide-actions .notice')).toHaveCount(unavailable.length);
@@ -44,6 +48,10 @@ test('all practical guides preserve language, real launch paths and downloadable
     await page.getByRole('navigation', { name: 'Choose language' }).getByRole('link', { name: 'ES', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(practicalGuidePath(guide.id, 'es') + '$'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    if (guide.id === 'link-cleaner') {
+      await expect(page.getByText(/Revisá los informes anteriores antes de compartirlos\. En la versión 1\.3\.2-p1/)).toBeVisible();
+      await expect(page.getByText(/Revisá dominios, rutas y nombres de parámetros/)).toBeVisible();
+    }
     if (guide.id === 'small-meeting') await expect(page.locator('.guide-actions a[target=_blank]')).toHaveAttribute('href', 'https://meet.example/group/community/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     for (const a of await page.locator('main a[download]').all()) {

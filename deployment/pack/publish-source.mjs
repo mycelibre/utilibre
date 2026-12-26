@@ -29,10 +29,44 @@ const refresh={
   'link-cleaner':'e3bf8286e1d6dada00099eef2c392df2088e743a',
   drawio:'c72c9a98b7a6ce392556ed04c05e0ff19f43f5c3',
 };
-const root=name==='bentopdf'?'/var/lib/utilibre-maintenance/releases-20261111/bentopdf':refresh[name]?`/var/lib/utilibre-maintenance/releases-20261106/${name}`:`/opt/utilibre/src/${spec[0]}`;
+const preview = process.argv[3] === '--stage-only';
+assert(process.argv.length === 3 || (preview && process.argv.length === 4), 'Unexpected source publication options');
+if (preview) assert(path.isAbsolute(process.env.TMPDIR || ''), 'Set a private staging directory');
+const stage = await mkdtemp(path.join(preview ? process.env.TMPDIR : '/opt/utilibre', 'pack-source-'));
+let root=name==='bentopdf'?'/var/lib/utilibre-maintenance/releases-20261111/bentopdf':refresh[name]?`/var/lib/utilibre-maintenance/releases-20261106/${name}`:`/opt/utilibre/src/${spec[0]}`;
 if(refresh[name])spec[1]=refresh[name];
 assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),spec[1]);
-const paths=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+const cleaner = name === 'link-cleaner';
+const list = cleaner ? ['ls-tree','-r','--name-only','-z',spec[1]] : ['ls-files','-z'];
+const paths=execFileSync('git',list,{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+if (cleaner) {
+  // The November working directory still contains p1. Use only its Git objects
+  // and the committed replay recipe, never its working tree or build output.
+  const patch = 'deployment/link-cleaner/redacted-reports.patch';
+  const lock = 'deployment/maintenance/source-replay.v1.json';
+  const recipe = JSON.parse(execFileSync('git', ['show', 'HEAD:' + lock], {maxBuffer: 8 << 20}))
+    .recipes.find(row => row.patch === patch);
+  assert.equal(recipe.revision, spec[1]);
+  const gitDir = stage + '/objects.git';
+  const objects = root + '/.git/objects';
+  execFileSync('git', ['init', '--quiet', '--bare', gitDir]);
+  const git = (...args) => execFileSync('git', args, {
+    cwd: gitDir, env: {...process.env, GIT_INDEX_FILE: stage + '/index',
+      GIT_ALTERNATE_OBJECT_DIRECTORIES: objects},
+  });
+  git('read-tree', spec[1]);
+  for (const step of recipe.sequence) {
+    const bytes = execFileSync('git', ['show', 'HEAD:' + step.path]);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), step.sha256);
+    await writeFile(stage + '/step.patch', bytes);
+    git('apply', '--cached', stage + '/step.patch');
+  }
+  assert.equal(git('write-tree').toString().trim(), recipe.candidateTree);
+  assert.deepEqual(git('ls-files', '-z').toString().split('\0').filter(Boolean), paths);
+  root = stage + '/source';
+  await mkdir(root);
+  git('--work-tree=' + root, 'checkout-index', '--all');
+}
 if(name==='cryptpad'){
   const release=JSON.parse(await readFile(new URL('../maintenance/releases-20261111/cryptpad-upgrade.json',import.meta.url)));
   assert.equal(release.revision,spec[1]);
@@ -57,14 +91,14 @@ for(const p of new Set(paths)){
   // tar retains safe upstream links; never dereference into runtime directories.
   files.push(p);
 }
-const stage=await mkdtemp('/opt/utilibre/pack-source-');
 await writeFile(`${stage}/upstream-files`,files.join('\0')+'\0');
-await mkdir('/opt/utilibre/toolbox-public',{recursive:true});
+if (!preview) await mkdir('/opt/utilibre/toolbox-public',{recursive:true});
 // Include reviewed integration files only, never .env or private runtime state.
 const prefixes=['deployment/pack/','deployment/toolbox/','deployment/expanded/','deployment/calendar/','deployment/link-cleaner/','deployment/one-file-core/','deployment/maintenance/release-refresh-20261106/','deployment/utilibre/','docs/records/release-refresh-2026-11-06.md','docs/service-pack.md'];
 const integration=execFileSync('git',['ls-tree','-r','--name-only','-z','HEAD'],{encoding:'utf8'}).split('\0').filter(p=>p&&prefixes.some(prefix=>p.startsWith(prefix)));
 if(name==='bentopdf')integration.push(...execFileSync('git',['ls-tree','-r','--name-only','HEAD','--','deployment/maintenance/releases-20261111','docs/records/bentopdf-updater-2026-11-11.md'],{encoding:'utf8'}).trim().split('\n').filter(Boolean));
 if(name==='cryptpad')integration.push(...execFileSync('git',['ls-tree','-r','--name-only','HEAD','--','deployment/maintenance/releases-20261111','docs/records/held-upgrades-2026-11-11.md'],{encoding:'utf8'}).trim().split('\n').filter(Boolean));
+if (cleaner) integration.push('docs/records/link-cleaner-2026-12-26.md');
 assert(integration.includes('deployment/pack/publish-source.mjs'),'Stage the reviewed release before source publication');
 for(const p of integration)assert(!/(^|\/)(?:node_modules|secrets|backups|\.env)(\/|$)/.test(p)&&!(await lstat(p)).isSymbolicLink());
 await writeFile(`${stage}/integration-files`,integration.join('\0')+'\0');
@@ -80,6 +114,10 @@ if(name==='bentopdf'){
   await writeFile(`${stage}/integration-files`,integration.join('\0')+'\0');
 }
 execFileSync('tar',['-czf',`${stage}/${name}-utilibre.tar.gz`,'-C',root,'--null','-T',`${stage}/upstream-files`,'-C',`${stage}/integration`,'--null','-T',`${stage}/integration-files`],{stdio:'pipe'});
+if (preview) {
+  console.log(`${stage}/${name}-utilibre.tar.gz`);
+  process.exit(0);
+}
 const destination=`/opt/utilibre/toolbox-public/${name}-utilibre.tar.gz`;
 try{await copyFile(destination,`${stage}/previous.tar.gz`)}catch(e){if(e.code!=='ENOENT')throw e}
 await rename(`${stage}/${name}-utilibre.tar.gz`,destination);

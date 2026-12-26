@@ -208,10 +208,10 @@ const october9TaskChecks: Partial<Record<string, LocalizedText>> = {
     en: "9 October 2026: Two public browser sessions exchanged text and a byte-identical fictional file; a generated microphone track attached successfully. Both sessions ran on this VM. Cross-network calls and real microphone/camera quality remain untested.",
     es: "9 de octubre de 2026: Dos sesiones públicas intercambiaron texto y un archivo ficticio idéntico byte por byte; se conectó una pista de micrófono generada. Ambas sesiones se ejecutaron en esta máquina virtual. Siguen sin probarse las llamadas entre redes y la calidad de micrófonos o cámaras reales.",
   },
-  // docs/records/link-cleaner-deployment-2026-10-09.md
+  // docs/records/link-cleaner-2026-12-26.md
   "link-cleaner": {
-    en: "9 October 2026: Fictional URLs passed public parameter removal, preservation of unrelated values, clipboard and rule-profile export/import checks. The destination URLs were never fetched. No guarantee is made that every tracking scheme is recognized.",
-    es: "9 de octubre de 2026: URL ficticias pasaron las pruebas públicas de eliminación de parámetros, conservación de otros valores, portapapeles y exportación e importación de perfiles de reglas. Nunca se consultaron los destinos. No se garantiza reconocer todas las formas de rastreo.",
+    en: "26 December 2026: An isolated browser test with fictional links confirmed that redacted JSON hid rejected lines, query values, credentials and fragments. The full export kept the originals. No pasted destination was contacted. Check older downloads before sharing.",
+    es: "26 de diciembre de 2026: En una prueba aislada con enlaces ficticios, el informe JSON con datos ocultos omitió las líneas rechazadas, los valores de parámetros, las credenciales y los fragmentos. El informe completo conservó los originales. No se consultaron los destinos. Revisá las descargas anteriores antes de compartirlas.",
   },
   // docs/records/calendar-deployment-2026-10-09.md
   "calino": {

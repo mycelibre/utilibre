@@ -3,7 +3,7 @@ import type { PracticalGuide } from './practical-guide-data.ts';
 export const linkCleanerGuides: PracticalGuide[] = [{
   id: 'link-cleaner', paths: { en: 'guides/clean-link', es: 'guias/limpiar-enlace' },
   tools: [{ id: 'link-cleaner', label: { en: 'Open URL Parameter Cleaner', es: 'Abrir URL Parameter Cleaner' } }],
-  samples: [], reviewedOn: '2026-10-09',
+  samples: [], reviewedOn: '2026-12-26',
   copy: {
     en: {
       title: 'Remove tracking parameters from a link',
@@ -14,11 +14,11 @@ export const linkCleanerGuides: PracticalGuide[] = [{
         'Choose Review cleaned URLs. The example should become https://example.invalid/article?id=42#section: the known tracking parameter is removed while the functional id and fragment stay.',
         'Review each result and removed parameter. Unknown parameters, repeated values and fragments are retained by default. Add an explicit custom removal rule only when you understand what the parameter does; keep rules take precedence.',
         'Choose Copy valid results and paste into a place where you can inspect the text. Invalid inputs are excluded from the copied results.',
-        'If you need reusable rules, use Export rule profile and later Import rule profile. Export audit JSON is a separate report: keep redaction enabled unless you need the original secrets, and protect the download. Even a redacted report retains domains and paths.',
+        'Use Export rule profile to save rules and Import rule profile to reuse them. For a report, choose Export audit JSON. Leave redaction on to hide rejected lines, credentials, query values and fragments. Check domains, paths and parameter names before sharing. Turning redaction off includes the original input, even rejected lines.',
       ],
       success: "The example URL loses utm_source but keeps id=42 and #section. The copied link matches the result shown; inspect any remaining parameters.",
       troubleshooting: 'A parameter remaining in a result is not necessarily a bug: unknown parameters are preserved to avoid breaking links. Review customized rules carefully. Reloading clears the current page input and results.',
-      privacy: 'Cleaning runs in browser memory without fetching pasted destinations or saving an application history. Hosting still processes requests for the tool itself. Downloaded profiles/reports stay on your device until you delete them. Other tools on the same tools.utilibre.org origin may retain their own browser data; this cleaner does not clear it.',
+      privacy: 'Check older downloads before sharing. In version 1.3.2-p1, even a redacted report could include rejected email addresses, phone numbers or file paths. Downloads stay on your device until you delete them. Cleaning runs in your browser without visiting the addresses you paste or saving a link history. The host receives requests for the tool itself. Other tools on tools.utilibre.org may keep their own browser data.',
       next: 'Check the destination and any remaining identifying path or parameters yourself before sharing. Removing tracking parameters does not expand a shortened link.',
     },
     es: {
@@ -30,11 +30,11 @@ export const linkCleanerGuides: PracticalGuide[] = [{
         'Elegí Review cleaned URLs. El resultado debería ser https://example.invalid/article?id=42#section: se quita el parámetro de rastreo conocido y se conservan el id funcional y el fragmento.',
         'Revisá cada resultado y los parámetros quitados. Los parámetros desconocidos, los valores repetidos y los fragmentos se conservan. Agregá una regla de eliminación solo si entendés qué hace ese parámetro; las reglas de conservación tienen prioridad.',
         'Elegí Copy valid results y pegá el texto donde podás revisarlo. Las entradas inválidas no se copian.',
-        'Para reutilizar reglas, usá Export rule profile y después Import rule profile. Export audit JSON descarga un informe distinto: mantené activada la ocultación de datos salvo que necesités los secretos originales y protegé la descarga. Incluso un informe con datos ocultos conserva dominios y rutas.',
+        'Usá Export rule profile para guardar reglas e Import rule profile para reutilizarlas. Para descargar un informe, elegí Export audit JSON. Dejá activada la opción para ocultar líneas rechazadas, credenciales, valores de parámetros y fragmentos. Revisá dominios, rutas y nombres de parámetros antes de compartirlo. Si desactivás la opción, el informe incluye el texto original, incluso las líneas rechazadas.',
       ],
       success: "La URL de ejemplo pierde utm_source, pero conserva id=42 y #section. El enlace copiado coincide con el resultado mostrado; revisá los parámetros restantes.",
       troubleshooting: 'Que un parámetro permanezca no implica un fallo: se conservan los desconocidos para evitar romper enlaces. Revisá con cuidado las reglas personalizadas. Al recargar se borran las entradas y los resultados de esta página.',
-      privacy: 'La limpieza usa la memoria del navegador, no visita los destinos pegados ni guarda un historial de la aplicación. El alojamiento sí procesa las peticiones de la herramienta. Los perfiles e informes descargados quedan en tu dispositivo hasta que los borrés. Otras herramientas de tools.utilibre.org pueden conservar sus propios datos del navegador; esta no los borra.',
+      privacy: 'Revisá los informes anteriores antes de compartirlos. En la versión 1.3.2-p1, los correos, teléfonos o rutas de archivos que la herramienta rechazaba podían aparecer en el informe aun con la opción de ocultar datos activada. Las descargas quedan en tu dispositivo hasta que las borrés. La limpieza se hace en tu navegador sin visitar los enlaces que pegás ni guardar un historial. El servidor recibe las solicitudes para cargar la herramienta. Otras aplicaciones de tools.utilibre.org pueden guardar sus propios datos en el navegador.',
       next: 'Revisá el destino y los identificadores que queden en la ruta o los parámetros antes de compartir. Quitar parámetros de rastreo no expande un enlace acortado.',
     },
   },

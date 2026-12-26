@@ -1,6 +1,6 @@
 {
   "approvalScope": "existing recorded patches only; no build/deploy/security clearance",
-  "ledgerSha256": "4a154d3c505553f386f5f45dc7d67862b12eec84fb3f9c8e62720c28f3409dfa",
+  "ledgerSha256": "977f88aa50066ccac8ba2c116e381249ffd9013d1722fe496bc9f009d13e6d33",
   "recipes": [
     {
       "after": [
@@ -17086,6 +17086,93 @@
           "path": "deployment/maintenance/gothub-20261216/source-update.patch",
           "sha256": "df68d3c87b028453912dc47b7b4ba70cdd31ccd85e30e9d789419ec2398b216a",
           "zeroContext": true
+        }
+      ],
+      "sideEffects": "disposable Git objects and explicit private report/candidate only",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "after": [
+        {
+          "mode": "100644",
+          "path": "index.html",
+          "sha256": "ae3b4f5fa60f2716774f41cbae1c5f9ff531fcaa33913e235e8597db34df83f5"
+        },
+        {
+          "mode": "100644",
+          "path": "src/core.js",
+          "sha256": "29f34c92301ba81f0e671776c469f612f19829ae5b13de6b19207f21e613ea50"
+        },
+        {
+          "mode": "100644",
+          "path": "src/styles.css",
+          "sha256": "6980e4bfe2fb0a0af63179b0a54f1faddf3dbf25c03ce50b5643ffe91e5ff10a"
+        },
+        {
+          "mode": "100644",
+          "path": "test/core.test.js",
+          "sha256": "35307fc3ff9693bca3c1f18349cd7615b76f4322d7e8d43d3cee2d44bca6c0a4"
+        }
+      ],
+      "approval": "existing-ledger-reconstruction-only",
+      "baselineTree": "1d9b6e08ead9a88354bdc75bbb620114f1dec5f6",
+      "before": [
+        {
+          "mode": "100644",
+          "path": "index.html",
+          "sha256": "ca3b6f668957f33191b364d3486c6e28f4efecc4b9f9a6e844ed08740e42f9a4"
+        },
+        {
+          "mode": "100644",
+          "path": "src/core.js",
+          "sha256": "fdef79fd121dc8dc41d8691417366e63fa9904260fad507ed155a55aeb6277ff"
+        },
+        {
+          "mode": "100644",
+          "path": "src/styles.css",
+          "sha256": "140e37e0bc3c4a6a13ac66988c94c5f6a51467860eb4d73cc9a9e814e2d9282e"
+        },
+        {
+          "mode": "100644",
+          "path": "test/core.test.js",
+          "sha256": "650638d7bbd6045ecf31d34742a659cf435844369aa5e31f3eacf6c03e735445"
+        }
+      ],
+      "behavioralEvidence": "historical leads only; not rerun by reconstruction",
+      "candidateTree": "b6c6c9e1c2c5a6b17c407ae76db9a60fbce63d5f",
+      "category": "existing-fix; see purpose, not presumed security",
+      "component": "link-cleaner",
+      "deployPermission": false,
+      "id": "patch-3fe4c489449f4484",
+      "identifiers": [],
+      "migration": "not executed; use original service release procedure",
+      "network": "none",
+      "origin": "https://github.com/loganpendragonmultiverse/url-parameter-cleaner",
+      "patch": "deployment/link-cleaner/redacted-reports.patch",
+      "privileges": "unprivileged",
+      "purpose": "Keep rejected input out of redacted URL Parameter Cleaner reports, including opaque links and local paths. Keep deliberate raw export available.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "service-behavior-before-release",
+        "fresh-candidate-security-before-release"
+      ],
+      "retireWhen": "Upstream discards every rejected row\u2019s text on redacted export and passes the mixed-batch and download checks. Retain the recipe for previous releases.",
+      "reviewBasis": [
+        "deployment/source-patches.json"
+      ],
+      "revision": "e3bf8286e1d6dada00099eef2c392df2088e743a",
+      "rollback": "source reversal verified, not persistent-data rollback",
+      "scope": "source only; shared runtime impacts require service release review",
+      "sequence": [
+        {
+          "path": "deployment/maintenance/release-refresh-20261106/link-cleaner-1.3.2.patch",
+          "sha256": "0c36290633fc62c39fb9a42e5c07442c28e9fa34ab978d1d025a310d79201b75",
+          "zeroContext": false
+        },
+        {
+          "path": "deployment/link-cleaner/redacted-reports.patch",
+          "sha256": "804cc298dad392902c24375f4c01cf3eb0debaa1a51868e2f65419448e0d6498",
+          "zeroContext": false
         }
       ],
       "sideEffects": "disposable Git objects and explicit private report/candidate only",

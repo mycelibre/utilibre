@@ -1,0 +1,103 @@
+diff --git a/index.html b/index.html
+index 4d72dcb..9a3dda0 100644
+--- a/index.html
++++ b/index.html
+@@ -21,9 +21,9 @@
+         <p class="lede">Remove known marketing parameters without guessing that unfamiliar query data is disposable. Every removal is shown before you copy or export the result.</p>
+       </div>
+-      <div class="privacy-card"><strong>Your URLs stay here.</strong>Pasted URLs are processed in this browser without contacting their destinations. Application delivery creates connection metadata. No account, analytics or saved link history is added.</div>
++      <div class="privacy-card"><strong>Your URLs stay here.</strong>Pasted URLs are processed in this browser without contacting their destinations. Application delivery creates connection metadata. This tool needs no account and saves no link history.</div>
+     </section>
+
+-    <p>Review each result before sharing. This does not expand redirects or certify that a link is safe. Downloads remain on your device; even redacted reports retain hostnames and paths.</p>
+-    <p lang="es">Revisá cada resultado antes de compartirlo. Los enlaces pegados se procesan en este navegador, sin contactar sus destinos. Descargar la aplicación genera metadatos de conexión. No se agrega cuenta, analítica ni historial guardado. Esta herramienta no sigue redirecciones ni certifica enlaces seguros. Las descargas quedan en tu dispositivo; los informes con valores ocultos conservan dominios y rutas.</p>
++    <p>Review each result before sharing. This does not expand redirects or certify that a link is safe. Downloads stay on your device.</p>
++    <p lang="es">Revisá cada resultado antes de compartirlo. Los enlaces pegados se procesan en este navegador, sin contactar sus destinos. Descargar la aplicación genera metadatos de conexión. Esta herramienta no pide cuenta ni guarda un historial de enlaces. Esta herramienta no sigue redirecciones ni certifica enlaces seguros. Las descargas quedan en tu dispositivo.</p>
+     <form id="cleaner-form" class="panel">
+       <label for="url-input">URLs, one per line</label>
+@@ -68,7 +68,9 @@
+       <div class="result-actions">
+         <button type="button" id="copy-results" disabled>Copy valid results</button>
+-        <button type="button" id="export-results" class="secondary" disabled>Export audit JSON</button>
+-        <label><input id="redact-export" type="checkbox" checked> Redact credentials, parameter values and fragments</label>
++        <button type="button" id="export-results" aria-describedby="audit-note audit-note-es" class="secondary" disabled>Export audit JSON</button>
++        <label><input id="redact-export" type="checkbox" checked> Hide rejected lines, credentials, query values and fragments</label>
+       </div>
++      <p class="field-note" id="audit-note">Redacted reports keep hostnames, paths and parameter names. Check them before sharing. Turning this off includes every original line, even rejected ones.</p>
++      <p class="field-note" id="audit-note-es" lang="es">El informe con datos ocultos conserva dominios, rutas y nombres de parámetros. Revisalos antes de compartirlo. Si desactivás la opción, el informe incluye las líneas originales, incluso las rechazadas.</p>
+       <p id="summary" class="summary" aria-live="polite" hidden></p>
+       <div id="results" aria-live="polite"></div>
+diff --git a/src/core.js b/src/core.js
+index b35e39d..53a87d6 100644
+--- a/src/core.js
++++ b/src/core.js
+@@ -208,4 +208,9 @@ export function createAuditExport(results, { redact = true } = {}) {
+     results: results.map((result) => {
+       if (!redact) return structuredClone(result);
++      // Invalid rows can still be parseable URLs with private data in the path.
++      // Keep the row and a fixed diagnostic, never the input or free-form text.
++      if (result.ok !== true) {
++        return { ok: false, original: "[REDACTED INVALID INPUT]", error: "Invalid or unsupported URL." };
++      }
+       return {
+         ...result,
+diff --git a/test/core.test.js b/test/core.test.js
+index 5b5091f..c563f9d 100644
+--- a/test/core.test.js
++++ b/test/core.test.js
+@@ -168,2 +168,35 @@ test("warns about credentials and state fragments without a query and preserves
+   assert.deepEqual(cleanUrl("https://example.org/path").warnings, []);
+ });
++
++test("redacted audit never includes rejected inputs, even when URL can parse them", () => {
++  const inputs = [
++    "mailto:REJECTED-EMAIL@example.invalid?subject=REJECTED-SUBJECT",
++    "tel:REJECTED-PHONE",
++    "file:///private/REJECTED-PATH",
++    "data:text/plain,REJECTED-DATA",
++    "javascript:REJECTED-SCRIPT",
++    "custom://REJECTED-HOST/REJECTED-VALUE",
++    "REJECTED-FREE-TEXT",
++  ];
++  const batch = cleanMany([...inputs, "https://example.invalid/path?utm_source=SECRET&id=SECRET#SECRET"].join("\n"));
++  const original = structuredClone(batch);
++  const audit = createAuditExport(batch);
++  assert.equal(audit.redacted, true);
++  assert.equal(audit.results.length, batch.length);
++  assert.doesNotMatch(JSON.stringify(audit), /rejected-|secret/i);
++  for (const result of audit.results.slice(0, -1)) {
++    assert.equal(result.ok, false);
++    assert.equal(result.original, "[REDACTED INVALID INPUT]");
++    assert.equal(typeof result.error, "string");
++  }
++  assert.equal(new URL(audit.results.at(-1).cleaned).pathname, "/path");
++  assert.deepEqual(batch, original);
++  assert.deepEqual(createAuditExport(batch, { redact: false }).results, original);
++});
++
++test("reported errors cannot copy rejected text through extra result fields", () => {
++  const value = "mailto:REJECTED-ADDRESS@example.invalid";
++  const row = { ...cleanUrl(value), error: value, detail: value, cleaned: value, warnings: [value] };
++  assert.doesNotMatch(JSON.stringify(createAuditExport([row])), /REJECTED-ADDRESS/);
++  assert.deepEqual(createAuditExport([row], { redact: false }).results, [row]);
++});
+diff --git a/src/styles.css b/src/styles.css
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -66,3 +66,16 @@
+   .hero, .rule-grid, .explanation { grid-template-columns: 1fr; }
+   .hero { align-items: start; }
+ }
++
++/* Let long words and unbroken parameter names wrap at enlarged text sizes. */
++body { overflow-wrap: anywhere; }
++.removal-list li { flex-wrap: wrap; }
++.result-actions input[type="checkbox"] { flex: none; width: 1.15em; height: 1.15em; }
++@media (max-width: 760px) {
++  .hero, .rule-grid, .explanation { grid-template-columns: minmax(0, 1fr); }
++  .panel, .result-card { padding: min(1.25rem, 5vw); }
++}
++@media (prefers-color-scheme: dark) {
++  :root { --warning: #ffd18a; --error: #ffabae; }
++  button:not(.secondary) { color: #071012; }
++}
