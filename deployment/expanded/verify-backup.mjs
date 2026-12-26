@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { beginVerification } from '../storagebox/completion.mjs';
 // Restore into an isolated, disposable container; no production volumes or network.
 import { execFileSync } from 'node:child_process';
@@ -29,26 +30,12 @@ try {
     try { execFileSync('docker', ['exec', '-i', name, 'pg_restore', '-U', 'postgres', '-d', db, '--no-owner', '--no-acl', '--exit-on-error'], { stdio: [fd, 'pipe', 'pipe'] }); }
     finally { closeSync(fd); }
     const count = docker('exec', name, 'psql', '-U', 'postgres', '-d', db, '-Atc', "SELECT count(*) FROM information_schema.tables WHERE table_schema='public'").trim();
-    if (Number(count) < 1) throw Error(`No tables restored for ${db}`);
+    if (!/^\d+$/.test(count) || Number(count) < 1) throw Error(`No tables restored for ${db}`);
     console.log(`${db}: restored ${count} tables`);
   }
-  // Extract only a known SQLite database into a private temporary directory.
-  // TemporaryDirectory cleans up only this newly created rehearsal directory.
-  if (!resumeOnly) execFileSync('python3', ['-c', `import tarfile,tempfile,sqlite3,os,sys
-with tempfile.TemporaryDirectory(prefix='utilibre-sqlite-restore-') as d:
- with tarfile.open(sys.argv[1]) as t:
-  for name in ['wakapi/wakapi.db','actual/server-files/account.sqlite']:
-   if name not in t.getnames():
-    if name.startswith('wakapi/'): raise RuntimeError('Missing Wakapi database')
-    continue
-   p=os.path.join(d,name.replace('/','-'))
-   with open(p,'wb') as f: f.write(t.extractfile(name).read())
-   c=sqlite3.connect(p)
-   if c.execute('PRAGMA integrity_check').fetchall()!=[('ok',)]: raise ValueError('integrity')
-   if name.startswith('wakapi/'):
-    if c.execute("SELECT is_admin FROM users WHERE id='utilibre-admin'").fetchone()!=(1,): raise ValueError('control')
-   c.close()
-   print(name+': restored SQLite integrity check passed')`, `${target}/files.tar.gz`], { stdio: 'inherit' });
+  if (!resumeOnly) execFileSync('python3', [
+    '-IB', fileURLToPath(new URL('./verify-sqlite.py', import.meta.url)), `${target}/files.tar.gz`,
+  ], {stdio: ['ignore', 'ignore', 'pipe']});
   writeFileSync(`${target}/RESTORE-VERIFIED.txt`, `${new Date().toISOString()}\n${resumeOnly ? 'Resume-only PostgreSQL restore passed.' : 'PostgreSQL restore and SQLite integrity checks passed.'} File archive extraction is not a full end-user workflow test.\n`, { mode: 0o600 });
   console.log('Restore check passed. Backup is still on this VM, not off-site.');
 } finally {

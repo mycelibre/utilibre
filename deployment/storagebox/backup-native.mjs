@@ -118,7 +118,7 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   for (const [name, expected] of entries) {
     const path = join(latest.path, name);
     const before = await regularFile(path);
-    if (before.dev!==root.dev || (!before.size && spec.id==='core')) throw Error('unsafe payload');
+    if (before.dev!==root.dev || (!before.size && ['core','community','vikunja'].includes(spec.id))) throw Error('unsafe payload');
     await checkLinks(spec,latest.path,name,before);
     if (await hashFile(path) !== expected) throw Error('Snapshot checksum mismatch');
     const after = await regularFile(path);

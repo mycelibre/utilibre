@@ -81,7 +81,7 @@ async function inspectTree(spec, name, now) {
   ensure([...stats.keys()].every(f => allowed.has(f)) &&
     subdirs.every(d => [...stats.keys()].some(f => f.startsWith(d+'/'))), 'unexpected-content');
   for (const [file, hash] of entries) {
-    ensure(stats.has(file) && (!['core','weekly'].includes(spec.id) || stats.get(file)[2]>0), 'missing-payload');
+    ensure(stats.has(file) && (!['core','weekly','community','vikunja'].includes(spec.id) || stats.get(file)[2]>0), 'missing-payload');
     {
       const digest = createHash('sha256');
       for await (const chunk of createReadStream(join(dir, file))) digest.update(chunk);
@@ -158,7 +158,7 @@ export async function reviewLocal(spec, now = Date.now()) {
 
 // Never serialize exceptions, backup names or file paths into job output.
 const categories = new Set(['missing-receipt','invalid-verification-receipt','unsafe-receipt',
-  'unsafe-file','unsafe-directory','checksum','missing-payload','clock','incomplete','unexpected-content']);
+  'unsafe-file','unsafe-directory','checksum','missing-payload','unexpected-membership','clock','incomplete','unexpected-content']);
 export function summarizeLocal({id,blocked,held,keep,eligible}) {
   const summary={id,blocked:!!blocked,held:held?.length ?? null,keep,eligible};
   if (held?.length) {

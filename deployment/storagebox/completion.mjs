@@ -12,12 +12,25 @@ export const receipt = 'verification.json';
 const scopes = {
   identity: ['postgres-owner-archives', 'identity.dump', 'data.tar.gz', 'private-config.tar.gz'],
   expanded: ['postgres-sqlite', 'resume.dump', 'penpot.dump', 'files.tar.gz', 'private-config.tar.gz'],
-  community: ['community-databases', 'rallly.dump', 'pollaris.dump', 'pollaris-private.tar.gz', 'private-config.tar.gz'],
+  community: ['community-databases', 'rallly.dump', 'pollaris.dump', 'pollaris-private.tar.gz',
+    'private-config.tar.gz', 'fmd.sqlite', 'kuma.sqlite', 'mumble.sqlite', 'additional-private-config.tar.gz'],
   spliit: ['postgres-schema', 'spliit.dump', 'private-config.tar.gz'],
   kitchenowl: ['sqlite-archive', 'database.db', 'files-and-private.tar.gz'],
   newsletters: ['sqlite-archive', 'kill-the-newsletter.db', 'files-and-private.tar.gz'],
   wishlist: ['sqlite-archive', 'prod.db', 'files-and-private.tar.gz'],
 };
+// This installation runs all three SQLite services. Dropping one from the
+// approved set requires a policy decision, even if its volume disappears.
+export function checkMembers(id, names) {
+  const required = id === 'vikunja' ? ['native-dump.zip', 'config-private.tar.gz'] :
+    Object.hasOwn(scopes, id) ? scopes[id].slice(1) : null;
+  if (!required) return;
+  const allowed = new Set(required);
+  if (id === 'community') allowed.add('binternet-onion-identity.tar.gz');
+  if (new Set(names).size !== names.length || names.some(name => !allowed.has(name)) ||
+      required.some(name => !names.includes(name))) throw Error('unexpected-membership');
+}
+
 export function timestamp(name) {
   const match = /^(?:[a-z]+-)?(\d{4})-?(\d\d)-?(\d\d)[T-](\d\d)-?(\d\d)-?(\d\d)(?:-(\d{3}))?Z?$/.exec(name);
   if (!match) return NaN;
@@ -58,6 +71,7 @@ export function completion(spec, dir, manifest, entries, now) {
       throw Error('unexpected-core-content');
   }
   if (id==='pack'||id==='wallabag') checkGeneration(dir,entries.map(([name])=>name),id==='wallabag');
+  checkMembers(id, entries.map(([name]) => name));
   if (!Object.hasOwn(scopes,id)) return [];
   const file = join(dir,receipt);
   const st = lstatSync(file);
@@ -68,8 +82,7 @@ export function completion(spec, dir, manifest, entries, now) {
   const expected = evidence(id,dir,sha(manifest),actual.checkedAt);
   if (!Number.isFinite(time) || time>now || new Date(time).toISOString()!==actual.checkedAt ||
       !(time>=timestamp(basename(dir))) || time+1<lstatSync(join(dir,spec.marker)).mtimeMs ||
-      Object.entries(expected).some(([k,v])=>actual[k]!==v) ||
-      !scopes[id].slice(1).every(name=>entries.some(([f])=>f===name)))
+      Object.entries(expected).some(([k,v])=>actual[k]!==v))
     throw Error('invalid-verification-receipt');
   return [file];
 }

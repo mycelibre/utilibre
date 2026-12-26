@@ -152,6 +152,20 @@ A matching checksum proves payload integrity. For identity, expanded,
 community, Spliit, KitchenOwl, Newsletters and Wishlist the final producer
 verification also publishes a private `verification.json`. See
 `completion.mjs` for the exact source, scope, version and required files.
+The community manifest must cover Rallly, Pollaris and its files, FMD,
+Kuma, Mumble, private configuration and the additional private archive.
+Check the latter for Mumble configuration. The onion identity archive is
+permitted when present. Vikunja requires a native dump and private
+configuration together. Both selectors reject empty files in those two
+sets, even with matching checksums. A missing volume is a recovery incident.
+Do not reduce membership to make the next run pass.
+
+The expanded verifier also requires the Actual account SQLite database
+and the Wakapi archive control, including any associated transaction logs
+needed to open them. It works in a new private sibling of the generation.
+Keep the helper and its caller on the same revision. A valid account schema
+does not prove a budget attachment or sign-in can be recovered.
+
 Other selectors use terminal native manifests and the pack completion marker.
 Neither evidence proves off-site recovery or authorizes expiry alone.
 The upload must pass every selection, metadata and bounded retention check.

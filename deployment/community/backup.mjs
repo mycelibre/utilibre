@@ -1,4 +1,5 @@
 // Online snapshots using PostgreSQL pg_dump and SQLite's backup API.
+import { checkMembers } from '../storagebox/completion.mjs';
 import { tarExecutable, aclTarOptions } from '../pack/acl-tar.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, openSync, closeSync, writeFileSync, existsSync } from 'node:fs';
@@ -18,13 +19,12 @@ for (const [source, filename] of [
   ['/opt/utilibre/community-data/kuma/kuma.db', 'kuma.sqlite'],
   ['/opt/utilibre/mumble/data/mumble-server.sqlite', 'mumble.sqlite'],
 ]) {
-  if (filename === 'mumble.sqlite' && !existsSync(source)) continue;
   execFileSync('python3', ['-c', `import sqlite3,sys,os
 os.umask(0o077)
 src=sqlite3.connect('file:'+sys.argv[2]+'?mode=ro',uri=True)
 dst=sqlite3.connect(sys.argv[1])
 src.backup(dst)
-assert dst.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
+if dst.execute('PRAGMA integrity_check').fetchall()!=[('ok',)]: raise ValueError('integrity')
 dst.close();src.close()`, `${target}/${filename}`, source]);
   files.push(filename);
 }
@@ -38,5 +38,6 @@ if (existsSync('/opt/utilibre/community-data/binternet-tor/binternet/hostname'))
   capture('binternet-onion-identity.tar.gz', tarExecutable, [...aclTarOptions, '-czf', '-', '-C', '/opt/utilibre/community-data/binternet-tor', 'binternet']);
   files.push('binternet-onion-identity.tar.gz');
 }
+checkMembers('community', files);
 writeFileSync(`${target}/SHA256SUMS`, execFileSync('sha256sum', files, { cwd: target }), { mode: 0o600 });
 console.log(target);
