@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mycelibre contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Independent operator decisions. Keep probes, credentials and receipts out of the bundle.
+import { checkDestinations, protectedRoutes } from './libredirect.ts';
 import type { CatalogEntry } from '../src/catalog/catalog.ts';
 import type { FossProviderId } from '../src/catalog/upstreams.ts';
 import { guides, needsReview } from '../src/catalog/export-guides.ts';
@@ -141,6 +142,12 @@ function same(a:string[],b:string[]){
   return [...a].sort().join('|')===[...b].sort().join('|');
 }
 export function checkInventory(entries:CatalogEntry[], declared:string[], operations:string, procedures=guides, policies=reviewed){
+  checkDestinations(entries);
+  for (const id of Object.keys(protectedRoutes) as Array<keyof typeof protectedRoutes>) {
+    if (!policies[id] || policies[id][0] === 'withdrawn' || policies[id][4] !== 'probe' || !declared.includes(id)) {
+      throw Error('LibRedirect service or probe removed: ' + id);
+    }
+  }
   const ids=Object.keys(policies);
   if(!same(entries.map(e=>e.id),[...ids,...Object.keys(shortcuts)])) throw Error('Unreviewed service or task');
   if(!operations.includes(entries.length+' entries for '+ids.length+' providers')) throw Error('Operations inventory mismatch');

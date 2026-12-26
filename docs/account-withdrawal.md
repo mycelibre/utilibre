@@ -1,5 +1,8 @@
 # Withdrawing Utilibre login services
 
+Before proposing any group or running withdrawal steps, apply the
+[LibRedirect hold](public-instance-submissions.md#libredirect-withdrawal-check) to every service and alias. Stop on any match or unresolved coverage.
+
 The first release withdrew the hosted Donetick, KitchenOwl, Wakapi and Grist
 applications. Each required an approved Utilibre identity for the primary
 workflow. Joining a household or circle and setting up a Wakapi editor

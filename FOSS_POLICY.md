@@ -1,5 +1,13 @@
 # Public capability policy
 
+## Keep LibRedirect destinations available
+
+Never retire a service to which LibRedirect directs visitors. Protect the
+actual routes, including aliases and Tor, across renames and release changes.
+The rule survives the admission pause. Low traffic, degraded upstream behavior,
+optional filters and missing directory entries do not cancel it. See the
+[withdrawal check](docs/public-instance-submissions.md#libredirect-withdrawal-check).
+
 ## Temporary pause on new applications
 
 From 22 December 2026 at 23:35:34 UTC until 21 January 2027 at

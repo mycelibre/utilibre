@@ -1,4 +1,37 @@
-# Public instance submissions, checked 12 October 2026
+# Public instance submissions
+
+## LibRedirect withdrawal check
+
+Do not retire a LibRedirect destination. Before proposing a withdrawal and
+again immediately before any authorized change, run the following from the
+repository root with the actual catalog ID in place of the placeholder.
+
+```sh
+node scripts/check-libredirect.mjs CATALOG_ID
+```
+
+This manual check reads only the two public directory feeds used by the
+[extension](https://github.com/libredirect/browser_extension/blob/dc2957450f764d6b075601398d9cdbbdebce435b/src/assets/javascripts/utils.js).
+It never visits a listed instance. Failure, unavailable evidence, a new
+destination or a feed discrepancy stops withdrawal. Map any new destinations
+to providers and add their protections before proceeding. Check the effective
+launch URLs, aliases, Tor addresses, direct links and any other known
+LibRedirect routes independently. Local extension settings can differ from
+the defaults. A successful check alone cannot authorize a withdrawal.
+
+The [26 December 2026 snapshot](https://github.com/libredirect/instances/blob/26da5bf4d1bebb505271473c65f4727008bf16ae/data.json)
+and Codeberg mirror agree on ten Utilibre destinations across nine providers.
+Keep Kittygram, Redlib, SearXNG, DeGoog, Binternet (HTTPS and Tor), PrivateBin,
+BiblioReads, TransLite and Freetar. Preserve routes even if an instance
+temporarily disappears from a list or a user excludes a provider. The
+[offline check](../portal/scripts/libredirect.ts) enforces this minimum in the
+catalog build. It cannot enforce changes outside the repository.
+
+Keep GotHub pending separate verification. The upstream README lists our
+instance. The [generated feed](https://codeberg.org/gothub/gothub-instances/src/branch/master/instances.json)
+still has six entries and omits ours. Its most recent file change predates
+the merged request. Do not resubmit it. Check the external version response
+and generator freshness independently. No listing proves visitor activity.
 
 ## Read-only follow-up, 12 October at 20:20 UTC
 

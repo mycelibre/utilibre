@@ -7,6 +7,10 @@ backup rollout gates, release holds, export scope and isolated verification.
 
 ## Service and release state
 
+- Keep [LibRedirect destinations](public-instance-submissions.md#libredirect-withdrawal-check)
+  available. This permanent rule applies to every service retirement, including
+  changes to aliases, gateways, portal links, monitoring, edge routes or DNS.
+
 - Expansion is closed. The catalog currently contains 125 entries for 118 providers, including
   task shortcuts into shared applications. A catalog entry is not a distinct
   container or proof that its full workflow succeeds.
