@@ -59,6 +59,8 @@ for (const language of ['en', 'es']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(origin + '/' + language + '/');
     await expect(page.locator('.site-header')).toHaveAttribute('data-interactive', 'true');
+    await expect(page.locator('.home-difference')).toContainText(language === 'en'
+      ? 'Cloudflare counts visits by IP address' : 'Cloudflare cuenta las visitas por dirección IP');
     const field = page.locator('#catalog-query');
     await expect(field).toHaveAccessibleName(/\S/);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });

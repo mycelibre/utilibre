@@ -5,6 +5,22 @@ anonymity, confidentiality, availability, or forensic-erasure guarantee.
 Utilibre changes which server handles a task; it does not remove every network
 intermediary or make an operator unable to access server-side data.
 
+## Traffic measurement on proxied pages · 26 December 2026
+
+The portal runs no browser analytics. Disabling the browser beacon and
+Network Error Logging still leaves [zone traffic reports](https://developers.cloudflare.com/analytics/account-and-zone-analytics/zone-analytics/).
+Cloudflare [uses IP addresses to count visits](https://developers.cloudflare.com/analytics/faq/about-analytics/).
+A count can include automated requests, shared addresses and repeat visitors.
+It cannot establish that a person completed a task, or that a quiet service
+has no users. Processing files locally does not avoid measurement of page
+requests. The same proxy conclusion does not follow from DNS hosting alone.
+
+Before claiming zero visitor measurement, verify the effective path for each
+origin, security processing, retention and deletion at every layer. Check
+provider-side counting independently of browser traffic. Preserve abuse
+defenses while evaluating alternatives. Keep Select on hold for a measured
+path, even when no cookies are set.
+
 ## Current verification — October 8, 2026
 
 The live English/Spanish privacy page and tool details distinguish the following
