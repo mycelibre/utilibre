@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mycelibre contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import copy
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -197,3 +199,39 @@ class Priorities(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'changed during'):
                 p.generate(self.root, self.root/'missing', self.root)
         self.assertEqual(report.read_text(), 'prior')
+
+
+class CommandLine(unittest.TestCase):
+    def test_information_and_invalid_arguments_never_run_a_review(self):
+        for args, status in [(['--help'], 0), (['--unknown'], 2), (['--prev'], 2)]:
+            with self.subTest(args=args), patch.object(p, 'generate') as generate:
+                out = StringIO()
+                with redirect_stdout(out), redirect_stderr(out), self.assertRaises(SystemExit) as result:
+                    p.main(args)
+                self.assertEqual(result.exception.code, status)
+                self.assertIn('--preview', out.getvalue())
+                generate.assert_not_called()
+
+    def test_service_still_generates_report_without_options(self):
+        with patch.object(p, 'generate') as generate:
+            p.main([])
+            generate.assert_called_once_with(preview=False)
+
+    def test_preview_keeps_existing_report_and_reports_incomplete_state(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            old = folder / 'security-priorities.json'
+            old.write_bytes(b'preserve this report')
+            for n in ('security', 'security-queue'):
+                (folder / (n + '.json')).write_text('{}')
+            incomplete = dict(complete=False, issues=['incomplete'], counts={}, evidence={},
+                              expiryUTC={}, directMatches=[])
+            out = StringIO()
+            with patch.object(p, 'observe', return_value=({}, set(), set())), \
+                 patch.object(p, 'assess', return_value=incomplete), redirect_stdout(out), \
+                 self.assertRaises(SystemExit) as result:
+                p.generate(folder, folder/'missing', folder, preview=True)
+            self.assertEqual(result.exception.code, 1)
+            self.assertFalse(json.loads(out.getvalue())['complete'])
+            self.assertEqual(old.read_bytes(), b'preserve this report')
+            self.assertFalse((folder/'security-priorities.next').exists())

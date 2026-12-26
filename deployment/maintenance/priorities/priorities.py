@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mycelibre contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Read-only assessment of the existing scanner queue. Writes one private report."""
+import argparse
 from collections import Counter, defaultdict, namedtuple
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -367,7 +368,7 @@ def movement(previous, current):
                 countsBefore=previous['counts'], countsAfter=current['counts'])
 
 
-def generate(root=ROOT, feed=FEED, output=Path('/var/lib/utilibre-priorities')):
+def generate(root=ROOT, feed=FEED, output=Path('/var/lib/utilibre-priorities'), *, preview=False):
     scan_file, queue_file = root / 'security.json', root / 'security-queue.json'
     scan_raw, queue_raw = scan_file.read_bytes(), queue_file.read_bytes()
     queue, scan = json.loads(queue_raw), json.loads(scan_raw)
@@ -380,20 +381,29 @@ def generate(root=ROOT, feed=FEED, output=Path('/var/lib/utilibre-priorities')):
         raise ValueError('Scan, queue or installed workload changed during verification')
     report['queueSha256'] = sha256(queue_raw).hexdigest()
     report['scanSha256'] = sha256(scan_raw).hexdigest()
-    current = output / 'security-priorities.json'
-    try:
-        prior = json.loads(current.read_bytes())
-        report['lastScanChange'] = movement(prior, report)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        report['lastScanChange'] = None
-    temp = output / 'security-priorities.next'
-    temp.write_text(json.dumps(report, separators=(',', ':')) + '\n')
-    temp.replace(current)
+    if not preview:
+        current = output / 'security-priorities.json'
+        try:
+            prior = json.loads(current.read_bytes())
+            report['lastScanChange'] = movement(prior, report)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            report['lastScanChange'] = None
+        temp = output / 'security-priorities.next'
+        temp.write_text(json.dumps(report, separators=(',', ':')) + '\n')
+        temp.replace(current)
     print(json.dumps({k: report[k] for k in ('complete', 'issues', 'counts', 'evidence', 'expiryUTC')}))
     if not report['complete']:
         raise SystemExit(1)
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--preview', action='store_true',
+                        help='Check the current workload and print the summary without writing the report.')
+    args = parser.parse_args(argv)
+    generate(preview=args.preview)
+
+
 if __name__ == '__main__':
     os.umask(0o077)
-    generate()
+    main()

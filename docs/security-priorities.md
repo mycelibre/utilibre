@@ -19,9 +19,13 @@ still be needed where the distribution lists no fixed version.
 The private inventory is in `/var/lib/utilibre-maintenance/security-queue.json`.
 The [report generator](../deployment/maintenance/priorities/priorities.py)
 writes only `/var/lib/utilibre-priorities/security-priorities.json`. Read the
-summary locally with the existing digest preview.
+summary locally with the existing digest preview. For a fresh read-only comparison
+with the running workload, use the repository command below. An incomplete
+assessment exits with status 1. Running the generator without options publishes
+the private report used by the scheduled service.
 
 ```sh
+python3 -IB deployment/maintenance/priorities/priorities.py --preview
 node deployment/maintenance/weekly-digest.mjs --preview
 systemctl status utilibre-security-priorities.path utilibre-kev-refresh.timer
 ```
