@@ -24,6 +24,10 @@ backup rollout gates, release holds, export scope and isolated verification.
 
 ## Security and recovery
 
+See the [26 December review](records/recovery-and-staging-2026-12-26.md)
+for held generations, release evidence and pending checks. Local expiry
+remains suspended. The November numbers below are historical.
+
 - The 28 November rescan leaves **0 critical, 30 high, and 5,716 medium** open
   package and target records after 48 image releases across 102 containers.
   All 30 high records concern the ACL caller migration. [Maintenance record](records/security-2026-11-28.md)
