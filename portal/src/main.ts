@@ -193,11 +193,13 @@ function updateMetadata(currentRoute: Route): void {
   // verification metadata may coexist in the same document.
   const managed = `link[rel~="me"][href="${mastodon.href}"],meta[name="fediverse:creator"],meta[property="fediverse:creator"]`;
   document.head.querySelectorAll(managed).forEach(node => node.remove());
-  if (meta.verificationUrl) {
-    const proof = document.createElement('link');
-    proof.rel = 'me';
-    proof.href = meta.verificationUrl;
-    document.head.append(proof);
+  document.head.querySelectorAll('link[rel="site.standard.publication"],link[rel="site.standard.document"]').forEach(node => node.remove());
+  for (const entry of [{ rel: 'me', href: meta.verificationUrl }, meta.standardLink]) {
+    if (!entry?.href) continue;
+    const link = document.createElement('link');
+    link.rel = entry.rel;
+    link.href = entry.href;
+    document.head.append(link);
   }
   if (meta.fediverseCreator) setMeta('fediverse:creator', meta.fediverseCreator);
   if (meta.canonical) setCanonical(meta.canonical);

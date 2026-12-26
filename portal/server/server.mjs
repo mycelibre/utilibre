@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { setTimeout, clearTimeout } from 'node:timers';
 import { gzipSync } from 'node:zlib';
-import { noticeActive, renderPublicShell, parseRoute, pageSeo, serializeStructuredData } from '../server-built/render.mjs';
+import { noticeActive, renderPublicShell, parseRoute, pageSeo, publicationUri, serializeStructuredData } from '../server-built/render.mjs';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -97,6 +97,15 @@ const server = createServer(async (request, response) => {
         'Cache-Control': 'no-store',
       });
       return response.end();
+    }
+    if (requestUrl.pathname === '/.well-known/site.standard.publication') {
+      const uri = requestUrl.search ? '' : publicationUri(publicConfig());
+      response.writeHead(uri ? 200 : 404, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': uri ? 'public, max-age=300' : 'no-store',
+        'X-Robots-Tag': 'noindex',
+      });
+      return response.end(request.method === 'HEAD' ? undefined : uri || 'Not found');
     }
     if (requestUrl.pathname === '/robots.txt') return serveRobots(request.method === 'HEAD', response);
     if (requestUrl.pathname === '/sitemap.xml') return serveSitemap(request.method === 'HEAD', response);
@@ -346,6 +355,7 @@ function localizedIndexHtml(html, language, pathname, search = '') {
   const extra = [
     meta.verificationUrl ? `<link rel="me" href="${escapeAttribute(meta.verificationUrl)}">` : '',
     meta.fediverseCreator ? `<meta name="fediverse:creator" content="${escapeAttribute(meta.fediverseCreator)}">` : '',
+    meta.standardLink ? `<link rel="${escapeAttribute(meta.standardLink.rel)}" href="${escapeAttribute(meta.standardLink.href)}">` : '',
     canonical, alternates,
     `<meta property="og:site_name" content="${escapeAttribute(config.projectName)}" />`,
     `<meta property="og:url" content="${escapeAttribute(meta.canonical)}" />`,

@@ -4,6 +4,18 @@ import { pageMeta } from './pages/pages';
 import { routePath, translatedPath, type Route } from './routes';
 import { practicalGuides } from './pages/guide-index';
 
+// These records describe the publication and the two original photo guides.
+// Browsers only need the identifiers. Resolving them is up to the reader.
+const account = 'at://did:plc:ow2fsfayibo46qkav44yplfl/';
+export function publicationUri(config: PublicConfig) {
+  return isOfficialPortal(config) ? account + 'site.standard.publication/3n5m47s2mbhla' : '';
+}
+
+const photoDocuments = {
+  en: account + 'site.standard.document/3n5m47s2mbila',
+  es: account + 'site.standard.document/3n5m47s2mbjla',
+};
+
 // One source for browser navigation and the initial HTTP document. The origin
 // comes from operator configuration, never Host/X-Forwarded-Host or a query.
 export function pageSeo(route: Route, config: PublicConfig, search = '', fallbackOrigin = '') {
@@ -25,6 +37,10 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
   const verificationUrl = publicPage ? mastodon.href : '';
   const editorial = ['guide', 'task', 'collection', 'pdf', 'qr'].includes(route.page);
   const fediverseCreator = publicPage && editorial ? mastodon.handle : '';
+  const standardLink = publicPage && route.page === 'home'
+    ? { rel: 'site.standard.publication', href: publicationUri(config) }
+    : publicPage && route.page === 'guide' && route.guideId === 'photo'
+      ? { rel: 'site.standard.document', href: photoDocuments[route.language] } : null;
   const publisher = publicPage && route.page === 'home' ? {
     '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Utilibre', url: `${origin}/`,
     sameAs: projectProfiles.map(profile => profile.href),
@@ -54,7 +70,7 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
       ...(publisher ? [publisher] : []),
     ],
   } : null;
-  return { ...meta, title, robots, canonical, alternates, image, imageAlt, twitterCard, verificationUrl, fediverseCreator, structuredData };
+  return { ...meta, title, robots, canonical, alternates, image, imageAlt, twitterCard, verificationUrl, fediverseCreator, standardLink, structuredData };
 }
 
 // Safe even when an operator-provided name contains markup or script endings.

@@ -117,3 +117,39 @@ against the selected release and revision.
    reverse just the Bluesky links, publisher addition, associated tests and
    documentation. Rebuild, retest and use the normal release process.
    Keep the DNS proof, account, Mastodon integration and other changes intact.
+
+## Standard.site photo guides
+
+[Standard.site](https://standard.site/docs/verification/) connects a publication
+and its documents to records in the publisher’s AT Protocol repository. The
+English and Spanish photo guides have separate document records under one
+publication. Each record links to the original guide. Readers can use the
+guides without an account. The portal does no record lookup during a visit.
+
+Before releasing these references, check that the public account still matches
+the DID above. Read the three records directly from its current PDS with
+`com.atproto.repo.getRecord`. Check the exact URI, type and values. Stop if a
+record is missing or different. Compare the titles and descriptions against
+the photo entry in the guide index. The publication date comes from the
+[7 October release checkpoint](seo-growth.md).
+
+| Collection | Record key | Expected destination |
+| --- | --- | --- |
+| site.standard.publication | `3n5m47s2mbhla` | `https://utilibre.org` |
+| site.standard.document | `3n5m47s2mbila` | `/en/guides/private-photo` |
+| site.standard.document | `3n5m47s2mbjla` | `/es/guias/foto-privada` |
+
+Both documents must name the same publication URI in `site`. Build each URI
+as `at://<DID>/<collection>/<key>`. Check the proof after an authorized release.
+The exact path `/.well-known/site.standard.publication` must return 200 and
+just the publication URI as plain text. A home page link is only a discovery
+hint. Check each guide’s original HTML for one matching
+`link[rel="site.standard.document"]`. Other guides, filtered pages, previews
+and personal collections must have neither document link. Keep DNS handle
+verification separate. The AT Protocol handle path stays absent.
+
+If the proof, language mapping or account changes, withhold the references
+until reconciled. To roll back this pilot, reverse only the Standard.site
+patch through the portal release procedure. Preserve the handle, Mastodon
+and Bluesky links, existing articles and public records. Record changes
+require a separate owner decision. Public copies can persist.

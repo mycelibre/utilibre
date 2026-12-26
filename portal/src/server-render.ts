@@ -15,7 +15,7 @@ import { translate } from './i18n';
 import type { PublicConfig } from './config';
 import { routePath, type Route } from './routes';
 export { parseRoute } from './routes';
-export { pageSeo, serializeStructuredData } from './seo';
+export { pageSeo, publicationUri, serializeStructuredData } from './seo';
 
 // This bundle stays OUTSIDE dist/ and is never served to visitors. LinkeDOM
 // creates nodes only: no script execution, asset loading, or network requests.

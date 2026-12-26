@@ -11,6 +11,8 @@ const profile = 'https://mastodon.social/@utilibre';
 const handle = '@utilibre@mastodon.social';
 const bluesky = 'https://bsky.app/profile/utilibre.org';
 const blueskyFeed = 'https://bsky.app/profile/did:plc:ow2fsfayibo46qkav44yplfl/rss';
+const publication = 'at://did:plc:ow2fsfayibo46qkav44yplfl/site.standard.publication/3n5m47s2mbhla';
+const discovery = '/.well-known/site.standard.publication';
 const proof = 'link[rel~="me"]';
 const creator = 'meta[name="fediverse:creator"],meta[property="fediverse:creator"]';
 
@@ -35,6 +37,16 @@ async function fixture(port: number, publicOrigin: string, preview: boolean, run
 
 it('serves distinct ownership and editorial credit in the original bilingual HTML', async () => {
   await fixture(43946, official, false, async base => {
+    const response = await fetch(base + discovery, { redirect: 'manual' });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(response.headers.has('set-cookie')).toBe(false);
+    expect(await response.text()).toBe(publication);
+    const headOnly = await fetch(base + discovery, { method: 'HEAD' });
+    expect(headOnly.status).toBe(200);
+    expect(await headOnly.text()).toBe('');
+    expect((await fetch(base + discovery, { method: 'POST' })).status).toBe(405);
+    expect((await fetch(base + discovery + '?test=1')).status).toBe(404);
     const images = new Set<string>();
     const pages = [
       '/en/', '/es/', '/en/about', '/es/acerca', '/en/transparency', '/es/transparencia',
@@ -127,6 +139,12 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
         const graph = data ? JSON.parse(data)['@graph'] : [];
         const home = ['/', '/en/', '/es/'].includes(path);
         expect(graph.filter((item: Record<string, string>) => item['@type'] === 'Organization')).toHaveLength(Number(home));
+        const docKey = path === '/en/guides/private-photo' ? '3n5m47s2mbila'
+          : path === '/es/guias/foto-privada' ? '3n5m47s2mbjla' : '';
+        const links = [...head.querySelectorAll('link[rel^="site.standard."]')];
+        expect(links.map(a => [a.getAttribute('rel'), a.getAttribute('href')]), path).toEqual(
+          home ? [['site.standard.publication', publication]]
+            : docKey ? [['site.standard.document', 'at://did:plc:ow2fsfayibo46qkav44yplfl/site.standard.document/' + docKey]] : []);
         expect(graph.filter((item: Record<string, string>) => item.publisher)).toHaveLength(Number(home));
         if (home) {
           expect(graph[0]).toMatchObject({ '@type': 'WebSite', publisher: { '@id': official + '/#organization' } });
@@ -170,6 +188,9 @@ it.each([
   [43947, official, true], [43948, '', false], [43949, 'https://tools.utilibre.org', false], [43950, 'https://public.example', false],
 ] as const)('omits official identity for a preview or another publisher on port %i', async (port, origin, preview) => {
   await fixture(port, origin, preview, async base => {
+    const unavailable = await fetch(base + discovery, { headers: { 'X-Forwarded-Host': 'utilibre.org' } });
+    expect(unavailable.status).toBe(404);
+    expect(await unavailable.text()).not.toContain(publication);
     for (const path of ['/en/about', '/es/guias/foto-privada', '/es/']) {
       const html = await new Promise<string>((resolve, reject) => {
         get(base, { path, headers: { Host: 'utilibre.org', 'X-Forwarded-Host': 'utilibre.org' } }, res => {
@@ -183,6 +204,7 @@ it.each([
       expect(document.getElementById('public-structured-data')?.textContent || '').not.toContain(profile);
       expect(html).not.toContain('bsky.app');
       expect(html).not.toContain('/#organization');
+      expect(document.head.querySelector('link[rel^="site.standard."]')).toBeNull();
     }
   });
 }, 12_000);

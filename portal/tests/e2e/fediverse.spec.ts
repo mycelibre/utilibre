@@ -39,6 +39,15 @@ async function state(page: Page, verification: boolean, credit: boolean) {
   await expect(page.locator('link[rel=preconnect],link[rel=dns-prefetch],link[href*="bsky.app"],[src*="mastodon.social"],[src*="bsky.app"]')).toHaveCount(0);
   const url = new URL(page.url());
   const home = !url.search && ['/', '/en/', '/es/'].includes(url.pathname);
+  const key = !url.search && (url.pathname === guide ? '3n5m47s2mbila'
+    : url.pathname === '/es/guias/foto-privada' ? '3n5m47s2mbjla' : '');
+  const metadata = page.locator('head link[rel^="site.standard."]');
+  await expect(metadata).toHaveCount(Number(Boolean(home || key)));
+  if (home || key) {
+    const rel = home ? 'site.standard.publication' : 'site.standard.document';
+    await expect(metadata).toHaveAttribute('rel', rel);
+    await expect(metadata).toHaveAttribute('href', 'at://did:plc:ow2fsfayibo46qkav44yplfl/' + rel + '/' + (key || '3n5m47s2mbhla'));
+  }
   const profiles = await page.locator('#public-structured-data').evaluateAll(nodes =>
     nodes.flatMap(node => JSON.parse(node.textContent!)['@graph'])
       .filter(item => item['@type'] === 'Organization').map(item => item.sameAs));
