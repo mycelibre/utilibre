@@ -62,6 +62,7 @@ describe('bounded status targets', () => {
   });
   it('rejects retired account probes even if legacy configuration still lists them', () => {
     const retired = ['projects=https://projects.utilibre.org/', 'trip=https://trip.utilibre.org/',
+      'reactive-resume=http://192.0.2.7:3130/', 'penpot=http://192.0.2.7:3131/',
       'candlr=https://candlr.utilibre.org/login', 'opengist=http://192.0.2.7:3191/healthcheck',
       'bytestash=http://192.0.2.7:3204/api/auth/config', 'linkding=http://192.0.2.7:3194/health',
       'donetick=https://chores.utilibre.org/', 'grist=https://grist.utilibre.org/healthz',

@@ -13,7 +13,7 @@ try{
   page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)report.external.push(new URL(r.url()).origin);});
   page.on('pageerror',e=>report.errors.push(e.message));
   await page.goto(origin+'/'+lang+'/?view=accounts',{waitUntil:'networkidle'});
-  for(const id of ['grist', 'wakapi', 'donetick', 'kitchenowl', 'bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip']){
+  for(const id of ['grist', 'wakapi', 'donetick', 'kitchenowl', 'bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip', 'penpot', 'reactive-resume']){
    const retiredCard=page.locator(`[data-catalog-id="${id}"]`);
    assert.equal(await retiredCard.locator('.catalog-ledger-launch, a[href^="mailto:"]').count(),0);
   }

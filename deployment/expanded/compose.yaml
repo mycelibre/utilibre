@@ -115,6 +115,36 @@ services:
     mem_limit: 64m
     cpus: 0.5
 
+  resume-gateway:
+    <<: *runtime
+    image: utilibre-busybox:20261220-ad66a18d1375
+    user: "101:101"
+    read_only: true
+    entrypoint: [nginx, -g, "daemon off;"]
+    volumes:
+      - ../maintenance/retired-account.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-account.inc:/etc/nginx/retired-account.inc:ro
+    ports: ["10.10.1.43:3130:8080"]
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777"]
+    networks: [resume-front]
+    mem_limit: 64m
+    cpus: 0.5
+
+  penpot-gateway:
+    <<: *runtime
+    image: utilibre-busybox:20261220-ad66a18d1375
+    user: "101:101"
+    read_only: true
+    entrypoint: [nginx, -g, "daemon off;"]
+    volumes:
+      - ../maintenance/retired-account.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-account.inc:/etc/nginx/retired-account.inc:ro
+    ports: ["10.10.1.43:3131:8080"]
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777"]
+    networks: [penpot]
+    mem_limit: 64m
+    cpus: 0.5
+
   wakapi:
     profiles: [retired-account]
     <<: *runtime
@@ -179,6 +209,7 @@ services:
       retries: 3
 
   resume:
+    profiles: [retired-account]
     <<: *runtime
     # Same pinned upstream runtime; narrow visitor-statistics removal in Dockerfile.resume.
     image: utilibre-node:security-20261222-2034-expanded-resume
@@ -239,6 +270,7 @@ services:
       retries: 5
 
   penpot-frontend:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-shadow:20261222-845e95031386
     user: "1001:1001"
@@ -261,6 +293,7 @@ services:
     mem_limit: 256m
 
   penpot-backend:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-expanded-penpot-backend:shadow-20261222
     user: "1001:1001"
@@ -303,6 +336,7 @@ services:
     pids_limit: 256
 
   penpot-admin-console:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-dhi-glibc-u6:security-20261222-2034-expanded-penpot-admin-console
     environment:
@@ -317,6 +351,7 @@ services:
       penpot-db: {condition: service_healthy}
 
   penpot-exporter:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-shadow:20261222-aa7035d1ac21
     environment:
@@ -353,6 +388,7 @@ services:
       retries: 5
 
   penpot-valkey:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-busybox:20261220-fa161b1276cb
     read_only: true

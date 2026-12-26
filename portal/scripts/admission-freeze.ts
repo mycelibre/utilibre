@@ -27,8 +27,6 @@ const independent = new Set([
 ]);
 // A public view or file download alone does not count as guest participation.
 const participatingGuests = new Set(['rallly', 'vikunja', 'wishlist']);
-// Existing services only. Hold until the expanded recovery set is verified.
-const awaitingBackup = new Set(['penpot', 'reactive-resume']);
 const localWork = new Set(['actual']);
 
 interface AdmissionEntry {
@@ -48,7 +46,7 @@ export function checkAdmission(entries: readonly AdmissionEntry[], now = Date.no
       continue;
     }
     if (!accountAccess || independent.has(providerId) || participatingGuests.has(providerId)) continue;
-    if (providers.has(providerId) && (localWork.has(providerId) || awaitingBackup.has(providerId))) continue;
+    if (providers.has(providerId) && localWork.has(providerId)) continue;
     throw new Error(`Review independent or guest access before admission. New Utilibre-only logins are paused (${providerId})`);
   }
 }

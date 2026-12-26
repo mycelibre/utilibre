@@ -27,14 +27,14 @@ on delivery.
 
 Leave the Donetick, KitchenOwl, Wakapi and Grist monitors paused. During the
 next coordinated withdrawal, pause the exact monitors for ByteStash, Candlr,
-Linkding, OpenGist, Projects and TRIP. Preserve
+Linkding, OpenGist, Penpot, Projects, Reactive Resume and TRIP. Preserve
 their history and remove them from public groups. The importer does not
 remove old checks. Keep Bookplate, OpenResume, Actual, Rallly, Wishlist
 and Vikunja enabled. If an application is restored, resume its existing
 monitor only after sign-in and the health endpoint pass.
 
-The inventory expects **89 checks** covering 101 enabled catalogue service IDs
-and the unlisted MicroStudio editor and preview. It includes 88 HTTPS endpoints
+The inventory expects **87 checks** covering 99 enabled catalogue service IDs
+and the unlisted MicroStudio editor and preview. It includes 86 HTTPS endpoints
 and one Mumble TCP listener. The generator merges `release-targets.json`
 with the catalogue, preserving service IDs when an endpoint has a dedicated
 release check. It schedules Graphite, LiveCodes and both MicroStudio endpoints
@@ -82,8 +82,8 @@ of the repository and backups sent to others. This is a one-shot operation, so
 interactive entry is preferred.
 
 The final JSON line reports `added`, `reused`, `missing`, and `paused`. `--check`
-must report 89 targets for this inventory. After `--apply`, it should report
-89 `added + reused`
+must report 87 targets for this inventory. After `--apply`, it should report
+87 `added + reused`
 and zero `missing`; inspect `/status/utilibre` on the outside VM and wait for at
 least one check cycle. Configure a single alert after results settle, rather
 than attaching an email notification to every monitor immediately. Map a

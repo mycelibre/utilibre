@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Utilibre public catalogue and /_portal/config",
-  "enabledServiceCount": 101,
+  "enabledServiceCount": 99,
   "targets": [
     {
       "id": "portal-health",
@@ -453,28 +453,6 @@
       "interval": 600,
       "services": [
         "pollaris"
-      ]
-    },
-    {
-      "id": "reactive-resume",
-      "name": "Reactive Resume",
-      "group": "Documents",
-      "type": "http",
-      "url": "https://cv.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "reactive-resume"
-      ]
-    },
-    {
-      "id": "penpot",
-      "name": "Penpot",
-      "group": "Creative",
-      "type": "http",
-      "url": "https://design.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "penpot"
       ]
     },
     {

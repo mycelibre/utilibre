@@ -3,13 +3,16 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {existsSync, readFileSync, writeFileSync, unlinkSync, statfsSync} from 'node:fs';
 const root='/home/ubuntu/freetools';
 const statePath='/run/utilibre-account-backup-state.json';
-const stacks={identity:['server','worker'],expanded:['resume','penpot-frontend','penpot-backend','penpot-admin-console','penpot-exporter','actual','wakapi']};
+import { writers } from '../expanded/backup-services.mjs';
+const stacks={identity:['server','worker'],expanded:writers};
 const compose=name=>['compose','--env-file',`${root}/deployment/${name}/.env`,'-f',`${root}/deployment/${name}/compose.yaml`];
 function recover(){
   if(!existsSync(statePath))return;
   const state=JSON.parse(readFileSync(statePath,'utf8'));
   for(const [name,services] of Object.entries(state)){
     if(!Object.hasOwn(stacks,name)||!Array.isArray(services)||services.some(s=>!stacks[name].includes(s)))throw Error('Invalid backup recovery state');
+  }
+  for(const [name,services] of Object.entries(state)){
     if(services.length)execFileSync('docker',[...compose(name),'start',...services],{stdio:['ignore','ignore','pipe'],timeout:120000});
   }
   unlinkSync(statePath);

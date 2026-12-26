@@ -234,21 +234,18 @@ describe('config-gated catalog discovery', () => {
     }
     expect(entryLaunch(catalogEntry('penpot')!, 'en', pilot)).toBeNull();
     expect(catalogEntry('wakapi')!.accountAccess).toBe('closed-registration');
-    const stale = config({ enabledServices: ['bytestash','candlr','linkding','opengist','projects','trip','actual'],
+    const stale = config({ enabledServices: ['bytestash','candlr','linkding','opengist','penpot','projects','reactive-resume','trip','actual'],
       publicResumeUrl:'https://cv.example.test/', publicDesignUrl:'https://design.example.test/',
       publicSnippetsUrl:'https://snippets.example.test/', publicBookmarksUrl:'https://bookmarks.example.test/',
       publicSnippetLibraryUrl:'https://library.example.test/', publicCandlrUrl:'https://dates.example.test/',
       publicProjectsUrl:'https://projects.example.test/', publicTripUrl:'https://trip.example.test/',
       publicBudgetUrl:'https://budget.example.test/' });
-    for (const id of ['bytestash','candlr','linkding','opengist','projects','trip']) {
+    for (const id of ['bytestash','candlr','linkding','opengist','penpot','projects','reactive-resume','trip']) {
       for (const lang of ['en','es'] as const) expect(entryLaunch(catalogEntry(id)!, lang, stale)).toBeNull();
       expect(catalogEntry(id)!.accountAccess).toBe('closed-registration');
     }
-    const approved = config({ enabledServices: ['reactive-resume', 'penpot', 'actual'], publicResumeUrl: 'https://cv.example.test/', publicDesignUrl: 'https://design.example.test/', publicBudgetUrl: 'https://budget.example.test/' });
-    for (const id of ['reactive-resume', 'penpot', 'actual']) {
-      expect(entryLaunch(catalogEntry(id)!, 'en', approved)).not.toBeNull();
-      expect(catalogEntry(id)!.accountAccess).toBe('invite-required');
-    }
+    expect(entryLaunch(catalogEntry('actual')!, 'en', stale)).not.toBeNull();
+    expect(catalogEntry('actual')!.accountAccess).toBe('invite-required');
   });
   it('exposes configured services and the bundled verification clients', () => {
     const entries = launchableEntries(config({
@@ -321,14 +318,16 @@ describe('localized catalog filtering', () => {
 
   it('keeps familiar search terms when task names become clearer', () => {
     const setup = config({
-      enabledServices: ['reactive-resume', 'penpot', 'actual', 'jupyterlite', 'svgedit', 'ittools'],
-      publicResumeUrl: 'https://cv.example/', publicDesignUrl: 'https://design.example/',
+      enabledServices: ['reactive-resume', 'penpot', 'actual', 'jupyterlite', 'svgedit', 'ittools', 'openresume'],
+      publicLocalResumeUrl: 'https://localcv.example/', publicResumeUrl: 'https://cv.example/', publicDesignUrl: 'https://design.example/',
       publicBudgetUrl: 'https://budget.example/', publicPythonUrl: 'https://python.example/',
       publicSvgUrl: 'https://svg.example/', publicDeveloperToolsUrl: 'https://dev.example/',
     });
+    for (const [lang, text] of [['en','collaborative design'], ['es','diseño'], ['en','CV'], ['es','CV']] as const) {
+      expect(searchEntries(setup,lang,text).filter(e => ['reactive-resume','penpot'].includes(e.id))).toEqual([]);
+    }
     for (const [language, query, id] of [
-      ['en', 'CV', 'reactive-resume'], ['es', 'CV', 'reactive-resume'],
-      ['en', 'collaborative design', 'penpot'], ['es', 'diseño', 'penpot'],
+      ['en', 'CV', 'openresume'], ['es', 'CV', 'openresume'],
       ['en', 'personal budget', 'actual'], ['es', 'presupuesto personal', 'actual'],
       ['en', 'notebooks', 'jupyterlite'], ['es', 'cuadernos', 'jupyterlite'],
       ['en', 'vectors', 'svgedit'], ['es', 'vectores', 'svgedit'],

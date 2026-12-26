@@ -7,7 +7,7 @@ import { es } from '../../src/i18n/es';
 
 describe('bilingual content', () => {
   it('keeps recovery advice without inviting people into retired services', () => {
-    for (const id of ['donetick','kitchenowl','grist','wakapi','bytestash','candlr','linkding','opengist','projects','trip']) {
+    for (const id of ['donetick','kitchenowl','grist','wakapi','bytestash','candlr','linkding','opengist','penpot','projects','reactive-resume','trip']) {
       const entry = catalog.find(e => e.id === id)!;
       expect(entry.operationalStatus).toBe('unavailable');
       expect(entry.accountAccess).toBe('closed-registration');
@@ -118,8 +118,8 @@ describe('bilingual content', () => {
       liberaforms: 'invite-required',
       galene: 'invite-required',
       freshrss: 'closed-registration',
-      'reactive-resume': 'invite-required',
-      penpot: 'invite-required',
+      'reactive-resume': 'closed-registration',
+      penpot: 'closed-registration',
       actual: 'invite-required',
       rallly: 'invite-required',
       wakapi: 'closed-registration',

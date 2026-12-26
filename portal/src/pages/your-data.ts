@@ -21,8 +21,8 @@ export function renderYourData(language: Language, t: Translate): HTMLElement {
   header.append(introduction, element('p', 'your-data-review', es ? 'Cada procedimiento indica sus comprobaciones y fechas. Las notas de respaldos se actualizaron el 25 de diciembre de 2026. Los nombres de controles corresponden a las interfaces instaladas; algunos siguen en inglés.' : 'Each procedure states its checks and dates. Backup notes were updated on 25 December 2026. Control names refer to the installed interfaces; some remain in English.'));
   main.append(header);
   main.append(element('p', 'your-data-review', es
-    ? 'Retiramos Donetick, KitchenOwl, Wakapi y Grist. También retiramos ByteStash, Candlr, Linkding, OpenGist, Projects y TRIP. Quitá la conexión a Wakapi de tus editores. Conservá tus copias. Para pedir ayuda con datos guardados o su eliminación, escribí a admin@utilibre.org sin adjuntar archivos ni claves.'
-    : 'Utilibre has retired Donetick, KitchenOwl, Wakapi and Grist. We also retired ByteStash, Candlr, Linkding, OpenGist, Projects and TRIP. Disconnect Wakapi from your editors. Keep your exports. For help with stored data or deletion, email admin@utilibre.org without including files or keys.'));
+    ? 'Retiramos Donetick, KitchenOwl, Wakapi y Grist. También retiramos ByteStash, Candlr, Linkding, OpenGist, Penpot, Projects, Reactive Resume y TRIP. Quitá la conexión a Wakapi de tus editores. Conservá tus copias. Para pedir ayuda con datos guardados o su eliminación, escribí a admin@utilibre.org sin adjuntar archivos ni claves.'
+    : 'Utilibre has retired Donetick, KitchenOwl, Wakapi and Grist. We also retired ByteStash, Candlr, Linkding, OpenGist, Penpot, Projects, Reactive Resume and TRIP. Disconnect Wakapi from your editors. Keep your exports. For help with stored data or deletion, email admin@utilibre.org without including files or keys.'));
 
   const table = element('table', 'retention-table');
   const head = element('thead'); const headers = element('tr');

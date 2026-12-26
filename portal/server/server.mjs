@@ -17,7 +17,7 @@ const PRIVATE_PREVIEW = process.env.PRIVATE_PREVIEW === '1';
 const PRIVATE_BIND_IP = normalizeIp(process.env.PRIVATE_BIND_IP || '');
 const MAX_REQUEST_HEADERS = 100;
 const STATUS_CACHE_MS = positiveInt(process.env.STATUS_CACHE_SECONDS, 15) * 1000;
-const retiredAccounts = new Set(['grist','wakapi','donetick','kitchenowl','bytestash','candlr','linkding','opengist','projects','trip']);
+const retiredAccounts = new Set(['grist','wakapi','donetick','kitchenowl','bytestash','candlr','linkding','opengist','penpot','projects','reactive-resume','trip']);
 const ENABLED_SERVICES = new Set(csv(process.env.ENABLED_SERVICES || 'searxng').filter(id => !retiredAccounts.has(id)));
 const DEFAULT_LANGUAGE = process.env.DEFAULT_LANGUAGE === 'es' ? 'es' : 'en';
 const SUPPORT_URL = publicUrl(process.env.SUPPORT_URL);
@@ -552,8 +552,6 @@ function publicConfig() {
     publicStatusUrl: publicServiceUrl(process.env.PUBLIC_STATUS_URL),
     publicPythonUrl: publicServiceUrl(process.env.PUBLIC_PYTHON_URL),
     publicTranscribeUrl: publicServiceUrl(process.env.PUBLIC_TRANSCRIBE_URL),
-    publicResumeUrl: publicServiceUrl(process.env.PUBLIC_RESUME_URL),
-    publicDesignUrl: publicServiceUrl(process.env.PUBLIC_DESIGN_URL),
     publicBudgetUrl: publicServiceUrl(process.env.PUBLIC_BUDGET_URL),
     publicPollUrl: publicServiceUrl(process.env.PUBLIC_POLL_URL),
     publicTumblrUrl: publicServiceUrl(process.env.PUBLIC_TUMBLR_URL),

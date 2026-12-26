@@ -97,8 +97,6 @@ services:
       PUBLIC_STATUS_URL: ${PUBLIC_STATUS_URL:-}
       PUBLIC_PYTHON_URL: ${PUBLIC_PYTHON_URL:-}
       PUBLIC_TRANSCRIBE_URL: ${PUBLIC_TRANSCRIBE_URL:-}
-      PUBLIC_RESUME_URL: ${PUBLIC_RESUME_URL:-}
-      PUBLIC_DESIGN_URL: ${PUBLIC_DESIGN_URL:-}
       PUBLIC_BUDGET_URL: ${PUBLIC_BUDGET_URL:-}
       PUBLIC_POLL_URL: ${PUBLIC_POLL_URL:-}
       PUBLIC_TUMBLR_URL: ${PUBLIC_TUMBLR_URL:-}
@@ -190,8 +188,6 @@ services:
         pairdrop=http://${PRIVATE_BIND_IP}:3124/,
         uptime-kuma=http://${PRIVATE_BIND_IP}:3125/api/status-page/utilibre,
         jupyterlite=http://${PRIVATE_BIND_IP}:3133/lab/index.html,
-        reactive-resume=http://${PRIVATE_BIND_IP}:3130/,
-        penpot=http://${PRIVATE_BIND_IP}:3131/,
         actual=http://${PRIVATE_BIND_IP}:3132/,
         rallly=http://${PRIVATE_BIND_IP}:3123/,
         priviblur=http://${PRIVATE_BIND_IP}:3139/,

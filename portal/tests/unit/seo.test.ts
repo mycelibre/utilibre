@@ -18,11 +18,11 @@ describe('public SEO without tracking or private-content indexing', () => {
       env: {
         ...process.env, PORT: '43897', LISTEN_ADDRESS: '127.0.0.1', PRIVATE_PREVIEW: '0',
         PUBLIC_PORTAL_ORIGIN: origin, PROJECT_NAME: 'Utilibre', DEFAULT_LANGUAGE: 'en',
-        ENABLED_SERVICES: 'searxng,redlib,bentopdf,reactive-resume,omnitools,zip-manager,rawgraphs,audiomass,minipaint,jscad,kittygram', LISTED_SERVICES: '',
+        ENABLED_SERVICES: 'searxng,redlib,bentopdf,reactive-resume,openresume,omnitools,zip-manager,rawgraphs,audiomass,minipaint,jscad,kittygram', LISTED_SERVICES: '',
         PUBLIC_JSCAD_URL: 'https://jscad.public.example/', PUBLIC_INSTAGRAM_URL: 'https://gram.public.example/',
         PUBLIC_REDDIT_URL: 'https://redlib.public.example/',
         PUBLIC_SEARCH_URL: 'https://search.public.example/', PUBLIC_PDF_URL: 'https://pdf.public.example/',
-        PUBLIC_RESUME_URL: 'https://cv.public.example/', PUBLIC_TRANSCRIBE_URL: '',
+        PUBLIC_RESUME_URL: 'https://cv.public.example/', PUBLIC_LOCAL_RESUME_URL: 'https://localcv.public.example/', PUBLIC_TRANSCRIBE_URL: '',
         PUBLIC_TOOLS_URL: 'https://tools.public.example/', PUBLIC_ZIP_URL: 'https://zip.public.example/',
         PUBLIC_CHARTS_URL: 'https://charts.public.example/', PUBLIC_AUDIO_URL: 'https://audio.public.example/',
         PUBLIC_PAINT_URL: 'https://paint.public.example/',
@@ -94,8 +94,8 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(home.querySelector('#practice-title')?.textContent).toBe(
         language === 'es' ? 'Practicá con archivos de ejemplo' : 'Try a project with sample files',
       );
-      // Only JSCAD is configured. The Markdown workflow also needs IT-Tools.
-      expect(links.map(a => a.getAttribute('href'))).toEqual([practicalGuidePath('jscad', language)]);
+      // OpenResume and JSCAD are configured. The Markdown workflow also needs IT-Tools.
+      expect(links.map(a => a.getAttribute('href'))).toEqual([practicalGuidePath('openresume', language), practicalGuidePath('jscad', language)]);
       const all = await read('/' + language + '/?view=all');
       const target = await read(language === 'es' ? '/es/transparencia' : '/en/transparency');
       const tasks = all.querySelectorAll('[data-catalog-id^="omni-"]');
@@ -202,7 +202,9 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(document.querySelector('[data-catalog-id="rawgraphs"] .catalog-ledger-launch')?.getAttribute('href')).toBe('https://charts.public.example/');
       expect(document.querySelector('[data-catalog-id="omni-csv-json"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`https://tools.public.example/csv/csv-to-json?lng=${language}`);
       expect(document.querySelector('[data-catalog-id="bentopdf"] .catalog-ledger-launch')?.getAttribute('href')).toBe(`https://pdf.public.example/${language === 'es' ? 'es/' : ''}`);
-      expect(document.querySelector('[data-catalog-id="reactive-resume"] .catalog-ledger-access')?.textContent).toContain(language === 'es' ? 'Cuenta aprobada' : 'Approved accounts');
+      expect(document.querySelector('[data-catalog-id="reactive-resume"]')).toBeNull();
+      expect(html).not.toContain('https://cv.public.example/');
+      expect(document.querySelector('[data-catalog-id="openresume"] .catalog-ledger-launch')?.getAttribute('href')).toMatch(/^https:\/\/localcv\.public\.example\//);
       expect(html).not.toContain('data-catalog-id="whisper-web"');
       expect(document.querySelector('label[for="catalog-query"]')).not.toBeNull();
       expect(document.querySelector('form[method="get"]')?.getAttribute('action')).toBe(`/${language}/#catalog`);
@@ -376,9 +378,12 @@ describe('public SEO without tracking or private-content indexing', () => {
       expect(response.headers.get('cache-control')).toBe('no-store, no-transform');
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${origin}/en/`);
       expect(document.getElementById('public-structured-data')).toBeNull();
-      if (query === '?q=pdf') expect(document.querySelectorAll('[data-catalog-id]')).toHaveLength(1);
+      if (query === '?q=pdf') {
+        expect([...document.querySelectorAll('[data-catalog-id]')].map(e => e.getAttribute('data-catalog-id')).sort()).toEqual(['bentopdf', 'openresume']);
+      }
       if (query === '?group=files') {
-        expect(document.querySelectorAll('[data-catalog-id]').length).toBe(3);
+        expect(document.querySelectorAll('[data-catalog-id]').length).toBe(4);
+        expect(document.querySelector('[data-catalog-id="openresume"]')).not.toBeNull();
         expect(document.querySelector('[data-catalog-id="opentimestamps"]')).not.toBeNull();
       }
     }

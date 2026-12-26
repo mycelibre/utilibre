@@ -24,8 +24,6 @@ from authentik.stages.email.models import EmailStage
 from authentik.stages.authenticator_totp.models import AuthenticatorTOTPStage
 
 apps = {
-    "resume": ("Reactive Resume", "https://cv.utilibre.org", "/api/auth/callback/custom"),
-    "penpot": ("Penpot", "https://design.utilibre.org", "/api/auth/oidc/callback"),
     "actual": ("Actual Budget", "https://budget.utilibre.org", "/openid/callback"),
     "rallly": ("Rallly", "https://poll.utilibre.org", "/api/auth/callback/oidc"),
 }

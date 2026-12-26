@@ -17,9 +17,9 @@ class ManifestTests(unittest.TestCase):
         manifest = validate_manifest(self.manifest)
         covered = {service for target in manifest["targets"] for service in target["services"]}
         self.assertEqual(len(covered), manifest["enabledServiceCount"])
-        self.assertEqual(len(manifest["targets"]), 89)
-        self.assertTrue(covered.isdisjoint({"grist", "donetick", "kitchenowl", "wakapi", "bytestash", "candlr", "linkding", "opengist", "projects", "trip"}))
-        self.assertEqual(len(covered), 101)
+        self.assertEqual(len(manifest["targets"]), 87)
+        self.assertTrue(covered.isdisjoint({"grist", "donetick", "kitchenowl", "wakapi", "bytestash", "candlr", "linkding", "opengist", "penpot", "projects", "reactive-resume", "trip"}))
+        self.assertEqual(len(covered), 99)
         releases = json.loads((Path(__file__).parent / "release-targets.json").read_text())
         by_id = {t["id"]: t for t in manifest["targets"]}
         for release in releases["targets"]:

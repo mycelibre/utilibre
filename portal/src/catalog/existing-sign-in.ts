@@ -32,6 +32,14 @@ export const retiredAccounts = new Map<string, LocalizedText>([
     en: 'Keep your exported snippets. Shared links no longer open here.',
     es: 'Conservá los fragmentos de código que exportaste. Los enlaces compartidos ya no se abren acá.',
   }],
+  ['penpot', {
+    en: 'Keep your exported designs and linked assets. Prototype links no longer open here.',
+    es: 'Conservá los diseños que exportaste y los recursos vinculados. Los enlaces a prototipos ya no se abren acá.',
+  }],
+  ['reactive-resume', {
+    en: 'Keep your PDF and JSON copies. Replace published résumé links. You can still create a résumé in OpenResume.',
+    es: 'Conservá tus copias en PDF y JSON. Reemplazá los enlaces al currículum publicado. Podés seguir creando tu currículum en OpenResume.',
+  }],
   ['projects', {
     en: 'Keep your exported boards and attachments. Replace links to public boards.',
     es: 'Conservá los tableros que exportaste y sus adjuntos. Reemplazá los enlaces a tableros públicos.',

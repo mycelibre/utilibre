@@ -181,15 +181,13 @@ test('expanded toolbox is gated, bilingual, and launches within the first mobile
     }
     for (const id of ['reactive-resume', 'penpot', 'actual', 'wakapi']) {
       const row = page.locator(`[data-catalog-id="${id}"]`);
-      if (id === 'wakapi') {
+      if (id !== 'actual') {
         await expect(row.locator('.catalog-ledger-access').first()).toContainText(language === 'es' ? 'Servicio retirado' : 'Service retired');
         await expect(row.locator('.catalog-ledger-launch')).toHaveCount(0);
         await expect(row.locator('a[href^="mailto:"]')).toHaveCount(0);
         continue;
       }
-      await expect(row.locator('.catalog-ledger-access').first()).toContainText(id === 'actual'
-        ? (language === 'es' ? 'Presupuesto local sin cuenta' : 'Local budgets need no account')
-        : (language === 'es' ? 'Cuenta aprobada' : 'Approved accounts'));
+      await expect(row.locator('.catalog-ledger-access').first()).toContainText(language === 'es' ? 'Presupuesto local sin cuenta' : 'Local budgets need no account');
       await expect(row.locator('.catalog-ledger-launch')).toHaveCount(1);
       await row.locator('.catalog-help summary').click();
       const contact = row.locator('a[href^="mailto:admin@utilibre.org"]');
@@ -758,7 +756,7 @@ test('both verification shortcuts appear in the opening viewport and leave room 
 });
 
 test('view-only services stay closed while guest and local tasks still open', async ({ page }) => {
-  const retired = ['bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip'];
+  const retired = ['bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip', 'penpot', 'reactive-resume'];
   const active = ['actual', 'rallly', 'vikunja', 'wishlist'] as const;
   const all = [...retired, ...active];
   await mockConfig(page, {

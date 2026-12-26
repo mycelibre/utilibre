@@ -31,8 +31,6 @@ const privateRoots = new Map([
   ['pairdrop', 'http://@bind:3124/'],
   ['uptime-kuma', 'http://@bind:3125/api/status-page/utilibre'],
   ['jupyterlite', 'http://@bind:3133/lab/index.html'],
-  ['reactive-resume', 'http://@bind:3130/'],
-  ['penpot', 'http://@bind:3131/'],
   ['actual', 'http://@bind:3132/'],
   ['rallly', 'http://@bind:3123/'],
   ['priviblur', 'http://@bind:3139/'],

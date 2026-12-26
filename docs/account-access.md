@@ -14,7 +14,7 @@ guest path. An invitation label alone cannot distinguish these cases.
 | --- | --- | --- |
 | Withdraw the hosted service | Donetick, KitchenOwl, Wakapi, Grist | Preserve existing data, recovery, source and shared identity. Disconnect editors from Wakapi. Contact admin@utilibre.org for help with retained data. |
 | Withdraw view-only or sign-in-only workflows | ByteStash, Candlr, Linkding, OpenGist, Projects, TRIP | Shared snippets, calendars, bookmarks, boards or itineraries do not allow guests to contribute. Gist creation without login is disabled. Preserve all recovery paths. |
-| Withdraw after separate expanded backup clearance | Penpot, Reactive Resume | Public viewers can inspect designs or read résumés. Editing and commenting require authentication in these builds. Keep both services available until that release passes its own checks. |
+| Withdraw hosted design and résumé sharing | Penpot, Reactive Resume | Guest links allowed viewing only. Retain the databases and assets for recovery. Keep existing exports and replace shared links. OpenResume remains available for local work. |
 | Keep local work | Actual Budget | A fresh browser can create a budget without connecting to a server. |
 | Keep participation | Rallly, Vikunja, Wishlist | Guests can vote, edit tasks with a write link, or claim a gift on a public list. Organizers still need an approved account. |
 | Preserve independent access | addy.io, Beaver, Bookplate, Calino, FMD, FreshRSS, Galene, LiberaForms, Radicale, Wallabag | These services have their own access controls. Existing registration restrictions still apply. |

@@ -66,6 +66,22 @@ Rallly, Vikunja, Wishlist and Bookplate.
    and source archives unchanged. Never roll back retained data to perform
    this switch.
 
+### Expanded backups after withdrawal
+
+The scheduled account job still snapshots both PostgreSQL databases, the
+Penpot assets and the résumé directory alongside the Actual and retained
+Wakapi files. Keep the two database containers running. Only Actual may
+be stopped and started by the expanded producer. An unexpected retired
+writer stops the job before publication. Check the original service
+profile and the recovery state before retrying. Never restart a retired
+writer to make a backup pass.
+
+Check the next account backup and its independent selection under the
+[storage job lock](../deployment/storagebox/RETENTION.md). Require both
+dumps and the full file set. A fresh receipt leaves earlier generation
+holds in place. If the gateway change must be reversed, restore the
+matching backup job and its writer list before resuming the timers.
+
 ## First release, 25 December
 
 ### Before the switch

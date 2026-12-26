@@ -15,6 +15,8 @@ const groups = [
   ['community/compose.linkding.yaml',['linkding'],['gateway'],[]],
   ['projects/compose.yaml',['app'],['gateway'],['db']],
   ['trip/compose.yaml',['app','proxy'],['gateway'],[]],
+  ['expanded/compose.yaml',['resume','penpot-frontend','penpot-backend','penpot-admin-console','penpot-exporter','penpot-valkey'],
+    ['resume-gateway','penpot-gateway'],['resume-db','penpot-db','actual']],
   ['records/compose.yaml',['candlr'],[],['gateway','db','bookplate']],
 ];
 for (const [file, hidden, gateways, retained] of groups) {
@@ -94,4 +96,20 @@ for app, (filename,config) in ctx['DATABASES'].items():
    assert len(list(base.glob('community-backups/*/SHA256SUMS')))==int(case=='good')
 print('ok')
 `],{input:script,encoding:'utf8'}).trim(),'ok');
+});
+
+test('expanded backups reject retired writers and only recover Actual', async () => {
+  const {checkWriters, writers}=await import('../../expanded/backup-services.mjs');
+  const observe=services=>checkWriters((...args)=>{
+    assert.deepEqual(args,['compose','--profile','retired-account','ps','--status','running','--services']);
+    return services.join('\n');
+  },['compose']);
+  assert.deepEqual(writers,['actual']);
+  const retained=['resume-db','penpot-db','resume-gateway','penpot-gateway','wakapi-gateway'];
+  assert.deepEqual(observe(retained),[]);
+  assert.deepEqual(observe([...retained,'actual']),['actual']);
+  for (const id of [...groups.find(([path])=>path.startsWith('expanded/'))[1],'wakapi']) {
+    assert.throws(()=>observe([...retained,id,'actual']),/withdrawn/);
+  }
+  assert.throws(()=>checkWriters(()=>{throw Error("unavailable")},[]),/unavailable/);
 });

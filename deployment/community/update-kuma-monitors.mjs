@@ -30,8 +30,6 @@ const additions = [
   ['Image Scrubber', 'https://scrub.utilibre.org/'],
   ['Redlib gateway', 'https://redlib.utilibre.org/'],
   ['JupyterLite', 'https://python.utilibre.org/'],
-  ['Reactive Resume', 'https://cv.utilibre.org/'],
-  ['Penpot', 'https://design.utilibre.org/'],
   ['Actual Budget', 'https://budget.utilibre.org/'],
   ['Rallly', 'https://poll.utilibre.org/'],
   ['Priviblur', 'https://tumblr.utilibre.org/'],
