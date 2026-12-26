@@ -11,7 +11,7 @@ x-runtime: &runtime
 services:
   biblioreads:
     <<: *runtime
-    image: utilibre-node:security-20261222-2034-biblioreads-biblioreads
+    image: utilibre-staged-biblioreads-biblioreads:20261226-26a402f8bd1d
     user: "1000:1000"
     mem_limit: 768m
     tmpfs:

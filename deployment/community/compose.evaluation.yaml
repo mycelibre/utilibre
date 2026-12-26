@@ -17,7 +17,7 @@ services:
     ulimits: {core: 0}
     memswap_limit: 512m
     <<: *runtime
-    image: utilibre-node:20261222-degoog-78f545fca389
+    image: utilibre-staged-evaluation-degoog:20261226-588d95448202
     user: "1000:1000"
     entrypoint: [bun, run, src/server/index.ts]
     env_file: /opt/utilibre/community-data/degoog-private/runtime.env

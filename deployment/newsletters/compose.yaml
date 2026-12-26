@@ -28,7 +28,7 @@ services:
   web:
     <<: *app
     # Copy-only revision; SMTP and jobs retain the same native processing build.
-    image: utilibre-busybox:20261220-ecac10d5a619
+    image: utilibre-staged-newsletters-web:20261226-69c9123cbe20
     restart: unless-stopped
     networks:
       data: {ipv4_address: 172.29.132.10}
@@ -39,7 +39,7 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   smtp:
     <<: *app
-    image: utilibre-busybox:20261220-26a556fdd13e
+    image: utilibre-staged-newsletters-smtp:20261226-11f44bdb76ed
     restart: "no"
     networks:
       data: {ipv4_address: 172.29.132.20}
@@ -56,7 +56,7 @@ services:
     depends_on: {initialize: {condition: service_completed_successfully}}
   jobs:
     <<: *app
-    image: utilibre-busybox:20261220-26a556fdd13e
+    image: utilibre-staged-newsletters-smtp:20261226-11f44bdb76ed
     restart: unless-stopped
     networks:
       data: {ipv4_address: 172.29.132.30}
