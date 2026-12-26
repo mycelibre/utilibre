@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
-import {chmodSync, chownSync, copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
+import {renameSync, chmodSync, chownSync, copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {parent} from './prepare.mjs';
 
@@ -42,6 +42,28 @@ try {
     assert.equal(docker(['inspect', '-f', '{{.State.ExitCode}}', active]), '0');
     docker(['rm', '-v', active]);
     active = undefined;
+    if (phase === 'initial') {
+      // Prove the candidate can open an independent SQLite backup. Keep the
+      // original tree untouched, including any WAL, until the exercise ends.
+      const source = join(store, 'original');
+      const target = join(store, 'data');
+      renameSync(target, source);
+      mkdirSync(target, {mode:0o700});
+      writeFileSync(join(target, '.isolated-kuma-driver'), '', {flag:'wx'});
+      execFileSync('python3', ['-IB', '-c', `
+import sqlite3, sys
+from contextlib import closing
+from pathlib import Path
+with closing(sqlite3.connect(Path(sys.argv[1]).as_uri()+'?mode=ro', uri=True)) as src, closing(sqlite3.connect(sys.argv[2])) as dst:
+    src.backup(dst)
+    if dst.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
+        raise ValueError('integrity')
+    if dst.execute('SELECT type FROM monitor ORDER BY type').fetchall() != [('http',), ('port',)]:
+        raise ValueError('inventory')
+`, join(source, 'kuma.db'), join(target, 'kuma.db')], {timeout:15000});
+      chownSync(join(target, 'kuma.db'), 1000, 1000);
+      chownSync(target, 1000, 1000);
+    }
     console.log(phase + ' passed');
   }
 } finally {
