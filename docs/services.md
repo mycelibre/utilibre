@@ -64,10 +64,11 @@ direct links to six tasks within OmniTools. Those
 shortcuts are not separate hosted applications. See the concise
 [current tool list](../README.md#tools) and machine-readable
 [delivery checklist](../deployment/community/delivery-checklist.json).
-See the [account withdrawal procedure](account-withdrawal.md) for Donetick, KitchenOwl, Grist and Wakapi.
-Reactive Resume, Penpot, Actual Budget and Rallly use approved Utilibre
-accounts through Authentik; they are not anonymous tools. Public
-self-registration remains closed for these account services. FMD and Pollaris
+See [account access](account-access.md) for the withdrawal groups and the
+[operator procedure](account-withdrawal.md) for recovery requirements.
+Rallly, Vikunja and Wishlist retain guest participation. Actual Budget offers
+local budgets and approved server sync. Utilibre self-registration stays closed.
+FMD and Pollaris
 have their own application-specific access and abuse controls.
 
 BreezeWiki and Rimgo were [retired on 22 December](security-priorities.md#retired-readers).

@@ -1,5 +1,5 @@
 // Local secret/config generation; never print values or overwrite an existing deployment.
-import {mkdirSync,writeFileSync,readFileSync,existsSync,chownSync} from 'node:fs';
+import {mkdirSync,writeFileSync,existsSync,chownSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 process.umask(0o077);
 const root='/opt/utilibre/records';
@@ -10,7 +10,6 @@ for(const [name,uid] of [['grist',1000],['candlr',1000],['bookplate',1000],['pos
   const path=root+'/data/'+name; mkdirSync(path,{recursive:true}); chownSync(path,uid,uid);
 }
 const key=()=>randomBytes(32).toString('hex');
-const oidc=(id)=>JSON.parse(readFileSync('/opt/utilibre/identity-data/data/private/'+id+'-oidc.json','utf8'));
 function save(name,values) {
   const path=root+'/private/'+name+'.env';
   if(existsSync(path))throw Error('Refusing to replace existing '+name+' configuration');
@@ -18,19 +17,6 @@ function save(name,values) {
 }
 const db=key();
 save('database',{POSTGRES_USER:'bookplate',POSTGRES_DB:'bookplate',POSTGRES_PASSWORD:db,POSTGRES_INITDB_ARGS:'--auth-host=scram-sha-256'});
-save('candlr',{
- SECRET_KEY:key(),COOKIE_SECURE:'true',ENABLE_REGISTRATIONS:'false',DOCS_ENABLED:'false',
- BACKEND_PORT:'8000',SERVER_URL:'https://candlr.utilibre.org',TIMEZONE:'America/Guatemala',
- OIDC_ENABLED:'true',OIDC_PROVIDER_NAME:'Utilibre',OIDC_CLIENT_ID:oidc('candlr').client_id,
- OIDC_CLIENT_SECRET:oidc('candlr').client_secret,
- OIDC_AUTH_URL:'https://auth.utilibre.org/application/o/authorize/',
- OIDC_TOKEN_URL:'https://auth.utilibre.org/application/o/token/',
- OIDC_USERINFO_URL:'https://auth.utilibre.org/application/o/userinfo/',
- OIDC_REDIRECT_URL:'https://candlr.utilibre.org/oidc-callback',
- OIDC_AUTO_CREATE_USERS:'true',OIDC_DISABLE_PASSWORD_LOGIN:'true',
- SMTP_ADDRESS:'mx.mailgt.dev',SMTP_PORT:'26',SMTP_ENCRYPTION:'tls',FROM_EMAIL:'no-reply@utilibre.org',
- CARDDAV_SYNC_INTERVAL_MINUTES:'0',UTILIBRE_DISABLE_UPDATE_CHECK:'true'
-});
 save('bookplate',{
  DATABASE_URL:'postgres://bookplate:'+db+'@172.29.158.14:5432/bookplate',
  AUTH_SECRET:key(),PUBLIC_URL:'https://bookplate.utilibre.org',REGISTRATION:'closed',

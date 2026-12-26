@@ -23,8 +23,8 @@ test('the Utilibre sign-in restriction outlasts the general provider pause', () 
     assert.throws(() => checkAdmission([{providerId: 'bentopdf', accountAccess}], endsAt), /Review independent or guest/);
   }
   for (const now of [endsAt - 1, endsAt]) {
-    checkAdmission(['rallly', 'wallabag', 'fmd'].map(providerId => ({providerId, accountAccess: 'invite-required'})), now);
-    for (const providerId of ['grist','donetick','kitchenowl','wakapi']) {
+    checkAdmission(['rallly', 'wishlist', 'vikunja', 'actual', 'wallabag', 'fmd'].map(providerId => ({providerId, accountAccess: 'invite-required'})), now);
+    for (const providerId of ['grist','donetick','kitchenowl','wakapi','opengist','linkding','bytestash','projects','trip','candlr']) {
       const withdrawn = {providerId, operationalStatus: 'unavailable', accountAccess: 'closed-registration'};
       checkAdmission([withdrawn], now);
       for (const drift of [{accountAccess: undefined}, {accountAccess: 'invite-required'}, {operationalStatus: 'operational'}]) {

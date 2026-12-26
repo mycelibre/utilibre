@@ -1,4 +1,4 @@
-# Accounts and invitations — reviewed 25 December 2026
+# Accounts and invitations — reviewed 26 December 2026
 
 Use **Accounts & sign-in** to see how to enter a service. Where new requests
 are open, the link prepares a draft in the visitor's email app. Approval is
@@ -13,8 +13,10 @@ guest path. An invitation label alone cannot distinguish these cases.
 | Decision | Providers | Access |
 | --- | --- | --- |
 | Withdraw the hosted service | Donetick, KitchenOwl, Wakapi, Grist | Preserve existing data, recovery, source and shared identity. Disconnect editors from Wakapi. Contact admin@utilibre.org for help with retained data. |
-| Keep available | Actual Budget, Candlr, Projects, TRIP | Protect local budgets and shared calendars, boards and trips. TRIP also needs an extra service grant for account access. |
-| Preserve shared use | ByteStash, Linkding, OpenGist, Penpot, Rallly, Reactive Resume, Vikunja, Wishlist | An organizer or author may need an account. Protect existing links, including votes, published work and previews. Check the deployed sharing settings before considering any change. |
+| Withdraw view-only or sign-in-only workflows | ByteStash, Candlr, Linkding, OpenGist, Projects, TRIP | Shared snippets, calendars, bookmarks, boards or itineraries do not allow guests to contribute. Gist creation without login is disabled. Preserve all recovery paths. |
+| Withdraw after separate expanded backup clearance | Penpot, Reactive Resume | Public viewers can inspect designs or read résumés. Editing and commenting require authentication in these builds. Keep both services available until that release passes its own checks. |
+| Keep local work | Actual Budget | A fresh browser can create a budget without connecting to a server. |
+| Keep participation | Rallly, Vikunja, Wishlist | Guests can vote, edit tasks with a write link, or claim a gift on a public list. Organizers still need an approved account. |
 | Preserve independent access | addy.io, Beaver, Bookplate, Calino, FMD, FreshRSS, Galene, LiberaForms, Radicale, Wallabag | These services have their own access controls. Existing registration restrictions still apply. |
 
 The [withdrawal procedure](account-withdrawal.md) separates portal visibility,
@@ -47,7 +49,8 @@ cannot disable a service. Confirm the effective routes separately.
 
 | Service | Native access | What to tell a visitor |
 | --- | --- | --- |
-| CV / Reactive Resume, Penpot, Actual, Rallly | Approved Authentik account; app-specific Utilibre/OpenID button | Use an existing Utilibre account. Request access if it has not been approved. App/team/document permissions remain separate. |
+| Actual Budget | Local or approved OpenID sync | On a fresh sign-in screen use Change → Stop using a server → Start budgeting. Changing servers can sign you out. Export existing work first. Clearing browser data can erase local budgets. |
+| Rallly, Vikunja, Wishlist | Approved organizers and guest links | Ask the organizer for the poll, task write link or public list. Link permissions determine what guests can do. |
 | CryptPad | Its own native guest mode and self-registration | Create an account in CryptPad to retain ownership. It is separate from Utilibre login. Keep recovery information and exports. Current allowance: 25 MiB/account, 5 MiB/file. |
 | LiberaForms | Native invited creator account and encryption keys | Request creator access; respondents use the published form link without an account. Back up the private encryption key separately from the account password. |
 | Galene | Native moderator account; native expiring guest links | Request hosting access only to organize. Guests open the moderator's invitation directly. Four clients total, including the moderator. |

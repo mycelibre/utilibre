@@ -234,6 +234,16 @@ describe('config-gated catalog discovery', () => {
     }
     expect(entryLaunch(catalogEntry('penpot')!, 'en', pilot)).toBeNull();
     expect(catalogEntry('wakapi')!.accountAccess).toBe('closed-registration');
+    const stale = config({ enabledServices: ['bytestash','candlr','linkding','opengist','projects','trip','actual'],
+      publicResumeUrl:'https://cv.example.test/', publicDesignUrl:'https://design.example.test/',
+      publicSnippetsUrl:'https://snippets.example.test/', publicBookmarksUrl:'https://bookmarks.example.test/',
+      publicSnippetLibraryUrl:'https://library.example.test/', publicCandlrUrl:'https://dates.example.test/',
+      publicProjectsUrl:'https://projects.example.test/', publicTripUrl:'https://trip.example.test/',
+      publicBudgetUrl:'https://budget.example.test/' });
+    for (const id of ['bytestash','candlr','linkding','opengist','projects','trip']) {
+      for (const lang of ['en','es'] as const) expect(entryLaunch(catalogEntry(id)!, lang, stale)).toBeNull();
+      expect(catalogEntry(id)!.accountAccess).toBe('closed-registration');
+    }
     const approved = config({ enabledServices: ['reactive-resume', 'penpot', 'actual'], publicResumeUrl: 'https://cv.example.test/', publicDesignUrl: 'https://design.example.test/', publicBudgetUrl: 'https://budget.example.test/' });
     for (const id of ['reactive-resume', 'penpot', 'actual']) {
       expect(entryLaunch(catalogEntry(id)!, 'en', approved)).not.toBeNull();

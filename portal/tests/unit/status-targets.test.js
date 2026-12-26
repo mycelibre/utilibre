@@ -61,12 +61,15 @@ describe('bounded status targets', () => {
     }
   });
   it('rejects retired account probes even if legacy configuration still lists them', () => {
-    const retired = ['donetick=https://chores.utilibre.org/', 'grist=https://grist.utilibre.org/healthz',
-      'wakapi=http://10.10.1.43:3136/', 'kitchenowl=http://10.10.1.43:3202/'];
-    for (const spec of retired) expect(parseStatusServices(spec, '10.10.1.43')).toEqual([]);
+    const retired = ['projects=https://projects.utilibre.org/', 'trip=https://trip.utilibre.org/',
+      'candlr=https://candlr.utilibre.org/login', 'opengist=http://192.0.2.7:3191/healthcheck',
+      'bytestash=http://192.0.2.7:3204/api/auth/config', 'linkding=http://192.0.2.7:3194/health',
+      'donetick=https://chores.utilibre.org/', 'grist=https://grist.utilibre.org/healthz',
+      'wakapi=http://192.0.2.7:3136/', 'kitchenowl=http://192.0.2.7:3202/'];
+    for (const spec of retired) expect(parseStatusServices(spec, '192.0.2.7')).toEqual([]);
   });
   it('checks native entry pages without admitting arbitrary probe paths', () => {
-    for (const [id, host] of [['family-chess', 'chess'], ['beaverhabits', 'habits'], ['projects', 'projects'], ['trip', 'trip'], ['addy', 'aliases']]) {
+    for (const [id, host] of [['family-chess', 'chess'], ['beaverhabits', 'habits'], ['addy', 'aliases']]) {
       const root = `https://${host}.utilibre.org/${['beaverhabits', 'addy'].includes(id) ? 'login' : ''}`;
       expect(parseStatusServices(`${id}=${root}`, '10.10.1.43')).toMatchObject([{ id, require2xx: true }]);
       expect(parseStatusServices(`${id}=${root}private`, '10.10.1.43')).toEqual([]);

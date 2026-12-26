@@ -140,8 +140,9 @@ export function renderPracticalGuides(language: Language, config: PublicConfig, 
   }
   (guide.id === 'openresume' ? header : startBox || main).append(actions);
   for (const destination of guide.portalLinks || []) { const a = link(destination[language], destination.label[language]); a.className = 'button'; actions.append(a); }
-  if (guide.tools.length) {
-    const a = link(routePath('my', language) + shareFragment({ id: 'guide', label: copy.title.slice(0, 80), tools: [...new Set(guide.tools.map(t => t.id))] }, language), es ? 'Guardar estas herramientas en Mi Utilibre' : 'Save these tools in My Utilibre');
+  const currentTools = guide.tools.filter(tool => !retiredAccounts.has(tool.id));
+  if (currentTools.length) {
+    const a = link(routePath('my', language) + shareFragment({ id: 'guide', label: copy.title.slice(0, 80), tools: [...new Set(currentTools.map(t => t.id))] }, language), es ? 'Guardar estas herramientas en Mi Utilibre' : 'Save these tools in My Utilibre');
     a.className = 'guide-save-collection';
     (startBox || main).append(a);
   }

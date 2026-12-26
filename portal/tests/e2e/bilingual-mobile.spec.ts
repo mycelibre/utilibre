@@ -187,7 +187,9 @@ test('expanded toolbox is gated, bilingual, and launches within the first mobile
         await expect(row.locator('a[href^="mailto:"]')).toHaveCount(0);
         continue;
       }
-      await expect(row.locator('.catalog-ledger-access').first()).toContainText(language === 'es' ? 'Cuenta aprobada' : 'Approved accounts');
+      await expect(row.locator('.catalog-ledger-access').first()).toContainText(id === 'actual'
+        ? (language === 'es' ? 'Presupuesto local sin cuenta' : 'Local budgets need no account')
+        : (language === 'es' ? 'Cuenta aprobada' : 'Approved accounts'));
       await expect(row.locator('.catalog-ledger-launch')).toHaveCount(1);
       await row.locator('.catalog-help summary').click();
       const contact = row.locator('a[href^="mailto:admin@utilibre.org"]');
@@ -752,5 +754,38 @@ test('both verification shortcuts appear in the opening viewport and leave room 
     await page.locator('#catalog-query').fill('OpenTimestamps');
     await expect(actions).toHaveCount(0);
     await expect(page.locator('[data-catalog-id="opentimestamps"] a.catalog-ledger-launch')).toBeVisible();
+  }
+});
+
+test('view-only services stay closed while guest and local tasks still open', async ({ page }) => {
+  const retired = ['bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip'];
+  const active = ['actual', 'rallly', 'vikunja', 'wishlist'] as const;
+  const all = [...retired, ...active];
+  await mockConfig(page, {
+    ...baseConfig, listedServices: all, enabledServices: all,
+    publicCandlrUrl: 'https://candlr.utility.test/', publicProjectsUrl: 'https://projects.utility.test/',
+    publicTripUrl: 'https://trip.utility.test/', publicBookmarksUrl: 'https://bookmarks.utility.test/',
+    publicSnippetsUrl: 'https://snippets.utility.test/', publicSnippetLibraryUrl: 'https://library.utility.test/',
+    publicDesignUrl: 'https://design.utility.test/', publicResumeUrl: 'https://cv.utility.test/',
+    publicBudgetUrl: 'https://actual.utility.test/', publicPollUrl: 'https://rallly.utility.test/',
+    publicTasksUrl: 'https://vikunja.utility.test/', publicWishlistUrl: 'https://wishlist.utility.test/',
+  });
+  for (const language of ['en', 'es']) {
+    await page.goto(`/${language}/?view=all`);
+    for (const id of retired) {
+      const row = page.locator(`[data-catalog-id="${id}"]`);
+      await expect(row.locator('.catalog-ledger-launch, a[href^="mailto:"]')).toHaveCount(0);
+      await expect(row.locator('.catalog-ledger-access').first())
+        .toContainText(language === 'es' ? 'Servicio retirado' : 'Service retired');
+    }
+    const labels = language === 'es'
+      ? { actual: 'Presupuesto local', rallly: 'Votar', vikunja: 'editar tareas', wishlist: 'reservar regalos' }
+      : { actual: 'Local budgets', rallly: 'Vote', vikunja: 'edit tasks', wishlist: 'claim gifts' };
+    for (const id of active) {
+      const row = page.locator(`[data-catalog-id="${id}"]`);
+      const path = id === 'rallly' ? `utilibre-language?lang=${language}` : '';
+      await expect(row.locator('.catalog-ledger-launch')).toHaveAttribute('href', `https://${id}.utility.test/${path}`);
+      await expect(row.locator('.catalog-ledger-access').first()).toContainText(labels[id]);
+    }
   }
 });

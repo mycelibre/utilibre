@@ -13,16 +13,19 @@ try{
   page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)report.external.push(new URL(r.url()).origin);});
   page.on('pageerror',e=>report.errors.push(e.message));
   await page.goto(origin+'/'+lang+'/?view=accounts',{waitUntil:'networkidle'});
-  assert.equal(await page.locator('[data-catalog-id="grist"] a[href^="https://grist.utilibre.org"]').count(),0);
-  for(const id of ['candlr','bookplate','freshrss']){
+  for(const id of ['grist', 'wakapi', 'donetick', 'kitchenowl', 'bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip']){
+   const retiredCard=page.locator(`[data-catalog-id="${id}"]`);
+   assert.equal(await retiredCard.locator('.catalog-ledger-launch, a[href^="mailto:"]').count(),0);
+  }
+  for(const id of ['bookplate','freshrss']){
    const card=page.locator(`[data-catalog-id="${id}"]`);assert.equal(await card.count(),1);
    const summary=card.locator('summary');await summary.focus();await page.keyboard.press('Enter');
    assert(await card.locator('details').evaluate(e=>e.open));
-   const request=card.locator('a[href^="mailto:"]');assert.equal(await request.count(),id==='candlr'?1:0);
+   const request=card.locator('a[href^="mailto:"]');assert.equal(await request.count(),0);
    assert.equal(await card.locator('.catalog-ledger-launch').getAttribute('target'),'_blank');
    await summary.press('Enter');
   }
-  await page.locator('[data-catalog-id="candlr"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-catalog-id="bookplate"]').scrollIntoViewIfNeeded();
   await page.screenshot({path:out+'/after-accounts-'+lang+'.png'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.goto(origin+'/'+lang+'/?view=public',{waitUntil:'networkidle'});

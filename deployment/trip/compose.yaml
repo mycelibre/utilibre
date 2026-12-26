@@ -8,6 +8,7 @@ x-limits: &limits
   logging: {driver: json-file, options: {max-size: 2m, max-file: '2'}}
 services:
   app:
+    profiles: [retired-account]
     <<: *limits
     image: utilibre-trip-app:shadow-fts5-20261222
     user: '1000:1000'
@@ -35,6 +36,7 @@ services:
     sysctls: {net.ipv6.conf.all.disable_ipv6: '1'}
     networks: {isolated: {ipv4_address: 172.29.152.10}}
   proxy:
+    profiles: [retired-account]
     <<: *limits
     image: utilibre-trip-proxy:shadow-20261222
     cpus: 0.25
@@ -52,7 +54,9 @@ services:
     cpus: 0.25
     mem_limit: 64m
     tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']
-    volumes: ['./nginx.conf:/etc/nginx/nginx.conf:ro']
+    volumes:
+      - ../maintenance/retired-account.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-account.inc:/etc/nginx/retired-account.inc:ro
     ports: ['127.0.0.1:3224:8080', '10.10.1.43:3224:8080']
     networks: {isolated: {ipv4_address: 172.29.152.30}, egress: {ipv4_address: 172.29.153.30}}
 networks:

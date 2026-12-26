@@ -18,7 +18,10 @@ use after the general pause ends. For each new account-restricted provider,
 document and review an independent access method or a useful guest workflow
 in [the access inventory](docs/account-access.md) and the portal admission
 check. Verify the deployed settings. An app's own login, local credentials,
-device tokens and guest links can all be valid paths. The build checks
+device tokens and guest links can all be valid paths. When the creator must
+use Utilibre sign-in, a guest must be able to contribute or complete an
+independent task. Viewing or downloading a creator's work alone is insufficient.
+The build checks
 declared catalogue facts and cannot verify live login settings.
 
 ## Standing policy

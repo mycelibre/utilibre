@@ -10,6 +10,7 @@ x-bounded: &bounded
     options: {max-size: 5m, max-file: '2'}
 services:
   linkding:
+    profiles: [retired-account]
     <<: *bounded
     image: utilibre-linkding-linkding:shadow-20261222
     user: '33:33'
@@ -54,6 +55,6 @@ services:
     mem_limit: 64m
     tmpfs: ['/tmp:size=32m,mode=1777']
     ports: ['10.10.1.43:3194:8080']
-    volumes: ['./linkding/nginx.conf:/etc/nginx/nginx.conf:ro']
-    depends_on:
-      linkding: {condition: service_healthy}
+    volumes:
+      - ../maintenance/retired-account.conf:/etc/nginx/nginx.conf:ro
+      - ../maintenance/retired-account.inc:/etc/nginx/retired-account.inc:ro

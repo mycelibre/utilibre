@@ -51,6 +51,7 @@ services:
       private: {ipv4_address: 172.29.158.11}
       ingress: {ipv4_address: 172.29.159.11}
   candlr:
+    profiles: [retired-account]
     <<: *runtime
     image: utilibre-candlr:stage-20261221-vite-shadow
     user: '1000:1000'

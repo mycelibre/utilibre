@@ -8,7 +8,12 @@ if shutil.disk_usage(root).free < 5*1024**3:
     raise SystemExit('Backup deferred: less than 5 GiB free. Previous snapshots preserved.')
 compose=['docker','compose','-f',str(repo/'deployment/records/compose.yaml')]
 running=subprocess.check_output(compose+['ps','--status','running','--services'],text=True).split()
-apps=[name for name in ['grist','candlr','bookplate'] if name in running]
+def check_retired():
+    active = subprocess.check_output(compose+['--profile','retired-account','ps','--status','running','--services'],text=True).split()
+    if set(active).intersection({'grist','grist-auth','candlr'}):
+        raise RuntimeError('A withdrawn records service is running')
+check_retired()
+apps=['bookplate'] if 'bookplate' in running else []
 out=root/'backups'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 out.mkdir(mode=0o700)
 try:
@@ -22,6 +27,7 @@ try:
             archive.add(path,arcname='private/'+path.name)
         archive.add(repo/'deployment/records',arcname='deployment/records')
         archive.add(repo/'deployment/grist/custom.css',arcname='deployment/grist/custom.css')
+    check_retired()
     hashes={}
     for path in out.iterdir():
         with path.open('rb') as stream: hashes[path.name]=hashlib.file_digest(stream,'sha256').hexdigest()

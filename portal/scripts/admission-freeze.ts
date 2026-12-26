@@ -25,12 +25,11 @@ export const endsAt = Date.parse('2027-01-21T23:35:34Z');
 const independent = new Set([
   'addy', 'beaverhabits', 'bookplate', 'calino', 'fmd', 'freshrss', 'galene', 'liberaforms', 'radicale', 'wallabag',
 ]);
-const sharedAccess = new Set([
-  'bytestash', 'linkding', 'opengist', 'penpot', 'rallly', 'reactive-resume', 'vikunja', 'wishlist',
-]);
-// Only these providers predate the pause and still need a service-level
-// review of existing work, local access or shared links.
-const pendingReview = new Set(['actual', 'candlr', 'projects', 'trip']);
+// A public view or file download alone does not count as guest participation.
+const participatingGuests = new Set(['rallly', 'vikunja', 'wishlist']);
+// Existing services only. Hold until the expanded recovery set is verified.
+const awaitingBackup = new Set(['penpot', 'reactive-resume']);
+const localWork = new Set(['actual']);
 
 interface AdmissionEntry {
   providerId: string;
@@ -48,8 +47,8 @@ export function checkAdmission(entries: readonly AdmissionEntry[], now = Date.no
       if (operationalStatus !== 'unavailable' || accountAccess !== 'closed-registration') throw new Error('Keep retired account service withdrawn');
       continue;
     }
-    if (!accountAccess || independent.has(providerId) || sharedAccess.has(providerId)) continue;
-    if (providers.has(providerId) && pendingReview.has(providerId)) continue;
+    if (!accountAccess || independent.has(providerId) || participatingGuests.has(providerId)) continue;
+    if (providers.has(providerId) && (localWork.has(providerId) || awaitingBackup.has(providerId))) continue;
     throw new Error(`Review independent or guest access before admission. New Utilibre-only logins are paused (${providerId})`);
   }
 }

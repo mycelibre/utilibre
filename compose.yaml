@@ -57,10 +57,8 @@ services:
       PUBLIC_EVENTS_URL: ${PUBLIC_EVENTS_URL:-}
       PUBLIC_QUIZ_URL: ${PUBLIC_QUIZ_URL:-}
       PUBLIC_LINKS_URL: ${PUBLIC_LINKS_URL:-}
-      PUBLIC_TRIP_URL: ${PUBLIC_TRIP_URL:-}
       PUBLIC_SPEED_URL: ${PUBLIC_SPEED_URL:-}
       PUBLIC_LATEX_URL: ${PUBLIC_LATEX_URL:-}
-      PUBLIC_CANDLR_URL: ${PUBLIC_CANDLR_URL:-}
       PUBLIC_BOOKPLATE_URL: ${PUBLIC_BOOKPLATE_URL:-}
       PUBLIC_FLOORPLAN_URL: ${PUBLIC_FLOORPLAN_URL:-}
       PUBLIC_BLOCKBENCH_URL: ${PUBLIC_BLOCKBENCH_URL:-}
@@ -74,7 +72,6 @@ services:
       PUBLIC_MICROSTUDIO_URL: ${PUBLIC_MICROSTUDIO_URL:-}
       PUBLIC_WALLABAG_URL: ${PUBLIC_WALLABAG_URL:-}
       PUBLIC_CHESS_URL: ${PUBLIC_CHESS_URL:-}
-      PUBLIC_PROJECTS_URL: ${PUBLIC_PROJECTS_URL:-}
       PUBLIC_BEAVERHABITS_URL: ${PUBLIC_BEAVERHABITS_URL:-}
       PUBLIC_NEWSLETTERS_URL: ${PUBLIC_NEWSLETTERS_URL:-}
       PUBLIC_ALIASES_URL: ${PUBLIC_ALIASES_URL:-}
@@ -87,10 +84,7 @@ services:
       PUBLIC_TOOLS_URL: ${PUBLIC_TOOLS_URL:-}
       PUBLIC_EXPENSES_URL: ${PUBLIC_EXPENSES_URL:-}
       PUBLIC_WISHLIST_URL: ${PUBLIC_WISHLIST_URL:-}
-      PUBLIC_SNIPPETS_URL: ${PUBLIC_SNIPPETS_URL:-}
-      PUBLIC_BOOKMARKS_URL: ${PUBLIC_BOOKMARKS_URL:-}
       PUBLIC_TASKS_URL: ${PUBLIC_TASKS_URL:-}
-      PUBLIC_SNIPPET_LIBRARY_URL: ${PUBLIC_SNIPPET_LIBRARY_URL:-}
       PUBLIC_LOCAL_RESUME_URL: ${PUBLIC_LOCAL_RESUME_URL:-}
       PUBLIC_DEVELOPER_TOOLS_URL: ${PUBLIC_DEVELOPER_TOOLS_URL:-}
       PUBLIC_ENCRYPT_URL: ${PUBLIC_ENCRYPT_URL:-}
@@ -147,7 +141,7 @@ services:
       STATUS_CACHE_SECONDS: ${STATUS_CACHE_SECONDS:-15}
       STATUS_SERVICES: >-
         livecodes=https://html.utilibre.org/healthz,
-        candlr=https://candlr.utilibre.org/login,bookplate=https://bookplate.utilibre.org/login,
+        bookplate=https://bookplate.utilibre.org/login,
         openreel=https://openreel.utilibre.org/,openplan3d=https://floorplan.utilibre.org/,blockbench=https://blockbench.utilibre.org/,
         glyphr=https://glyphr.utilibre.org/,jscad=https://jscad.utilibre.org/,grid=https://grid.utilibre.org/kiri/,fossflow=https://fossflow.utilibre.org/,vvveb=https://vvveb.utilibre.org/,
         graphite=https://graphite.utilibre.org/,
@@ -156,7 +150,7 @@ services:
         wallabag=https://wallabag.utilibre.org/login,
         wikimore=https://wikimore.utilibre.org/healthz,freetar=https://tabs.utilibre.org/healthz,structables=https://structables.utilibre.org/healthz,
         knit=https://tools.utilibre.org/apps/knit/,newton=https://tools.utilibre.org/apps/newton/,
-        family-chess=https://chess.utilibre.org/,beaverhabits=https://habits.utilibre.org/login,projects=https://projects.utilibre.org/,trip=https://trip.utilibre.org/,
+        family-chess=https://chess.utilibre.org/,beaverhabits=https://habits.utilibre.org/login,
         kokoro-web=https://tools.utilibre.org/apps/kokoro-web/,rustpad=https://tools.utilibre.org/apps/rustpad/,autoredact=https://tools.utilibre.org/apps/autoredact/,gravity=https://tools.utilibre.org/apps/gravity/,
         one-file-core=https://tools.utilibre.org/apps/one-file-core/,tiddlywiki=https://tools.utilibre.org/apps/tiddlywiki/,moocup=https://tools.utilibre.org/apps/moocup/,
         newsletters=https://newsletters.utilibre.org/,addy=https://aliases.utilibre.org/login,
@@ -171,10 +165,7 @@ services:
         radicale=http://${PRIVATE_BIND_IP}:3197/dav/.web/,
         spliit=http://${PRIVATE_BIND_IP}:3190/api/health/readiness,
         wishlist=http://${PRIVATE_BIND_IP}:3193/login,
-        opengist=http://${PRIVATE_BIND_IP}:3191/healthcheck,
-        linkding=http://${PRIVATE_BIND_IP}:3194/health,
         vikunja=http://${PRIVATE_BIND_IP}:3195/api/v1/info,
-        bytestash=http://${PRIVATE_BIND_IP}:3204/api/auth/config,
         openresume=http://${PRIVATE_BIND_IP}:3205/resume-builder,
         moodist=https://tools.utilibre.org/apps/moodist/,
         sketchforge=https://tools.utilibre.org/apps/sketchforge/,

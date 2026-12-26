@@ -17,7 +17,7 @@ const PRIVATE_PREVIEW = process.env.PRIVATE_PREVIEW === '1';
 const PRIVATE_BIND_IP = normalizeIp(process.env.PRIVATE_BIND_IP || '');
 const MAX_REQUEST_HEADERS = 100;
 const STATUS_CACHE_MS = positiveInt(process.env.STATUS_CACHE_SECONDS, 15) * 1000;
-const retiredAccounts = new Set(['grist','wakapi','donetick','kitchenowl']);
+const retiredAccounts = new Set(['grist','wakapi','donetick','kitchenowl','bytestash','candlr','linkding','opengist','projects','trip']);
 const ENABLED_SERVICES = new Set(csv(process.env.ENABLED_SERVICES || 'searxng').filter(id => !retiredAccounts.has(id)));
 const DEFAULT_LANGUAGE = process.env.DEFAULT_LANGUAGE === 'es' ? 'es' : 'en';
 const SUPPORT_URL = publicUrl(process.env.SUPPORT_URL);
@@ -511,10 +511,8 @@ function publicConfig() {
     publicEventsUrl: publicServiceUrl(process.env.PUBLIC_EVENTS_URL),
     publicQuizUrl: publicServiceUrl(process.env.PUBLIC_QUIZ_URL),
     publicLinksUrl: publicServiceUrl(process.env.PUBLIC_LINKS_URL),
-    publicTripUrl: publicServiceUrl(process.env.PUBLIC_TRIP_URL),
     publicSpeedUrl: publicServiceUrl(process.env.PUBLIC_SPEED_URL),
     publicLatexUrl: publicServiceUrl(process.env.PUBLIC_LATEX_URL),
-    publicCandlrUrl: publicServiceUrl(process.env.PUBLIC_CANDLR_URL),
     publicBookplateUrl: publicServiceUrl(process.env.PUBLIC_BOOKPLATE_URL),
     publicFloorplanUrl: publicServiceUrl(process.env.PUBLIC_FLOORPLAN_URL),
     publicBlockbenchUrl: publicServiceUrl(process.env.PUBLIC_BLOCKBENCH_URL),
@@ -528,7 +526,6 @@ function publicConfig() {
     publicMicrostudioUrl: publicServiceUrl(process.env.PUBLIC_MICROSTUDIO_URL),
     publicWallabagUrl: publicServiceUrl(process.env.PUBLIC_WALLABAG_URL),
     publicChessUrl: publicServiceUrl(process.env.PUBLIC_CHESS_URL),
-    publicProjectsUrl: publicServiceUrl(process.env.PUBLIC_PROJECTS_URL),
     publicBeaverHabitsUrl: publicServiceUrl(process.env.PUBLIC_BEAVERHABITS_URL),
     publicNewslettersUrl: publicServiceUrl(process.env.PUBLIC_NEWSLETTERS_URL),
     publicAliasesUrl: publicServiceUrl(process.env.PUBLIC_ALIASES_URL),
@@ -541,10 +538,7 @@ function publicConfig() {
     publicToolsUrl: publicServiceUrl(process.env.PUBLIC_TOOLS_URL),
     publicExpensesUrl: publicServiceUrl(process.env.PUBLIC_EXPENSES_URL),
     publicWishlistUrl: publicServiceUrl(process.env.PUBLIC_WISHLIST_URL),
-    publicSnippetsUrl: publicServiceUrl(process.env.PUBLIC_SNIPPETS_URL),
-    publicBookmarksUrl: publicServiceUrl(process.env.PUBLIC_BOOKMARKS_URL),
     publicTasksUrl: publicServiceUrl(process.env.PUBLIC_TASKS_URL),
-    publicSnippetLibraryUrl: publicServiceUrl(process.env.PUBLIC_SNIPPET_LIBRARY_URL),
     publicLocalResumeUrl: publicServiceUrl(process.env.PUBLIC_LOCAL_RESUME_URL),
 
     publicDeveloperToolsUrl: publicServiceUrl(process.env.PUBLIC_DEVELOPER_TOOLS_URL),

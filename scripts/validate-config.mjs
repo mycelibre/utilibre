@@ -74,6 +74,7 @@ const listableServices = new Set([...allowedServices, 'reactive-resume', 'penpot
 // Stale settings should fail loudly instead of silently republishing a service
 // that the project deliberately retired.
 const retiredSettings = [
+  'PUBLIC_CANDLR_URL', 'PUBLIC_SNIPPETS_URL', 'PUBLIC_BOOKMARKS_URL', 'PUBLIC_SNIPPET_LIBRARY_URL', 'PUBLIC_PROJECTS_URL', 'PUBLIC_TRIP_URL',
   'PUBLIC_GRIST_URL', 'PUBLIC_KITCHEN_URL', 'PUBLIC_DONETICK_URL', 'PUBLIC_WAKAPI_URL', 'PUBLIC_WAKAPI_HOST',
   'PUBLIC_MEDIA_HOST', 'COBALT_PUBLIC_API_URL', 'PORTAL_COBALT_BROWSER_URL',
   'PORTAL_COBALT_RESULT_SOURCE_URL', 'PUBLIC_YOUTUBE_HOST', 'PUBLIC_YOUTUBE_URL',

@@ -7,7 +7,7 @@ import { es } from '../../src/i18n/es';
 
 describe('bilingual content', () => {
   it('keeps recovery advice without inviting people into retired services', () => {
-    for (const id of ['donetick','kitchenowl','grist','wakapi']) {
+    for (const id of ['donetick','kitchenowl','grist','wakapi','bytestash','candlr','linkding','opengist','projects','trip']) {
       const entry = catalog.find(e => e.id === id)!;
       expect(entry.operationalStatus).toBe('unavailable');
       expect(entry.accountAccess).toBe('closed-registration');
@@ -106,15 +106,15 @@ describe('bilingual content', () => {
       .map((entry) => [entry.id, entry.accountAccess]));
 
     expect(accountAccess).toEqual({
-      grist: 'closed-registration', candlr: 'invite-required', bookplate: 'closed-registration',
+      grist: 'closed-registration', candlr: 'closed-registration', bookplate: 'closed-registration',
       wallabag: 'invite-required',
       addy: 'closed-registration',
-      projects: 'invite-required',
-      trip: 'invite-required',
+      projects: 'closed-registration',
+      trip: 'closed-registration',
       donetick: 'closed-registration',
       beaverhabits: 'invite-required',
       calino: 'invite-required', radicale: 'invite-required',
-      wishlist: 'invite-required', kitchenowl: 'closed-registration', opengist: 'invite-required', linkding: 'invite-required', vikunja: 'invite-required', bytestash: 'invite-required',
+      wishlist: 'invite-required', kitchenowl: 'closed-registration', opengist: 'closed-registration', linkding: 'closed-registration', vikunja: 'invite-required', bytestash: 'closed-registration',
       liberaforms: 'invite-required',
       galene: 'invite-required',
       freshrss: 'closed-registration',

@@ -20,4 +20,28 @@ export const retiredAccounts = new Map<string, LocalizedText>([
     en: 'Remove this server and its API key from each editor to stop connection attempts.',
     es: 'Quitá este servidor y su clave de API de cada editor para evitar nuevos intentos de conexión.',
   }],
+  ['opengist', {
+    en: 'Keep your cloned repositories and exported ZIPs. Remove the old Git remote.',
+    es: 'Conservá los repositorios clonados y los ZIP que exportaste. Quitá el remoto anterior de Git.',
+  }],
+  ['linkding', {
+    en: 'Keep your exported bookmarks. Disconnect the browser extension from this server.',
+    es: 'Conservá los marcadores que exportaste. Desconectá la extensión del navegador de este servidor.',
+  }],
+  ['bytestash', {
+    en: 'Keep your exported snippets. Shared links no longer open here.',
+    es: 'Conservá los fragmentos de código que exportaste. Los enlaces compartidos ya no se abren acá.',
+  }],
+  ['projects', {
+    en: 'Keep your exported boards and attachments. Replace links to public boards.',
+    es: 'Conservá los tableros que exportaste y sus adjuntos. Reemplazá los enlaces a tableros públicos.',
+  }],
+  ['trip', {
+    en: 'Keep your trip exports and travel documents separately. Shared itineraries no longer open here.',
+    es: 'Conservá las exportaciones de viajes y guardá los documentos por separado. Los itinerarios compartidos ya no se abren acá.',
+  }],
+  ['candlr', {
+    en: 'Remove the old calendar subscription. Check that you saved your dates elsewhere.',
+    es: 'Quitá la suscripción al calendario anterior. Comprobá que guardaste tus fechas en otro lugar.',
+  }],
 ]);

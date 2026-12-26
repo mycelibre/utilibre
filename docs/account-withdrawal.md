@@ -1,13 +1,74 @@
 # Withdrawing Utilibre login services
 
-This release withdraws the hosted Donetick, KitchenOwl, Wakapi and Grist
+The first release withdrew the hosted Donetick, KitchenOwl, Wakapi and Grist
 applications. Each required an approved Utilibre identity for the primary
 workflow. Joining a household or circle and setting up a Wakapi editor
-required an account. Grist had a mandatory OAuth proxy. Keep Actual Budget
-for local work. Candlr, Projects and TRIP support guest access through
-shared calendars, public boards and shared trips respectively.
+required an account. Grist had a mandatory OAuth proxy. The [participation review](account-access.md) distinguishes local work,
+guest contributions and public viewing. A release manifest describes the
+intended state. Confirm actual access independently.
 
-## Before the switch
+## Participation review, 26 December
+
+Apply each group separately. Group A covers ByteStash, Candlr, Linkding,
+OpenGist, Projects and TRIP. Group B covers Penpot and Reactive Resume.
+Neither group authorizes changes to sign-in itself, accounts, retained
+data, the public edge or external monitoring. Preserve OpenResume, Actual,
+Rallly, Vikunja, Wishlist and Bookplate.
+
+1. Repeat the checks below. Require successful CI for the exact revision.
+   Compare the read-only selection of the latest verified native backups
+   against each expected class. Group A requires bytestash, records,
+   linkding, opengist, projects and trip. Group B requires expanded,
+   including both dumps and the asset tree. Require fresh matching receipts
+   and no intervening activity or unexplained links. Do not mix the groups
+   or treat an unverified archive as clearance. Keep expiry suspended.
+2. Save the private configuration, prior checkout, container identities and
+   monitor state. Confirm the effective units and overrides, available space,
+   mounts, approved listener bindings, idle backup state and rollback assets.
+   Pause affected schedules for the switch and resume exactly those previously
+   active even on failure. Do not interrupt an active snapshot. For TRIP stop
+   its dedicated systemd service **before** switching files so the original
+   Compose project can stop all three components. Preserve the mount and
+   firewall. Verify app and proxy are stopped.
+3. In the matching private portal settings remove the group IDs from
+   ENABLED_SERVICES and LISTED_SERVICES. Remove only the PUBLIC_* variables
+   dropped by that release's .env.example. Use the same Compose project,
+   private env and file as the original installation for each command.
+   For group A use `docker compose --profile retired-account stop SERVICE`
+   for bytestash, linkding and opengist in their respective community
+   projects, app in projects, and candlr in records. Keep both databases
+   and Bookplate running. Recreate only each gateway with
+   `docker compose up -d --no-deps --force-recreate gateway`. For TRIP
+   use `docker compose create --force-recreate gateway` with its
+   runtime env before starting the dedicated service. It uses --no-recreate.
+   Check its unit stays active and only the new gateway runs.
+4. Only with group B clearance, stop resume, penpot-frontend, penpot-backend,
+   penpot-admin-console, penpot-exporter and penpot-valkey with the retirement
+   profile. Confirm the ports are free and start only resume-gateway and
+   penpot-gateway with --no-deps. Keep resume-db, penpot-db, Actual and the
+   Wakapi gateway intact. Never resume stale backup state from another
+   release. Resolve it before the switch.
+5. Check every replaced local listener, including a former API path, for
+   bilingual 410 and no-store. Recheck the Candlr source route, Grist 410,
+   Bookplate and unaffected container IDs. Activate the matching portal.
+   Verify both languages, saved links, recovery guidance and the exact
+   operational checklist. Pause matching local checks only and retain their
+   history. Coordinate the [outside checks](../deployment/community/external-kuma/README.md)
+   separately. Inspect the next normal backup and verification for each
+   retained class. A local response cannot establish external status.
+6. On mismatch halt and reverse the affected group before resuming timers.
+   Stop the TRIP unit or conflicting replacement listeners first. Restore
+   the previous pinned Compose files, startup boundary, backup helpers,
+   portal settings and image together. Recreate the original TRIP gateway
+   before restarting the unit. Start only previously running writers and
+   their own dependencies, restore their original gateways, check readiness
+   and restore the saved monitor state. Keep mounts, volumes, shared login
+   and source archives unchanged. Never roll back retained data to perform
+   this switch.
+
+## First release, 25 December
+
+### Before the switch
 
 1. Follow [the private review](account-access.md#before-withdrawing-an-endpoint)
    for each application. Check the native sessions, identity grants, invitations,
@@ -25,7 +86,7 @@ shared calendars, public boards and shared trips respectively.
    Keep the edge, TLS, domain names, shared identity and existing data intact.
    Never invoke a stack-wide stop, remove volumes or use --remove-orphans.
 
-## Activation
+### Activation
 
 - In the private portal configuration remove only the four service IDs from
   ENABLED_SERVICES and LISTED_SERVICES. Remove PUBLIC_DONETICK_URL,

@@ -1,3 +1,4 @@
+import { retiredAccounts } from '../catalog/existing-sign-in';
 import { localExpiryNotice } from '../catalog/backup-notes';
 import { catalogEntry } from '../catalog/catalog';
 import { practicalGuides, practicalGuidePath } from './guide-index';
@@ -20,21 +21,21 @@ export function renderYourData(language: Language, t: Translate): HTMLElement {
   header.append(introduction, element('p', 'your-data-review', es ? 'Cada procedimiento indica sus comprobaciones y fechas. Las notas de respaldos se actualizaron el 25 de diciembre de 2026. Los nombres de controles corresponden a las interfaces instaladas; algunos siguen en inglés.' : 'Each procedure states its checks and dates. Backup notes were updated on 25 December 2026. Control names refer to the installed interfaces; some remain in English.'));
   main.append(header);
   main.append(element('p', 'your-data-review', es
-    ? 'Retiramos Donetick, KitchenOwl, Wakapi y Grist. Quitá la conexión a Wakapi de tus editores. Conservá tus copias. Para pedir ayuda con datos guardados o su eliminación, escribí a admin@utilibre.org sin adjuntar archivos ni claves.'
-    : 'Utilibre has retired Donetick, KitchenOwl, Wakapi and Grist. Disconnect Wakapi from your editors. Keep your exports. For help with stored data or deletion, email admin@utilibre.org without including files or keys.'));
+    ? 'Retiramos Donetick, KitchenOwl, Wakapi y Grist. También retiramos ByteStash, Candlr, Linkding, OpenGist, Projects y TRIP. Quitá la conexión a Wakapi de tus editores. Conservá tus copias. Para pedir ayuda con datos guardados o su eliminación, escribí a admin@utilibre.org sin adjuntar archivos ni claves.'
+    : 'Utilibre has retired Donetick, KitchenOwl, Wakapi and Grist. We also retired ByteStash, Candlr, Linkding, OpenGist, Projects and TRIP. Disconnect Wakapi from your editors. Keep your exports. For help with stored data or deletion, email admin@utilibre.org without including files or keys.'));
 
   const table = element('table', 'retention-table');
   const head = element('thead'); const headers = element('tr');
   for (const label of [es ? 'Servicio' : 'Service', es ? 'Versión revisada' : 'Reviewed version', es ? 'Guía' : 'Guide']) headers.append(element('th', '', label));
   head.append(headers); table.append(head); const body = element('tbody');
   for (const guide of guides) {
-    if (guide.id === 'wakapi') continue;
+    if (retiredAccounts.has(guide.id)) continue;
     const row = element('tr'); row.append(element('td', '', guide.name), element('td', '', guide.version));
     const cell = element('td'); const link = element('a', 'text-link', es ? 'Exportar y borrar' : 'Export and delete'); link.href = `#${guide.id}`; cell.append(link); row.append(cell); body.append(row);
   }
   for (const id of ['spliit', 'wishlist', 'opengist', 'linkding', 'vikunja', 'bytestash', 'calino', 'radicale', 'gathio', 'razzia', 'chhoto', 'newsletters', 'addy', 'projects', 'trip', 'family-chess', 'beaverhabits', 'wallabag', 'candlr', 'bookplate']) {
     const entry = catalogEntry(id); const guide = practicalGuides.find(item => item.tools.some(tool => tool.id === id));
-    if (!entry || !guide) continue;
+    if (!entry || !guide || retiredAccounts.has(id)) continue;
     const row = element('tr'); row.append(element('td', '', entry.upstreamProject ?? id), element('td', '', entry.installedVersion ?? ''));
     const cell = element('td'); const link = element('a', 'text-link', es ? 'Guardar, exportar y borrar: alcance y pasos' : 'Save, export and delete: scope and steps'); link.href = practicalGuidePath(guide.id, language); cell.append(link); row.append(cell); body.append(row);
   }
@@ -72,9 +73,10 @@ export function renderYourData(language: Language, t: Translate): HTMLElement {
   main.append(backups);
   for (const guide of guides) {
     const copy = guide.copy[language]; const section = element('section', 'prose section'); section.id = guide.id;
-    if (guide.id === 'wakapi') {
-      section.append(element('h2', '', es ? 'Wakapi · Servicio retirado' : 'Wakapi · Service retired'),
-        element('p', '', es ? 'Quitá la dirección del servidor y su clave de API de cada editor. Si necesitás ayuda con tus datos, escribí a admin@utilibre.org.' : 'Remove the server address and API key from each editor. For help with your data, email admin@utilibre.org.'));
+    const retired = retiredAccounts.get(guide.id);
+    if (retired) {
+      section.append(element('h2', '', guide.name + ' · ' + guide.version + (es ? ' · Servicio retirado' : ' · Service retired')),
+        element('p', '', retired[language] + (es ? ' Si necesitás ayuda con tus datos, escribí a admin@utilibre.org.' : ' For help with your data, email admin@utilibre.org.')));
       main.append(section);
       continue;
     }

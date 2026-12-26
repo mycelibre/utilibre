@@ -25,13 +25,16 @@ failed relay, verifies retry and checks recovery after cooldown. It never
 delivers mail. Separately authorize an operator inbox test before relying
 on delivery.
 
-Pause only the Donetick, KitchenOwl, Wakapi and Grist monitors on the outside VM during the coordinated
-withdrawal and retain their history. The importer does not remove old checks.
-Keep Candlr and Bookplate enabled. If an application is restored, resume its existing
+Leave the Donetick, KitchenOwl, Wakapi and Grist monitors paused. During the
+next coordinated withdrawal, pause the exact monitors for ByteStash, Candlr,
+Linkding, OpenGist, Projects and TRIP. Preserve
+their history and remove them from public groups. The importer does not
+remove old checks. Keep Bookplate, OpenResume, Actual, Rallly, Wishlist
+and Vikunja enabled. If an application is restored, resume its existing
 monitor only after sign-in and the health endpoint pass.
 
-The inventory expects **95 checks** covering 107 enabled catalogue service IDs
-and the unlisted MicroStudio editor and preview. It includes 94 HTTPS endpoints
+The inventory expects **89 checks** covering 101 enabled catalogue service IDs
+and the unlisted MicroStudio editor and preview. It includes 88 HTTPS endpoints
 and one Mumble TCP listener. The generator merges `release-targets.json`
 with the catalogue, preserving service IDs when an endpoint has a dedicated
 release check. It schedules Graphite, LiveCodes and both MicroStudio endpoints
@@ -79,8 +82,8 @@ of the repository and backups sent to others. This is a one-shot operation, so
 interactive entry is preferred.
 
 The final JSON line reports `added`, `reused`, `missing`, and `paused`. `--check`
-must report 95 targets for this inventory. After `--apply`, it should report
-95 `added + reused`
+must report 89 targets for this inventory. After `--apply`, it should report
+89 `added + reused`
 and zero `missing`; inspect `/status/utilibre` on the outside VM and wait for at
 least one check cycle. Configure a single alert after results settle, rather
 than attaching an email notification to every monitor immediately. Map a

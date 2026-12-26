@@ -17,9 +17,9 @@ class ManifestTests(unittest.TestCase):
         manifest = validate_manifest(self.manifest)
         covered = {service for target in manifest["targets"] for service in target["services"]}
         self.assertEqual(len(covered), manifest["enabledServiceCount"])
-        self.assertEqual(len(manifest["targets"]), 95)
-        self.assertTrue(covered.isdisjoint({"grist", "donetick", "kitchenowl", "wakapi"}))
-        self.assertEqual(len(covered), 107)
+        self.assertEqual(len(manifest["targets"]), 89)
+        self.assertTrue(covered.isdisjoint({"grist", "donetick", "kitchenowl", "wakapi", "bytestash", "candlr", "linkding", "opengist", "projects", "trip"}))
+        self.assertEqual(len(covered), 101)
         releases = json.loads((Path(__file__).parent / "release-targets.json").read_text())
         by_id = {t["id"]: t for t in manifest["targets"]}
         for release in releases["targets"]:
@@ -29,7 +29,7 @@ class ManifestTests(unittest.TestCase):
     def test_witness_is_opt_in_and_pinned(self):
         manifest = copy.deepcopy(self.manifest)
         manifest["targets"].append(dict(WITNESS_PAGE))
-        self.assertEqual(len(validate_manifest(manifest)["targets"]), 96)
+        self.assertEqual(len(validate_manifest(manifest)["targets"]), len(self.manifest["targets"]) + 1)
         for key, value in (("keyword", "wrong key"), ("url", "https://witness.utilibre.org/add-checkpoint"),
                            ("interval", 120), ("type", "http"), ("name", "Witness signer")):
             invalid = copy.deepcopy(manifest)

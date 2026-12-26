@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Utilibre public catalogue and /_portal/config",
-  "enabledServiceCount": 107,
+  "enabledServiceCount": 101,
   "targets": [
     {
       "id": "portal-health",
@@ -121,17 +121,6 @@
       ]
     },
     {
-      "id": "candlr",
-      "name": "Candlr",
-      "group": "Sharing",
-      "type": "http",
-      "url": "https://candlr.utilibre.org/login",
-      "interval": 600,
-      "services": [
-        "candlr"
-      ]
-    },
-    {
       "id": "bookplate",
       "name": "Bookplate",
       "group": "Reading",
@@ -213,28 +202,6 @@
       ]
     },
     {
-      "id": "projects",
-      "name": "La Suite Projects",
-      "group": "Sharing",
-      "type": "http",
-      "url": "https://projects.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "projects"
-      ]
-    },
-    {
-      "id": "trip",
-      "name": "TRIP",
-      "group": "Sharing",
-      "type": "http",
-      "url": "https://trip.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "trip"
-      ]
-    },
-    {
       "id": "wallabag",
       "name": "Wallabag",
       "group": "Reading",
@@ -301,28 +268,6 @@
       ]
     },
     {
-      "id": "opengist",
-      "name": "Opengist",
-      "group": "Data",
-      "type": "http",
-      "url": "https://snippets.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "opengist"
-      ]
-    },
-    {
-      "id": "linkding",
-      "name": "linkding",
-      "group": "Reading",
-      "type": "http",
-      "url": "https://bookmarks.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "linkding"
-      ]
-    },
-    {
       "id": "vikunja",
       "name": "Vikunja",
       "group": "Sharing",
@@ -331,17 +276,6 @@
       "interval": 600,
       "services": [
         "vikunja"
-      ]
-    },
-    {
-      "id": "bytestash",
-      "name": "ByteStash",
-      "group": "Data",
-      "type": "http",
-      "url": "https://snippets-library.utilibre.org/",
-      "interval": 600,
-      "services": [
-        "bytestash"
       ]
     },
     {

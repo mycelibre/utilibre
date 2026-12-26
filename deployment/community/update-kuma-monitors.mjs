@@ -13,7 +13,6 @@ dst=sqlite3.connect(sys.argv[1]);src.backup(dst)
 assert dst.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
 dst.close();src.close()`, `${backup}/kuma.sqlite`]);
 const additions = [
-  ['Candlr', 'https://candlr.utilibre.org/login'],
   ['Bookplate', 'https://bookplate.utilibre.org/login'],
   ['OpenReel', 'https://openreel.utilibre.org/'],
   ['OpenPlan3D', 'https://floorplan.utilibre.org/'],

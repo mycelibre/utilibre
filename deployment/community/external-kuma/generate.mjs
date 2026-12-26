@@ -12,7 +12,6 @@ const specialPaths = {
   librespeed: '/healthz',
   lrclib: '/healthz',
   ntfy: '/v1/health',
-  candlr: '/login',
   bookplate: '/login',
   wallabag: '/login',
   wikimore: '/healthz',
