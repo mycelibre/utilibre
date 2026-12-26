@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const profile = 'https://mastodon.social/@utilibre';
+const bluesky = 'https://bsky.app/profile/utilibre.org';
 const guide = '/en/guides/private-photo';
 const task = '/es/quitar-metadatos-foto';
 const collection = '/es/colecciones/proteger-antes-de-compartir';
@@ -25,12 +26,23 @@ async function state(page: Page, verification: boolean, credit: boolean) {
   await expect(page.locator(proof)).toHaveCount(Number(verification));
   await expect(page.locator(creator)).toHaveCount(Number(credit));
   if (credit) await expect(page.locator(creator)).toHaveAttribute('content', '@utilibre@mastodon.social');
-  const footer = page.locator('footer a[href="' + profile + '"]');
-  await expect(footer).toHaveCount(1);
-  await expect(footer).toHaveAttribute('referrerpolicy', 'no-referrer');
-  await expect(footer).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(footer).toHaveAccessibleName(/Utilibre (on|en) Mastodon/);
-  await expect(page.locator('link[rel=preconnect],link[rel=dns-prefetch],iframe[src*="mastodon.social"],[src*="mastodon.social"]')).toHaveCount(0);
+  const es = await page.locator('html').getAttribute('lang') === 'es';
+  for (const [name, url] of [['Mastodon', profile], ['Bluesky', bluesky]] as const) {
+    const footer = page.locator('footer a[href="' + url + '"]');
+    await expect(footer).toHaveCount(1);
+    await expect(footer).toHaveText(name);
+    await expect(footer).toHaveAttribute('referrerpolicy', 'no-referrer');
+    await expect(footer).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(footer).toHaveAttribute('target', '_blank');
+    await expect(footer).toHaveAccessibleName((es ? 'Utilibre en ' : 'Utilibre on ') + name);
+  }
+  await expect(page.locator('link[rel=preconnect],link[rel=dns-prefetch],link[href*="bsky.app"],[src*="mastodon.social"],[src*="bsky.app"]')).toHaveCount(0);
+  const url = new URL(page.url());
+  const home = !url.search && ['/', '/en/', '/es/'].includes(url.pathname);
+  const profiles = await page.locator('#public-structured-data').evaluateAll(nodes =>
+    nodes.flatMap(node => JSON.parse(node.textContent!)['@graph'])
+      .filter(item => item['@type'] === 'Organization').map(item => item.sameAs));
+  expect(profiles).toEqual(home ? [[profile, bluesky]] : []);
 }
 
 // Use ordinary same-origin clicks to reach routes without a direct editorial
@@ -125,20 +137,30 @@ test('only explicit copy writes clean links and denied access offers keyboard se
     await expect(fallback).toHaveValue('https://utilibre.org' + path);
     await expect(fallback).toBeFocused();
     await expect(page.getByText(es ? /Copiá manualmente/ : /Copy the selected link manually/)).toBeVisible();
-    await expect(page.locator('a[href*="mastodon.social"][href*="' + sample + '"]')).toHaveCount(0);
+    await expect(page.locator('a:is([href*="mastodon.social"],[href*="bsky.app"])[href*="' + sample + '"]')).toHaveCount(0);
   }
   await page.setViewportSize({width: 320, height: 740});
   for (const theme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme: theme });
     await page.goto(origin + '/es/acerca');
     await state(page, true, false);
-    const link = page.locator('footer a[href="' + profile + '"]');
     await page.keyboard.press('Tab');
-    await link.focus();
-    await expect(link).toBeFocused();
-    expect(await link.evaluate(a => getComputedStyle(a).outlineStyle)).not.toBe('none');
+    for (const href of [profile, bluesky]) {
+      const link = page.locator('footer a[href="' + href + '"]');
+      if (href === profile) await link.focus();
+      else await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+      expect(await link.evaluate(a => getComputedStyle(a).outlineStyle)).not.toBe('none');
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await expect(page.getByRole('link', { name: /Publicaciones de Mastodon por RSS/ })).toHaveAttribute('href', profile + '.rss');
+    await expect(page.getByRole('link', { name: /Publicaciones de Bluesky por RSS/ })).toBeVisible();
+    await expect(page.locator('main a[href="' + bluesky + '"]')).toHaveText('@utilibre.org');
+    await page.locator('.language-switch a[lang="en"]').click();
+    await expect(page).toHaveURL(origin + '/en/about');
+    await state(page, true, false);
+    await expect(page.getByRole('link', { name: 'Bluesky @utilibre.org' })).toHaveAttribute('href', bluesky);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
   await page.waitForLoadState('networkidle');
   expect(outside).toEqual([]);
@@ -150,7 +172,7 @@ test('verification and guide links work with scripts disabled', async ({ browser
   try {
     const page = await context.newPage();
     const outside = await observe(page, origin);
-    for (const path of ['/', '/en/transparency', '/es/transparencia', guide, task, collection]) {
+    for (const path of ['/', '/en/about', '/es/acerca', '/en/transparency', '/es/transparencia', guide, task, collection]) {
       await page.goto(origin + path);
       await state(page, true, [guide, task, collection].includes(path));
       await expect(page.locator('[data-page-copy]:visible')).toHaveCount(0);

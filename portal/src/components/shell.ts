@@ -1,4 +1,4 @@
-import { mastodonProfile, type PublicConfig } from '../config';
+import { isOfficialPortal, projectProfiles, type PublicConfig } from '../config';
 import type { Language, TranslationKey } from '../i18n';
 import { routePath, translatedPath, type Route } from '../routes';
 import { append, element, type Translate } from '../utilities/dom';
@@ -132,15 +132,16 @@ export function renderFooter(currentRoute: Route, config: PublicConfig, t: Trans
     contact.rel = 'noopener noreferrer';
     links.append(contact);
   }
-  const profile = mastodonProfile(config);
-  if (profile) {
-    const link = element('a', '', 'Mastodon');
-    link.rel = 'noopener noreferrer';
-    link.target = '_blank';
-    link.setAttribute('aria-label', currentRoute.language === 'es' ? 'Utilibre en Mastodon' : 'Utilibre on Mastodon');
-    link.href = profile.href;
-    link.setAttribute('referrerpolicy', 'no-referrer');
-    links.append(link);
+  if (isOfficialPortal(config)) {
+    for (const { name, href } of projectProfiles) {
+      const link = element('a', '', name);
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      link.setAttribute('aria-label', (currentRoute.language === 'es' ? 'Utilibre en ' : 'Utilibre on ') + name);
+      link.href = href;
+      link.setAttribute('referrerpolicy', 'no-referrer');
+      links.append(link);
+    }
   }
   append(inner, links, element('p', 'footer-statement', t('footer.statement')));
   footer.append(inner);

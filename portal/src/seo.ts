@@ -1,4 +1,4 @@
-import { mastodonProfile, type PublicConfig } from './config';
+import { isOfficialPortal, mastodon, projectProfiles, type PublicConfig } from './config';
 import { translate } from './i18n';
 import { pageMeta } from './pages/pages';
 import { routePath, translatedPath, type Route } from './routes';
@@ -20,14 +20,14 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
     'x-default': new URL(translatedPath(route, config.defaultLanguage), origin).href,
   } : {};
   const title = `${meta.title} | ${config.projectName}`;
-  const profile = mastodonProfile(config);
-  const publicPage = profile && !search && route.page !== 'my' && robots === 'index,follow'
-    && canonical && new URL(canonical).origin === profile.origin;
-  const verificationUrl = publicPage ? profile.href : '';
+  const publicPage = isOfficialPortal(config) && !search && route.page !== 'my' && robots === 'index,follow'
+    && canonical && new URL(canonical).origin === config.publicPortalOrigin;
+  const verificationUrl = publicPage ? mastodon.href : '';
   const editorial = ['guide', 'task', 'collection', 'pdf', 'qr'].includes(route.page);
-  const fediverseCreator = publicPage && editorial ? profile.handle : '';
+  const fediverseCreator = publicPage && editorial ? mastodon.handle : '';
   const publisher = publicPage && route.page === 'home' ? {
-    '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Utilibre', url: `${origin}/`, sameAs: [profile.href],
+    '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Utilibre', url: `${origin}/`,
+    sameAs: projectProfiles.map(profile => profile.href),
   } : null;
   const image = origin ? route.page === 'collection'
     ? `${origin}/previews/collection-${route.collectionId}-${route.language}.png`

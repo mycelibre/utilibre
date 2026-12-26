@@ -9,6 +9,8 @@ import { expect, it } from 'vitest';
 const official = 'https://utilibre.org';
 const profile = 'https://mastodon.social/@utilibre';
 const handle = '@utilibre@mastodon.social';
+const bluesky = 'https://bsky.app/profile/utilibre.org';
+const blueskyFeed = 'https://bsky.app/profile/did:plc:ow2fsfayibo46qkav44yplfl/rss';
 const proof = 'link[rel~="me"]';
 const creator = 'meta[name="fediverse:creator"],meta[property="fediverse:creator"]';
 
@@ -57,6 +59,7 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
         expect(response.status, path).toBe(missing ? 404 : 200);
         expect(response.headers.get('content-type')).toMatch(/^text\/html/);
         expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+        expect(response.headers.get('content-security-policy')).toContain("connect-src 'self';");
         const html = await response.text();
         const { document } = parseHTML(html);
         const head = document.head;
@@ -68,6 +71,21 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
         expect(head.querySelectorAll('meta[name="msvalidate.01"]')).toHaveLength(1);
         expect(head.querySelector('#public-page-config')).toBeTruthy();
         expect(document.querySelectorAll('footer a[href="' + profile + '"]'), path).toHaveLength(1);
+        const es = document.documentElement.lang === 'es';
+        const about = path === '/en/about' || path === '/es/acerca';
+        const footer = document.querySelectorAll('footer a[href="' + bluesky + '"]');
+        expect(footer, path).toHaveLength(1);
+        expect(footer[0]?.textContent).toBe('Bluesky');
+        expect(footer[0]?.getAttribute('aria-label')).toBe(es ? 'Utilibre en Bluesky' : 'Utilibre on Bluesky');
+        expect([...document.querySelectorAll('a[href^="https://bsky.app/"]')].map(a => a.getAttribute('href')).sort())
+          .toEqual(about ? [bluesky, bluesky, blueskyFeed].sort() : [bluesky]);
+        for (const a of document.querySelectorAll('a[href^="https://bsky.app/"],a[href^="https://mastodon.social/"]')) {
+          expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+          expect(a.getAttribute('target')).toBe('_blank');
+          expect(a.getAttribute('referrerpolicy')).toBe('no-referrer');
+        }
+        expect(head.querySelector('link[href*="bsky.app"],meta[content*="bsky.app"],meta[name^="bsky:"],meta[property^="bluesky:"]')).toBeNull();
+        expect(head.querySelector('#public-page-config')?.textContent).not.toContain('bsky.app');
         expect(document.querySelector('footer a[rel~="me"]')).toBeNull();
         expect(document.querySelector('button[data-page-copy]:not([hidden])')).toBeNull();
         if (eligible) {
@@ -77,6 +95,15 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
           expect(index).toBeLessThan(Math.min(8192, html.indexOf('id="public-structured-data"'), html.indexOf('id="public-page-config"')));
           expect(Buffer.byteLength(html), path).toBeLessThan(1_000_000);
           expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(official + (path === '/' ? '/' + (language || 'en') + '/' : path));
+          expect(head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+          const og = (property: string) => head.querySelector('meta[property="og:' + property + '"]')!.getAttribute('content');
+          expect(og('url')).toBe(head.querySelector('link[rel="canonical"]')!.getAttribute('href'));
+          expect(og('site_name')).toBe('Utilibre');
+          expect(og('title')).toBe(document.title);
+          expect(og('description')).toBe(head.querySelector('meta[name="description"]')!.getAttribute('content'));
+          expect(og('description')?.trim()).toBeTruthy();
+          expect(og('image:alt')).toContain(path.includes('/colecciones/') ? 'ejemplo ficticio'
+            : path.includes('/collections/') ? 'fictional practice' : es ? 'Logo de Utilibre' : 'Utilibre logo');
           for (const lang of ['en', 'es', 'x-default']) {
             expect(head.querySelectorAll('link[rel="alternate"][hreflang="' + lang + '"]')).toHaveLength(1);
           }
@@ -86,6 +113,8 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
           }
           const image = new URL(head.querySelector('meta[property="og:image"]')!.getAttribute('content')!);
           expect(image.origin).toBe(official);
+          expect(image.href).toBe(official + (path.includes('/colecciones/') || path.includes('/collections/')
+            ? '/previews/collection-protect-' + (es ? 'es' : 'en') + '.png' : '/brand/png/icon-512.png'));
           images.add(image.pathname);
         }
         if (byline) expect(head.querySelector('meta[name="fediverse:creator"]')?.getAttribute('content')).toBe(handle);
@@ -93,19 +122,25 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
           expect(response.headers.get('vary')).toMatch(/Accept-Language/i);
           expect(document.documentElement.lang).toBe(language || 'en');
         }
-        if (eligible) {
-          const graph = JSON.parse(head.querySelector('#public-structured-data')!.textContent!)['@graph'];
-          const home = ['/', '/en/', '/es/'].includes(path);
-          expect(graph.filter((item: Record<string, string>) => item['@type'] === 'Organization')).toHaveLength(Number(home));
-          if (home) {
-            expect(graph[0]).toMatchObject({ '@type': 'WebSite', publisher: { '@id': official + '/#organization' } });
-            expect(graph[1]['@type']).toBe('WebPage');
-            expect(graph[2]).toEqual({ '@type': 'Organization', '@id': official + '/#organization', name: 'Utilibre', url: official + '/', sameAs: [profile] });
-          }
+        const data = head.querySelector('#public-structured-data')?.textContent;
+        if (eligible) expect(data).toBeTruthy();
+        const graph = data ? JSON.parse(data)['@graph'] : [];
+        const home = ['/', '/en/', '/es/'].includes(path);
+        expect(graph.filter((item: Record<string, string>) => item['@type'] === 'Organization')).toHaveLength(Number(home));
+        expect(graph.filter((item: Record<string, string>) => item.publisher)).toHaveLength(Number(home));
+        if (home) {
+          expect(graph[0]).toMatchObject({ '@type': 'WebSite', publisher: { '@id': official + '/#organization' } });
+          expect(graph[1]['@type']).toBe('WebPage');
+          expect(graph[2]).toEqual({ '@type': 'Organization', '@id': official + '/#organization', name: 'Utilibre', url: official + '/', sameAs: [profile, bluesky] });
+        } else {
+          expect(data || '').not.toContain(bluesky);
         }
-        if (path.endsWith('/about') || path.endsWith('/acerca')) {
+        if (about) {
           expect(document.querySelector('main a[href="' + profile + '"]')?.textContent).toBe(handle);
           expect(document.querySelectorAll('main a[href="' + profile + '.rss"]')).toHaveLength(1);
+          expect(document.querySelector('main a[href="' + bluesky + '"]')?.textContent).toBe('@utilibre.org');
+          const privateLink = document.querySelector('main p a[href="' + (es ? '/es/seguridad' : '/en/security') + '"]');
+          expect(privateLink?.parentElement?.textContent).toContain(es ? 'Seguinos en Mastodon o Bluesky' : 'Follow us on Mastodon or Bluesky');
         }
         if (path.endsWith('/select') || missing) expect(response.headers.get('x-robots-tag')).toContain('noindex');
       }
@@ -114,15 +149,19 @@ it('serves distinct ownership and editorial credit in the original bilingual HTM
       const response = await fetch(base + path, { redirect: 'manual' });
       expect(response.status, path).toBe(200);
       expect(response.headers.get('content-type')).toBe('image/png');
+      expect(response.headers.has('set-cookie')).toBe(false);
       expect(Buffer.from(await response.arrayBuffer()).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
     }
     const sitemap = await (await fetch(base + '/sitemap.xml')).text();
     expect(sitemap).toContain(official + '/en/guides/private-photo');
     expect(sitemap).not.toContain('mastodon.social');
+    expect(sitemap).not.toContain('bsky.app');
+    expect((await fetch(base + '/.well-known/atproto-did', { redirect: 'manual' })).status).toBe(404);
     for (const path of ['/_portal/config', '/healthz', '/credentials/', '/ots/en.html']) {
       const body = await (await fetch(base + path, { redirect: 'manual' })).text();
       expect(body).not.toContain('fediverse:creator');
       expect(body).not.toContain(profile);
+      expect(body).not.toContain('bsky.app');
     }
   });
 }, 20_000);
@@ -142,6 +181,8 @@ it.each([
       const { document } = parseHTML(html);
       expect(document.querySelectorAll(proof + ',' + creator + ',a[href^="https://mastodon.social/"]')).toHaveLength(0);
       expect(document.getElementById('public-structured-data')?.textContent || '').not.toContain(profile);
+      expect(html).not.toContain('bsky.app');
+      expect(html).not.toContain('/#organization');
     }
   });
 }, 12_000);

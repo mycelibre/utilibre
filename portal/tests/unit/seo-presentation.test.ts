@@ -17,13 +17,18 @@ const config = {
 } as unknown as PublicConfig;
 
 describe('search presentation follows real bilingual content', () => {
-  it('reserves the Mastodon identity for Utilibre and credits only public pages', () => {
+  it('reserves both profiles for Utilibre and credits only public pages on Mastodon', () => {
     const home = parseRoute('/en/')!;
     const own = { ...config, publicPortalOrigin: 'https://utilibre.org' };
     for (const publicPortalOrigin of ['', origin, 'https://utilibre.org.example']) {
       const other = { ...config, publicPortalOrigin };
-      expect(renderPublicShell(home, other)).not.toContain('mastodon.social');
-      expect(pageSeo(home, other, '', own.publicPortalOrigin).fediverseCreator).toBe('');
+      const shell = renderPublicShell(home, other);
+      expect(shell).not.toContain('mastodon.social');
+      expect(shell).not.toContain('bsky.app');
+      const seo = pageSeo(home, other, '', own.publicPortalOrigin);
+      expect(seo.fediverseCreator).toBe('');
+      expect(seo.verificationUrl).toBe('');
+      expect(serializeStructuredData(seo.structuredData)).not.toContain('/#organization');
     }
     expect(pageSeo(home, own)).toMatchObject({ verificationUrl: 'https://mastodon.social/@utilibre', fediverseCreator: '' });
     expect(pageSeo(home, own, '?q=synthetic').fediverseCreator).toBe('');

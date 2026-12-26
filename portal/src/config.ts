@@ -113,16 +113,26 @@ export interface PublicConfig {
 }
 
 export const mastodon = {
-  origin: 'https://utilibre.org',
+  name: 'Mastodon',
   href: 'https://mastodon.social/@utilibre',
   handle: '@utilibre@mastodon.social',
   feed: 'https://mastodon.social/@utilibre.rss',
 } as const;
 
-// Only the validated public origin can assert this identity. The server
+const bluesky = {
+  name: 'Bluesky',
+  href: 'https://bsky.app/profile/utilibre.org',
+  handle: '@utilibre.org',
+  // The profile advertises the account's stable DID for its feed.
+  feed: 'https://bsky.app/profile/did:plc:ow2fsfayibo46qkav44yplfl/rss',
+} as const;
+
+export const projectProfiles = [mastodon, bluesky] as const;
+
+// Only the validated public origin can assert these identities. The server
 // withholds it in private previews, even on an otherwise official domain.
-export function mastodonProfile(config: PublicConfig) {
-  return config.publicPortalOrigin === mastodon.origin ? mastodon : null;
+export function isOfficialPortal(config: PublicConfig) {
+  return config.publicPortalOrigin === 'https://utilibre.org';
 }
 
 const defaults: PublicConfig = {

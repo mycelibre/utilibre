@@ -7,7 +7,7 @@ import { discoveryGroups, discoverEntries, entryGroup, entryLaunch, entryLauncha
 import { localizedSupportUrl } from '../catalog/locale-links';
 import { renderCatalogList } from '../components/catalog-ledger';
 import { privacyLabels } from '../components/privacy-labels';
-import { mastodonProfile, type PublicConfig } from '../config';
+import { isOfficialPortal, projectProfiles, type PublicConfig } from '../config';
 import type { Language, TranslationKey } from '../i18n';
 import { routePath, staticRobots, type Route, type StaticPage } from '../routes';
 import { append, disableActionButton, element, type Translate } from '../utilities/dom';
@@ -71,16 +71,20 @@ export function renderStaticPage(route: Route, config: PublicConfig, t: Translat
       ? 'Podés informar de un problema, proponer un cambio o comentar una decisión en español o inglés. Usá el canal privado para datos sensibles.'
       : 'Report a problem, propose a change or comment on a decision in English or Spanish. Use private channels for sensitive details.',
       externalLink('https://github.com/mycelibre/utilibre/issues', es ? 'Propuestas públicas' : 'Public proposals'));
-    const profile = mastodonProfile(config);
-    if (profile) {
+    if (isOfficialPortal(config)) {
       const notice = element('p');
       const security = element('a', 'text-link', es ? 'canal privado' : 'private reporting channel');
       security.href = routePath('security', route.language);
-      notice.append(es ? 'Seguinos en Mastodon para conocer nuevas guías y cambios en las herramientas. Si encontrás un problema de seguridad, usá el '
-        : 'Follow us on Mastodon for new guides and changes to the tools. For security issues, use our ', security, '.');
+      notice.append(es ? 'Seguinos en Mastodon o Bluesky para conocer nuevas guías y cambios en las herramientas. Si encontrás un problema de seguridad, usá el '
+        : 'Follow us on Mastodon or Bluesky for new guides and changes to the tools. For security issues, use our ', security, '.');
       const links = element('div', 'guide-links');
-      links.append(externalLink(profile.href, profile.handle), externalLink(profile.feed, es
-        ? 'Publicaciones de Mastodon por RSS (externo)' : 'Mastodon posts via RSS (external)'));
+      for (const { name, href, handle, feed } of projectProfiles) {
+        const account = externalLink(href, handle);
+        account.setAttribute('aria-label', name + ' ' + handle);
+        const rss = externalLink(feed, es ? `Publicaciones de ${name} por RSS (externo)` : `${name} posts via RSS (external)`);
+        for (const link of [account, rss]) link.setAttribute('referrerpolicy', 'no-referrer');
+        links.append(account, rss);
+      }
       participation.append(notice, links);
     }
     for (const [page, text] of [['security',es ? 'Aviso privado de seguridad' : 'Private security reports'],
