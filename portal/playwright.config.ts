@@ -24,7 +24,8 @@ export default defineConfig({
   }, {
     // Vite's fallback has no navigation without JS. Exercise the actual HTML server.
     command: 'node server/server.mjs',
-    env: { STATUS_SERVICES: '', ENABLED_SERVICES: 'searxng,bentopdf', PUBLIC_PDF_URL: 'https://pdf.utility.test/', PRIVATE_BIND_IP: '', PORT: ssrPort, LISTEN_ADDRESS: '127.0.0.1' },
+    // The canonical origin affects metadata only. Both test servers stay on loopback.
+    env: { PUBLIC_PORTAL_ORIGIN: 'https://utilibre.org', PRIVATE_PREVIEW: '0', STATUS_SERVICES: '', ENABLED_SERVICES: 'searxng,bentopdf', PUBLIC_PDF_URL: 'https://pdf.utility.test/', PRIVATE_BIND_IP: '', PORT: ssrPort, LISTEN_ADDRESS: '127.0.0.1' },
     url: `${ssrUrl}/healthz`,
     reuseExistingServer: false,
   }],

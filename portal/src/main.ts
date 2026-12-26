@@ -1,4 +1,4 @@
-import { loadPublicConfig, type PublicConfig } from './config';
+import { loadPublicConfig, mastodon, type PublicConfig } from './config';
 import { preferredLanguage, setLanguagePreference, translate } from './i18n';
 import { renderPage } from './pages/pages';
 import { availableRoute, parseRoute, routePath, type Route } from './routes';
@@ -189,6 +189,17 @@ function updateMetadata(currentRoute: Route): void {
   setPropertyMeta('og:image', meta.image);
   setPropertyMeta('og:image:alt', meta.imageAlt);
   setMeta('twitter:card', meta.twitterCard);
+  // Only replace our own ownership proof. Other identities and search
+  // verification metadata may coexist in the same document.
+  const managed = `link[rel~="me"][href="${mastodon.href}"],meta[name="fediverse:creator"],meta[property="fediverse:creator"]`;
+  document.head.querySelectorAll(managed).forEach(node => node.remove());
+  if (meta.verificationUrl) {
+    const proof = document.createElement('link');
+    proof.rel = 'me';
+    proof.href = meta.verificationUrl;
+    document.head.append(proof);
+  }
+  if (meta.fediverseCreator) setMeta('fediverse:creator', meta.fediverseCreator);
   if (meta.canonical) setCanonical(meta.canonical);
   else document.querySelector('link[rel="canonical"]')?.remove();
   for (const existing of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) existing.remove();

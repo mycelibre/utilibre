@@ -8,10 +8,11 @@ import { renderProblemReport } from '../components/problem-report.ts';
 import { routePath } from '../routes.ts';
 import type { PublicConfig } from '../config.ts';
 import type { Language } from '../i18n/index.ts';
-import { actionButton, append, element, setStatus, statusRegion } from '../utilities/dom.ts';
+import { appendPageCopy } from '../components/page-copy.ts';
+import { append, element } from '../utilities/dom.ts';
 import { shareFragment } from '../utilities/toolkits.ts';
 import { practicalGuidePath } from './guide-index.ts';
-import { collectionPath, scenarioCollections, type ScenarioCollection } from './scenario-collection-data.ts';
+import { scenarioCollections, type ScenarioCollection } from './scenario-collection-data.ts';
 
 export { collectionPath, scenarioCollections } from './scenario-collection-data.ts';
 
@@ -74,32 +75,12 @@ function renderSharing(collection: ScenarioCollection, language: Language, confi
   const s = section(es ? 'Guardá esta selección o compartila' : 'Keep this selection or share it');
   const actions = element('div', 'guide-actions');
   const save = saveCollectionLink(collection, language);
-  const copy = actionButton(es ? 'Copiar enlace de esta página' : 'Copy this page’s link', true);
-  copy.hidden = !interactive;
-  let url = collectionPath(collection.id, language);
-  try { url = new URL(url, config.publicPortalOrigin).href; } catch { /* A missing public origin must not hide the collection. */ }
-  const status = statusRegion('');
-  status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
-  const fallback = element('div', 'field'); fallback.hidden = true;
-  const label = element('label', '', es ? 'Enlace de la colección' : 'Collection link'); label.htmlFor = `collection-url-${collection.id}`;
-  const input = element('input'); input.id = label.htmlFor; input.type = 'url'; input.readOnly = true; input.value = url;
-  append(fallback, label, input);
-  copy.addEventListener('click', () => {
-    void (async () => {
-      try {
-        if (!navigator.clipboard?.writeText) throw new Error('clipboard');
-        await navigator.clipboard.writeText(url);
-        setStatus(status, es ? 'Enlace copiado.' : 'Link copied.', 'success');
-      } catch {
-        fallback.hidden = false; input.focus(); input.select();
-        setStatus(status, es ? 'Copiá manualmente el enlace seleccionado.' : 'Copy the selected link manually.');
-      }
-    })();
-  });
-  append(actions, save, copy); s.append(actions);
+  actions.append(save);
+  s.append(actions);
+  appendPageCopy(s, config, { page: 'collection', collectionId: collection.id, language }, interactive, actions);
   append(s, element('p', '', es
     ? 'Primero verás una vista previa. Elegí «Guardar una copia en mis colecciones» para conservarla: no reemplaza tus selecciones. Se guardan accesos a herramientas, no documentos. Cualquiera puede leer esta colección pública.'
-    : 'You will see a preview first. Choose “Save a copy to my collections” to keep it without replacing your selections. This saves tool shortcuts, not documents. Anyone can read this public collection.'), status, fallback);
+    : 'You will see a preview first. Choose “Save a copy to my collections” to keep it without replacing your selections. This saves tool shortcuts, not documents. Anyone can read this public collection.'));
   return s;
 }
 

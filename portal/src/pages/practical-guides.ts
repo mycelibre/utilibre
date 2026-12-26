@@ -8,6 +8,7 @@ import type { PublicConfig } from '../config';
 import type { Language } from '../i18n';
 import { routePath } from '../routes';
 import { actionButton, append, element } from '../utilities/dom';
+import { appendPageCopy } from '../components/page-copy';
 import { practicalGuides, practicalGuidePath } from './practical-guide-data.ts';
 import { shareFragment } from '../utilities/toolkits';
 import { discoverGuides, featuredGuideIds, guideStarts } from './guide-discovery';
@@ -199,6 +200,7 @@ export function renderPracticalGuides(language: Language, config: PublicConfig, 
   }
   related.append(link(routePath('guides', language), es ? 'Todas las guías' : 'All guides'));
   main.append(related);
+  appendPageCopy(main, config, { page: 'guide', guideId: guide.id, language }, interactive);
   const reviewedOn = guide.reviewedOn || '2026-10-07';
   const responsibility = section(es ? 'Revisión y ayuda' : 'Review and help', es
     ? `Utilibre mantiene estas instrucciones. Última revisión: ${reviewedOn}. Si un paso ya no coincide con la aplicación, podés reportarlo desde el contacto de Utilibre.`

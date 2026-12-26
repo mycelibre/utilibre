@@ -168,6 +168,7 @@ function setSecurityHeaders(response) {
   response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   response.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()');
   response.setHeader('Referrer-Policy', 'no-referrer');
+  response.setHeader('X-DNS-Prefetch-Control', 'off');
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('X-Frame-Options', 'DENY');
 }
@@ -343,6 +344,8 @@ function localizedIndexHtml(html, language, pathname, search = '') {
   const canonical = meta.canonical ? `<link rel="canonical" href="${escapeAttribute(meta.canonical)}" />` : '';
   const alternates = Object.entries(meta.alternates).map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${escapeAttribute(href)}" />`).join('\n    ');
   const extra = [
+    meta.verificationUrl ? `<link rel="me" href="${escapeAttribute(meta.verificationUrl)}">` : '',
+    meta.fediverseCreator ? `<meta name="fediverse:creator" content="${escapeAttribute(meta.fediverseCreator)}">` : '',
     canonical, alternates,
     `<meta property="og:site_name" content="${escapeAttribute(config.projectName)}" />`,
     `<meta property="og:url" content="${escapeAttribute(meta.canonical)}" />`,

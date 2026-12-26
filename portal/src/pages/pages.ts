@@ -7,7 +7,7 @@ import { discoveryGroups, discoverEntries, entryGroup, entryLaunch, entryLauncha
 import { localizedSupportUrl } from '../catalog/locale-links';
 import { renderCatalogList } from '../components/catalog-ledger';
 import { privacyLabels } from '../components/privacy-labels';
-import type { PublicConfig } from '../config';
+import { mastodonProfile, type PublicConfig } from '../config';
 import type { Language, TranslationKey } from '../i18n';
 import { routePath, staticRobots, type Route, type StaticPage } from '../routes';
 import { append, disableActionButton, element, type Translate } from '../utilities/dom';
@@ -21,7 +21,7 @@ import { renderCollectionLinks } from './collection-links';
 export async function renderPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): Promise<HTMLElement> {
   if (route.page === 'task') {
     const { renderTask } = await import('./task-page');
-    return renderTask(route.taskId!, route.language, config);
+    return renderTask(route.taskId!, route.language, config, true);
   }
   if (route.page === 'select') {
     const { renderSelect } = await import('./select');
@@ -67,6 +67,22 @@ export function renderStaticPage(route: Route, config: PublicConfig, t: Translat
     const es = route.language === 'es';
     const main = prosePage(t('about.title'), '', [['about.title', 'about.body1'], ['about.upstream.title', 'about.body2']], t, true);
     const channels = element('div','guide-links');
+    const participation = infoSection(es ? 'Cómo participar' : 'How to participate', es
+      ? 'Podés informar de un problema, proponer un cambio o comentar una decisión en español o inglés. Usá el canal privado para datos sensibles.'
+      : 'Report a problem, propose a change or comment on a decision in English or Spanish. Use private channels for sensitive details.',
+      externalLink('https://github.com/mycelibre/utilibre/issues', es ? 'Propuestas públicas' : 'Public proposals'));
+    const profile = mastodonProfile(config);
+    if (profile) {
+      const notice = element('p');
+      const security = element('a', 'text-link', es ? 'canal privado' : 'private reporting channel');
+      security.href = routePath('security', route.language);
+      notice.append(es ? 'Seguinos en Mastodon para conocer nuevas guías y cambios en las herramientas. Si encontrás un problema de seguridad, usá el '
+        : 'Follow us on Mastodon for new guides and changes to the tools. For security issues, use our ', security, '.');
+      const links = element('div', 'guide-links');
+      links.append(externalLink(profile.href, profile.handle), externalLink(profile.feed, es
+        ? 'Publicaciones de Mastodon por RSS (externo)' : 'Mastodon posts via RSS (external)'));
+      participation.append(notice, links);
+    }
     for (const [page, text] of [['security',es ? 'Aviso privado de seguridad' : 'Private security reports'],
       ['abuse',es ? 'Denunciar abuso' : 'Report abuse'],['your-data',es ? 'Exportar y borrar datos' : 'Export and delete data']] as const) {
       const a = element('a','',text); a.href = routePath(page,route.language); channels.append(a);
@@ -83,10 +99,7 @@ export function renderStaticPage(route: Route, config: PublicConfig, t: Translat
       infoSection(es ? 'Incidentes y continuidad' : 'Incidents and continuity', es
         ? 'La persona responsable investiga los avisos privados, coordina la respuesta a incidentes y atiende las denuncias de abuso. No hay un relevo comprobado. Si no pudiera continuar, los servicios y la recuperación de datos podrían interrumpirse. Guardá una copia independiente de tu trabajo.'
         : 'The operator investigates private reports, coordinates incident response and handles abuse complaints. There is no tested succession plan. Services and data recovery could be interrupted if the operator cannot continue. Keep an independent copy of your work.', channels),
-      infoSection(es ? 'Cómo participar' : 'How to participate', es
-        ? 'Podés informar de un problema, proponer un cambio o comentar una decisión en español o inglés. Usá el canal privado para datos sensibles.'
-        : 'Report a problem, propose a change or comment on a decision in English or Spanish. Use private channels for sensitive details.',
-        externalLink('https://github.com/mycelibre/utilibre/issues', es ? 'Propuestas públicas' : 'Public proposals')),
+      participation,
       infoSection(t('transparency.why.title'), t('transparency.why.body')),
     );
     return main;

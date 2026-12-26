@@ -87,6 +87,14 @@ describe('curated everyday collections', () => {
     expect(main.querySelector('[role="status"]')?.textContent).toBe('Link copied.');
   });
 
+  it('requires a clean, configured HTTPS destination before offering a copy action', () => {
+    for (const publicPortalOrigin of ['', 'http://example.test', 'https://other.invalid/private', 'https://user@example.test', 'https://example.test/?q=fixture']) {
+      const page = renderScenarioCollection('study', 'en', { ...configuration(), publicPortalOrigin }, true);
+      expect(page.querySelector('[data-page-copy]')).toBeNull();
+      expect(page.querySelector('a[href^="/en/my-utilibre#"]')).toBeTruthy();
+    }
+  });
+
   it('offers an ordinary selected URL when clipboard permission fails', async () => {
     vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
     const main = renderScenarioCollection('study', 'es', configuration(), true);

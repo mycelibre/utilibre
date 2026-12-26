@@ -112,6 +112,19 @@ export interface PublicConfig {
   defaultLanguage: 'en' | 'es';
 }
 
+export const mastodon = {
+  origin: 'https://utilibre.org',
+  href: 'https://mastodon.social/@utilibre',
+  handle: '@utilibre@mastodon.social',
+  feed: 'https://mastodon.social/@utilibre.rss',
+} as const;
+
+// Only the validated public origin can assert this identity. The server
+// withholds it in private previews, even on an otherwise official domain.
+export function mastodonProfile(config: PublicConfig) {
+  return config.publicPortalOrigin === mastodon.origin ? mastodon : null;
+}
+
 const defaults: PublicConfig = {
   publicLatexUrl: '',
   publicSpeedUrl: '',

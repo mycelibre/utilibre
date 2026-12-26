@@ -4,7 +4,7 @@ Utilibre hosts free, open-source tools so you can use them without running
 your own server. The site is available in English and Spanish, with no ads
 or paid tiers.
 
-[Visit utilibre.org](https://utilibre.org)
+[Visit utilibre.org](https://utilibre.org) · [Utilibre on Mastodon](https://mastodon.social/@utilibre)
 
 ## Tools
 

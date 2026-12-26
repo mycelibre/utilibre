@@ -9,6 +9,7 @@ import type { PublicConfig } from '../config';
 import { translate, type Language } from '../i18n';
 import { routePath } from '../routes';
 import { element } from '../utilities/dom';
+import { appendPageCopy } from '../components/page-copy';
 import { practicalGuidePath } from './guide-index';
 import { tasks, taskPath, type Task } from './task-index';
 
@@ -115,7 +116,7 @@ function link(href: string, text: string, style = '') {
   const a = element('a', style, text); a.href = href; return a;
 }
 
-export function renderTask(id: string, lang: Language, config: PublicConfig) {
+export function renderTask(id: string, lang: Language, config: PublicConfig, interactive = false) {
   const task = tasks.find(t => t.id === id)!;
   const entry = catalogEntry(task.tool)!;
   const provider = reviewedFossProviders[entry.providerId];
@@ -185,5 +186,6 @@ export function renderTask(id: string, lang: Language, config: PublicConfig) {
     const li = element('li'); li.append(link(taskPath(other, lang), other.title[lang])); list.append(li);
   }
   more.append(list);
+  appendPageCopy(more, config, { page: 'task', taskId: task.id, language: lang }, interactive);
   return main;
 }

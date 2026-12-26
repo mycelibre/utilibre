@@ -17,6 +17,21 @@ const config = {
 } as unknown as PublicConfig;
 
 describe('search presentation follows real bilingual content', () => {
+  it('reserves the Mastodon identity for Utilibre and credits only public pages', () => {
+    const home = parseRoute('/en/')!;
+    const own = { ...config, publicPortalOrigin: 'https://utilibre.org' };
+    for (const publicPortalOrigin of ['', origin, 'https://utilibre.org.example']) {
+      const other = { ...config, publicPortalOrigin };
+      expect(renderPublicShell(home, other)).not.toContain('mastodon.social');
+      expect(pageSeo(home, other, '', own.publicPortalOrigin).fediverseCreator).toBe('');
+    }
+    expect(pageSeo(home, own)).toMatchObject({ verificationUrl: 'https://mastodon.social/@utilibre', fediverseCreator: '' });
+    expect(pageSeo(home, own, '?q=synthetic').fediverseCreator).toBe('');
+    for (const page of ['my', 'select', 'not-found'] as const) {
+      expect(pageSeo({ language: 'es', page }, own).fediverseCreator).toBe('');
+    }
+  });
+
   it('renders current service disclosures without assuming every provider is available', () => {
     const current = {
       ...config, publicStatusUrl: 'https://status.example/', publicSearchUrl: 'https://search.example/',
@@ -61,6 +76,11 @@ describe('search presentation follows real bilingual content', () => {
       ];
       for (const path of paths) {
         const route = parseRoute(path)!;
+        const official = { ...config, publicPortalOrigin: 'https://utilibre.org' };
+        expect(pageSeo(route, official), path).toMatchObject({
+          verificationUrl: 'https://mastodon.social/@utilibre', fediverseCreator: '@utilibre@mastodon.social',
+        });
+        expect(pageSeo(route, official, '?fictional'), path).toMatchObject({ verificationUrl: '', fediverseCreator: '' });
         const seo = pageSeo(route, config, '?utm_source=fictional');
         const graph = JSON.parse(serializeStructuredData(seo.structuredData))['@graph'];
         const breadcrumb = graph.find((node: { '@type': string }) => node['@type'] === 'BreadcrumbList');

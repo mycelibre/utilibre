@@ -1,4 +1,4 @@
-import type { PublicConfig } from './config';
+import { mastodonProfile, type PublicConfig } from './config';
 import { translate } from './i18n';
 import { pageMeta } from './pages/pages';
 import { routePath, translatedPath, type Route } from './routes';
@@ -20,6 +20,15 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
     'x-default': new URL(translatedPath(route, config.defaultLanguage), origin).href,
   } : {};
   const title = `${meta.title} | ${config.projectName}`;
+  const profile = mastodonProfile(config);
+  const publicPage = profile && !search && route.page !== 'my' && robots === 'index,follow'
+    && canonical && new URL(canonical).origin === profile.origin;
+  const verificationUrl = publicPage ? profile.href : '';
+  const editorial = ['guide', 'task', 'collection', 'pdf', 'qr'].includes(route.page);
+  const fediverseCreator = publicPage && editorial ? profile.handle : '';
+  const publisher = publicPage && route.page === 'home' ? {
+    '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Utilibre', url: `${origin}/`, sameAs: [profile.href],
+  } : null;
   const image = origin ? route.page === 'collection'
     ? `${origin}/previews/collection-${route.collectionId}-${route.language}.png`
     : route.page === 'guide' && route.guideId === 'openresume' ? `${origin}/examples/cv/preview-${route.language}.png`
@@ -38,12 +47,14 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
   const structuredData = robots === 'index,follow' && canonical ? {
     '@context': 'https://schema.org',
     '@graph': [
-      ...(route.page === 'home' ? [{ '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: config.projectName, inLanguage: ['en', 'es'] }] : []),
+      ...(route.page === 'home' ? [{ '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: config.projectName, inLanguage: ['en', 'es'],
+        ...(publisher ? { publisher: { '@id': publisher['@id'] } } : {}) }] : []),
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: meta.description, inLanguage: route.language, isPartOf: { '@id': `${origin}/#website` }, ...(breadcrumbs.length ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}) },
       ...(breadcrumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`, itemListElement: breadcrumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, ...crumb })) }] : []),
+      ...(publisher ? [publisher] : []),
     ],
   } : null;
-  return { ...meta, title, robots, canonical, alternates, image, imageAlt, twitterCard, structuredData };
+  return { ...meta, title, robots, canonical, alternates, image, imageAlt, twitterCard, verificationUrl, fediverseCreator, structuredData };
 }
 
 // Safe even when an operator-provided name contains markup or script endings.
