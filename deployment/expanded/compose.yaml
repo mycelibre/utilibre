@@ -182,7 +182,7 @@ services:
 
   actual:
     <<: *runtime
-    image: utilibre-glibc-u6:security-20261222-2034-expanded-actual
+    image: utilibre-staged-actual:20261226-1decf5ba6f69
     read_only: true
     user: "1000:1000"
     environment:
