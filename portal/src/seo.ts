@@ -1,7 +1,7 @@
 import { isOfficialPortal, mastodon, projectProfiles, type PublicConfig } from './config';
 import { translate } from './i18n';
 import { pageMeta } from './pages/pages';
-import { routePath, translatedPath, type Route } from './routes';
+import { feedPath, routePath, translatedPath, type Route } from './routes';
 import { practicalGuides } from './pages/guide-index';
 
 // These records describe the publication and the two original photo guides.
@@ -34,6 +34,9 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
   const title = `${meta.title} | ${config.projectName}`;
   const publicPage = isOfficialPortal(config) && !search && route.page !== 'my' && robots === 'index,follow'
     && canonical && new URL(canonical).origin === config.publicPortalOrigin;
+  const feed = publicPage
+    ? { href: origin + feedPath(route.language), title: translate(route.language, 'footer.atom') }
+    : null;
   const verificationUrl = publicPage ? mastodon.href : '';
   const editorial = ['guide', 'task', 'collection', 'pdf', 'qr'].includes(route.page);
   const fediverseCreator = publicPage && editorial ? mastodon.handle : '';
@@ -70,7 +73,7 @@ export function pageSeo(route: Route, config: PublicConfig, search = '', fallbac
       ...(publisher ? [publisher] : []),
     ],
   } : null;
-  return { ...meta, title, robots, canonical, alternates, image, imageAlt, twitterCard, verificationUrl, fediverseCreator, standardLink, structuredData };
+  return { ...meta, title, robots, canonical, alternates, image, imageAlt, twitterCard, feed, verificationUrl, fediverseCreator, standardLink, structuredData };
 }
 
 // Safe even when an operator-provided name contains markup or script endings.

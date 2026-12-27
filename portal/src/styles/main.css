@@ -955,7 +955,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 @media print {
   html, body { background: white; }
-  .site-header, .site-footer, .task-guide .guide-actions, .task-guide > nav { display: none !important; }
+  .skip-link, .site-header, .site-footer, .task-guide .guide-actions, .task-guide > nav { display: none !important; }
   .task-guide { --ink: #2c2c2a; --ink-soft: #536057; color: var(--ink); background: white; margin: 0; padding: 0; }
   .task-guide .prose { max-width: none; }
   .task-guide h2 { break-after: avoid; }
@@ -1169,4 +1169,39 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .select-mark svg { flex: 0 0 32%; width: 32%; margin: 0; }
   .select-mark figcaption { max-width: 27ch; }
   .select-standard .select-question { font-size: var(--type-title); }
+}
+
+/* Put the question alongside the evidence, then let the steps fill a printed sheet. */
+.learning .page-header .guide-links { margin-block-start: 1.25rem; }
+.learning .page-header button { margin-block-start: 1rem; }
+.lesson { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: var(--page-pad); overflow-wrap: anywhere; }
+.lesson-label { font: 700 var(--type-label)/1.5 var(--font-meta); color: var(--rust); margin: 0 0 .75rem; }
+.lesson h2 { font-size: var(--type-headline); }
+.lesson .prose { max-width: 67ch; }
+.lesson .prose > :first-child { margin-block-start: 0; }
+.lesson .prose > :last-child { margin-block-end: 0; }
+.lesson .prose .lesson-result { color: var(--ink); font-size: var(--type-intro); }
+.lesson ol { padding-inline-start: 1.55rem; }
+.lesson li + li { margin-block-start: .8rem; }
+.lesson li::marker { font-weight: 700; color: var(--lichen); }
+.test-sample { margin: 1.5rem 0; padding: 1rem; background: var(--paper-pale); border: 1px solid var(--rule); }
+.test-sample figcaption { color: var(--ink-soft); font-size: var(--type-ui); }
+.test-sample pre { white-space: pre-wrap; overflow-wrap: anywhere; font: var(--type-ui)/1.65 var(--font-meta); margin: .65rem 0 0; }
+@media (max-width: 48rem) {
+  .lesson { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .lesson h2 { margin: 0; }
+}
+.lesson-notes { display: none; }
+@media print {
+  .workshops > .page-header, .workshops .guide-links a[download] { display: none; }
+  .learning { --ink: #2c2c2a; --ink-soft: #536057; --rust: #9b4328; --lichen: #536c46; width: auto; margin: 0; padding: 0; color: var(--ink); }
+  .learning .lesson { display: block; border: 0; padding-block: 1rem; }
+  .workshops .lesson + .lesson { break-before: page; }
+  .lesson a { color: var(--ink); }
+  .workshops h2 { font-size: var(--type-display); margin-block-end: 1.5rem; }
+  .workshops .prose { max-width: none; }
+  .workshops .guide-links { display: block; margin-block-end: 1.6rem; }
+  .workshops .lesson-notes { display: block; margin-block-start: 2rem; color: var(--ink); }
+  .workshops .lesson-notes::after { content: ""; display: block; height: 2.4rem; border-block-end: 1px solid; box-shadow: 0 2.4rem white, 0 calc(2.4rem + 1px) currentColor; }
+  .workshops .guide-links a::after { content: attr(data-print-url); display: block; font-family: var(--font-meta); margin-block: .5rem; }
 }

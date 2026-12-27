@@ -1,6 +1,6 @@
 import { isOfficialPortal, projectProfiles, type PublicConfig } from '../config';
 import type { Language, TranslationKey } from '../i18n';
-import { routePath, translatedPath, type Route } from '../routes';
+import { feedPath, routePath, translatedPath, type Route } from '../routes';
 import { append, element, type Translate } from '../utilities/dom';
 import { abuseReportLink } from './abuse-report-link';
 import { problemReportLink } from './problem-report';
@@ -107,7 +107,8 @@ export function renderFooter(currentRoute: Route, config: PublicConfig, t: Trans
   const links = element('nav', 'footer-links');
   links.setAttribute('aria-label', t('a11y.footer'));
   const items: Array<[Parameters<typeof routePath>[0], TranslationKey]> = [
-    ['about', 'footer.about'], ['transparency', 'nav.transparency'], ['privacy', 'nav.privacy'], ['acceptable', 'footer.acceptable'], ['security', 'footer.security'], ['your-data', 'yourData.title'], ['support', 'footer.support'], ['status', 'nav.status'], ['software', 'footer.software'], ['labels', 'footer.labels'],
+    ['about', 'footer.about'], ['transparency', 'nav.transparency'],
+    ['experiments', 'meta.experiments.title'], ['workshops', 'meta.workshops.title'], ['privacy', 'nav.privacy'], ['acceptable', 'footer.acceptable'], ['security', 'footer.security'], ['your-data', 'yourData.title'], ['support', 'footer.support'], ['status', 'nav.status'], ['software', 'footer.software'], ['labels', 'footer.labels'],
   ];
   for (const [page, key] of items) {
     if (page === 'support' && !config.supportUrl) continue;
@@ -133,6 +134,10 @@ export function renderFooter(currentRoute: Route, config: PublicConfig, t: Trans
     links.append(contact);
   }
   if (isOfficialPortal(config)) {
+    const feed = element('a', '', t('footer.atom'));
+    feed.href = feedPath(currentRoute.language);
+    feed.target = '_self';
+    links.append(feed);
     for (const { name, href } of projectProfiles) {
       const link = element('a', '', name);
       link.rel = 'noopener noreferrer';

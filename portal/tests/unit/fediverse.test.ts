@@ -190,6 +190,7 @@ it.each([
   await fixture(port, origin, preview, async base => {
     const unavailable = await fetch(base + discovery, { headers: { 'X-Forwarded-Host': 'utilibre.org' } });
     expect(unavailable.status).toBe(404);
+    expect((await fetch(base + '/es/atom.xml', { headers: { 'X-Forwarded-Host': 'utilibre.org' } })).status).toBe(404);
     expect(await unavailable.text()).not.toContain(publication);
     for (const path of ['/en/about', '/es/guias/foto-privada', '/es/']) {
       const html = await new Promise<string>((resolve, reject) => {
@@ -208,3 +209,46 @@ it.each([
     }
   });
 }, 12_000);
+
+it('serves Atom over GET and HEAD with real first-party destinations and stable identities', async () => {
+  await fixture(43951, official, false, async base => {
+    const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+    for (const [lang, tests, lessons] of [['en', 'privacy-tests', 'workshops'], ['es', 'pruebas-de-privacidad', 'talleres']]) {
+      const prefix = '/' + lang + '/';
+      const self = prefix + 'atom.xml';
+      const res = await fetch(base + self, { headers: { 'X-Forwarded-Host': 'other.invalid' } });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toBe('application/atom+xml; charset=utf-8');
+      expect(res.headers.has('set-cookie')).toBe(false);
+      const xml = await res.text();
+      expect(xml).toContain('<id>' + official + self + '</id>');
+      expect(xml).toContain(official + prefix + tests + '#cleaner');
+      expect(xml).not.toContain('other.invalid');
+      expect(await (await fetch(base + self + '?q=private-sentinel')).text()).toBe(xml);
+      const head = await fetch(base + self, { method: 'HEAD' });
+      expect(head.status).toBe(200);
+      expect(head.headers.get('content-type')).toBe(res.headers.get('content-type'));
+      expect(await head.text()).toBe('');
+      expect((await fetch(base + self, { method: 'POST' })).status).toBe(405);
+      expect(sitemap).not.toContain(self);
+      for (const slug of [tests, lessons]) {
+        const path = prefix + slug;
+        expect(sitemap).toContain(official + path + '</loc>');
+        const page = await fetch(base + path);
+        expect(page.status).toBe(200);
+        const { document } = parseHTML(await page.text());
+        expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(official + path);
+        expect(document.head.querySelectorAll('link[type="application/atom+xml"]')).toHaveLength(1);
+        expect(document.head.querySelector('link[type="application/atom+xml"]')?.getAttribute('href')).toBe(official + self);
+        expect(document.querySelector('footer a[href="'+self+'"]')).toBeTruthy();
+        expect(document.querySelectorAll('main article')).toHaveLength(slug === tests ? 2 : 3);
+        for (const sample of document.querySelectorAll('main a[download]')) {
+          const file = await fetch(base + sample.getAttribute('href'));
+          expect(file.status).toBe(200);
+          expect(file.headers.get('content-type')).toBe(sample.getAttribute('href')?.endsWith('.jpg') ? 'image/jpeg' : 'application/pdf');
+          expect((await file.arrayBuffer()).byteLength).toBeGreaterThan(300);
+        }
+      }
+    }
+  });
+}, 15000);

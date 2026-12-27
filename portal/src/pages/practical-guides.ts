@@ -57,7 +57,10 @@ export function renderPracticalGuides(language: Language, config: PublicConfig, 
   main.append(header);
   if (!guide || !copy) {
     const jump = element('p');
-    jump.append(link('#all-guides', es ? 'Buscar en todas las guías' : 'Search all guides'));
+    jump.className = 'guide-links';
+    jump.append(link('#all-guides', es ? 'Buscar en todas las guías' : 'Search all guides'),
+      link(routePath('workshops', language), es ? 'Talleres de privacidad' : 'Privacy workshops'),
+      link(routePath('experiments', language), es ? 'Pruebas de privacidad' : 'Privacy tests'));
     header.append(jump);
     const featured = section(es ? '¿Qué querés resolver?' : 'What would you like to do?', es ? 'Empezá con uno de estos recorridos y sus ejemplos de práctica.' : 'Start with one of these workflows and its practice example.');
     featured.classList.add('guide-featured');

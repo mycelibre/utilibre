@@ -23,6 +23,10 @@ export async function renderPage(route: Route, config: PublicConfig, t: Translat
     const { renderTask } = await import('./task-page');
     return renderTask(route.taskId!, route.language, config, true);
   }
+  if (route.page === 'experiments' || route.page === 'workshops') {
+    const { renderLearning } = await import('./learning');
+    return renderLearning(route.page, route.language, t, config, true);
+  }
   if (route.page === 'select') {
     const { renderSelect } = await import('./select');
     return renderSelect(route.language);
@@ -466,6 +470,9 @@ async function renderToolPage(id: string, language: Language, config: PublicConf
 
 function renderTransparency(language: Language, config: PublicConfig, t: Translate): HTMLElement {
   const main = pageHeader(t('transparency.title'), '');
+  const tests = element('a', 'text-link', t('meta.experiments.title'));
+  tests.href = routePath('experiments', language);
+  main.append(tests);
   main.append(infoSection(t('transparency.why.title'), t('transparency.why.body')));
   if (config.supportUrl) main.append(infoSection(t('transparency.model.title'), t('transparency.model.body')));
   main.append(infoSection(t('transparency.development.title'), t('transparency.development.body'),
@@ -980,6 +987,7 @@ export function pageMeta(route: Route, config: PublicConfig, t: Translate): { ti
     pdf: 'meta.pdf.description',
     qr: 'meta.qr.description',
     guides: 'meta.guides.description',
+    experiments: 'meta.experiments.description', workshops: 'meta.workshops.description',
     select: 'meta.select.description',
     my: 'meta.my.description',
     offline: 'meta.offline.description',

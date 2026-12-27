@@ -201,6 +201,16 @@ function updateMetadata(currentRoute: Route): void {
     link.href = entry.href;
     document.head.append(link);
   }
+  document.head.querySelector('link[data-utilibre-atom]')?.remove();
+  if (meta.feed) {
+    const link = document.createElement('link');
+    link.dataset.utilibreAtom = '';
+    link.rel = 'alternate';
+    link.type = 'application/atom+xml';
+    link.title = meta.feed.title;
+    link.href = meta.feed.href;
+    document.head.append(link);
+  }
   if (meta.fediverseCreator) setMeta('fediverse:creator', meta.fediverseCreator);
   if (meta.canonical) setCanonical(meta.canonical);
   else document.querySelector('link[rel="canonical"]')?.remove();

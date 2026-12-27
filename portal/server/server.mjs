@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { setTimeout, clearTimeout } from 'node:timers';
 import { gzipSync } from 'node:zlib';
-import { noticeActive, renderPublicShell, parseRoute, pageSeo, publicationUri, serializeStructuredData } from '../server-built/render.mjs';
+import { atomFeed, noticeActive, renderPublicShell, parseRoute, pageSeo, publicationUri, serializeStructuredData } from '../server-built/render.mjs';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -40,6 +40,7 @@ const MIME = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
   ['.ico', 'image/x-icon'],
+  ['.jpg', 'image/jpeg'],
   ['.js', 'text/javascript; charset=utf-8'],
   ['.json', 'application/json; charset=utf-8'],
   ['.map', 'application/json; charset=utf-8'],
@@ -106,6 +107,15 @@ const server = createServer(async (request, response) => {
         'X-Robots-Tag': 'noindex',
       });
       return response.end(request.method === 'HEAD' ? undefined : uri || 'Not found');
+    }
+    if (requestUrl.pathname === '/en/atom.xml' || requestUrl.pathname === '/es/atom.xml') {
+      const feed = atomFeed(publicConfig(), requestUrl.pathname === '/es/atom.xml' ? 'es' : 'en');
+      response.writeHead(feed ? 200 : 404, {
+        'Content-Type': feed ? 'application/atom+xml; charset=utf-8' : 'text/plain; charset=utf-8',
+        'Cache-Control': feed ? 'public, max-age=900' : 'no-store',
+        'X-Robots-Tag': 'noindex',
+      });
+      return response.end(request.method === 'HEAD' ? undefined : feed || 'Not found');
     }
     if (requestUrl.pathname === '/robots.txt') return serveRobots(request.method === 'HEAD', response);
     if (requestUrl.pathname === '/sitemap.xml') return serveSitemap(request.method === 'HEAD', response);
@@ -357,6 +367,7 @@ function localizedIndexHtml(html, language, pathname, search = '') {
     meta.fediverseCreator ? `<meta name="fediverse:creator" content="${escapeAttribute(meta.fediverseCreator)}">` : '',
     meta.standardLink ? `<link rel="${escapeAttribute(meta.standardLink.rel)}" href="${escapeAttribute(meta.standardLink.href)}">` : '',
     canonical, alternates,
+    meta.feed ? `<link data-utilibre-atom rel="alternate" type="application/atom+xml" title="${escapeAttribute(meta.feed.title)}" href="${escapeAttribute(meta.feed.href)}">` : '',
     `<meta property="og:site_name" content="${escapeAttribute(config.projectName)}" />`,
     `<meta property="og:url" content="${escapeAttribute(meta.canonical)}" />`,
     `<meta property="og:image" content="${escapeAttribute(meta.image)}" />`,
