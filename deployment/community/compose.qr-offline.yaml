@@ -1,7 +1,7 @@
 name: utilibre-qr-offline
 services:
   qr-offline:
-    image: utilibre-qr-offline:workshop-20261227-205747ef8d9c
+    image: utilibre-qr-offline:workshop-20261227-d754daa317cc
     build:
       context: /opt/utilibre/community-src/qr-offline-utilibre-p1
       dockerfile: /home/ubuntu/freetools/deployment/community/Dockerfile.qr-offline
