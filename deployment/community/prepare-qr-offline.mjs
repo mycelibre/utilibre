@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-// Mechanical packaging patch. Keep the upstream cache strategy.
+// Mechanical packaging patch. Cache only the bundled offline assets.
 const root = process.argv[2];
 if (!root) throw new Error('Pass the image webroot');
 let html = readFileSync(`${root}/index.html`, 'utf8');
@@ -85,7 +85,24 @@ html = replaceChecked(html, '</head>', [
   '.header .header-content { padding-block: .5rem; }',
   '}</style></head>',
 ].join('\n'));
-const rev = '?v=utilibre-p6';
+app = replaceChecked(app, "toast.querySelector('.toast-message').textContent = message;", [
+  "toast.querySelector('.toast-close').setAttribute('aria-label', document.documentElement.lang === 'es' ? 'Cerrar aviso' : 'Dismiss message');",
+  "toast.querySelector('.toast-message').textContent = message;",
+].join('\n'));
+html = replaceChecked(html, '}</style></head>', [
+  '}', '.footer-bottom { color: var(--text-primary); }',
+  '#offline-controls > a { display: inline-block; line-height: 1.5; min-height: 24px; padding-block: .25rem; }',
+  '.toast-close svg { stroke: currentColor; stroke-width: 2; }', '</style></head>',
+].join('\n'));
+const rev = '?v=utilibre-p7';
+// Limit offline storage to the reviewed manifest. A navigation query can
+// contain private text and an unrelated cache must never supply an asset.
+const ownsCache = String.raw`/^qr-generator-(?:static|dynamic)-v1\.0\.1-utilibre-p\d+$/`;
+const pwaPath = root + '/js/pwa.js';
+const pwa = replaceChecked(readFileSync(pwaPath, 'utf8'), 'const cacheNames = await caches.keys();',
+  'const cacheNames = (await caches.keys()).filter(name => ' + ownsCache + '.test(name));', 2);
+writeFileSync(pwaPath, pwa);
+html = replaceChecked(html, 'js/pwa.js?v=utilibre-p2', 'js/pwa.js' + rev);
 html = replaceChecked(html, 'href="js/app.js"', 'href="js/app.js' + rev + '"');
 html = replaceChecked(html, 'js/app.js?v=utilibre-p2', 'js/app.js' + rev);
 html = replaceChecked(html, 'js/libs/qrcode.min.js', 'js/libs/qrcode.min.js' + rev, 2);
@@ -97,13 +114,31 @@ writeFileSync(root + '/js/app.js', app);
 writeFileSync(`${root}/index.html`, html);
 let sw = readFileSync(`${root}/sw.js`, 'utf8');
 if (!sw.includes("const VERSION = '1.0.1-utilibre-p2';") || !sw.includes('const STATIC_FILES = [')) throw new Error('QR worker changed; review patch');
-sw = sw.replace("const VERSION = '1.0.1-utilibre-p2';", "const VERSION = '1.0.1-utilibre-p6';").replace('const STATIC_FILES = [', "const STATIC_FILES = [\n  '/js/utilibre-offline.js?v=p4',");
+sw = sw.replace("const VERSION = '1.0.1-utilibre-p2';", "const VERSION = '1.0.1-utilibre-p7';").replace('const STATIC_FILES = [', "const STATIC_FILES = [\n  '/js/utilibre-offline.js?v=p4',");
 // Failed preparation must not activate an incomplete replacement worker.
-sw = sw.replace("console.error('Error during install:', error);", "console.error('Error during install:', error); throw error;");
+sw = replaceChecked(sw, "console.error('Error during install:', error);", "console.error('Error during install:', error); throw error;");
 sw = sw.replace('const STATIC_FILES = [', "const STATIC_FILES = [\n  '/js/libs/FileSaver.min.js',");
 sw = replaceChecked(sw, '/js/app.js?v=utilibre-p2', '/js/app.js' + rev);
 sw = replaceChecked(sw, '/js/qr-worker.js?v=utilibre-p2', '/js/qr-worker.js' + rev);
 sw = replaceChecked(sw, '/js/libs/qrcode.min.js', "/js/libs/qrcode.min.js" + rev + "',\n  '/js/libs/qrcode-worker-compatible.js" + rev);
+sw = replaceChecked(sw, '/js/pwa.js?v=utilibre-p2', '/js/pwa.js' + rev);
+sw = replaceChecked(sw, 'cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE',
+  'cacheName !== STATIC_CACHE && ' + ownsCache + '.test(cacheName)');
+const fetchBlock = sw.match(/\/\/ Fetch event[\s\S]+?(?=\/\/ Handle push notifications)/g);
+if (fetchBlock?.length !== 1 || !fetchBlock[0].includes('cache.put(event.request, responseToCache)')) {
+  throw Error('Review QR request caching');
+}
+sw = replaceChecked(sw, fetchBlock[0], `self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const key = request.mode === 'navigate' && ['/', '/index.html'].includes(url.pathname)
+    ? '/index.html' : url.pathname + url.search;
+  if (!STATIC_FILES.includes(key)) return;
+  event.respondWith(caches.match(key, { cacheName: STATIC_CACHE }).then(hit => hit || fetch(request)));
+});
+
+`);
 // Cache.addAll rejects repeated requests and leaves the previous worker active.
 const files = sw.match(/const STATIC_FILES = (\[[^;]+\]);/);
 if (!files) throw Error('Review QR offline manifest');

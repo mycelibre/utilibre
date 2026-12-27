@@ -137,8 +137,25 @@ function onFileChange(e) {
   edit('index.html', 'is fairly secure but sensitive information should be covered with the paint tool.', 'is not a guarantee of concealment. Use opaque paint over sensitive information and check the exported image.');
   edit('index.html', 'This is a tool for anonymizing photographs taken at protests.', 'This tool helps cover identifying details in photographs. It cannot guarantee anonymity: backgrounds, reflections and other visible details can still identify people or places.');
   edit('scripts/manifest.json', /\/image-scrubber\//g, '/');
+  edit('index.html', /<a\s+id="saveButton"\s+onclick="saveImage\(this\)"\s+class="topBarDiv controlButton"\s+>Save&nbsp;Image&nbsp;💾<\/a\s*>/,
+    '<button type="button" id="saveButton" onclick="saveImage(this)" class="topBarDiv controlButton">Save&nbsp;Image&nbsp;💾</button>');
+  edit('index.html', 'id="paintColor"', 'id="paintColor" aria-label="Paint color"');
+  edit('index.html', 'Brush&nbsp;Size<br />', '<label for="brushSizeSlider">Brush&nbsp;Size</label><br />');
+  edit('index.html', 'Blur&nbsp;Radius<br />', '<label for="blurAmountSlider">Blur&nbsp;Radius</label><br />');
+  edit('scripts/css.css', "input[type='file'] {\n    display: none;\n}", [
+    "input[type='file'] { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }",
+    '.topBarDiv:focus-within .customFileOpen, #saveButton:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }',
+    '#saveButton { color: inherit; background: transparent; font: inherit; }',
+  ].join('\n'));
   edit('sw.js', /\/image-scrubber\//g, '/');
-  edit('sw.js', "const cacheName = 'offline';", "const cacheName = 'utilibre-scrubber-390b166-p1c';");
+  edit('sw.js', "const cacheName = 'offline';", "const cacheName = 'utilibre-scrubber-390b166-p1d';");
   edit('sw.js', "\t'/scripts/js.js',", "\t'/scripts/js.js',\n\t'/scripts/openImage.js',\n\t'/scripts/jscolor.js',\n\t'/scripts/manifest.json',\n\t'/scrubber_logo.png',\n\t'/scrubber_logo.svg',\n\t'/scrubber_logo_ios_homescreen.png',");
+  // A failed precache must leave the preceding complete worker in charge.
+  edit('sw.js', 'console.error(e);', 'throw e;');
+  edit('sw.js', 'event.waitUntil(self.clients.claim());', [
+    'event.waitUntil(caches.keys().then(keys => Promise.all(keys',
+    "  .filter(key => key !== cacheName && /^utilibre-scrubber-390b166-p1[a-z]?$/.test(key))",
+    '  .map(key => caches.delete(key)))).then(() => self.clients.claim()));',
+  ].join('\n'));
   edit('sw.js', "if (request.method === 'GET')", "if (request.method === 'GET' && new URL(request.url).origin === self.location.origin)");
 }
