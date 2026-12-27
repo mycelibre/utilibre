@@ -15,9 +15,9 @@
     "source": "0682eb93dd763897a07d91f1b9c2e0651226ea19681b9d2fdb1565da995dd05d"
   },
   "image-scrubber": {
-    "tag": "utilibre-busybox:20261220-7eb82e60ca01",
-    "image": "sha256:d08afdc1957ae9e6469b674803651ba07a0aa72aae97d9048519553f122119c1",
-    "source": "b5e68ddea884e9fe11a6b81056acb23c2d748a81adb9f9f7df5c62e3c941ba9b"
+    "tag": "utilibre-image-scrubber:workshop-20261227-205747ef8d9c",
+    "image": "sha256:2b80c0a378db3745dba27d62e874f480eef2b44f5dc9f0add25349fe7eb15213",
+    "source": "77b1b9404eca47b5010c06c55feb6bfb85b1ca51287eff384efce040d14965e8"
   },
   "omnitools": {
     "tag": "utilibre-busybox:20261220-4df9ffce200a",
@@ -25,9 +25,9 @@
     "source": "41a42ee1a74e804d810118b04af7c0d8ecf001f7fd79af60d1e1ccad255a7f86"
   },
   "qr-offline": {
-    "tag": "utilibre-busybox:20261220-d0dbe67a275c",
-    "image": "sha256:b4fc9a5a21e0d1fde316d7f0f15b7555210152fecda7e26a6c317951e75531a3",
-    "source": "2e7ca38c0b734db418c47871b659355707267a144244eaceb5c6492bcf56fe38"
+    "tag": "utilibre-qr-offline:workshop-20261227-205747ef8d9c",
+    "image": "sha256:a008934352e394cbee32241ad9dd86878b2b827729b887c73b38d518cd2dfaa5",
+    "source": "6c0732ace91a2f39f3abdafa16bb327a18f46d812644366190e3a19c4cf4cc63"
   },
   "cyberchef": {
     "tag": "utilibre-busybox:20261220-79dcdca6d6df",

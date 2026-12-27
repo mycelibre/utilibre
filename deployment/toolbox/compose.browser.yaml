@@ -111,7 +111,7 @@ services:
 
   image-scrubber:
     <<: *browser
-    image: utilibre-busybox:20261220-7eb82e60ca01
+    image: utilibre-image-scrubber:workshop-20261227-205747ef8d9c
     build:
       context: /opt/utilibre/src/image-scrubber
       dockerfile: /home/ubuntu/freetools/deployment/toolbox/Dockerfile.image-scrubber
