@@ -50,7 +50,7 @@ services:
       postgres: {condition: service_healthy}
   gathio:
     <<: *bounded
-    image: utilibre-node:20261222-gathio-7ee2d7ec87ee
+    image: utilibre-staged-gathio-gathio:20261226-b5e88b09fea3
     user: '1000:1000'
     cpus: 1.0
     mem_limit: 512m
