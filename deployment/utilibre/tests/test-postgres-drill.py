@@ -51,6 +51,11 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
           INSERT INTO freshrss_fiction_entry VALUES(1,'survives'),(2,'delete');
           CREATE TABLE permissions(id int primary key, permitted boolean);
           INSERT INTO permissions VALUES(3,true);""")
+        # A second valid FreshRSS account needs quoted PostgreSQL identifiers.
+        other = 'reader-test@dept.example'
+        for suffix in ('feed', 'entrytmp', 'tag', 'entrytag', 'entry', 'category'):
+            app.sql('seed', f'SET ROLE freshrss; CREATE TABLE "freshrss_{other}_{suffix}" '
+                            f'(LIKE freshrss_fiction_{suffix} INCLUDING ALL)')
         snapshot = root / 'generation'
         dump = snapshot / 'postgres/freshrss.dump'
         archive = snapshot / 'files/freshrss-data.tar.gz'
@@ -63,6 +68,9 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
         (tree / 'data/users/fiction').mkdir(parents=True)
         (tree / 'data/config.php').write_text("<?php return array('db'=>array('type'=>'pgsql','base'=>'freshrss','user'=>'freshrss','prefix'=>'freshrss_'),'default_user'=>'fiction');")
         (tree / 'data/users/fiction/config.php').write_text("<?php return array('enabled'=>true,'language'=>'en');")
+        second = tree / 'data/users' / other
+        second.mkdir()
+        (second / 'config.php').write_bytes((tree / 'data/users/fiction/config.php').read_bytes())
         with tarfile.open(archive, 'w:gz') as package:
             package.add(tree, arcname='freshrss')
         (snapshot / 'SHA256SUMS').write_text(''.join(
@@ -72,6 +80,7 @@ with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as d:
         check = app.verify_db
 
         def verify(db, users):
+            app.ensure(users == ['fiction', other])
             check(db, users)
             try:
                 check(db, ['unrelated'])

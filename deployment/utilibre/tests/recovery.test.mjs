@@ -101,3 +101,26 @@ with TemporaryDirectory() as d:
   m['ensure'](calls==['createdb','pg_restore','dropdb'])
 `]);
 });
+
+test('FreshRSS checks the same username boundaries before reading files and querying PostgreSQL',()=>{
+  execFileSync('python3',['-IB','-c',String.raw`
+from runpy import run_path
+from unittest.mock import Mock
+app = run_path('deployment/utilibre/scripts/recover.py')
+valid = app['valid_username']
+check = app['verify_db']
+sql = Mock(side_effect=RuntimeError('unexpected database query'))
+check.__globals__['sql'] = sql
+for name in ['a', '9', '_a', 'reader-test@dept.example', 'a' * 39]:
+    assert valid(name)
+for name in ['', '_', '-name', '@name', '.name', 'a' * 40, 'a/b', 'a\\b',
+             'a b', 'a"b', "a'b", 'a|b', 'a\n', 'aé', None]:
+    assert not valid(name)
+    try:
+        check('fixture', ['reader', name])
+    except ValueError:
+        continue
+    raise AssertionError('invalid account accepted')
+sql.assert_not_called()
+`]);
+});

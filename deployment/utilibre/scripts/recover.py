@@ -76,6 +76,12 @@ def literal_config(path):
     return result
 
 
+def valid_username(name):
+    # FreshRSS userController::USERNAME_PATTERN. A lone "_" is reserved.
+    return isinstance(name, str) and re.fullmatch(
+        r'(?:[0-9a-zA-Z_][0-9a-zA-Z_.@-]{1,38}|[0-9a-zA-Z])', name) is not None
+
+
 def verify_tree(root):
     data = root / 'data'
     for folder in (root, root / 'extensions', data, data / 'users'):
@@ -89,7 +95,7 @@ def verify_tree(root):
         ensure(not user.is_symlink())
         if not user.is_dir() or user.name == '_':
             continue
-        ensure(re.fullmatch(r'[a-zA-Z0-9_]{1,39}', user.name))
+        ensure(valid_username(user.name))
         settings = literal_config(user / 'config.php')
         ensure(isinstance(settings.get('enabled'), bool) and
                isinstance(settings.get('language'), str) and settings['language'])
@@ -131,7 +137,7 @@ def sql(db, query):
 
 
 def verify_db(db, users):
-    ensure(users and all(re.fullmatch(r'[a-zA-Z0-9_]{1,39}', u) for u in users))
+    ensure(users and all(valid_username(u) for u in users))
     ensure(sql(db, "SELECT pg_get_userbyid(datdba)='freshrss' FROM pg_database "
                    "WHERE datname=current_database()") == b't')
     # FreshRSS ModelPdo concatenates db.prefix + username + "_".
