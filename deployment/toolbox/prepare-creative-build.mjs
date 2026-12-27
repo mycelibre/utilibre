@@ -91,6 +91,8 @@ if (app === 'cyberchef') {
   for (const path of ['site/index.html.br', 'site/index.html.gz']) if (existsSync(path)) rmSync(path);
 }
 if (app === 'image-scrubber') {
+  // The full-width toolbar must include its two border pixels.
+  edit('scripts/css.css', '#topBar {\n    width: 100%;', '#topBar {\n    box-sizing: border-box;\n    width: 100%;');
   const file = 'scripts/openImage.js';
   edit(file, /exifInformationHolder.innerHTML =\s*"<center>No EXIF data found in image '" \+\s*file.name \+\s*"'.<br><br><\/center>";/, 'exifInformationHolder.textContent = "No EXIF data found in image: " + file.name;');
   edit(file, /exifScrollDiv.innerHTML =\s*file.name \+ '<pre>' \+ exifData \+ '<\/pre>';/, `exifScrollDiv.textContent = file.name;
@@ -136,7 +138,7 @@ function onFileChange(e) {
   edit('index.html', 'This is a tool for anonymizing photographs taken at protests.', 'This tool helps cover identifying details in photographs. It cannot guarantee anonymity: backgrounds, reflections and other visible details can still identify people or places.');
   edit('scripts/manifest.json', /\/image-scrubber\//g, '/');
   edit('sw.js', /\/image-scrubber\//g, '/');
-  edit('sw.js', "const cacheName = 'offline';", "const cacheName = 'utilibre-scrubber-390b166-p1b';");
+  edit('sw.js', "const cacheName = 'offline';", "const cacheName = 'utilibre-scrubber-390b166-p1c';");
   edit('sw.js', "\t'/scripts/js.js',", "\t'/scripts/js.js',\n\t'/scripts/openImage.js',\n\t'/scripts/jscolor.js',\n\t'/scripts/manifest.json',\n\t'/scrubber_logo.png',\n\t'/scrubber_logo.svg',\n\t'/scrubber_logo_ios_homescreen.png',");
   edit('sw.js', "if (request.method === 'GET')", "if (request.method === 'GET' && new URL(request.url).origin === self.location.origin)");
 }
