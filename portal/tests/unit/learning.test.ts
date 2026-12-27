@@ -61,3 +61,31 @@ it.each(['/en/privacy-tests', '/es/pruebas-de-privacidad', '/en/workshops', '/es
     expect(print).toHaveBeenCalledTimes(teach ? 1 : 0);
   } finally { vi.unstubAllGlobals(); }
 });
+
+it.each(['en', 'es'] as const)('teaches both preview paths and every required handoff in %s', lang => {
+  const es = lang === 'es';
+  const workshop = parseRoute(es ? '/es/talleres' : '/en/workshops')!;
+  const cfg = { ...config, enabledServices: ['qr-offline','miniqr'], listedServices: ['qr-offline','miniqr'],
+    publicQrToolsUrl: 'https://camera.example/', publicQrUrl: 'https://image.example/' };
+  const doc = parseHTML(renderPublicShell(workshop, cfg)).document;
+  const activity = doc.querySelector('#qr')!;
+  expect(activity.textContent).toContain('Mini QR');
+  expect(activity.textContent).toContain('Upload QR Code Image');
+  expect(activity.textContent).toContain(es ? 'Escanear Código QR' : 'Scan QR Code');
+  expect(activity.textContent).toContain(es ? 'Iniciar Cámara' : 'Start Camera');
+  expect(activity.textContent).toContain('https://example.org/taller');
+  expect(activity.querySelector('a[href*="example.org"]')).toBeNull();
+  expect(doc.querySelector('#photo')!.textContent).toContain('Scrub Exif Data');
+  expect(doc.querySelector('#photo')!.textContent).toContain('Save Image');
+  expect(doc.querySelector('#merge')!.textContent).toContain(es ? 'Fusionar PDF' : 'Merge PDFs');
+  const route = parseRoute(activity.querySelector('a')!.getAttribute('href')!)!;
+  expect(route.taskId).toBe('qr');
+  const task = parseHTML(renderPublicShell(route, cfg)).document;
+  expect(task.querySelector('main')!.textContent).toContain(es ? 'Biblioteca 7 - Sala B' : 'Library 7 - Room B');
+  const preview = task.querySelector('main a[href="https://image.example/"]');
+  expect(preview?.getAttribute('rel')).toBe('noopener noreferrer');
+  expect(preview?.textContent).toContain('Mini QR');
+  expect(task.querySelector('main a[href^="https://camera.example/"]')).toBeTruthy();
+  const disabled = parseHTML(renderPublicShell(route, { ...cfg, enabledServices: ['qr-offline'], listedServices: ['qr-offline'] })).document;
+  expect(disabled.querySelector('main a[href^="https://image.example/"]')).toBeNull();
+});

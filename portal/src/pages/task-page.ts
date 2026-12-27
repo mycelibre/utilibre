@@ -33,7 +33,7 @@ function example(id: Task['id'], lang: Language): Practice {
   switch (id) {
     case 'merge': return {
       ...pdf, operation: 'merge-pdf.html', files: ['pdf-'+lang+'-a.pdf','pdf-'+lang+'-b.pdf'], size: '7.5 MB',
-      action: say('Add both PDFs. Put A first and B second, choose Merge and save a new file.', 'Agregá los dos PDF. Poné A antes de B, elegí Unir y guardá el archivo nuevo.'),
+      action: say('Add both PDFs. Put A first and B second, choose Merge PDFs and save a new file.', 'Agregá los dos PDF. Poné A antes de B, elegí Fusionar PDF y guardá el archivo nuevo.'),
       check: say('Reopen the download in a PDF reader. Look for exactly two pages, A followed by B. Check the edges for missing text.', 'Reabrí la descarga en un lector de PDF. Buscá dos páginas, primero A y luego B. Revisá que no falte texto en los bordes.'),
       limit: say('Use unlocked PDFs. Keep any signed originals. Merging changes the document and can invalidate signatures.', 'Usá PDF sin contraseña. Conservá los originales firmados. Unirlos cambia el documento y puede invalidar las firmas.'),
       related: ['split','compress','send'],
@@ -62,8 +62,8 @@ function example(id: Task['id'], lang: Language): Practice {
     case 'qr': return {
       verified:'2026-11-11', scope:say('Offline QR creation and export.', 'Creación y exportación de QR sin conexión.'),
       files: [], size:'1.1 MB',
-      action: say('Load QR Tools online first. Disconnect, reopen the tool and choose Text. Type “Library 7 · Room B”, generate the code and save a PNG.', 'Abrí QR Tools con conexión. Desconectate, volvé a abrir la herramienta y elegí Texto. Escribí “Biblioteca 7 · Sala B”, generá el código y guardá un PNG.'),
-      check: say('Scan the PNG from another screen. Check the exact text. Test again from paper at the intended print size.', 'Escaneá el PNG desde otra pantalla. Revisá el texto exacto. Repetí la prueba en papel al tamaño de impresión previsto.'),
+      action: say('Load QR Tools online first. Disconnect, reopen the tool and choose Text. Type “Library 7 - Room B”, generate the code and save a PNG.', 'Abrí QR Tools con conexión. Desconectate, volvé a abrir la herramienta y elegí Texto. Escribí “Biblioteca 7 - Sala B”, generá el código y guardá un PNG.'),
+      check: say('Read the PNG on this device or scan it from another screen. Check the exact text. Test again from paper at the intended print size.', 'Leé el PNG en este dispositivo o escanealo desde otra pantalla. Revisá el texto exacto. Repetí la prueba en papel al tamaño de impresión previsto.'),
       limit: say('PNG, SVG or PDF. The static code contains your text or URL. A destination can change or disappear. Offline use needs a compatible browser that retains site data.', 'PNG, SVG o PDF. El código estático contiene el texto o la URL. El destino puede cambiar o desaparecer. Para usarlo sin conexión, el navegador debe conservar los datos del sitio.'),
       related: ['board','image','send'],
     };
@@ -96,7 +96,7 @@ function example(id: Task['id'], lang: Language): Practice {
     case 'photo': return {
       verified:'2026-10-07', scope:say('The test PNG lacked the sample EXIF Artist value. Opaque paint replaced the selected pixels.', 'El PNG de prueba ya no tenía el valor EXIF Artist del ejemplo. La pintura opaca reemplazó los píxeles elegidos.'),
       files:[picture], size:'0.2 MB',
-      action: say('Inspect the fictional JPEG. Use opaque paint over “Alex Example” and “SAMPLE-123”, then save a flattened PNG.', 'Revisá el JPEG ficticio. Tapá “Alex Example” y “SAMPLE-123” con pintura opaca y guardá una copia plana en PNG.'),
+      action: say('Open the fictional JPEG with Open Image. Choose Scrub Exif Data and acknowledge the message. Use Paint and Rectangle over “Alex Example” and “SAMPLE-123”, then press Save Image to save the PNG.', 'Abrí el JPEG ficticio con Open Image. Elegí Scrub Exif Data y aceptá el aviso. Con Paint y Rectangle tapá “Alex Example” y “SAMPLE-123” con pintura opaca y pulsá Save Image para guardar una copia en PNG.'),
       check: say('Reopen the PNG in another viewer. Zoom in on both patches. Inspect the exported metadata and check the background and reflections.', 'Reabrí el PNG en otro visor. Ampliá ambas zonas. Revisá los metadatos de la copia, el fondo y los reflejos.'),
       limit: say('JPEG input and PNG export were tested. Other identifying clues can remain. This exercise cannot guarantee anonymity in high-risk situations.', 'Se probó una entrada JPEG y una salida PNG. Pueden quedar otras pistas de identidad. Este ejercicio no garantiza el anonimato en situaciones de riesgo.'),
       related: ['convert','image','send'],
@@ -135,6 +135,14 @@ export function renderTask(id: string, lang: Language, config: PublicConfig, int
     a.target = '_blank'; a.rel = 'noopener noreferrer';
     actions.append(a, element('span','', es ? 'Nueva pestaña' : 'New tab'));
   } else actions.append(element('p','notice',es ? 'Herramienta no disponible por ahora' : 'Tool currently unavailable'));
+  const reader = task.id === 'qr' && catalogEntry('miniqr');
+  const image = reader && entryLaunch(reader, lang, config);
+  if (image) {
+    const scan = link(image.href, es ? 'Leer una imagen con Mini QR' : 'Read an image with Mini QR', 'text-link');
+    scan.target = '_blank';
+    scan.rel = 'noopener noreferrer';
+    actions.append(scan);
+  }
   const size = es ? info.size.replace(/(\d)\.(\d)/g,'$1,$2') : info.size;
   const estimate = element('p','task-download', (es ? 'Descarga estimada de la herramienta · ' : 'Estimated tool download · ') + size);
   if (task.id === 'convert') estimate.append(es ? ' para convertir de JPEG a PNG por primera vez. Si tenés pocos datos, esperá a tener wifi.' : ' for your first JPEG to PNG conversion. Consider Wi-Fi on a limited data plan.');
@@ -160,6 +168,18 @@ export function renderTask(id: string, lang: Language, config: PublicConfig, int
   }
   practice.append(element('p','',info.action));
   section(es ? 'Comprobá el resultado' : 'Check the result',info.check);
+  if (task.id === 'qr') {
+    const preview = section(es ? 'Leé el contenido sin abrir el enlace' : 'Read the contents without opening the link');
+    if (image) preview.append(element('p', '', es
+      ? 'En Mini QR elegí Scan → Upload QR Code Image y seleccioná el PNG en tu dispositivo. La imagen se lee en el navegador.'
+      : 'In Mini QR choose Scan → Upload QR Code Image and select the saved PNG. Your browser reads the image.'));
+    if (launch) preview.append(element('p', '', es
+      ? 'Para leer un código impreso o en otra pantalla, elegí Escanear Código QR → Iniciar Cámara en QR Tools y permití el acceso. Leé el resultado sin pulsar Abrir.'
+      : 'For a printout or another screen, choose Scan QR Code → Start Camera in QR Tools and allow access. Read the result without pressing Open.'));
+    preview.append(element('p', '', es
+      ? 'Revisá la dirección completa antes de decidir si querés abrirla. Podés cerrar el lector sin visitar la página.'
+      : 'Check the entire address before deciding whether to open it. You can close the reader without visiting the page.'));
+  }
   const limits = section(es ? 'Formatos, dispositivo y descarga' : 'Formats, device and download',info.limit);
   limits.append(element('p','',es
     ? 'Usá un navegador actualizado con JavaScript. Probá primero el ejemplo si tenés poca memoria. Los ejemplos se explican en español. Algunos controles pueden aparecer en inglés.'

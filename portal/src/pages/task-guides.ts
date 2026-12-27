@@ -128,12 +128,12 @@ function renderQr(main: HTMLElement, language: Language) {
       'Elegí el tipo URL y pegá la dirección completa, con https://. Generá el código.',
       'Descargá PNG para compartir una imagen, SVG para escalar sin perder nitidez o PDF para preparar una impresión en QR Tools.',
       'Mantené un borde claro alrededor del código y buen contraste. No recortés ese margen ni tapés los cuadros.',
-      'Leelo con otro dispositivo y verificá la dirección antes de abrirla. Si lo imprimís, probá la impresión al tamaño y a la distancia en que se usará.',
+      'En Mini QR elegí Scan → Upload QR Code Image para leer el PNG. Si usás otra pantalla, en QR Tools elegí Escanear Código QR → Iniciar Cámara. Compará toda la dirección sin pulsar Abrir. Si lo imprimís, probá la impresión al tamaño y a la distancia en que se usará.',
     ] : [
       'Choose URL, paste the full address including https://, and generate the code.',
       'Download PNG to share an image, SVG to resize without blurring, or PDF for printing in QR Tools.',
       'Keep a clear border around the code and strong contrast. Do not crop the margin or cover the squares.',
-      'Scan it with another device and verify the address before opening it. For print, test the actual print size and intended scanning distance.',
+      'In Mini QR use Scan → Upload QR Code Image to read the PNG. For another screen, choose Scan QR Code → Start Camera in QR Tools. Compare the full address without pressing Open. For print, test the actual print size and intended scanning distance.',
     ]);
   make.id = 'test';
   main.append(make, section(es ? 'Wi-Fi y datos que otras personas pueden leer' : 'Wi-Fi and information other people can read', es

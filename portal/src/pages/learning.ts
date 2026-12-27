@@ -101,13 +101,13 @@ function workshops(main: HTMLElement, lang: Language, origin: string) {
       title: es ? '¿Qué revela tu foto?' : 'What does your photo reveal?',
       files: [link('/examples/fictional-image.jpg', es ? 'Foto ficticia (JPEG)' : 'Practice photo (JPEG)')],
       directions: es ? [
-        'Descargá la foto ficticia. Abrila en Image Scrubber y revisá los metadatos. Buscá también “Alex Example” y “SAMPLE-123” en la imagen.',
-        'Elegí Paint. Cubrí las dos pistas con un color opaco y guardá una copia en PNG.',
-        'Pedile a tu pareja que abra la copia en otro visor y la amplíe. Si todavía se leen las pistas, repetí el paso anterior.',
+        'Descargá la foto ficticia. En Image Scrubber elegí Open Image y seleccioná el JPEG. Revisá los metadatos y pulsá Scrub Exif Data. Aceptá el aviso.',
+        'Elegí Paint y Rectangle. Arrastrá un rectángulo opaco sobre “Alex Example” y “SAMPLE-123”. Pulsá Save Image.',
+        'Abrí el PNG en otro visor y amplialo. Si se lee alguna pista, volvé a taparla. El JPEG original conserva sus datos.',
       ] : [
-        'Download the practice photo. Open it in Image Scrubber and inspect the metadata. Find “Alex Example” and “SAMPLE-123” in the picture too.',
-        'Choose Paint. Cover both clues with an opaque color and save a PNG copy.',
-        'Ask your partner to open the copy in another viewer and zoom in. If the clues are legible, try again.',
+        'Download the practice photo. In Image Scrubber choose Open Image and select the JPEG. Read the metadata, press Scrub Exif Data and acknowledge the message.',
+        'Choose Paint and Rectangle. Drag an opaque rectangle over “Alex Example” and “SAMPLE-123”. Press Save Image.',
+        'Reopen the PNG in another viewer and zoom in. If you can read either clue, cover it again. The original JPEG still contains its data.',
       ],
       question: es ? 'Aunque quités el GPS, ¿un rótulo podría revelar el lugar? Este ejercicio no garantiza el anonimato.'
         : 'Even without GPS data, could a sign give away the location? This exercise cannot guarantee anonymity.',
@@ -117,13 +117,13 @@ function workshops(main: HTMLElement, lang: Language, origin: string) {
       title: es ? '¿Dónde quedó la copia?' : 'Where did the copy go?',
       files: papers(lang),
       directions: es ? [
-        'En una computadora compartida, descargá solo los PDF ficticios A y B. Fijate en qué carpeta quedan.',
-        'Unilos en BentoPDF. Abrí el resultado y comprobá que tenga dos páginas, primero A y luego B.',
-        'Cerrá la pestaña. Buscá los tres archivos en la carpeta de descarga. Al terminar, eliminá solo tus copias de práctica.',
+        'Guardá los PDF de práctica A y B en una carpeta vacía. Abrí BentoPDF desde la actividad y seleccioná los dos archivos.',
+        'Revisá el orden y elegí Fusionar PDF. Guardá el resultado en la misma carpeta. Abrilo y confirmá que A aparezca antes de B.',
+        'Cerrá la pestaña y buscá los tres archivos en la carpeta. Al terminar, borrá solo tus copias de práctica.',
       ] : [
-        'On a shared computer, download only the fictional PDFs A and B. Note which folder receives them.',
-        'Merge them with BentoPDF. Reopen the result and check that it has two pages, A followed by B.',
-        'Close the tab. Look for all three files in the download folder. Remove only your own practice copies when done.',
+        'Save practice PDFs A and B in an empty folder. Open BentoPDF from the activity and select both files.',
+        'Check the order and choose Merge PDFs. Save the result to the same folder. Open it and confirm that A comes before B.',
+        'Close the tab and find all three files in that folder. When done, remove only your practice copies.',
       ],
       question: es ? '¿Qué archivos quedaron al cerrar el navegador? Borrar el historial de descargas puede dejar los archivos en el equipo.'
         : 'What remained after you closed the browser? Clearing download history can leave the files on the computer.',
@@ -133,13 +133,15 @@ function workshops(main: HTMLElement, lang: Language, origin: string) {
       title: es ? 'Leé el QR antes de abrirlo' : 'Read the QR code before opening it',
       files: [],
       directions: es ? [
-        'En QR Tools elegí URL y escribí https://example.org/taller. No usés un enlace de invitación ni datos personales.',
-        'Generá el código y descargá el PNG. Pedile a tu pareja que lo lea con un lector que muestre la dirección antes de abrirla.',
-        'Compará cada parte de la dirección con el ejemplo, incluida la ruta /taller. No hace falta visitar la página.',
+        'En QR Tools elegí URL, escribí https://example.org/taller y pulsá Generar QR. Descargá el PNG.',
+        'En el mismo dispositivo, abrí Mini QR y elegí Scan → Upload QR Code Image. Seleccioná el PNG para ver el contenido.',
+        'Si preferís usar otro dispositivo, mostrá el PNG en pantalla. En QR Tools elegí Escanear Código QR → Iniciar Cámara y permití el acceso.',
+        'Compará la dirección completa con el ejemplo, incluida la ruta /taller. Terminá sin pulsar Abrir.',
       ] : [
-        'In QR Tools select URL and enter https://example.org/taller. Leave out personal data and invitation links.',
-        'Generate the code and download the PNG. Ask your partner to scan it with a reader that previews the address before opening it.',
-        'Compare each part of the address with the example, including the /taller path. You can leave the page unopened.',
+        'In QR Tools choose URL, type https://example.org/taller and press Generate QR. Download the PNG.',
+        'On the same device, open Mini QR and choose Scan → Upload QR Code Image. Select the PNG to see its contents.',
+        'Alternatively, display the PNG on screen. On a second device, open QR Tools and choose Scan QR Code → Start Camera. Allow camera access.',
+        'Compare the entire address with the example, including /taller. Finish without pressing Open.',
       ],
       question: es ? '¿Cómo cambiaría el resultado si otra persona controlara la página de destino? El código impreso seguiría igual.'
         : 'What could change if someone else took over the destination page? The printed code would stay the same.',
