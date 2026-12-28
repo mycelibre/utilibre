@@ -39,6 +39,7 @@
     "deployment/maintenance/security-20261104/test-heif.sh",
     "deployment/maintenance/security-20261104/test-mongocrypt.sh",
     "deployment/maintenance/security-20261122/test-git-lfs-offline.sh",
+    "deployment/newsletters/test_attachments.py",
     "scripts/test-redlib-release.mjs"
   ],
   "ci-separate": [

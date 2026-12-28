@@ -31,6 +31,16 @@ publication path.
    exports alone do not confer that control. Keep the decision pending while
    file delivery remains unconfirmed. Keep existing settings unchanged during
    review. Profile link verification is independent.
+   Newsletters receives third-party mail even when project announcements
+   come only from the operator. Test the candidate gateway with
+   `python3 -IB deployment/newsletters/test_attachments.py` on an isolated
+   Linux test host with Docker, the pinned image already present, PyYAML,
+   permission to use nsenter and a private disk-backed TMPDIR. The fixture
+   checks downloads, inline raster types, ranges and missing files using
+   invented mail only. Check both the installed gateway and the external
+   proxy configuration before relying on that result. Preserve the download
+   headers and private cache policy for /files/ through every proxy. A pass
+   for this route does not establish safety for other publishing paths.
 4. Once cleared, use **Preferences → Public profile → Verification → Author
    attribution → Websites allowed to credit you**. Add only `utilibre.org`,
    preserve other entries and save. For the next intended share use a clean
