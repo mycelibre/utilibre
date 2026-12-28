@@ -46,7 +46,7 @@ export const en = {
   'meta.workshops.description': 'Three printable activities for libraries and classrooms. Use fictional examples to check a photo, a PDF and a QR code.',
   'footer.atom': 'Utilibre updates in English (Atom)',
   'meta.select.title': 'Utilibre Select',
-  'meta.select.description': 'Independent websites worth bookmarking. How we check what works and where your data goes.',
+  'meta.select.description': 'How we check independent websites, what you can verify yourself and why we sometimes leave the list empty.',
   'meta.my.title': 'My Utilibre: save and share tool collections',
   'meta.my.description': 'Pin useful Utilibre tools, arrange collections and share or export your selection. No account or server-side collection storage.',
   'meta.offline.title': 'Use selected tools offline',

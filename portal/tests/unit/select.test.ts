@@ -84,4 +84,56 @@ describe('Select editorial preview', () => {
     expect([...card.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual([fixture.url, fixture.privacy, fixture.source]);
     expect(card.querySelectorAll('a[rel~="noreferrer"]')).toHaveLength(3);
   });
+
+  it('uses the visible categories for the whole edition, including the last day', () => {
+    const day = 86_400_000;
+    const last = today + 90 * day;
+    const other = { ...fixture, category: 'art' as const, name: 'Fictional studio' };
+    const future = { ...fixture, checked: '2027-01-01' };
+    const missing = { ...fixture, task: { ...fixture.task, es: ' ' } };
+    expect(reviewStatus(fixture, today + 76 * day - 1)).toBe('current');
+    expect(reviewStatus(fixture, last - 1)).toBe('due');
+    expect(reviewStatus(fixture, last)).toBe('expired');
+    for (const language of ['en', 'es'] as const) {
+      const es = language === 'es';
+      const empty = es ? '¿De qué sirve todo esto si la lista queda vacía?' : 'Why do this if the list stays empty?';
+      const active = es ? '¿Para qué sirve una reseña?' : 'What makes a review useful?';
+      for (const entries of [[], [future], [missing], [fixture, other], [fixture, missing, future]]) {
+        const page = renderSelect(language, entries, last);
+        expect(page.querySelectorAll('.select-status')).toHaveLength(1);
+        expect(page.querySelector('.select-purpose h2')?.textContent).toBe(empty);
+        expect(page.querySelector('article, .select-category')).toBeNull();
+      }
+      for (const entries of [[fixture], [fixture, other]]) {
+        const page = renderSelect(language, [...entries, future, missing], last - 1);
+        expect(page.querySelector('.select-status')).toBeNull();
+        expect(page.textContent).not.toContain(empty);
+        expect(page.textContent).not.toContain(es ? 'lista vacía' : 'list empty');
+        expect(page.querySelector('.select-purpose h2')?.textContent).toBe(active);
+        expect(page.querySelectorAll('.select-category')).toHaveLength(entries.length);
+        expect(page.querySelector('section')?.className).toBe('select-category');
+        expect(page.querySelectorAll('.select-method details')).toHaveLength(10);
+        expect(page.querySelectorAll('article details')).toHaveLength(entries.length);
+        expect(page.querySelector('.select-purpose')?.textContent).toContain(es ? 'documento inventado' : 'made-up document');
+      }
+    }
+  });
+
+  it('compares the contrast threshold before rounding, in both languages', () => {
+    const [r, g, b] = [0x81, 0x73, 0x7a].map(value => ((value / 255 + 0.055) / 1.055) ** 2.4);
+    const ratio = 1.05 / (0.2126 * r! + 0.7152 * g! + 0.0722 * b! + 0.05);
+    expect(ratio).toBeLessThan(4.5);
+    expect(ratio.toFixed(2)).toBe('4.50');
+    for (const lang of ['en', 'es'] as const) {
+      const example = renderSelect(lang, [], today).querySelector('.select-example')!;
+      const local = (value: string) => lang === 'es' ? value.replace('.', ',') : value;
+      expect(example.textContent).toContain(local(String(ratio).slice(0, 8)) + '…');
+      expect(example.textContent).toContain(local(ratio.toFixed(2)));
+      expect(example.textContent).toContain('#81737A');
+      expect(example.querySelectorAll('a')).toHaveLength(1);
+      const link = example.querySelector('a')!;
+      expect(link.getAttribute('href')).toBe('https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html');
+      for (const rel of ['noopener', 'noreferrer']) expect(link.getAttribute('rel')?.split(' ')).toContain(rel);
+    }
+  });
 });

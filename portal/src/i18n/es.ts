@@ -49,7 +49,7 @@ export const es: Record<keyof typeof EnglishDictionary, string> = {
   'meta.workshops.description': 'Tres actividades para imprimir y usar en bibliotecas y aulas. Revisá una foto, un PDF y un código QR con ejemplos ficticios.',
   'footer.atom': 'Novedades de Utilibre en español (Atom)',
   'meta.select.title': 'La selección de Utilibre',
-  'meta.select.description': 'Sitios independientes que vale la pena guardar. Cómo comprobamos qué funciona y adónde van tus datos.',
+  'meta.select.description': 'Cómo revisamos sitios independientes, qué podés comprobar por tu cuenta y por qué a veces dejamos la lista vacía.',
   'meta.my.title': 'Mi Utilibre: guardá y compartí colecciones',
   'meta.my.description': 'Fijá herramientas, ordená colecciones y compartí o exportá tu selección. Sin cuenta ni almacenamiento de colecciones en el servidor.',
   'meta.offline.title': 'Usá herramientas seleccionadas sin conexión',
