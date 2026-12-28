@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Verify the local parent before building: sha256:4142fc6d2a98a84659aa0294f04f9579cdb2e5f0af371281f05d5fa5d0d0649d
+FROM utilibre-kittygram:admission-review-4142fc6d2a98
+WORKDIR /app
+RUN printf '%s\n' '3e87a6bb484bd94ef327c3cce092627bce3cd81dee275669f71c7cbecf800b81  app.lua' \
+    'cb7810c654bd990330294de132b48e6bb3331eec3843d41e041517ba27235e6a  lib/atom.lua' \
+    'a5d9e42bf7fad57c21ca27e847881cdaee387142693db2f46e335bf35eea7a73  lib/cache.lua' \
+    'be0fb6dfdc9524dbfb04ccabd17080647b01ecda4487fe82ab529da49fa70df2  lib/formatters.lua' \
+    'd24498944d659df90f62c5ea05a85fa88e89ca892949041fc18beadae8076ad8  lib/instagram/web/get_post.lua' \
+    'a18df5a42e74e46916185711c8a2ce697064fc98aebca12889fc014900e7471a  lib/instagram/web/user.lua' \
+    '56508c854e787cf622bedafbd2ad09be869388505f5d4a010d5f81dae3c525e9  views/widgets/error_card.etlua' | sha256sum -c -
+COPY --chmod=0644 app.lua app.lua
+COPY --chmod=0644 lib/atom.lua lib/atom.lua
+COPY --chmod=0644 lib/cache.lua lib/cache.lua
+COPY --chmod=0644 lib/formatters.lua lib/formatters.lua
+COPY --chmod=0644 lib/instagram/web/get_post.lua lib/instagram/web/get_post.lua
+COPY --chmod=0644 lib/instagram/web/user.lua lib/instagram/web/user.lua
+COPY --chmod=0644 views/widgets/error_card.etlua views/widgets/error_card.etlua
+RUN printf '%s\n' '6d950041d9d220284d76db186063873f2ce5e3c04560709b2e13bd6e7d3ae841  app.lua' \
+    'b135f9b8b62df336d3db47be242f9609be3343b1a55a8f4d5a9defd3023faf24  lib/atom.lua' \
+    'b7aa2d5e76de87a81c7cc9cd9a7ccaf55393058fe609c6ac4e1847159c7c3530  lib/cache.lua' \
+    '90ad92d4b25b0ca598f9041bad2758385bae8c04e4c540b11dff5a7e2f12c958  lib/formatters.lua' \
+    'ede6500995d33edcae1eaa10478ec2b8f415efd113858202c5d74a0b3270af9f  lib/instagram/web/get_post.lua' \
+    'd39ce4c733bef76c5a985c6b5e4e6f0cd1284e638b467f12b415f61be9cb9379  lib/instagram/web/user.lua' \
+    '1709ba4a657ef64f8d0a42ae58624950c2f42f3653ce98cef2cb118042a5ddca  views/widgets/error_card.etlua' | sha256sum -c -

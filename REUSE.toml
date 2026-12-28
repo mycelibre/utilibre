@@ -3194,6 +3194,7 @@ path = [
   "deployment/community/kittygram-recovery.patch",
   "deployment/community/kittygram-comments.patch",
   "deployment/community/kittygram-admission.patch",
+  "deployment/community/kittygram-visibility.patch",
 ]
 SPDX-FileCopyrightText = ["Kittygram contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "AGPL-3.0-only AND AGPL-3.0-or-later"

@@ -48,8 +48,68 @@ def check_admission(app, redis, fetch, user):
     assert redis('EVAL', scripts['admit'], '0').splitlines()[0] == '1'
 
 
+def check_visibility(redis, fetch, user, post):
+    """Previous public data must yield to later local evidence of privacy."""
+    key = 'ig:shortcode:Demo123'
+    fallback = 'ig:stale_shortcode:Demo123'
+    owner = 'ig:user:test'
+    stale = json.dumps(dict(post=post, saved_at=int(time.time()) - 4050))
+    assert redis('SET', 'kg:upstream:pause', '1', 'EX', '600') == 'OK'
+    for mode in ('fresh', 'stale', 'post', 'author', 'absent-id'):
+        redis('DEL', key, fallback, owner)
+        assert redis('SET', fallback, stale, 'EX', '60') == 'OK'
+        if mode in ('fresh', 'stale'):
+            redis('SET', owner, json.dumps(dict(user, is_private=True)), 'EX', '90')
+        if mode == 'absent-id':
+            malformed = dict(post)
+            del malformed['id']
+            redis('SET', fallback, json.dumps(dict(post=malformed, saved_at=int(time.time()))), 'EX', '60')
+        elif mode != 'stale':
+            current = dict(post, is_private=mode == 'post',
+                           user=dict(user, is_private=mode == 'author'))
+            redis('SET', key, json.dumps(current), 'EX', '90')
+        reply = fetch('/p/Demo123')
+        assert 'Synthetic sample' not in reply, mode + ' disclosed the older content'
+        if mode != 'absent-id':
+            assert reply.startswith('HTTP/1.1 410') and 'kittygram.irelephant.net' not in reply
+            assert redis('EXISTS', key, fallback) == '0'
+        else:
+            assert reply.startswith('HTTP/1.1 503')
+        assert 'cache-control: private, no-store' in reply.lower()
+    redis('DEL', key, fallback, owner)
+    redis('SET', owner, json.dumps(dict(user, is_private=False)), 'EX', '90')
+    redis('SET', fallback, stale, 'EX', '60')
+    allowed = fetch('/reel/Demo123')
+    assert 'Synthetic sample' in allowed and 'cached copy' in allowed
+    assert 0 < int(redis('TTL', fallback)) <= 60
+    assert 'cache-control: private, no-store' in allowed.lower()
+    missing = fetch('/p/PauseOnly?marker=fictional')
+    assert missing.startswith('HTTP/1.1 503')
+    delay, = re.findall(r'(?im)^retry-after: ([0-9]+)\s*$', missing)
+    assert 550 < int(delay) <= 600
+    assert 'cache-control: private, no-store' in missing.lower()
+    assert '<span lang="es">' in missing and '10 minutos' in missing
+    assert 'kittygram.irelephant.net/p/PauseOnly"' in missing
+    assert 'marker=fictional' not in missing
+    assert not redis('GET', 'kg:upstream:budget')
+    # A cached private account must withhold the timeline in HTML and Atom.
+    profile = dict(user, display_name='Public fixture', followers=3, following=1, media_count=1)
+    redis('SET', 'ig:timeline:test:latest', json.dumps(dict(items=[post])), 'EX', '90')
+    redis('SET', owner, json.dumps(dict(profile, is_private=True)), 'EX', '90')
+    private = fetch('/TeSt?view=timeline')
+    assert private.startswith('HTTP/1.1 200') and 'Synthetic sample' not in private
+    feed = fetch('/TeSt/atom.xml')
+    assert feed.startswith('HTTP/1.1 410') and 'Synthetic sample' not in feed
+    assert 'cache-control: private, no-store' in feed.lower()
+    redis('SET', owner, json.dumps(dict(profile, is_private=False)), 'EX', '90')
+    public = fetch('/test/atom.xml')
+    assert public.startswith('HTTP/1.1 200') and 'Synthetic sample' in public
+    assert 'application/atom+xml' in public and not redis('GET', 'kg:upstream:budget')
+    redis('DEL', 'ig:timeline:test:latest', owner)
+
+
 def run(image, cache_image, mode=None):
-    if mode not in (None, '--admission'):
+    if mode not in (None, '--admission', '--visibility'):
         raise ValueError('Unknown test selection')
     if not __debug__ or not all(re.fullmatch(r'sha256:[0-9a-f]{64}', i) for i in [image, cache_image]):
         raise ValueError('Run with assertions enabled and two exact local image IDs')
@@ -77,6 +137,8 @@ def run(image, cache_image, mode=None):
         env = ['PORT=8080', 'CODE_CACHE=on', 'NUM_WORKERS=1', 'REDIS_HOST=127.0.0.1',
                'REDIS_PORT=6379', 'DISABLE_LOGGING=true', 'ALLOW_JSON=false', 'REQUIRE_API_TOKEN=true',
                'RESOLVER=127.0.0.1', 'SECRET=' + secrets.token_hex(48)]
+        if mode == '--visibility':
+            env.append('ENABLE_ATOM=true')
         app = docker(*common, '--network', 'container:' + cache, '--user', '65534:65534',
                      '--tmpfs', '/app/logs:size=4m,uid=65534,gid=65534',
                      '--tmpfs', '/data:size=64m,uid=65534,gid=65534',
@@ -113,11 +175,13 @@ def run(image, cache_image, mode=None):
         page = fetch('/p/Missing123')
         assert page.startswith('HTTP/1.1 503') and 'retry-after:' in page.lower()
         assert not redis('GET', 'kg:upstream:budget')
+        if mode == '--visibility':
+            check_visibility(redis, fetch, user, post)
         if mode:
             check_admission(app, redis, fetch, user)
         print(json.dumps(dict(image=image, cache=cache_image, template=True, deferred=True,
                               cachedComments=True, stale=True, pause=True,
-                              admission=bool(mode), providerRequests=0)))
+                              admission=bool(mode), visibility=mode == '--visibility', providerRequests=0)))
     finally:
         for cid in reversed(ids):
             subprocess.run(['docker', 'rm', '-f', cid], stdout=subprocess.DEVNULL, check=True)

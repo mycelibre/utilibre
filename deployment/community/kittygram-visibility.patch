@@ -1,0 +1,258 @@
+--- a/app.lua
++++ b/app.lua
+@@ -64,6 +64,7 @@
+ end
+
+ local function render_error(self, error)
++    self.res.headers["Cache-Control"] = "private, no-store"
+     self.error = error
+     local wait = math.max(tonumber(error.retry_after) or 0, upstream_guard.remaining())
+     if wait > 0 and (error.error_type == "ratelimited" or error.error_type == "blocked"
+@@ -109,6 +110,7 @@
+ end)
+
+ local function show_post(self)
++    self.res.headers["Cache-Control"] = "private, no-store"
+     local post, comments = instagram.get_post(self.params.shortcode, self.params.cursor, self.params.comments == "1", upstream_guard.remaining())
+
+     if post.has_errors then
+@@ -157,6 +159,7 @@
+         self.selectors.selected_view = "grid"
+     end
+
++    self.res.headers["Cache-Control"] = "private, no-store"
+     local user = instagram.get_user(self.params.username, self.params.after, feed_type, view_type)
+
+     if user.has_errors then
+--- a/lib/atom.lua
++++ b/lib/atom.lua
+@@ -114,11 +114,14 @@
+ end
+
+ app:get("/:username/atom.xml(/)", function(self)
++    self.res.headers["Cache-Control"] = "private, no-store"
+     if not config.enable_atom then
+         return { "Atom is not enabled on this instance.", layout = false, content_type = "text/plain" }
+     else
+         local user = get_user(self.params.username, nil, "all", "timeline")
+-        if user.has_errors then
++        if user.info and user.info.is_private then
++            return { "Feed unavailable.", status = 410, layout = false, content_type = "text/plain" }
++        elseif user.has_errors or not user.info or user.info.has_errors then
+             return { "Error while fetching user.", layout = false, content_type = "text/plain" }
+         elseif user.timeline and user.timeline.has_errors then
+             return { "Error while fetching user.", layout = false, content_type = "text/plain" }
+--- a/lib/cache.lua
++++ b/lib/cache.lua
+@@ -55,6 +55,11 @@
+         ttl = 360
+     end
+
++    if expire_type == "positive_post" and type(data) == "table" and type(data.shortcode) == "string"
++        and (data.is_private or (type(data.user) == "table" and data.user.is_private)) then
++        redis:del("ig:shortcode:" .. data.shortcode, "ig:stale_shortcode:" .. data.shortcode)
++        return
++    end
+     redis:set(key, json.encode(data), "EX", ttl)
+     if expire_type == "positive_post" and type(data) == "table" and not data.has_errors
+         and type(data.user) == "table" and data.shortcode and data.id
+@@ -93,9 +98,10 @@
+     local entry = query_item("ig:stale_shortcode:" .. shortcode)
+     if type(entry) ~= "table" or type(entry.post) ~= "table" or entry.post.has_errors
+         or type(entry.post.user) ~= "table" or entry.post.is_private or entry.post.user.is_private
++        or not entry.post.id or entry.post.id == ngx.null
+         or entry.post.shortcode ~= shortcode or type(entry.saved_at) ~= "number" then return nil end
+     local age = ngx.time() - entry.saved_at
+-    if age < 0 or age > STALE_POST_EXPIRE_TIME then return nil end
++    if age ~= age or age < 0 or age >= STALE_POST_EXPIRE_TIME then return nil end
+     entry.post.cache_saved_at = entry.saved_at
+     return entry.post
+ end
+--- a/lib/formatters.lua
++++ b/lib/formatters.lua
+@@ -216,6 +216,18 @@
+     end,
+ }
+
++-- Reject restricted items before formatting can discard visibility flags.
++-- Resolve the cache lazily because it also imports these formatters.
++local function append_public(items, raw, formatted)
++    if raw.is_private or (type(raw.user) == "table" and raw.user.is_private) then
++        if type(raw.code) == "string" and raw.code:match("^[%w_-]+$") and #raw.code <= 64 then
++            pcall(require("lib.cache").invalidate_post, raw.code)
++        end
++        return
++    end
++    table.insert(items, formatted)
++end
++
+ local format_timeline = {
+     from_reel_api = function(reels, page_data)
+         page_data = page_data or {}
+@@ -225,7 +237,7 @@
+
+         for _, reel in ipairs(reels.items) do
+             local formatted_reel = format_post.from_reel_timeline(reel)
+-            table.insert(formatted.items, formatted_reel)
++            append_public(formatted.items, reel.media, formatted_reel)
+         end
+
+         if reels.paging_info and reels.paging_info ~= ngx.null then
+@@ -251,7 +263,7 @@
+         if timeline.xdt_api__v1__feed__user_timeline_graphql_connection then
+             for _, post in ipairs(timeline.xdt_api__v1__feed__user_timeline_graphql_connection.edges) do
+                 local formatted_post = format_post.from_timeline(post)
+-                table.insert(formatted.items, formatted_post)
++                append_public(formatted.items, post.node, formatted_post)
+             end
+
+             if
+@@ -590,7 +602,7 @@
+                     formatted_item.kind = "unknown"
+                 end
+
+-                table.insert(formatted_grid.items, formatted_item)
++                append_public(formatted_grid.items, item, formatted_item)
+             end
+         end
+
+@@ -659,7 +671,7 @@
+                     formatted_item.kind = "unknown"
+                 end
+
+-                table.insert(formatted.items, formatted_item)
++                append_public(formatted.items, item, formatted_item)
+             end
+         end
+         if grid.polaris_clips_connection.page_info and grid.polaris_clips_connection.page_info.has_next_page then
+--- a/lib/instagram/web/get_post.lua
++++ b/lib/instagram/web/get_post.lua
+@@ -47,6 +47,24 @@
+         and not post.is_private and not post.user.is_private
+ end
+
++-- Only consult an existing local profile. No remote lookup or cache extension.
++local function restricted(post)
++    if type(post) ~= "table" then return false end
++    if post.is_private then return true end
++    if type(post.user) ~= "table" then return false end
++    if post.user.is_private then return true end
++    local name = post.user.username
++    if type(name) ~= "string" or #name > 30 or not name:match("^[%w_.]+$") then return false end
++    local profile = cache.query_item("ig:user:" .. name:lower())
++    return type(profile) == "table" and profile.is_private
++end
++
++local function withhold(shortcode)
++    -- Deny the response even when the optional cache is unavailable.
++    pcall(cache.invalidate_post, shortcode)
++    return errors.null_content {}
++end
++
+ local function remember_post(post, shortcode)
+     -- Saving a copy and updating the temporary profile index are optional.
+     pcall(cache.cache_item, "ig:shortcode:" .. shortcode, post, "positive_post")
+@@ -61,6 +79,7 @@
+ local function get_post_graphql_shortcode(shortcode, comments_cursor, requested)
+     local post
+     local post_query = cache.query_item("ig:shortcode:" .. shortcode)
++    if restricted(post_query) then return withhold(shortcode) end
+     if public_post(post_query, shortcode) then
+         post = post_query
+     else
+@@ -79,6 +98,7 @@
+         end
+         post = format_post.from_web(item)
+         if not public_post(post, shortcode) then return errors.null_content {} end
++        if restricted(post) then return errors.null_content {} end
+         remember_post(post, shortcode)
+     end
+
+@@ -90,6 +110,7 @@
+ local function get_post_graphql_media_id(shortcode, comments_cursor, requested)
+     local post, initial_comments
+     local post_query = cache.query_item("ig:shortcode:" .. shortcode)
++    if restricted(post_query) then return withhold(shortcode) end
+     if public_post(post_query, shortcode) then
+         post = post_query
+     else
+@@ -114,6 +135,7 @@
+         end
+         post = format_post.from_media_id_anon(item)
+         if not public_post(post, shortcode) then return errors.null_content {} end
++        if restricted(post) then return errors.null_content {} end
+         remember_post(post, shortcode)
+         initial_comments = parse_initial_comments(request.data.xig_polaris_media.comments_connection)
+         if not initial_comments.has_errors then
+@@ -139,6 +161,7 @@
+
+     local key = "ig:shortcode:" .. shortcode
+     local cached = cache.query_item(key)
++    if restricted(cached) then return withhold(shortcode) end
+     if public_post(cached, shortcode) then
+         return cached, safe_comments(cached.id, comments_cursor, requested), "cached"
+     end
+@@ -160,6 +183,7 @@
+     local elapsed = lock and lock:lock("post-fetch:" .. shortcode)
+     if not elapsed then
+         local ready = cache.query_item(key)
++        if restricted(ready) then return withhold(shortcode) end
+         if public_post(ready, shortcode) then
+             return ready, safe_comments(ready.id, comments_cursor, requested), "cached"
+         end
+@@ -192,6 +216,10 @@
+
+ return function(shortcode, comments_cursor, requested, delay)
+     local post, comments, source = fetch_post(shortcode, comments_cursor, requested, delay)
++    -- Also cover the stale and lock-contention paths before rendering.
++    if source and source == "stale" and restricted(post) then
++        post, comments, source = withhold(shortcode), nil, nil
++    end
+     if type(post) == "table" and not post.has_errors and source then
+         metrics.record("posts_" .. source)
+     else
+--- a/lib/instagram/web/user.lua
++++ b/lib/instagram/web/user.lua
+@@ -68,6 +68,9 @@
+         }
+     end
+
++    -- Profile names on Instagram are case-insensitive. Use the same key
++    -- for a profile read and a cached post's visibility check.
++    username = username:lower()
+     if cursor then
+         local ok, value = pcall(function()
+             return require("cjson").decode(require("lapis.util.encoding").decode_base64(cursor))
+--- a/views/widgets/error_card.etlua
++++ b/views/widgets/error_card.etlua
+@@ -1,23 +1,17 @@
+ <div class="item-card">
+     <h2><%= title %></h2>
+-    <p><%= description %>
++    <p><%= description %></p>
+
+     <% if include_instagram_link then %>
+-        <p><a href="<%= view_on_instagram_link %>">View on instagram</a></p>
+-    <% end %>
+-
+-    <% if has_details then %>
+-        <details>
+-        <summary>More Details</summary>
+-            <p><%= error.error_info.message %></p>
+-            <pre>
+-                <%= error.error_info.blob %>
+-            </pre>
+-        </details>
++        <p><a href="<%= view_on_instagram_link %>" rel="noreferrer noopener">View on Instagram</a></p>
+     <% end %>
+
+     <% if retry_after_seconds then %>
+-        <p>Try Gram again in about <%= math.ceil(retry_after_seconds / 60) %> minutes.</p>
++        <% local minutes = math.ceil(retry_after_seconds / 60) %>
++        <p>Wait at least <%= minutes %> <%= minutes == 1 and "minute" or "minutes" %> before trying again.
++            Instagram may still limit access.</p>
++        <p><span lang="es">Esperá al menos <%= minutes %> <%= minutes == 1 and "minuto" or "minutos" %> antes de volver a intentarlo.
++            Es posible que Instagram siga limitando el acceso.</span></p>
+     <% end %>
+     <% if alternate_instance then %>
+         <p><a href="<%= alternate_instance %>" rel="noreferrer noopener">Open this content on kittygram.irelephant.net</a></p>
