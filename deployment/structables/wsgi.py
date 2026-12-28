@@ -6,7 +6,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from time import sleep
+from time import monotonic, sleep
 from urllib.parse import parse_qs, urlsplit
 
 import nh3
@@ -72,6 +72,44 @@ def reader_slot():
     return None
 
 
+DOCUMENTS = ('route_article', 'route_member')
+# Each worker is synchronous. After a full wait, shed sustained overload
+# quickly so the third worker can keep serving health and other local routes.
+next_document_wait = 0.0
+
+
+def acquire_reader():
+    global next_document_wait
+    if 'utilibre.reader' in request.environ:
+        return
+    slot = reader_slot()
+    if slot is None:
+        now = monotonic()
+        document = request.endpoint in DOCUMENTS
+        if request.endpoint == 'route_proxy' or (document and now >= next_document_wait):
+            deadline = now + 0.1
+            for _ in range(5):
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    break
+                sleep(min(0.02, remaining))
+                slot = reader_slot()
+                if slot is not None:
+                    break
+            if slot is None and document:
+                next_document_wait = monotonic() + 1
+    if slot is None:
+        abort(app.response_class(
+            'Reader busy. Please retry in five seconds.\n'
+            'El lector está ocupado. Probá de nuevo en cinco segundos.\n',
+            status=503, mimetype='text/plain',
+            headers={'Retry-After': '5', 'Cache-Control': 'no-store'}))
+    request.environ['utilibre.reader'] = slot
+
+
+app.extensions['acquire_reader'] = acquire_reader
+
+
 @app.before_request
 def request_boundary():
     search_post = request.method == 'POST' and request.path == '/search'
@@ -86,19 +124,11 @@ def request_boundary():
         abort(404)
     if request.endpoint in (None, 'health', 'source', 'static', 'privacypolicy'):
         return
-    slot = reader_slot()
-    # A browser can request several pictures at once. Give quick streams
-    # up to 100 ms to finish, without queuing behind a slow transfer.
-    if slot is None and request.endpoint == 'route_proxy':
-        for _ in range(5):
-            sleep(0.02)
-            slot = reader_slot()
-            if slot is not None:
-                break
-    if slot is None:
-        return 'Reader busy. Please retry shortly.\n', 503, {
-            'Retry-After': '5', 'Cache-Control': 'no-store'}
-    request.environ['utilibre.reader'] = slot
+    # Single-document routes can answer from the worker's existing JSON
+    # cache. The transport takes the slot on a miss, before any network I/O.
+    if request.endpoint in (*DOCUMENTS, 'route_channel_redirect'):
+        return
+    acquire_reader()
     # The homepage already refreshes this list. Other consumers may be
     # visited first, without a homepage visit or an import-time request.
     if request.endpoint in ('route_projects', 'route_circuits', 'route_workshop',

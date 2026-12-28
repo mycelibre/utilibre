@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Run only inside an isolated candidate with its real Gunicorn arguments."""
 import http.client
+import io
 import subprocess
 import sys
 import time
@@ -11,7 +12,7 @@ from urllib.error import URLError
 
 if __name__ != '__main__':
     from structables import safe_http
-    with patch.object(safe_http, 'urlopen', side_effect=URLError('offline')):
+    with patch.object(safe_http, 'build_opener', side_effect=URLError('offline')):
         from wsgi import app
 
     @app.get('/fixture')
@@ -21,6 +22,18 @@ if __name__ != '__main__':
             time.sleep(4)
             yield b'finish'
         return app.response_class(chunks(), mimetype='text/plain')
+
+    # Prime each worker's real cache outside a request. Worker startup
+    # must not compete with the two streams for a reader slot.
+    from structables.utils.cache import get_cached_json
+    with patch.object(safe_http, 'build_opener') as opener:
+        body = io.BytesIO(b'{"screenName": "PaperMaker"}')
+        body.headers = {}
+        opener.return_value.open.return_value = body
+        key = 'https://www.instructables.com/json-api/showAuthorModel?screenName=PaperMaker'
+        assert get_cached_json(app, key)['screenName'] == 'PaperMaker'
+        opener.return_value.open.assert_called_once()
+    patch.object(safe_http, 'build_opener', side_effect=AssertionError('unexpected fetch')).start()
 
 
 def get(path, timeout=2):
@@ -50,10 +63,17 @@ def exercise():
             assert response.status == 200 and response.read() == b'ok\n'
         with get('/fixture') as response:
             assert response.status == 503 and response.getheader('Retry-After') == '5'
+            assert response.getheader('Cache-Control') == 'no-store'
+        with get('/member/PaperMaker/') as response:
+            assert response.status == 200 and b'PaperMaker' in response.read()
+        with get('/Uncached/') as response:
+            assert response.status == 503 and response.getheader('Retry-After') == '5'
+        with get('/healthz') as response:
+            assert response.status == 200 and response.read() == b'ok\n'
         assert first.read() == second.read() == b'finish'
     with get('/fixture', 7) as response:
         assert response.status == 200 and response.read() == b'startfinish'
-    print('Two streaming readers, local health, overload and recovery passed.')
+    print('Two streaming readers, warm profile, local health, overload and recovery passed.')
 
 
 if __name__ == '__main__':

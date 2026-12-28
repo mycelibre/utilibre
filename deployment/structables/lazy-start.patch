@@ -105,3 +105,100 @@
 +        headers = {"x-typesense-api-key": search_key(app)}
          page, per_page = 1, 100
          all_entries = []
+diff --git a/src/structables/routes/main.py b/src/structables/routes/main.py
+index 82b1362..2f70fe0 100644
+--- a/src/structables/routes/main.py
++++ b/src/structables/routes/main.py
+@@ -202,7 +202,9 @@ def init_main_routes(app):
+                 logger.debug(f"Article has {len(data['steps'])} steps")
+                 steps = []
+
+-                if "supplies" in data:
++                # The worker may render this same cached model again.
++                source_steps = list(data["steps"])
++                if data.get("supplies"):
+                     supplies = data["supplies"]
+                     logger.debug("Article has supplies section")
+
+@@ -212,7 +214,7 @@ def init_main_routes(app):
+                         supplies_files = data["suppliesFiles"]
+                         logger.debug(f"Article has {len(supplies_files)} supply files")
+
+-                    data["steps"].insert(
++                    source_steps.insert(
+                         1,
+                         {
+                             "title": "Supplies",
+@@ -221,7 +223,7 @@ def init_main_routes(app):
+                         },
+                     )
+
+-                for step in data["steps"]:
++                for step in source_steps:
+                     step_title = step["title"]
+                     logger.debug(f"Processing step: {step_title}")
+
+@@ -229,24 +231,27 @@ def init_main_routes(app):
+                     step_iframes = []
+                     step_downloads = []
+
+-                    for file in step["files"]:
+-                        if file["image"]:
+-                            if file.get("embedType") in (None, "NONE"):
++                    for file in step.get("files") or ():
++                        if file.get("image"):
++                            if file.get("embedType") in (None, "NONE") and file.get(
++                                "downloadUrl"
++                            ):
+                                 step_imgs.append(
+                                     {
+                                         "src": thumbnail(file["downloadUrl"], 1024),
+-                                        "alt": file["name"],
++                                        "alt": file.get("name") or "",
+                                         "width": file.get("width"),
+                                         "height": file.get("height"),
+                                     }
+                                 )
+-                            if file["embedType"] == "VIDEO":
+-                                embed_html_code = file["embedHtmlCode"]
++                            if file.get("embedType") == "VIDEO":
++                                embed_html_code = file.get("embedHtmlCode") or ""
+                                 soup = BeautifulSoup(embed_html_code, "html.parser")
+-                                if soup.select("iframe"):
+-                                    src = soup.select("iframe")[0].get("src")
+-                                    width = soup.select("iframe")[0].get("width")
+-                                    height = soup.select("iframe")[0].get("height")
++                                iframe = soup.select_one("iframe[src]")
++                                if iframe is not None:
++                                    src = iframe["src"]
++                                    width = iframe.get("width")
++                                    height = iframe.get("height")
+                                     logger.debug(
+                                         f"Processing video iframe with src: {src}"
+                                     )
+@@ -287,8 +292,8 @@ def init_main_routes(app):
+                                         }
+                                     )
+
+-                        elif not file["image"]:
+-                            if "downloadUrl" in file:
++                        else:
++                            if file.get("downloadUrl") and file.get("name"):
+                                 step_downloads.append(
+                                     {
+                                         "src": proxy(file["downloadUrl"], file["name"]),
+@@ -297,10 +302,12 @@ def init_main_routes(app):
+                                 )
+
+                             else:  # Leaves us with embeds
+-                                embed_code = file["embedHtmlCode"]
++                                embed_code = file.get("embedHtmlCode") or ""
+                                 soup = BeautifulSoup(embed_code, "html.parser")
+
+-                                iframe = soup.select("iframe")[0]
++                                iframe = soup.select_one("iframe[src]")
++                                if iframe is None:
++                                    continue
+
+                                 src = iframe.get("src")
+                                 logger.debug(f"Processing iframe with src: {src}")

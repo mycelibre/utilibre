@@ -828,7 +828,7 @@
     "prerequisites": [
       "deployment/structables/upstream.patch"
     ],
-    "purpose": "Keep startup and local health independent of the provider. Discover search settings only on demand. Requires the matching Structables WSGI capacity limits and tests.",
+    "purpose": "Defer discovery until needed and render cached project steps without mutating them. Handle optional media fields. Requires the matching Structables transport and WSGI limits.",
     "removeWhen": "Reviewed upstream release provides equivalent transport/content controls and passes the offline policy and live reading checks."
   },
   {

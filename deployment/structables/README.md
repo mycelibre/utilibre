@@ -17,14 +17,15 @@ disabled, then runs offline tests. It never deploys. The existing daily
 maintenance inventory reads the catalogue provider; the existing image scanner
 covers running containers. No new scheduler or LLM is involved.
 
-The full build above is a source test. For the December 21 incremental
-candidate keep the existing BusyBox and SQLite repairs. The parent of
+The full build above is a source test. For an incremental candidate,
+keep the December 21 BusyBox and SQLite repairs. The parent of
 `Dockerfile.capacity` must resolve locally to
 `sha256:6aa46a15da96a3e9f3e562ca2200a36da98445ee215b32e20cb3964346690a0d`.
 The [maintenance record](../../docs/records/maintenance-2026-12-21.md)
-identifies the package sequence. Stop on drift. Copy only `wsgi.py` and
-the four paths named by `lazy-start.patch` from the patched checkout
-under `source/` into the build context. The Dockerfile checks each input
+identifies the package sequence. Stop on drift. Copy `wsgi.py`, `safe_http.py` and
+the five files named by `lazy-start.patch` from the patched checkout,
+preserving their paths under `source/`. Use an empty context with
+`Dockerfile.capacity` as its Dockerfile. The Dockerfile checks each input
 and output. Use `docker build --network=none --pull=false` and repeat both
 the policy test and `sh deployment/structables/check-capacity.sh "$image"`
 on the resulting image ID. A successful build grants no release approval.
@@ -53,10 +54,15 @@ record its identity/date and do not call an archived scan current clearance.
 - `lazy-start.patch` moves search configuration discovery and project
   refresh out of worker startup. Search retries discovery after five
   minutes if the provider is unavailable. Neither startup nor health
-  needs an upstream response.
+  needs an upstream response. Project rendering uses a separate step list
+  so repeated views cannot add extra Supplies steps to a cached model.
+  Missing optional media fields and unsupported embeds no longer prevent
+  reading the instructions.
 - `safe_http.py`: HTTPS host allowlist, no environmental proxy or redirects,
   ten-second socket timeout, eight-MiB response bound. Exact known upstream
-  hosts only; no arbitrary host fetches or visitor headers are forwarded.
+  hosts only. No arbitrary host fetches or visitor headers are forwarded.
+  During a web request, transport requires a reader slot before opening
+  a connection. A slot already held by that request is reused.
 - `wsgi.py`: native Flask/Gunicorn integration, HTML sanitizer, narrow method
   and form limits, CSP, no-referrer/noindex, safe media download headers,
   health and fixed corresponding-source routes. Public cron and frame routes
@@ -79,14 +85,25 @@ journey and portal activation are recorded in
 Validate with `docker compose --env-file .env -f deployment/structables/compose.yaml config --quiet`.
 The service binds only `PRIVATE_BIND_IP`; no wildcard, database or cache port.
 Use the existing edge-only firewall policy. Runtime budget: 384 MiB, one CPU,
-64 PIDs, backlog 16 and 35-second worker timeout. The capacity candidate
-uses three synchronous Gunicorn workers. Two file locks on the private
+64 PIDs, backlog 16 and 35-second worker timeout. The reader uses three
+synchronous Gunicorn workers. Two file locks on the private
 container tmpfs cap simultaneous upstream readers at two, including streamed
-responses. The third worker can serve local requests or return 503 with
-a five-second retry delay. Pictures can wait up to 100 ms for a free slot.
-The capacity test holds two streams open, checks overload and health, then
-confirms service resumes. `/healthz` measures local readiness and makes no
-upstream query. Media caching is disabled; JSON memory is ephemeral, with no
+responses. The third worker can serve local requests, including
+channel redirects and fresh worker-local JSON hits on individual project
+and member pages. A cold project, member profile or picture can wait up to
+100 ms for a free slot. After a full document wait, that worker skips
+further document waits for one second. A busy reader returns 503 with
+`Retry-After: 5` and `Cache-Control: no-store`. No request is automatically
+replayed. This helps short bursts, while sustained demand can still exceed
+two readers.
+
+The capacity test holds two streams open, verifies a warm profile, rejects
+a cold document and a third stream, checks local health and then confirms
+recovery. The policy tests also cover expiry, worker backoff, article
+rendering, release on disconnect and the transport gate. Run these with
+`--network=none` and fictional data. Keep live provider checks separate.
+`/healthz` measures local readiness and makes no upstream query.
+Media caching is disabled. JSON memory is ephemeral, with no
 content backup. Browser history/downloads/theme and source-provider retention
 are separate. No registration or uploads are offered.
 
@@ -108,11 +125,16 @@ history; no-referrer and request-log suppression prevent extra disclosure.
 
 ## Rollback
 
-Stop only this compose project and remove its enabled ID/edge block. There is
-no account data, migration or persistent content to restore. Keep the archive
-and image receipt for audit. Do not prune other images or modify the existing
-SearXNG/Priviblur deployments. If upgrading, retain the previous image and
-config and repeat the native search/image/privacy checks before switching.
+Keep the previous Compose pin, image ID, matching source archive and
+checksums before an authorized change. Verify the effective project from
+the running service, since its name may differ from the YAML default.
+Stop promotion on an identity, source, scan or capacity mismatch. For
+failed health, reading, media or source checks, restore the previous pin
+and matching source, then recreate only `structables` in the same project
+with the same private environment and `--no-deps --no-build --pull never`.
+Repeat health, source digest, privacy and approved reading checks. Keep
+the public routes and LibRedirect destinations in place. There is no
+persistent account or content migration.
 
 ## Evidence
 

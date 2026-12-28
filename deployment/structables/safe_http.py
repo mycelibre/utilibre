@@ -3,6 +3,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+from flask import current_app, has_request_context
+
 HOSTS = frozenset({'www.instructables.com', 'cdn.instructables.com', 'content.instructables.com'})
 MAX_BYTES = 8 * 1024 * 1024
 
@@ -53,5 +55,9 @@ class BoundedResponse:
 def urlopen(url, timeout=10):
     request = url if isinstance(url, Request) else Request(url)
     validate_url(request.full_url)
+    # Cache hits need no slot. Every outgoing request during a page load
+    # must pass this gate, even if a future route omits early admission.
+    if has_request_context():
+        current_app.extensions['acquire_reader']()
     # Do not inherit environment proxies or follow redirects to arbitrary hosts.
     return BoundedResponse(build_opener(ProxyHandler({}), NoRedirects()).open(request, timeout=min(timeout, 10)))

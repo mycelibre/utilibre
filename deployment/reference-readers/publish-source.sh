@@ -21,7 +21,7 @@ if [ "$task_service" = structables ]; then
         export GIT_INDEX_FILE="$index_dir/index"
         git read-tree HEAD
         git -c core.hooksPath=/dev/null add -u
-        [ "$(git write-tree)" = 2f723cafd41edb33262d46de69fa031538b3280f ]
+        [ "$(git write-tree)" = 153816bfd2e26820f8b7b68db968080c0fa89306 ]
         for patch in lazy-start.patch upstream.patch; do
             git apply --cached --reverse --whitespace=nowarn "$task_root/deployment/structables/$patch"
         done

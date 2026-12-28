@@ -1,5 +1,6 @@
 """Offline checks; no upstream requests, accounts or production mounts."""
 import io
+import json
 import unittest
 from urllib.error import URLError
 from unittest.mock import patch
@@ -46,7 +47,7 @@ class WebTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Startup fetches fail closed; import never contacts an upstream here.
-        with patch.object(safe_http, "urlopen", side_effect=URLError("offline fixture")) as fetch:
+        with patch.object(safe_http, "build_opener", side_effect=URLError("offline fixture")) as fetch:
             import wsgi
         fetch.assert_not_called()
         cls.wsgi = wsgi
@@ -100,6 +101,116 @@ class WebTests(unittest.TestCase):
             self.assertEqual(helpers.search_key(self.wsgi.app), 'fixture')
             self.assertEqual(helpers.search_key(self.wsgi.app), 'fixture')
             self.assertEqual(fetch.call_count, 2)
+
+    @staticmethod
+    def article():
+        return {
+            'title': 'A paper project', 'author': {'screenName': 'Example'},
+            'classifications': [{'title': 'Craft', 'name': 'craft',
+                                 'channels': [{'title': 'Paper', 'name': 'paper'}]}],
+            'views': 1, 'favorites': 0, 'supplies': '<p>One sheet</p>',
+            'steps': [{'title': 'Fold', 'body': '<p>Fold paper.</p>', 'files': []}],
+        }
+
+    def test_repeat_article_does_not_mutate_cached_steps(self):
+        article = self.article()
+        with patch('structables.routes.main.get_cached_json', return_value=article):
+            for _ in range(3):
+                response = self.client.get('/Paper/')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.data.count(b'One sheet'), 1)
+        self.assertEqual(len(article['steps']), 1)
+
+    def test_optional_media_fields_do_not_break_steps(self):
+        article = self.article()
+        article['steps'][0]['files'] = [
+            {'image': True, 'name': 'Paper',
+             'downloadUrl': 'https://content.instructables.com/F00/paper.png'},
+            {'image': False, 'embedHtmlCode': '<span>No player</span>'},
+        ]
+        article['steps'].append({'title': 'Finish', 'body': 'Done'})
+        with patch('structables.routes.main.get_cached_json', return_value=article):
+            response = self.client.get('/Paper/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'/proxy/?url=', response.data)
+        self.assertIn(b'Done', response.data)
+        self.assertNotIn(b'<iframe', response.data)
+
+    def test_warm_pages_under_load_and_expiry(self):
+        from structables.utils import cache
+        with patch.dict(self.wsgi.app.extensions, upstream_json_cache={}), \
+                patch.object(cache, 'monotonic', return_value=100) as now, \
+                patch.object(safe_http, 'build_opener') as opener:
+            send = opener.return_value.open
+            send.side_effect = [Response(json.dumps(self.article()).encode()),
+                                Response(b'{"screenName": "PaperMaker"}')]
+            cases = [('/Paper/', b'Fold paper.'), ('/member/PaperMaker/', b'PaperMaker')]
+            for path, text in cases:
+                self.assertIn(text, self.client.get(path).data)
+            self.assertEqual(send.call_count, 2)
+            with self.wsgi.reader_slot(), self.wsgi.reader_slot():
+                now.return_value = 999
+                for path, text in cases:
+                    page = self.client.get(path)
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn(text, page.data)
+                    self.assertEqual(page.headers['Cache-Control'], 'no-store')
+                redirect = self.client.get('/craft/paper/')
+                self.assertEqual(redirect.status_code, 307)
+                self.assertEqual(redirect.location, '/craft/paper/projects/')
+                self.assertEqual(self.client.get('/missing/channel/').status_code, 404)
+                now.return_value = 1000
+                for path in ('/Paper/', '/member/PaperMaker/', '/Other/'):
+                    busy = self.client.get(path)
+                    self.assertEqual(busy.status_code, 503)
+                    self.assertEqual(busy.headers['Retry-After'], '5')
+                    self.assertEqual(busy.headers['Cache-Control'], 'no-store')
+            self.assertEqual(send.call_count, 2)
+
+    def test_long_contention_backs_off_and_rearms(self):
+        with patch.dict(self.wsgi.app.extensions, upstream_json_cache={}), \
+                patch.object(self.wsgi, 'next_document_wait', 0), \
+                patch.object(self.wsgi, 'monotonic', return_value=10) as clock, \
+                patch.object(self.wsgi, 'sleep') as sleep, \
+                patch.object(safe_http, 'build_opener') as opener, \
+                self.wsgi.reader_slot(), self.wsgi.reader_slot():
+            for at, waits in ((10, 5), (10.5, 5), (11, 10)):
+                clock.return_value = at
+                page = self.client.get('/Uncached/')
+                self.assertEqual(page.status_code, 503)
+                self.assertIn(b'five seconds', page.data)
+                self.assertIn(b'cinco segundos', page.data)
+                self.assertEqual(sleep.call_count, waits)
+            opener.assert_not_called()
+
+    def test_transport_refuses_ungated_fetch_when_busy(self):
+        with self.wsgi.app.test_request_context('/healthz'), \
+                self.wsgi.reader_slot(), self.wsgi.reader_slot(), \
+                patch.object(safe_http, 'build_opener') as opener:
+            from werkzeug.exceptions import HTTPException
+            with self.assertRaises(HTTPException) as busy:
+                safe_http.urlopen('https://www.instructables.com/')
+            self.assertEqual(busy.exception.get_response().status_code, 503)
+            opener.assert_not_called()
+
+    def test_short_page_burst_and_disconnect(self):
+        with patch.dict(self.wsgi.app.extensions, upstream_json_cache={}), \
+                patch.object(safe_http, 'build_opener') as opener, \
+                patch.object(self.wsgi, 'next_document_wait', 0), \
+                self.wsgi.reader_slot(), self.wsgi.reader_slot() as second, \
+                patch.object(self.wsgi, 'sleep', side_effect=lambda _: second.close()) as wait:
+            send = opener.return_value.open
+            send.return_value = Response(json.dumps(self.article()).encode())
+            page = self.client.get('/Short-burst/', buffered=False)
+            try:
+                self.assertEqual(page.status_code, 200)
+                wait.assert_called_once_with(0.02)
+                send.assert_called_once()
+                self.assertIsNone(self.wsgi.reader_slot())
+            finally:
+                page.close()
+            with self.wsgi.reader_slot():
+                self.assertIsNone(self.wsgi.reader_slot())
 
     def test_media_burst_and_early_close(self):
         body = Response(b'x' * 131072)

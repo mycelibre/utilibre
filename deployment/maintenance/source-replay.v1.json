@@ -1,6 +1,6 @@
 {
   "approvalScope": "existing recorded patches only; no build/deploy/security clearance",
-  "ledgerSha256": "977f88aa50066ccac8ba2c116e381249ffd9013d1722fe496bc9f009d13e6d33",
+  "ledgerSha256": "7a0e3f40035367ec39cdec106944ad4d99bd1a41901ff8c0ad8aec2e9098c3b6",
   "recipes": [
     {
       "after": [
@@ -14270,7 +14270,7 @@
         {
           "mode": "100644",
           "path": "src/structables/routes/main.py",
-          "sha256": "823cd41f570b40dc72ed1f9612b6fa93d103a09b6f943813c8c274e0413b6238"
+          "sha256": "b6903a9f2b4e7028319934af90ec71f21366fd54d00c509dcbf2d07b51115bf8"
         },
         {
           "mode": "100644",
@@ -14368,7 +14368,7 @@
         }
       ],
       "behavioralEvidence": "deployment/structables/test_policy.py and check-capacity.sh. Offline only. Release checks are separate.",
-      "candidateTree": "2f723cafd41edb33262d46de69fa031538b3280f",
+      "candidateTree": "153816bfd2e26820f8b7b68db968080c0fa89306",
       "category": "existing-fix; see purpose, not presumed security",
       "component": "source",
       "deployPermission": false,
@@ -14379,7 +14379,7 @@
       "origin": "https://git.private.coffee/PrivateCoffee/structables.git",
       "patch": "deployment/structables/lazy-start.patch",
       "privileges": "unprivileged",
-      "purpose": "Keep startup and local health independent of the provider. Discover search settings only on demand. Requires the matching Structables WSGI capacity limits and tests.",
+      "purpose": "Defer discovery until needed and render cached project steps without mutating them. Handle optional media fields. Requires the matching Structables transport and WSGI limits.",
       "requiredTests": [
         "exact-sequence-and-output",
         "service-behavior-before-release",
@@ -14400,7 +14400,7 @@
         },
         {
           "path": "deployment/structables/lazy-start.patch",
-          "sha256": "1ad66f7ad4b0979ba09649a503f5b9df2fbba0a6139d1a3fc00c67828f69264d",
+          "sha256": "fd555071a7797c2ea3fc990cb9ef268f480db25736c6c16bb5d01b0341d816cb",
           "zeroContext": false
         }
       ],
