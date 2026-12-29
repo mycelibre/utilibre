@@ -132,13 +132,30 @@ export function portalProbeIssues(report, checklist, enabled, now=Date.now()){
  return issues;
 }
 
+// A rerun retains the original event. Only a first attempt demonstrates
+// autonomous execution. A manual diagnostic still has a useful result.
+function scheduledAttempt(run){
+ return run?.event==='schedule'&&run.run_attempt===1;
+}
+
+export function externalObservation(workflow,recent,scheduled,now,previous){
+ if(!Array.isArray(recent?.workflow_runs)||!Array.isArray(scheduled?.workflow_runs))
+  throw Error('Monitoring history unavailable');
+ // Use the dedicated page once for interval accounting. Merging both pages
+ // here could count the same scheduled completion twice.
+ return {
+  coverage:scheduledCoverage(scheduled.workflow_runs,now,previous),
+  issues:externalIssues(workflow,{workflow_runs:[...recent.workflow_runs,...scheduled.workflow_runs]},now),
+ };
+}
+
 export function externalIssues(workflow,runs,now=Date.now()){
  if(workflow?.state!=='active')return ['Independent external monitoring workflow is disabled or unavailable'];
  // Explicit notification drills aren't availability evidence.
  const completed=runs?.workflow_runs?.filter(r=>r.status==='completed'&&Date.parse(r.updated_at)<=now&&!/alert drill/i.test(r.display_title||''))||[];
  const fresh=r=>r&&Number.isFinite(Date.parse(r.updated_at))&&now-Date.parse(r.updated_at)<=90*60000&&Date.parse(r.updated_at)<=now;
  completed.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
- const issues=[],latest=completed[0],scheduled=completed.find(r=>r.event==='schedule');
+ const issues=[],latest=completed[0],scheduled=completed.find(scheduledAttempt);
  if(!fresh(latest))issues.push('Independent external monitoring has no recent completed run (90 minutes)');
  else if(latest.conclusion!=='success')issues.push('Independent external monitoring failed; inspect GitHub Actions');
  // A manual diagnostic must not conceal a stalled autonomous schedule.
@@ -367,7 +384,7 @@ export function scheduledCoverage(runs,now=Date.now(),previous=null){
  const end=Math.floor((now-offset)/interval)*interval+offset;
  const start=end-6*interval;
  const observed=Array.isArray(runs);
- const rows=(observed?runs:[]).filter(r=>r?.event==='schedule'&&r.status==='completed'&&!/alert drill/i.test(r.display_title||''))
+ const rows=(observed?runs:[]).filter(r=>scheduledAttempt(r)&&r.status==='completed'&&!/alert drill/i.test(r.display_title||''))
    .map(r=>({event:r.event,at:Date.parse(r.updated_at),status:r.conclusion==='success'?'passed':'failed'}));
  const {samples}=scheduledSlots(rows,start,interval,end);
  // Reruns and pagination can remove an earlier failure from the returned

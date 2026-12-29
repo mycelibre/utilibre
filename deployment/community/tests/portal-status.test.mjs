@@ -125,7 +125,7 @@ test('Redlib status requires a real UTC sample and an available reference clock'
 test('delayed schedules stay independently alertable through cooldown, failed delivery and recovery',()=>{
   const zero=Date.parse('2026-12-25T10:00:00Z');
   const at=m=>zero+m*60000;
-  const run=(m,event='schedule')=>({updated_at:new Date(at(m)).toISOString(),status:'completed',event,conclusion:'success'});
+  const run=(m,event='schedule')=>({updated_at:new Date(at(m)).toISOString(),status:'completed',event,run_attempt:1,conclusion:'success'});
   const observe=(m,schedule)=>externalIssues({state:'active'},{workflow_runs:[
     run(schedule),run(m,'workflow_dispatch'),{...run(m),display_title:'Alert drill'}]},at(m));
   assert.deepEqual(observe(90,0),[]);

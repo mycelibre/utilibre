@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
 import {classes,requireAttempt,checkReceipts} from '../storagebox/local-retention.mjs';
 import {policy} from '../storagebox/completion.mjs';
-import {localKumaIssues,portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,scheduledCoverage,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {localKumaIssues,portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalObservation,scheduledCoverage,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
@@ -138,13 +138,13 @@ let scheduleWindow=scheduledCoverage(null,Date.now(),previous.scheduleWindow);
 // The offsite scheduler and GitHub content checks are independent evidence.
 try{
  const base='repos/mycelibre/utilibre/actions/workflows/independent-availability.yml';
- const query=p=>JSON.parse(execFileSync('gh',['api',p],{encoding:'utf8',timeout:10000,maxBuffer:512*1024}));
- const workflow=query(base),recent=query(base+'/runs?per_page=10');
- scheduleWindow=scheduledCoverage(recent.workflow_runs,Date.now(),previous.scheduleWindow);
- const scheduled=query(base+'/runs?event=schedule&status=completed&per_page=1');
- for(const issue of externalIssues(workflow,{workflow_runs:[...(recent.workflow_runs||[]),...(scheduled.workflow_runs||[])]})){
-  issues.push(issue);
- }
+ const query=(path,fields)=>JSON.parse(execFileSync('gh',['api',path,'--jq',fields],{encoding:'utf8',timeout:10000,maxBuffer:512*1024}));
+ const fields='{workflow_runs: [.workflow_runs[] | {event,run_attempt,status,conclusion,updated_at,display_title}]}';
+ const workflow=query(base,'{state}'),recent=query(base+'/runs?per_page=10',fields);
+ const scheduled=query(base+'/runs?event=schedule&status=completed&per_page=20',fields);
+ const observation=externalObservation(workflow,recent,scheduled,Date.now(),previous.scheduleWindow);
+ scheduleWindow=observation.coverage;
+ issues.push(...observation.issues);
 }catch{issues.push('Cannot verify independent external monitoring schedule/results');}
 {
   try {

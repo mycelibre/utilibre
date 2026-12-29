@@ -105,14 +105,14 @@ test('recovery needs two clean checks and obeys the same mail cooldown',()=>{
  assert.equal(alertState({...recovered,observed:{A:1}},['A'],now+3900000).due,false);
 });
 test('external monitor freshness and disabled schedules produce explicit alerts',()=>{
- const runs={workflow_runs:[{event:'schedule',status:'completed',conclusion:'success',updated_at:new Date(now).toISOString()}]};
+ const runs={workflow_runs:[{event:'schedule',run_attempt:1,status:'completed',conclusion:'success',updated_at:new Date(now).toISOString()}]};
  assert.deepEqual(externalIssues({state:'active'},runs,now),[]);
  assert(externalIssues({state:'disabled_inactivity'},runs,now).length);
  assert(externalIssues({state:'active'},runs,now+2*3600000).length);
  assert(externalIssues({state:'active'},{workflow_runs:[{...runs.workflow_runs[0],conclusion:'failure'}]},now).length);
 });
 test('manual success cannot conceal an overdue or failed automatic schedule',()=>{
- const manual={event:'workflow_dispatch',status:'completed',conclusion:'success',updated_at:new Date(now).toISOString()};
+ const manual={event:'workflow_dispatch',run_attempt:1,status:'completed',conclusion:'success',updated_at:new Date(now).toISOString()};
  const scheduled={...manual,event:'schedule',updated_at:new Date(now-2*3600000).toISOString()};
  assert.deepEqual(externalIssues({state:'active'},{workflow_runs:[manual,scheduled]},now),['Independent external monitoring has no recent scheduled completion (90 minutes)']);
  const failed={...manual,event:'schedule',conclusion:'failure'};

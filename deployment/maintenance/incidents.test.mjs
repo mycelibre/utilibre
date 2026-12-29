@@ -97,7 +97,7 @@ test('a later successful check preserves the scheduled failure, missed slot and 
 
 test('a later manual diagnostic and notification drill cannot fill a scheduled slot',()=>{
  const now=Date.UTC(2026,0,1,1,37);
- const runs=[85,70,55,40,25,10].map(m=>({event:'schedule',status:'completed',conclusion:'success',
+ const runs=[85,70,55,40,25,10].map(m=>({event:'schedule',run_attempt:1,status:'completed',conclusion:'success',
    updated_at:new Date(now-m*60000).toISOString()}));
  assert.equal(scheduledCoverage(runs,now).worst,'passed');
  runs[0].conclusion='failure';
@@ -112,7 +112,7 @@ test('a later manual diagnostic and notification drill cannot fill a scheduled s
 
 test('a later page cannot erase failed scheduled slots or substitute a diagnostic for a gap',()=>{
  const minute=60000, now=Date.UTC(2026,0,1,1,37);
- const runs=[85,70,55,40,25,10].map(m=>({event:'schedule',status:'completed',conclusion:'success',
+ const runs=[85,70,55,40,25,10].map(m=>({event:'schedule',run_attempt:1,status:'completed',conclusion:'success',
    updated_at:new Date(now-m*minute).toISOString()}));
  const first=structuredClone(runs);
  first[1].conclusion='failure';
@@ -150,4 +150,34 @@ test('missing or invalid clocks cannot turn an observation green',()=>{
  assert.ok(localKumaIssues(monitors,{heartbeatList},NaN).length);
  assert.ok(offsiteKumaIssues({publicGroupList:[{monitorList:monitors}]},{heartbeatList},[{name:'Example',interval:120}],NaN).length);
  assert.throws(()=>scheduledCoverage([],NaN));
+});
+
+test('a rerun of an old scheduled check cannot take the place of an autonomous completion',async()=>{
+ const {externalIssues}=await import('./report-health.mjs');
+ const now=Date.UTC(2026,0,1,1,37),stamp=mins=>new Date(now-mins*60000).toISOString();
+ const base={event:'schedule',status:'completed',conclusion:'success',updated_at:stamp(5)};
+ const alerts=rows=>externalIssues({state:'active'},{workflow_runs:rows},now);
+ for(const run_attempt of [2,0,'1',undefined]){
+  const row={...base,run_attempt};
+  assert(alerts([row]).some(i=>i.includes('no recent scheduled completion')));
+  assert.equal(scheduledCoverage([row],now).samples.at(-1),'missing');
+ }
+ const real={...base,run_attempt:1,updated_at:stamp(10)};
+ assert.deepEqual(alerts([real]),[]);
+ assert.equal(scheduledCoverage([real],now).samples.at(-1),'pass');
+ assert(alerts([{...base,run_attempt:2},{...real,conclusion:'failure'}]).some(i=>i.includes('scheduled monitoring failed')));
+});
+
+test('manual traffic cannot crowd the scheduled page out of interval evidence',async()=>{
+ const {externalObservation}=await import('./report-health.mjs');
+ const now=Date.UTC(2026,0,1,1,37);
+ const run=m=>({event:'schedule',run_attempt:1,status:'completed',conclusion:'success',updated_at:new Date(now-m*60000).toISOString()});
+ const manual=Array.from({length:10},(_,i)=>({...run(i),event:'workflow_dispatch'}));
+ const scheduled=[10,25,40,55,70,85].map(run);
+ const read=rows=>externalObservation({state:'active'},{workflow_runs:manual},{workflow_runs:rows},now);
+ assert.equal(read(scheduled).coverage.worst,'passed');
+ assert.deepEqual(read(scheduled).issues,[]);
+ const failed=scheduled.map((r,i)=>i===1?{...r,conclusion:'failure'}:r);
+ assert.equal(read(failed).coverage.worst,'failed');
+ assert.throws(()=>read(null));
 });
