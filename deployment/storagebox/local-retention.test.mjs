@@ -91,10 +91,10 @@ test('rejects changed plans, foreign files, partial or redirected generations an
 });
 
 test('all scheduled classes have finite ceilings and require recent backup and recovery receipts', () => {
-  assert.equal(classes.length, 27);
+  assert.deepEqual(classes.map(c=>c.id).sort(),[...sourceIds,'weekly','wallabag'].sort());
   assert.ok(classes.every(s => [7,14,28].includes(s.days)));
   const backup = { policy,sourceIds,scope:'native-app-snapshots',selectionHash:'b'.repeat(64), status: 'uploaded-and-metadata-checked', date: iso(1), snapshot: 'a'.repeat(64),
-    sourceCount: 25, retention: { policy:'7 daily + 4 weekly, capped at 28 days',metadataChecked: true, kept: 7 } };
+    sourceCount: sourceIds.length, retention: { policy:'7 daily + 4 weekly, capped at 28 days',metadataChecked: true, kept: 7 } };
   const recovery = { policy,scope:'representative',date: iso(5), status: 'passed', results:
     ['freshrss-native-restore','storagebox-encrypted-roundtrip'].map(id => ({id, status:'passed'})) };
   checkReceipts(backup, recovery, now);

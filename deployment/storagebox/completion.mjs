@@ -19,13 +19,38 @@ const scopes = {
   newsletters: ['sqlite-archive', 'kill-the-newsletter.db', 'files-and-private.tar.gz'],
   wishlist: ['sqlite-archive', 'prod.db', 'files-and-private.tar.gz'],
 };
+// Producer contracts without a separate verification.json. Do not treat
+// an internally consistent subset of a dump and its files as a complete set.
+const offline = ['data.tar.gz','config-private.tar.gz'];
+const mail = ['database.dump','files-and-private.tar.gz','RESTORE-VERIFIED.json'];
+const nativeMembers = {
+  calendar:['state.tar.gz','private-config.tar.gz'],
+  gathio:['postgres-data.tar.gz','postgres.dump','images.tar.gz','config-private.tar.gz'],
+  razzia:['config-private.tar.gz','deployment.tar.gz'],
+  opengist:offline, linkding:offline, bytestash:offline,
+  vikunja:['native-dump.zip','config-private.tar.gz'],
+  trip:['trip-state.tar.gz'], chhoto:['urls.sqlite'],
+  projects:['projects.dump','uploads-and-private.tar.gz'],
+  records:['bookplate.dump','saved-work-and-config.tar.gz'],
+  donetick:['donetick.db','files-and-private.tar.gz','RESTORE-VERIFIED.json'],
+  beaverhabits:['habits.db','files-and-private.tar.gz','RESTORE-VERIFIED.json'],
+  addy:mail, simplelogin:mail,
+};
+const sidecars = ['habits.db-wal','habits.db-shm','habits.db-journal'];
+export function requiredPayload(id,name) {
+  if (id==='beaverhabits' && sidecars.includes(name)) return false;
+  return Object.hasOwn(scopes,id) || Object.hasOwn(nativeMembers,id) || ['core','weekly'].includes(id);
+}
+
 // This installation runs all three SQLite services. Dropping one from the
 // approved set requires a policy decision, even if its volume disappears.
 export function checkMembers(id, names) {
-  const required = id === 'vikunja' ? ['native-dump.zip', 'config-private.tar.gz'] :
-    Object.hasOwn(scopes, id) ? scopes[id].slice(1) : null;
+  if (id==='family-chess' && (!names.length || names.some(name=>!name.startsWith('private/'))))
+    throw Error('Snapshot includes excluded temporary content');
+  const required = Object.hasOwn(scopes,id) ? scopes[id].slice(1) : nativeMembers[id];
   if (!required) return;
   const allowed = new Set(required);
+  if (id==='beaverhabits') for (const name of sidecars) allowed.add(name);
   if (id === 'community') allowed.add('binternet-onion-identity.tar.gz');
   if (new Set(names).size !== names.length || names.some(name => !allowed.has(name)) ||
       required.some(name => !names.includes(name))) throw Error('unexpected-membership');

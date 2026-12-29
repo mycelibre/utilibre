@@ -6,7 +6,7 @@ import { createReadStream } from 'node:fs';
 import { lstat, readFile, readdir, realpath, rmdir, unlink, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { completion, timestamp, receipt, inventoryLock, atomicJSON, policy } from './completion.mjs';
+import { completion, timestamp, receipt, inventoryLock, atomicJSON, policy, requiredPayload } from './completion.mjs';
 import { checkLinks, inspectSnapshot, parseManifest, sources, sourceIds } from './backup-native.mjs';
 
 import {wallabagStatus,wallabagPayload} from '../pack/membership.mjs';
@@ -81,7 +81,7 @@ async function inspectTree(spec, name, now) {
   ensure([...stats.keys()].every(f => allowed.has(f)) &&
     subdirs.every(d => [...stats.keys()].some(f => f.startsWith(d+'/'))), 'unexpected-content');
   for (const [file, hash] of entries) {
-    ensure(stats.has(file) && (!['core','weekly','community','vikunja'].includes(spec.id) || stats.get(file)[2]>0), 'missing-payload');
+    ensure(stats.has(file) && (!requiredPayload(spec.id,file) || stats.get(file)[2]>0), 'missing-payload');
     {
       const digest = createHash('sha256');
       for await (const chunk of createReadStream(join(dir, file))) digest.update(chunk);

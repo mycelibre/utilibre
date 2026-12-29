@@ -9,7 +9,7 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyBoundedRetention } from './retention.mjs';
 
-import { completion, sha, inventoryLock, atomicJSON, policy, timestamp } from './completion.mjs';
+import { completion, sha, inventoryLock, atomicJSON, policy, timestamp, requiredPayload } from './completion.mjs';
 const iso = /^\d{4}-\d{2}-\d{2}T[\d-]+Z$/;
 const compact = /^\d{8}T\d{6}Z$/;
 const source = (id, root, pattern, marker = 'SHA256SUMS', complete = false) => ({ id, root, pattern, marker, complete });
@@ -109,8 +109,7 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   const verified = completion(spec, latest.path, text, entries, now);
   // Fail closed rather than republishing a pre-policy snapshot. Configuration
   // and durable account backups remain selected; old snapshots are not erased.
-  if ((spec.id === 'core' && entries.some(([name]) => name === 'files/privatebin-data.tar.gz')) ||
-      (spec.id === 'family-chess' && entries.some(([name]) => !name.startsWith('private/')))) {
+  if (spec.id === 'core' && entries.some(([name]) => name === 'files/privatebin-data.tar.gz')) {
     throw Error('Snapshot includes excluded temporary content; create a new configuration-only generation');
   }
   const files = [manifest,...verified];
@@ -118,7 +117,7 @@ export async function inspectSnapshot(spec, now = Date.now()) {
   for (const [name, expected] of entries) {
     const path = join(latest.path, name);
     const before = await regularFile(path);
-    if (before.dev!==root.dev || (!before.size && ['core','community','vikunja'].includes(spec.id))) throw Error('unsafe payload');
+    if (before.dev!==root.dev || (!before.size && requiredPayload(spec.id,name))) throw Error('unsafe payload');
     await checkLinks(spec,latest.path,name,before);
     if (await hashFile(path) !== expected) throw Error('Snapshot checksum mismatch');
     const after = await regularFile(path);
@@ -179,9 +178,13 @@ async function main() {
   const reports = '/opt/utilibre/reports';
   await mkdir(reports, { recursive: true, mode: 0o700 });
   const report = await mkdtemp(join(reports, 'storagebox-native-'));
-  const hashes={};
-  for(const path of [...snapshots.flatMap(s=>s.files),...keyFiles]) hashes[path]=await hashFile(path);
-  const selection=JSON.stringify({date:new Date().toISOString(),policy,snapshots,keyFiles,bytes,hashes});
+  const hashes={}, metadata={};
+  for(const path of [...snapshots.flatMap(s=>s.files),...keyFiles]) {
+    const info=await regularFile(path);
+    hashes[path]=await hashFile(path);
+    metadata[path]={bytes:info.size,mode:info.mode & 0o7777};
+  }
+  const selection=JSON.stringify({date:new Date().toISOString(),policy,snapshots,keyFiles,bytes,hashes,metadata});
   await writeFile(join(report,'selection.json'),selection,{mode:0o600});
   const files = [...new Set([...snapshots.flatMap(snapshot => snapshot.files), ...keyFiles, join(report, 'selection.json')])];
   await writeFile(join(report, 'files.list'), `${files.join('\0')}\0`, { mode: 0o600 });
@@ -193,8 +196,11 @@ async function main() {
   run(['check', '--quiet']);
   const recheck=await selectAll(sources);
   if (JSON.stringify(recheck.snapshots)!==JSON.stringify(snapshots)) throw Error('source-changed');
-  for(const [file,hash] of Object.entries(hashes))
-    if (await hashFile(file)!==hash) throw Error('changed selection');
+  for(const [file,hash] of Object.entries(hashes)) {
+    const info=await regularFile(file);
+    if (await hashFile(file)!==hash || info.size!==metadata[file].bytes ||
+        (info.mode & 0o7777)!==metadata[file].mode) throw Error('changed selection');
+  }
   const retain = applyBoundedRetention;
   const retention = retain(run, summary.snapshot_id);
   const result = { policy, selectionHash:sha(selection), sourceIds, scope:'native-app-snapshots', date: new Date().toISOString(), status: 'uploaded-and-metadata-checked', snapshot: summary.snapshot_id, sourceCount: snapshots.length, bytes, dataAdded: summary.data_added, retention, report };

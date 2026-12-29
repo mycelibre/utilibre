@@ -6,6 +6,7 @@ import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectAll, sourceIds, sources } from './backup-native.mjs';
+import { compareReadback } from './restore-selection.mjs';
 import { inventoryLock, policy } from './completion.mjs';
 import { checkReceipts, classes, requireAttempt, reviewLocal, summarizeLocal } from './local-retention.mjs';
 
@@ -18,7 +19,7 @@ function passes(check) {
   try { check(); return true; } catch { return false; }
 }
 
-export function transitionStatus({ selection, reviews, upload, attempt, recovery }, now) {
+export function transitionStatus({ selection, reviews, upload, attempt, recovery, readback }, now) {
   const unselectable = selection.problems.map(p => p.source);
   sameInventory([...selection.snapshots.map(s => s.id), ...unselectable], sourceIds);
   sameInventory(reviews.map(r => r.id), classes.map(c => c.id));
@@ -36,11 +37,21 @@ export function transitionStatus({ selection, reviews, upload, attempt, recovery
   }
   const uploadAndRecovery = passes(() => checkReceipts(upload, recovery, now));
   const matchingAttempt = passes(() => requireAttempt(upload, attempt));
-  const blocked = holds.length || blockedClasses.length || unselectable.length ||
+  // A metadata-only observation cannot attest to an independent retrieval.
+  // Keep that outcome separate even if an older generation remains held.
+  const expected = readback?.expected;
+  let readbackStatus = compareReadback(expected,readback?.observed);
+  if (readbackStatus==='pass') {
+    // A component observation cannot stand in for the whole uploaded selection.
+    const ids = [...new Set(expected.files.map(f=>f.source))];
+    if (!passes(()=>sameInventory(ids,sourceIds)) || expected.snapshot!==upload?.snapshot ||
+        expected.selectionHash!==upload?.selectionHash) readbackStatus='fail';
+  }
+  const blocked = (readback !== undefined && readbackStatus !== 'pass') || holds.length || blockedClasses.length || unselectable.length ||
     !uploadAndRecovery || !matchingAttempt;
   return { policy, observedAt:new Date(now).toISOString(), status:blocked ? 'blocked' : 'checks-passed',
     selected:selection.snapshots.length, unselectable, classes:reviews.length, blockedClasses,
-    holds, uploadAndRecovery, matchingAttempt };
+    holds, uploadAndRecovery, matchingAttempt, readbackStatus };
 }
 
 async function receipt(path) {

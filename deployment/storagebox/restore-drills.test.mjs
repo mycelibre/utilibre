@@ -76,16 +76,18 @@ for(const [id,database,folder,config,tables] of [
 test('new target needs only a trusted receipt, encrypted selection and recovered bytes',async t=>{
   const root=await mkdtemp(join(tmpdir(),'drill-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
-  const spec={id:'fixture',root:'/opt/utilibre/fictional',pattern:/^a$/,marker:'manifest'};
-  const directory=spec.root+'/a',files=[directory+'/manifest',directory+'/control'];
+  const spec={id:'fixture',root:'/opt/utilibre/fictional',pattern:/^a$/,marker:'SHA256.json'};
+  const directory=spec.root+'/a',files=[directory+'/'+spec.marker,directory+'/control'];
+  const manifest=JSON.stringify({control:sha('x')}),size=manifest.length+1;
   const keyFiles=['private.pem','certificate.pem'].map(f=>'/opt/utilibre/pack-backup-key/'+f);
-  const plan={bytes:4,policy,snapshots:[{id:spec.id,directory,files}],keyFiles,hashes:{}};
+  const plan={bytes:size,policy,snapshots:[{id:spec.id,directory,files,manifest:sha(manifest),bytes:size}],keyFiles,hashes:{}};
   for(const file of [...files,...keyFiles]){
     await mkdir(join(root,file,'..'),{recursive:true});
-    await writeFile(root+file,'x');
-    plan.hashes[file]=sha('x');
+    const content=file===files[0]?manifest:'x';
+    await writeFile(root+file,content);
+    plan.hashes[file]=sha(content);
   }
-  const bytes=JSON.stringify(plan),status={policy,bytes:4,selectionHash:sha(bytes)};
+  const bytes=JSON.stringify(plan),status={policy,bytes:size,selectionHash:sha(bytes)};
   await verifySelection(root,status,bytes,[spec]);
   await assert.rejects(verifySelection(root,status,bytes,[{...spec,id:'substituted'}]));
   await assert.rejects(verifySelection(root,status,bytes+' ',[spec]));

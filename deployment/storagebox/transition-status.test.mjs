@@ -5,6 +5,7 @@ import test from 'node:test';
 import { sourceIds } from './backup-native.mjs';
 import { policy } from './completion.mjs';
 import { classes } from './local-retention.mjs';
+import { compareReadback } from './restore-selection.mjs';
 import { transitionStatus } from './transition-status.mjs';
 
 const now = Date.parse('2026-12-25T18:00:00Z');
@@ -69,4 +70,62 @@ test('a similarly sized but substituted inventory or missing class cannot pass',
     change(data);
     assert.throws(() => transitionStatus(data, now), /inventory/);
   }
+});
+
+
+test('closed edition binds each generation, destination, membership and permissions independently', () => {
+  const expected = {snapshot:'edition',destination:'archive',attempt:'second',selectionHash:'plan',
+    files:['feed','settings'].map((name,i)=>({name,source:name,generation:'day'+i,mode:0o600,bytes:5,hash:'a'.repeat(64)}))};
+  const copy = {snapshot:'edition',destination:'archive',attempt:'second',selectionHash:'plan',
+    latest:'passed',acknowledged:true,trusted:true,independent:true,previousAvailable:true,
+    files:['settings','feed'].map((name,i)=>({name,source:name,generation:'day'+(1-i),mode:0o600,bytes:5,hash:'a'.repeat(64)}))};
+  assert.equal(compareReadback(expected,copy),'pass');
+  for(const delta of [{generation:'day0'},{mode:0o640},{name:'swap'},{bytes:0},{mode:null},{hash:'invalid'}])
+    assert.equal(compareReadback(expected,{...copy,files:[{...copy.files[0],...delta},copy.files[1]]}),'fail');
+  for(const delta of [{destination:'fallback'},{latest:'failed'},{trusted:false},{independent:false},
+    {files:[...copy.files,copy.files[0]]},{attempt:'first'},{files:[]}])
+    assert.equal(compareReadback(expected,{...copy,...delta}),'fail');
+  for(const delta of [{files:null},{acknowledged:null},{previousAvailable:null}])
+    assert.equal(compareReadback(expected,{...copy,...delta}),'unknown');
+});
+
+test('a good readback does not resolve a hold or a later failed attempt',()=>{
+  const d=fixture();
+  const edition={snapshot:d.upload.snapshot,selectionHash:d.upload.selectionHash,destination:'store',attempt:'one',
+    files:sourceIds.map(source=>({source,name:'db',mode:0o600,bytes:2,hash:'d'.repeat(64),generation:'first',required:true}))};
+  assert.equal(transitionStatus(d,now).readbackStatus,'unknown');
+  d.readback={expected:edition,observed:{...structuredClone(edition),trusted:true,latest:'passed',
+    independent:true,acknowledged:true,previousAvailable:true}};
+  d.reviews[0].held=[{name:'older',reason:'unverified'}];
+  d.attempt.status='failed';
+  const r=transitionStatus(d,now);
+  assert.equal(r.readbackStatus,'pass');
+  assert.equal(r.uploadAndRecovery,true);
+  assert.equal(r.matchingAttempt,false);
+  assert.equal(r.holds.length,1);
+  assert.equal(r.status,'blocked');
+  assert.equal(compareReadback(edition,{...d.readback.observed,acknowledged:null}),'unknown');
+  const partial=structuredClone(d);
+  partial.readback.observed.files.pop();
+  partial.readback.expected.files.pop();
+  assert.equal(transitionStatus(partial,now).readbackStatus,'fail');
+  for(const bytes of [0,null]){
+    const empty={...edition,files:[{...edition.files[0],bytes}]};
+    assert.equal(compareReadback(empty,{...d.readback.observed,...empty}),'fail');
+  }
+});
+
+test('readback cannot waive a required native member or count a duplicated file twice',()=>{
+  const base={snapshot:'s',destination:'store',attempt:'one',selectionHash:'plan',
+    files:[{source:'identity',name:'identity.dump',generation:'first',mode:0o600,bytes:0,hash:'d'.repeat(64)}]};
+  const seen={...structuredClone(base),trusted:true,latest:'passed',independent:true,acknowledged:true,previousAvailable:true};
+  assert.equal(compareReadback(base,seen),'fail');
+  for(const name of ['../other','./dump','a//dump','/dump']){
+    const files=[{...base.files[0],name,bytes:1}];
+    assert.equal(compareReadback({...base,files},{...seen,files}),'fail');
+  }
+  const sidecar={...base.files[0],source:'beaverhabits',name:'habits.db-wal'};
+  const files=[sidecar,{...sidecar,name:'habits.db',bytes:3}];
+  assert.equal(compareReadback({...base,files},{...seen,files}),'pass');
+  assert.equal(compareReadback({...base,files},{...seen,files:[sidecar,sidecar]}),'fail');
 });

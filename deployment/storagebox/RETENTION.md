@@ -53,6 +53,10 @@ Check each signal separately.
 - `uploadAndRecovery` checks the current policy and both freshness gates.
   `matchingAttempt` checks whether the latest attempt matches the last
   successful selection. A previous success alone cannot clear a failed retry.
+- `readbackStatus` concerns an independently retrieved selection. The local
+  command cannot observe remote bytes and reports `unknown`. Even a passing
+  metadata check leaves retrieval unverified. Older selections without file
+  modes and sizes also leave that comparison unverified.
 
 Exit 1 means at least one check remains blocked. Exit 2 means the review
 could not finish. Exit 75 means the outer lock was busy. Retry after the
@@ -251,3 +255,43 @@ before enabling saved work and after changing its backup or deletion path.
 5. Record versions, dates, source class, result and limitations without any
    user content. The shared rehearsal exercises these storage boundaries.
    It does not certify every application, a full VM restore or media erasure.
+
+## Replacement host exercise
+
+Use an isolated target and fictional records. Assume loss of the original
+machine, its disks, its keys and its local reports. Agree on the permitted
+data age, interruption and backlog with the owner and an independent
+observer before a separately authorized exercise. Keep the results private.
+
+1. Start the loss clock before provisioning. Verify time, the independent
+   copy and its selection digest, the source and pinned software, private
+   configuration, permissions, certificates, decryption keys and identity
+   records. Reconstruct the intended edge rules with ingress, mail, refresh,
+   sync and external writes disabled. Stop if anything depends on the lost host.
+2. Check each application's related files and database together. Compare
+   their recovery point with independently retained history through loss.
+   Apply withdrawals, deletions and revocations to the isolated copy. An old
+   session or expired share must fail. PrivateBin needs an empty temporary
+   store. Refuse a persistent fallback. Keep the mixed newsletter store
+   isolated for a separate decision under its feed and message rules.
+3. Record when a FreshRSS reader can first export the intended article with
+   its feed and tag. Verify a second reader has a different item and cannot
+   read the first. Deliberately change a relationship and require rejection.
+4. Compare confirmed effects with acknowledged changes and outstanding
+   offline work separately. Identify the fictional deleted items, expired
+   shares and revoked links in the independent record before checking for
+   their absence. For an interrupted run mark the exercise as resuming and
+   match its checkpoint to the target, generation and history interval.
+   Read the restored effects again. A prior receipt cannot fill a gap in
+   the recovered copy. Count each change once for its owner.
+   Verify that no message was sent and reconciliation
+   finished. Missing witnesses, uncertain replies, unexpected
+   effects, duplicate writes or conflicting history keep access closed.
+5. Record the age at loss, time to usable export, time to reconciliation,
+   remaining work and verified disposal separately. Preserve failures and
+   the previous good copy. The exercise cannot authorize a cutover.
+
+On failure, keep the target isolated and retain the prior generation and
+history. Roll back only the changed verification code after review. Preserve
+current access restrictions, accepted writes, holds and expiry decisions.
+No snapshot rewind follows activation.

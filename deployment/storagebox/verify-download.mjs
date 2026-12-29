@@ -42,7 +42,7 @@ try {
   } else run('sh', [wrapper, ...restoreArgs]);
   stage = 'checksum comparison';
   const copy=await readFile(target+status.report+'/selection.json');
-  const {plan,paths}=await verifySelection(target,status,copy);
+  const {plan,paths,metadataMatched}=await verifySelection(target,status,copy);
   const identity = plan.snapshots.find(snapshot => snapshot.id === 'identity');
   assert(identity);
   stage = 'isolated identity restore';
@@ -51,7 +51,7 @@ try {
   const timing = await finishDrill(plan,started,removeDownload);
   const result = {
     ...timing, snapshot: status.snapshot, policy, selectionHash:status.selectionHash,
-    downloadedFileChecksums: 'all matched', checkedFiles: paths.length,
+    downloadedFileChecksums: 'all matched', checkedFiles: paths.length, metadataMatched,
     sources: plan.snapshots.length, identityDatabaseRestore: 'passed in networkless disposable PostgreSQL',
     otherApplications: 'archive bytes verified; no fresh functional restore of every application',
     liveDataChanged: false,
