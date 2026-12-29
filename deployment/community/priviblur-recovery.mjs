@@ -13,8 +13,12 @@ const releaseLock = '/var/lib/utilibre-maintenance/package-release.lock';
 const hour = 3600_000;
 
 export function completeTimeline(html) {
-  return /<div\b[^>]*\bdata-post-id="\d+"/i.test(html) &&
-    /<a\b[^>]*\bhref="\/[\w-]+\/\d{5,}(?:\/[^"]*)?"/i.test(html) && /<\/html>\s*$/i.test(html);
+  if (typeof html !== 'string' || !/<\/html>\s*$/i.test(html)) return false;
+  const posts = new Set(Array.from(html.matchAll(/<div\b[^>]*\bdata-post-id="(\d+)"/gi), m => m[1]));
+  for (const link of html.matchAll(/<a\b[^>]*\bhref="\/[\w-]+\/(\d{5,})(?:\/[^"]*)?"/gi)) {
+    if (posts.has(link[1])) return true;
+  }
+  return false;
 }
 
 async function probe(url, accept, local = false) {
@@ -89,14 +93,19 @@ export async function readPriviblurRuntime() {
 }
 
 export function priviblurPlan(state, runtime, held, now) {
-  const { public: edge, origin } = state;
-  if (state.joint.failures < 2 || edge.checks.timeline === 'probe-error' || edge.failures < 2 || origin.failures < 2 || edge.checks.timeline === 'ok' ||
-      origin.checks.robots !== 'unreachable') return { action: 'none', reason: 'needs-sustained-public-and-local-failure' };
-  if (held) return { action: 'none', reason: 'maintenance-hold' };
+  const { public: edge, origin, joint } = state;
+  if (!Number.isSafeInteger(now) || !Number.isSafeInteger(state.incident) || state.incident > now ||
+      ![edge, origin, joint].every(sample => Number.isSafeInteger(sample?.failures) && sample.failures >= 2) ||
+      !/^(?:unreachable|unexpected-content|http-\d{3})$/.test(edge.checks?.timeline) ||
+      origin.checks?.robots !== 'unreachable') return { action: 'none', reason: 'needs-sustained-public-and-local-failure' };
+  if (held !== false) return { action: 'none', reason: 'maintenance-hold' };
   if (state.attemptedIncident === state.incident) return { action: 'none', reason: 'attempt-exhausted' };
-  if (state.lastAttemptAt && now - state.lastAttemptAt < hour) return { action: 'none', reason: 'cooldown' };
-  if (!runtime || runtime.health !== 'unhealthy' || runtime.streak < 3 || runtime.oom !== true ||
-      !(runtime.kills > 0) || runtime.active !== 0) return { action: 'none', reason: 'idle-local-oom-unconfirmed' };
+  if (state.lastAttemptAt != null && (!Number.isSafeInteger(state.lastAttemptAt) || now - state.lastAttemptAt < hour)) return { action: 'none', reason: 'cooldown' };
+  if (!runtime || runtime.health !== 'unhealthy' || runtime.oom !== true || runtime.active !== 0 ||
+      !Number.isSafeInteger(runtime.streak) || runtime.streak < 3 ||
+      !Number.isSafeInteger(runtime.kills) || runtime.kills < 1 ||
+      !Array.isArray(runtime.peers) || !runtime.peers.length ||
+      ![runtime.id, runtime.image, runtime.network, runtime.started, ...runtime.peers].every(v => typeof v === 'string' && v)) return { action: 'none', reason: 'idle-local-oom-unconfirmed' };
   const { id, image, started, peers, network } = runtime;
   return { action: 'restart-existing', id, image, started, peers, network };
 }
@@ -122,28 +131,43 @@ export async function recoverPriviblur(state, { locked = withReleaseLock, sample
     const fresh = await sample();
     const [current, hold] = await Promise.all([runtime(), held()]);
     const now = clock();
-    const verified = priviblurPlan({ ...state, public: { ...state.public, checks: fresh.public },
-      origin: { ...state.origin, checks: fresh.origin } }, current, hold, now);
-    if (now < state.public.checkedAt || now - state.public.checkedAt > 45_000 ||
-        JSON.stringify(verified) !== JSON.stringify(state.plan)) return 'revalidation-failed';
+    const prior = { attemptedIncident: state.attemptedIncident, lastAttemptAt: state.lastAttemptAt };
+    const plan = structuredClone(state.plan);
+    const valid = (snapshot, maintenance, at) => {
+      const proposed = priviblurPlan({ ...state, ...prior,
+        public: { ...state.public, checks: fresh.public }, origin: { ...state.origin, checks: fresh.origin } },
+        snapshot, maintenance, at);
+      return [state.public, state.origin, state.joint].every(({ checkedAt }) =>
+        Number.isSafeInteger(checkedAt) && checkedAt <= at && at - checkedAt <= 45_000) &&
+        JSON.stringify(proposed) === JSON.stringify(plan);
+    };
+    if (!valid(current, hold, now)) return 'revalidation-failed';
     state.attemptedIncident = state.incident;
     state.lastAttemptAt = now;
     state.lastResult = 'attempt-started';
     await save();
     try {
-      await restart(verified.id);
-      const [after, checks] = await Promise.all([runtime(), sample()]);
-      if (!after || after.id !== verified.id || after.image !== verified.image ||
-          after.started === verified.started || after.network !== verified.network ||
-          JSON.stringify(after.peers) !== JSON.stringify(verified.peers)) {
-        state.lastResult = 'restart-verification-failed';
+      // A slow journal write can overlap a maintenance hold or new traffic.
+      const [latest, maintenance] = await Promise.all([runtime(), held()]);
+      const at = clock();
+      if (at < now || !valid(latest, maintenance, at)) {
+        Object.assign(state, prior, { lastResult: 'revalidation-failed' });
       } else {
-        for (const zone of ['origin', 'public']) state[zone] = observe(state[zone], checks[zone], clock());
-        state.lastResult = checks.origin.robots === 'ok' && checks.public.timeline === 'ok'
-          ? 'verified-recovered' : 'restart-verification-failed';
-        if (state.lastResult === 'verified-recovered') {
-          state.incident = null;
-          state.joint = observe(state.joint, { outage: 'ok' }, clock());
+        await restart(plan.id);
+        const [after, checks] = await Promise.all([runtime(), sample()]);
+        if (!after || after.id !== plan.id || after.image !== plan.image ||
+            !after.started || after.started === plan.started || after.network !== plan.network ||
+            after.health !== 'healthy' || after.oom !== false || after.streak !== 0 ||
+            JSON.stringify(after.peers) !== JSON.stringify(plan.peers)) {
+          state.lastResult = 'restart-verification-failed';
+        } else {
+          for (const zone of ['origin', 'public']) state[zone] = observe(state[zone], checks[zone], clock());
+          state.lastResult = checks.origin.robots === 'ok' && checks.public.timeline === 'ok'
+            ? 'verified-recovered' : 'restart-verification-failed';
+          if (state.lastResult === 'verified-recovered') {
+            state.incident = null;
+            state.joint = observe(state.joint, { outage: 'ok' }, clock());
+          }
         }
       }
     } catch {

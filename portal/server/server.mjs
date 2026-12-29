@@ -6,7 +6,7 @@ import { atomFeed, noticeActive, renderPublicShell, parseRoute, pageSeo, publica
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus } from './status-targets.mjs';
+import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus, priviblurBrowsingStatus } from './status-targets.mjs';
 import { extname, join, normalize } from 'node:path';
 
 const PORT = positiveInt(process.env.PORT, 8080);
@@ -443,7 +443,8 @@ async function checkStatuses() {
     try {
       const statusCode = await requestStatus(url, signal);
       const accepted = statusCode >= 200 && statusCode < (require2xx ? 300 : 400);
-      if (id === 'redlib' && accepted) return { id, ...observedRedlibBrowsing() };
+      if (id === 'redlib' && accepted) return { id, ...observedBrowsing('/run/utilibre-updates/redlib/browsing.json', redlibBrowsingStatus) };
+      if (id === 'priviblur' && accepted) return { id, ...observedBrowsing('/run/utilibre-browsing/browsing.json', priviblurBrowsingStatus) };
       return { id, checkedAt, status: accepted ? 'operational' : 'degraded' };
     } catch {
       return { id, checkedAt, status: signal.aborted ? 'unknown' : 'unavailable' };
@@ -452,15 +453,14 @@ async function checkStatuses() {
   return { checkedAt: new Date().toISOString(), services: checks };
 }
 
-function observedRedlibBrowsing() {
+function observedBrowsing(path, evaluate) {
   try {
-    const path = '/run/utilibre-updates/redlib/browsing.json';
     if (statSync(path).size <= 4096) {
       const receipt = JSON.parse(readFileSync(path, 'utf8'));
-      const status = redlibBrowsingStatus(receipt);
+      const status = evaluate(receipt);
       return status === 'unknown' ? { status } : { status, checkedAt: receipt.checkedAt };
     }
-  } catch { /* Missing or invalid observations leave Redlib's browsing status unknown. */ }
+  } catch { /* Missing or invalid observations leave browsing status unknown. */ }
   return { status: 'unknown' };
 }
 

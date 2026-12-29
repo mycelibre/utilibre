@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { Readable } from 'node:stream';
 import { checkService, publicRequestFor, services as editors } from './release-probes.mjs';
@@ -119,25 +119,41 @@ async function inspect(name) {
   }
 }
 
+const editorChecks = {
+  microstudio: ['editor', 'editorBundle', 'preview', 'previewBundle'],
+  'utilibre-vector': ['editor', 'editorBundle', 'wasmBundle'],
+};
+
 export function reportIssues(report, now = Date.now()) {
-  if (!Number.isFinite(report?.checkedAt) || report.checkedAt > now + 60_000 ||
-      now - report.checkedAt > 3 * interval || [...services, { id: 'priviblur' }].some(({ id }) =>
-        ['public', 'origin'].some(zone => !Number.isInteger(report.services?.[id]?.[zone]?.failures)))) {
-    return ['Release availability monitoring is unavailable or stale'];
-  }
-  const priviblur = report.services.priviblur;
+  const stale = 'Release availability monitoring is unavailable or stale';
+  const fresh = time => Number.isSafeInteger(time) && time <= now + 60_000 && now - time <= 3 * interval;
+  if (!Number.isSafeInteger(now) || !fresh(report?.checkedAt)) return [stale];
   const issues = [];
-  if (priviblur.public.failures >= 2) issues.push('Anonymous trending journey failed: priviblur');
-  if (priviblur.origin.failures >= 2) issues.push('Local application check failed: priviblur');
-  if (priviblur.incident != null && priviblur.attemptedIncident === priviblur.incident &&
-      (priviblur.public.failures || priviblur.origin.failures)) {
+  // A new summary cannot refresh old observations. Keep unrelated outages visible.
+  function failures(id, zone) {
+    const row = report.services?.[id]?.[zone];
+    const expected = id === 'priviblur' ? [zone === 'public' ? 'timeline' : 'robots'] : editorChecks[id];
+    if (!fresh(row?.checkedAt) || !Number.isSafeInteger(row.failures) || row.failures < 0 ||
+        !expected || expected.some(key => typeof row.checks?.[key] !== 'string' || !row.checks[key])) {
+      if (!issues.includes(stale)) issues.push(stale);
+      return null;
+    }
+    return row.failures;
+  }
+  const priviblur = report.services?.priviblur;
+  const edge = failures('priviblur', 'public'), origin = failures('priviblur', 'origin');
+  if (edge >= 2) issues.push('Anonymous trending journey failed: priviblur');
+  if (origin >= 2) issues.push('Local application check failed: priviblur');
+  if (priviblur?.incident != null && priviblur.attemptedIncident === priviblur.incident && (edge || origin)) {
     issues.push('Priviblur automatic recovery exhausted; operator review required');
   }
-  return issues.concat(services.flatMap(({ id }) => {
-    if (report.services[id].public.failures >= 2) return [`Release availability check failed: ${id}`];
-    if (report.services[id].origin.failures >= 2) return [`Release origin check failed: ${id}`];
+  const editors = services.flatMap(({ id }) => {
+    const outside = failures(id, 'public'), inside = failures(id, 'origin');
+    if (outside >= 2) return [`Release availability check failed: ${id}`];
+    if (inside >= 2) return [`Release origin check failed: ${id}`];
     return [];
-  }));
+  });
+  return issues.concat(editors);
 }
 
 // Availability mail has its own cooldown so advisory mail cannot defer it.
@@ -263,6 +279,28 @@ async function writeReport(file, report) {
   await rename(temp, file);
 }
 
+// Share only the outcome and the time of the anonymous timeline probe.
+// Never mount the recovery journal, runtime state or upstream response.
+export function browsingObservation(report) {
+  const sample = report?.services?.priviblur?.public;
+  const time = sample?.checkedAt;
+  const check = sample?.checks?.timeline;
+  if (!Number.isSafeInteger(time) || time < 0 || time > 8.64e15) return { status: 'unknown' };
+  const failed = /^(?:http-[45]\d{2}|unreachable|unexpected-content)$/.test(check);
+  const status = check === 'ok' ? 'operational' : failed ? 'degraded' : 'unknown';
+  return { status, checkedAt: new Date(time).toISOString() };
+}
+
+export async function publishObservation(directory, report) {
+  await mkdir(directory, { recursive: true, mode: 0o755 });
+  await chmod(directory, 0o755);
+  const file = directory + '/browsing.json';
+  const temp = file + '.' + process.pid + '.tmp';
+  await writeFile(temp, JSON.stringify(browsingObservation(report)) + '\n', { mode: 0o600, flag: 'wx' });
+  await chmod(temp, 0o644);
+  await rename(temp, file);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length !== 1 || !['--check-only', '--observe', '--recover'].includes(args[0])) {
@@ -318,6 +356,7 @@ async function main() {
     if (!['no-action', 'verified-recovered', 'release-lock-busy', 'deferred'].includes(report.priviblurOutcome)) process.exitCode = 1;
     if (!['no-action', 'verified-recovered'].includes(report.outcome)) process.exitCode = 1;
   }
+  if (mode === '--recover') await publishObservation(stateDirectory + '/public', report);
   console.log(JSON.stringify(report, null, mode === '--check-only' ? 2 : undefined));
 }
 

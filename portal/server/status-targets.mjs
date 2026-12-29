@@ -125,7 +125,7 @@ export async function checkStatusTargets(targets, check, budget = 22000) {
       const index = next++;
       try {
         const result = await check(targets[index], signal);
-        if (!signal.aborted) results[index] = result;
+        if (!signal.aborted && result?.id === targets[index].id) results[index] = result;
       } catch { /* Leave unmeasured entries unknown. */ }
     }
   });
@@ -134,10 +134,21 @@ export async function checkStatusTargets(targets, check, budget = 22000) {
   return results;
 }
 
+function browsingStatus(receipt, now, lifetime, statuses) {
+  if (!Number.isFinite(now) || typeof receipt?.checkedAt !== 'string') return 'unknown';
+  const checkedAt = Date.parse(receipt.checkedAt);
+  if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > lifetime) return 'unknown';
+  const utc = new Date(checkedAt).toISOString();
+  if (receipt.checkedAt !== utc && receipt.checkedAt !== utc.replace('.000Z', 'Z')) return 'unknown';
+  return statuses.includes(receipt.status) ? receipt.status : 'unknown';
+}
+
 export function redlibBrowsingStatus(receipt, now = Date.now()) {
-  const checkedAt = Date.parse(receipt?.checkedAt);
-  if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > 36 * 3600000) return 'unknown';
-  return ['operational', 'unavailable'].includes(receipt.status) ? receipt.status : 'unknown';
+  return browsingStatus(receipt, now, 36 * 3600000, ['operational', 'unavailable']);
+}
+
+export function priviblurBrowsingStatus(receipt, now = Date.now()) {
+  return browsingStatus(receipt, now, 15 * 60000, ['operational', 'degraded']);
 }
 
 export function parseStatusServices(value, privateBindIp) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import process from 'node:process';
-import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus } from '../../server/status-targets.mjs';
+import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus, priviblurBrowsingStatus } from '../../server/status-targets.mjs';
 
 it('uses only a fresh, recognized Redlib browsing result', () => {
   const now = Date.parse('2026-12-02T03:45:00Z');
@@ -170,4 +170,16 @@ describe('native Mumble monitor observation', () => {
       expect(mumbleStatusFromKuma(metadata, heartbeat(), now)).toEqual({ status: 'unknown', check: 'tcp-listener' });
     }
   });
+});
+
+it('requires a current Priviblur timeline result even if the homepage responds', () => {
+  const now = Date.parse('2026-03-01T14:00:00Z');
+  const at = age => new Date(now - age).toISOString();
+  for (const status of ['operational', 'degraded']) {
+    expect(priviblurBrowsingStatus({ status, checkedAt: at(900000) }, now)).toBe(status);
+    for (const checkedAt of [undefined, 'invalid', at(900001), at(-1)]) {
+      expect(priviblurBrowsingStatus({ status, checkedAt }, now)).toBe('unknown');
+    }
+  }
+  expect(priviblurBrowsingStatus({ status: 'other', checkedAt: at(0) }, now)).toBe('unknown');
 });

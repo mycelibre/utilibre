@@ -224,6 +224,8 @@ services:
         mumble=http://${PRIVATE_BIND_IP}:3125/api/status-page/heartbeat/utilibre
     volumes:
       - /opt/utilibre/update-public:/run/utilibre-updates:ro
+      # Only the sanitized anonymous browsing sample is visible to the portal.
+      - /var/lib/utilibre-service-recovery/public:/run/utilibre-browsing:ro
     tmpfs:
       - /tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777
     healthcheck:

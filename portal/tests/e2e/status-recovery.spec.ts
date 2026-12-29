@@ -60,3 +60,24 @@ for(const language of ['en','es'])test(language+' drops undated observations and
   await expect(page.locator('.status-message')).toContainText(language==='es'?'vencidos':'expired');
   expect(calls).toBe(2);
 });
+
+for (const language of ['en', 'es']) test(language+' expires the timeline result independently of a fresh portal report', async ({page}) => {
+  await page.clock.install();
+  await page.route('**/_portal/config', route => route.fulfill({ json: {
+    projectName:'Utilibre', defaultLanguage:language, supportUrl:'',
+    publicTumblrUrl:'https://reader.utility.test/', enabledServices:['priviblur'],
+  } }));
+  let calls = 0;
+  await page.route('**/_portal/status', async route => {
+    calls++;
+    const now = await page.evaluate(() => Date.now());
+    await route.fulfill({ json: { checkedAt:new Date(now).toISOString(), services:[
+      { id:'priviblur', checkedAt:new Date(now-890000).toISOString(), status:'degraded' },
+    ] } });
+  });
+  await page.goto(language === 'es' ? '/es/estado' : '/en/status');
+  await expect(page.locator('.status-item .status-degraded')).toHaveCount(1);
+  await page.clock.fastForward(11000);
+  await expect(page.locator('.status-item .status-unknown')).toHaveCount(1);
+  expect(calls).toBe(1);
+});

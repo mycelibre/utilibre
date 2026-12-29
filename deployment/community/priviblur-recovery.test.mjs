@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { collect, notifyReleaseIssues, observe, reportIssues } from './service-recovery.mjs';
+import { publishObservation, collect, notifyReleaseIssues, observe, reportIssues } from './service-recovery.mjs';
 import { completeTimeline, priviblurPlan, recoverPriviblur, withReleaseLock } from './priviblur-recovery.mjs';
 
 const first = 1_800_000_000_000;
@@ -22,8 +22,12 @@ function incident() {
   return state;
 }
 function report(state) {
-  const healthy = { public: { failures: 0 }, origin: { failures: 0 } };
-  return { checkedAt: now, services: { microstudio: healthy, 'utilibre-vector': healthy, priviblur: state } };
+  const healthy = checks => ({ public: observe({}, checks, now), origin: observe({}, checks, now) });
+  const editor = { editor: 'ok', editorBundle: 'ok' };
+  return { checkedAt: now, services: {
+    microstudio: healthy({ ...editor, preview: 'ok', previewBundle: 'ok' }),
+    'utilibre-vector': healthy({ ...editor, wasmBundle: 'ok' }), priviblur: state,
+  } };
 }
 function transaction() {
   const calls = [];
@@ -134,5 +138,85 @@ test('an exhausted attempt reaches the normal availability notifier and relay re
     notifyReleaseIssues(ack, issues, mail);
     assert.equal(messages.length, 1);
     assert.match(messages[0][1], /automatic recovery exhausted/);
+  }
+});
+
+test('Priviblur and editor probes cannot borrow a fresh timestamp from a new report', () => {
+  const incomplete = report(incident());
+  delete incomplete.services.microstudio;
+  const issues = reportIssues(incomplete, now);
+  assert.match(issues.join(), /unavailable or stale/);
+  assert.ok(issues.includes('Anonymous trending journey failed: priviblur'));
+  for (const id of ['priviblur', 'microstudio', 'utilibre-vector']) {
+    for (const zone of ['origin', 'public']) {
+      const current = report({ public: observe({}, good.public, now), origin: observe({}, good.origin, now) });
+      const row = current.services[id][zone];
+      const check = () => reportIssues(current, now);
+      row.checkedAt = now - 3 * period;
+      assert.deepEqual(check(), []);
+      for (const stamp of [undefined, now - 3 * period - 1, now + 60_001]) {
+        row.checkedAt = stamp;
+        assert.match(check().join(), /unavailable or stale/);
+      }
+      row.checkedAt = now;
+      row.failures = -1;
+      assert.match(check().join(), /unavailable or stale/);
+      row.failures = 0;
+      row.checks = { ...row.checks, other: 'ok' };
+      delete row.checks[Object.keys(row.checks)[0]];
+      assert.match(check().join(), /unavailable or stale/);
+    }
+  }
+});
+
+test('Priviblur rejects unrelated post links and missing evidence for a restart', () => {
+  const unrelated = '<div data-post-id="123456"><a href="/blog/987654">Other</a></div></html>';
+  assert.equal(completeTimeline(unrelated), false);
+  const state = incident();
+  for (const patch of [{ streak: undefined }, { streak: '4' }, { kills: Infinity }, { network: '' }])
+    assert.equal(priviblurPlan(state, { ...oom, ...patch }, false, now).action, 'none');
+  for (const patch of [{ incident: null }, { joint: {} }, { origin: { ...state.origin, failures: undefined } },
+    { public: { ...state.public, checks: {} } }, { lastAttemptAt: 'missing' }])
+    assert.equal(priviblurPlan({ ...state, ...patch }, oom, false, now).action, 'none');
+  assert.equal(priviblurPlan(state, oom, undefined, now).action, 'none');
+});
+
+test('Priviblur rechecks maintenance, identity and new traffic after saving, before a restart', async () => {
+  for (const reason of ['held', 'busy', 'expired', 'changed', 'undated']) {
+    const { state, deps, calls } = transaction();
+    if (reason === 'undated') delete state.origin.checkedAt;
+    const saved = () => calls.includes('attempt-started');
+    const changed = { ...deps, held: async () => saved() && reason === 'held',
+      clock: () => saved() && reason === 'expired' ? now + 46_000 : now,
+      runtime: async () => saved() && reason === 'busy' ? { ...oom, active: 1 } :
+        saved() && reason === 'changed' ? { ...oom, image: 'substituted' } : oom };
+    assert.equal(await recoverPriviblur(state, changed), 'revalidation-failed', reason);
+    assert.equal(calls.some(s => s.startsWith('restart:')), false, reason);
+  }
+});
+
+test('Priviblur refuses a green recovery when the worker still reports failure', async () => {
+  for (const patch of [{ health: 'unhealthy' }, { oom: true }, { streak: 3 }]) {
+    const { state, deps, calls } = transaction();
+    const runtime = async () => calls.includes('restart:app') ? { ...after, ...patch } : oom;
+    assert.equal(await recoverPriviblur(state, { ...deps, runtime }), 'restart-verification-failed');
+    assert.equal(state.incident, first);
+  }
+});
+
+test('Priviblur publishes only the current time and browsing verdict into the separate read-only view', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'public-probe-'));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const current = report(incident());
+  const sample = current.services.priviblur.public;
+  sample.privateField = 'synthetic';
+  const view = join(dir,'public');
+  for (const [timeline,status] of [['http-500','degraded'], ['probe-error','unknown'], ['ok','operational']]) {
+    sample.checks.timeline = timeline;
+    await publishObservation(view, current);
+    assert.deepEqual(await readdir(view), ['browsing.json']);
+    assert.deepEqual(JSON.parse(await readFile(join(view,'browsing.json'),'utf8')), {
+      status, checkedAt: new Date(sample.checkedAt).toISOString(),
+    });
   }
 });

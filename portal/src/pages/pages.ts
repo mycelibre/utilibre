@@ -609,7 +609,7 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
     }
     show(observedStatusStates(last));
     const remaining = (last as {services: {id?:string; checkedAt?:string}[]}).services.map(row =>
-      (row?.id === 'mumble' ? 600000 : row?.id === 'redlib' ? 129600000 : 120000) - observationAge(row?.checkedAt));
+      statusLifetime(row?.id) - observationAge(row?.checkedAt));
     const ttl = 120000 - observationAge((last as {checkedAt:string}).checkedAt);
     expiry = setTimeout(ageRows, Math.max(1, Math.min(ttl,...remaining.filter(v => v >= 0 && v <= 120000)) + 1));
   };
@@ -682,6 +682,13 @@ function moreSevereStatus(declared: OperationalStatus, observed: OperationalStat
 
 const observedStatuses = new Set<OperationalStatus>(['operational', 'degraded', 'unavailable', 'maintenance']);
 
+function statusLifetime(id?: string): number {
+  if (id === 'redlib') return 36 * 3600000;
+  if (id === 'mumble') return 10 * 60000;
+  if (id === 'priviblur') return 15 * 60000;
+  return 120000;
+}
+
 function observedStatusStates(payload: unknown): Map<string, OperationalStatus> {
   const states = new Map<string, OperationalStatus>();
   if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { services?: unknown }).services)) return states;
@@ -691,7 +698,7 @@ function observedStatusStates(payload: unknown): Map<string, OperationalStatus> 
     if (typeof id === 'string' && typeof status === 'string' && observedStatuses.has(status as OperationalStatus)) {
       const time = (item as { checkedAt?: unknown }).checkedAt;
       const age = observationAge(time);
-      const limit = id === 'mumble' ? 600000 : id === 'redlib' ? 129600000 : 120000;
+      const limit = statusLifetime(id);
       states.set(id, !states.has(id) && age >= 0 && age <= limit ? status as OperationalStatus : 'unknown');
     }
   }
