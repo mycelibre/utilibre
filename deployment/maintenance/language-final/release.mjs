@@ -1,5 +1,6 @@
 // Finite installer-only replacement. Preparation never changes production.
 import assert from 'node:assert/strict';
+import {checkApproval,checkRelease,portalStepMatches,recoveryOptions} from '../release-evidence.mjs';
 import {execFileSync} from 'node:child_process';
 import {readFile,writeFile,readdir,mkdir,statfs} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -98,10 +99,104 @@ async function recreate(g){
 // security releases; importing this module never runs the historical rollout.
 export {compose as existingComposeArgs,gate as checkExistingGroup,recreate as recreateExistingGroup,status as existingGroupStatus};
 export async function releaseGroup(g,ops){
- await ops.preflight();g.status='applying';await ops.save();
- try{await ops.recreate();await ops.gate('new');g.status='passed';await ops.save();}
+ // The historical portal scripts only have a stage summary. Their
+ // evidence cannot authorize a portal switch or a change to public routes.
+ const portal=g.rows?.some(r=>r.service==='portal'||r.name==='public-utility-portal-1');
+ if(portal||g.target?.id==='portal'){
+  assert(portal&&g.rows.length===1&&g.rows[0].service==='portal'&&
+    g.target?.id==='portal'&&g.target.review,'Portal release requires a scoped review');
+  for(const name of ['preflight','save','recreate','gate','rollbackPins'])assert.equal(typeof ops[name],'function');
+ }
+ const reviewed=g.target!==undefined || g.approval!==undefined ||
+  ['observe','allowWrites','drain'].some(key=>ops[key]!==undefined);
+ if(reviewed){
+  assert(g.target?.review && g.approval && !g.effects && !g.status && !g.activationStarted,'Fresh reviewed attempt required');
+  for(const name of ['observe','drain','allowWrites'])assert.equal(typeof ops[name],'function');
+ }
+ assert(g.rollback!=='held','Reconciliation required before retry');
+ const target=reviewed?structuredClone(g.target):null;
+ const approval=reviewed?structuredClone(g.approval):null;
+ const clock=ops.clock??Date.now;
+ const history=[];
+ const location=()=>[g.project,g.cwd,g.files,g.mirrorFiles];
+ const original=reviewed?structuredClone(location()):null;
+ const rows=reviewed?structuredClone(g.rows):null;
+ if(reviewed){
+  assert.equal(checkApproval(target,approval,clock()),'pass','Approval unavailable or expired');
+  const pair=r=>r.newImage===target.candidate&&r.oldImage===target.rollback;
+  const pinned=r=>r.oldImage===r.newImage&&typeof r.service==='string'&&
+    Object.hasOwn(target.review.dependencies,r.service)&&
+    r.newImage==='sha256:'+target.review.dependencies[r.service];
+  assert(Array.isArray(rows)&&rows.some(pair)&&rows.every(r=>pair(r)||pinned(r)),
+    'Unreviewed candidate or companion');
+ }
+ function checkBound(observation){
+  assert.deepEqual(location(),original);
+  assert.deepEqual(g.target,target);
+  assert.deepEqual(g.approval,approval);
+  assert.deepEqual(g.rows,rows);
+  assert.equal(checkRelease(target,approval,observation,clock()),'pass');
+ }
+ async function verify(phase){
+  if(!reviewed)return;
+  const started=clock();
+  const {observation,state,completed}=await ops.observe(phase);
+  history.push(completed===true?structuredClone(state):null);
+  assert.equal(completed,true,'Unsuccessful recheck');
+  checkBound(observation);
+  const active=['running','before-writes','before-rollback'].includes(phase);
+  if(portal)assert(portalStepMatches(target,observation,phase,active,started,clock()),
+    'Incomplete or outdated portal observation');
+  assert.equal(state.activated,active);
+  assert.equal(state.effects,'held');assert.equal(state.writes,false);
+  assert.equal(state.policyPreserved,true);assert.equal(state.retirement,'complete');
+  if(phase==='drained'||phase==='before-activation'){
+   assert.equal(state.drained,true);
+   assert(recoveryOptions(history).image||recoveryOptions(history).snapshot);
+  }
+  if(active){
+   assert.equal(state.drained,true);
+   assert.equal(observation.running,target.candidate);
+  }
+ }
+ await ops.preflight();
+ await verify('tested');
+ if(reviewed){
+  await ops.drain();
+  await verify('drained');
+  g.activationStarted=true;
+ }
+ g.status='applying';await ops.save();
+ // Receipt persistence can outlast an approval or change a prepared group.
+ await verify('before-activation');
+ let exposed=false;
+ try{
+  await ops.recreate();await ops.gate('new');
+  await verify('running');
+  if(reviewed){
+   // Persist possible effects before dispatch. A lost response cannot be
+   // retried blindly or handled by rewinding a snapshot.
+   exposed=true;g.effects='uncertain';await ops.save();
+   await verify('before-writes');
+   assert.equal(await ops.allowWrites(),'acknowledged');g.effects='acknowledged';
+  }
+  // A persistence error after a healthy cutover is not a failed gate.
+  // An older image may already be incompatible with accepted work.
+  exposed=true;
+  g.status='passed';await ops.save();
+ }
  catch{
   g.status='failed';g.rollback='attempting';
+  if(reviewed||exposed){
+   let safe=false;
+   if(!exposed)try{
+    await verify('before-rollback');
+    safe=recoveryOptions(history).image;
+   }catch{ /* Ambiguous activation must be reconciled. */ }
+   if(!safe){
+    g.rollback='held';await ops.save();throw Error('Reconciliation required before rollback or retry');
+   }
+  }
   try{await ops.rollbackPins();await ops.recreate();await ops.gate('old');g.rollback='verified';}catch{g.rollback='unverified';}
   await ops.save();throw Error(g.project+': stopped; rollback '+g.rollback+'. No user-data restore or deletion attempted.');
  }

@@ -14,6 +14,40 @@ establish exploitability. Track every overdue high and show the subset with
 a listed fix separately. A backport, isolation or service withdrawal may
 still be needed where the distribution lists no fixed version.
 
+## Release checks
+
+Historical stage totals can include releases whose individual test identities
+remain unverified. For a portal switch through the shared release helper,
+supply a current approval for the exact target and an independent observation
+at each step. The reviewed plan binds the English and Spanish assets. Its
+`languages.en` and `languages.es` entries each name a distinct `test` and
+`probe` from the approved lists. Older portal scripts without this evidence
+stop before activation. A rescan alone leaves external checks pending.
+
+Use [releaseGroup](../deployment/maintenance/language-final/release.mjs)
+for the portal. The [isolated examples](../deployment/maintenance/release-safety.test.mjs)
+show the input and the expected order of operations.
+
+1. Begin a fresh attempt with one portal row. Match its old and new images
+   to the reviewed rollback and candidate pins. Confirm the approval,
+   configuration, dependencies and matching source offer.
+2. Run the isolated pilot. At each observation supply the phase, time in
+   milliseconds, actual running image, build and local scope receipts,
+   and both page results. Each result identifies the language, test, asset
+   digest and outcome. Check the prior image against the current privacy,
+   admission and withdrawal rules.
+3. Observe the tested candidate, drain writes and check the drained state.
+   Save the activation record and check again immediately before switching.
+   Verify the running candidate and persist possible effects before the last
+   check and explicit write acknowledgement.
+4. On failure keep writes closed where possible. After activation begins,
+   never rewind the data. A code rollback requires a fresh compatibility
+   check with effects still held. Reconcile any uncertain write, failed
+   persistence or changed pin before retrying.
+5. Assess the exact running image, independently observed public probes
+   and post-release scan separately. A local success can leave both checks
+   pending. Record missing observations even when the previous image worked.
+
 ## Daily review
 
 The private inventory is in `/var/lib/utilibre-maintenance/security-queue.json`.
