@@ -444,9 +444,11 @@ test('configured Redlib appears across the portal and routes only to its fixed h
       enabledServices: ['searxng', 'redlib'], defaultLanguage: 'en',
     },
   }));
-  await page.route('**/_portal/status', async (route) => route.fulfill({
-    json: { checkedAt: new Date().toISOString(), services: [{ id: 'redlib', status: 'operational', checkedAt: new Date().toISOString() }] },
-  }));
+  await page.route('**/_portal/status', async route => {
+    const checkedAt = new Date().toISOString();
+    const receipt = checkedAt.replace(/\.\d{3}Z$/, 'Z');
+    await route.fulfill({ json: { checkedAt, services: [{ id: 'redlib', status: 'operational', checkedAt: receipt }] } });
+  });
 
   await page.goto('/en/?view=all');
   const homeRow = page.locator('.catalog-ledger-row[data-catalog-id="redlib"]');
@@ -485,12 +487,12 @@ test('only retained Utilibre services appear when stale service IDs are still co
       enabledServices: [...services.map((service) => service.id), ...removedIds], defaultLanguage: 'en',
     },
   }));
-  await page.route('**/_portal/status', async (route) => route.fulfill({
-    json: {
-      checkedAt: new Date().toISOString(),
-      services: services.map((service) => ({ id: service.id, status: 'operational', checkedAt: new Date().toISOString() })),
-    },
-  }));
+  await page.route('**/_portal/status', async route => {
+    const checkedAt = new Date().toISOString();
+    await route.fulfill({ json: {
+      checkedAt, services: services.map(service => ({ id: service.id, status: 'operational', checkedAt })),
+    } });
+  });
 
   for (const language of ['en', 'es'] as const) {
     await page.goto(`/${language}/?view=all`);
@@ -756,7 +758,7 @@ test('both verification shortcuts appear in the opening viewport and leave room 
 });
 
 test('view-only services stay closed while guest and local tasks still open', async ({ page }) => {
-  const retired = ['bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip', 'penpot', 'reactive-resume'];
+  const retired = ['bytestash', 'candlr', 'linkding', 'opengist', 'projects', 'trip', 'penpot', 'reactive-resume', 'grist', 'wakapi', 'kitchenowl', 'donetick'];
   const active = ['actual', 'rallly', 'vikunja', 'wishlist'] as const;
   const all = [...retired, ...active];
   await mockConfig(page, {
@@ -772,7 +774,9 @@ test('view-only services stay closed while guest and local tasks still open', as
     await page.goto(`/${language}/?view=all`);
     for (const id of retired) {
       const row = page.locator(`[data-catalog-id="${id}"]`);
-      await expect(row.locator('.catalog-ledger-launch, a[href^="mailto:"]')).toHaveCount(0);
+      await expect(row.locator('.catalog-ledger-launch, a[href^="mailto:"], a.catalog-save[href$="utilibre"]')).toHaveCount(0);
+      await expect(row.locator('.catalog-ledger-description')).toContainText('admin@utilibre.org');
+      await expect(row).not.toContainText(language === 'es' ? 'Todavía no disponible' : 'Not open yet');
       await expect(row.locator('.catalog-ledger-access').first())
         .toContainText(language === 'es' ? 'Servicio retirado' : 'Service retired');
     }
@@ -783,6 +787,7 @@ test('view-only services stay closed while guest and local tasks still open', as
       const row = page.locator(`[data-catalog-id="${id}"]`);
       const path = id === 'rallly' ? `utilibre-language?lang=${language}` : '';
       await expect(row.locator('.catalog-ledger-launch')).toHaveAttribute('href', `https://${id}.utility.test/${path}`);
+      await expect(row.locator('.catalog-ledger-launch')).toHaveAccessibleName(language === 'es' ? /^Abrir:/ : /^Open:/);
       await expect(row.locator('.catalog-ledger-access').first()).toContainText(labels[id]);
     }
   }

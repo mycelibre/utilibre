@@ -15,9 +15,15 @@ and explain how to save the result.
 
 Some tools work in your browser. Others use Utilibre's servers or contact
 outside services. Check each card's labels, access requirements and limits
-before opening it. Account services use either approved Utilibre login or the
-application's own account system; the catalog explains which. Request access
-at **admin@utilibre.org**. Donations do not affect approval.
+before opening it.
+
+You can keep a budget locally in Actual Budget without signing in. With the
+right shared link, you can also vote in Rallly, edit tasks in Vikunja or claim
+a gift in Wishlist. Syncing a budget or creating polls, projects or lists
+requires an approved Utilibre account. Some apps have their own sign-in.
+Check [Accounts and invitations](docs/account-access.md) for each tool.
+Where requests are open, the card prepares an email to **admin@utilibre.org**.
+Donations do not affect approval.
 
 Reader frontends depend on the sites they retrieve content from. See the
 [status page](https://utilibre.org/en/status) for current incidents and the

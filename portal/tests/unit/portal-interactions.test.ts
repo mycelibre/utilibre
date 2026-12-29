@@ -43,10 +43,11 @@ describe('portal after initial rendering', () => {
   it('keeps an unavailable search distinct from missing observations and a failed poll', async () => {
     setup();
     const data = await loadPublicConfig();
+    const checkedAt = new Date().toISOString();
     vi.mocked(fetch)
       .mockResolvedValueOnce(Response.json({
-        checkedAt: new Date().toISOString(),
-        services: [null, { id: 'searxng', checkedAt: new Date().toISOString(), status: 'unavailable' }, { id: 'other', status: 'operational' }],
+        checkedAt,
+        services: [null, { id: 'searxng', checkedAt, status: 'unavailable' }, { id: 'other', status: 'operational' }],
       }))
       .mockResolvedValueOnce(Response.json({ checkedAt: 'invalid', services: [{ id: 'searxng', status: 'invalid' }] }))
       .mockResolvedValueOnce(new Response('', { status: 503 }));
@@ -305,6 +306,57 @@ it.each(['en','es'] as const)('rejects future, stale and duplicate health data i
   await vi.waitFor(()=>expect(main.querySelector('.status-unknown')).toBeTruthy());
   expect(main.querySelector('.status-operational')).toBeNull();
  }
+});
+
+it.each(['en', 'es'] as const)('accepts whole-second reader checks and expires each at its own deadline (%s)', async language => {
+  const { document } = setup();
+  const data = {
+    ...await loadPublicConfig(), enabledServices: ['redlib', 'priviblur'],
+    publicRedditUrl: 'https://redlib.example/', publicTumblrUrl: 'https://priviblur.example/',
+  };
+  const now = Date.parse('2026-10-12T12:00:00Z');
+  vi.useFakeTimers({ now });
+  try {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ checkedAt: new Date(now), services: [
+      { id: 'redlib', status: 'operational', checkedAt: '2026-10-11T00:00:05Z' },
+      { id: 'priviblur', status: 'degraded', checkedAt: '2026-10-12T11:45:10Z' },
+    ] }));
+    const main = await renderPage({ page: 'status', language }, data, key => translate(language, key));
+    document.body.append(main);
+    await vi.waitFor(() => expect(main.querySelectorAll('.status-item')).toHaveLength(2));
+    expect(main.querySelector('.status-operational')?.parentElement?.textContent).toContain('Redlib');
+    expect(main.querySelector('.status-degraded')).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(main.querySelector('.status-unknown')?.parentElement?.textContent).toContain('Redlib');
+    expect(main.querySelector('.status-degraded')).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(main.querySelectorAll('.status-unknown')).toHaveLength(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  } finally { vi.useRealTimers(); }
+});
+
+it('keeps contradictory and post-report observations unknown even on resume', async () => {
+  const { document } = setup();
+  const data = await loadPublicConfig();
+  const now = Date.now();
+  const valid = { id: 'searxng', status: 'operational', checkedAt: new Date(now) };
+  vi.useFakeTimers({ now });
+  try {
+    for (const services of [
+      [valid, { id: valid.id, status: 'unknown' }], [{ id: valid.id }, valid],
+      [{ ...valid, checkedAt: new Date(now + 1000) }],
+    ]) {
+      vi.mocked(fetch).mockResolvedValueOnce(Response.json({ checkedAt: new Date(now), services }));
+      const main = await renderPage({ page: 'status', language: 'en' }, data, key => translate('en', key));
+      document.body.append(main);
+      await vi.waitFor(() => expect(main.querySelector('.status-item')).toBeTruthy());
+      expect(main.querySelector('.status-unknown')).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(2000);
+      window.dispatchEvent(new Event('pageshow'));
+      expect(main.querySelector('.status-unknown')).toBeTruthy();
+      main.remove();
+    }
+  } finally { vi.useRealTimers(); }
 });
 
 it.each(['en','es'] as const)('ages dated observations on resume, timeout and teardown (%s)',async lang=>{

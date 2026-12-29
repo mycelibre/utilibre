@@ -1,4 +1,5 @@
-import { localized, type CatalogEntry } from '../catalog/catalog';
+import { localized, type CatalogEntry, type LocalizedText } from '../catalog/catalog';
+import { retiredAccounts } from '../catalog/existing-sign-in';
 import { accessText, accountRecoveryText, pilotIds, privacyAnswers } from '../catalog/guidance';
 import { entryLaunch, familiarTasks } from '../catalog/discovery';
 import { localizedServiceUrl } from '../catalog/locale-links';
@@ -11,6 +12,14 @@ import { problemReportLink } from './problem-report';
 import { routePath } from '../routes';
 import { abuseReportLink, reportableServices } from './abuse-report-link';
 import { pinToStartingCollection, toolkitTransaction } from '../utilities/toolkits';
+
+// Only these tasks need shared sign-in. Guests use the organizer's link.
+const sharedAccessRequests = new Map<string, LocalizedText>([
+  ['actual', { en: 'Request sync access', es: 'Solicitar acceso para sincronizar' }],
+  ['rallly', { en: 'Request access to create polls', es: 'Solicitar acceso para crear encuestas' }],
+  ['vikunja', { en: 'Request access to create projects', es: 'Solicitar acceso para crear proyectos' }],
+  ['wishlist', { en: 'Request access to create lists', es: 'Solicitar acceso para crear listas' }],
+]);
 
 export interface CatalogLedgerOptions {
   ariaLabel?: string;
@@ -66,7 +75,9 @@ export function renderCatalogRow(
   const name = localized(entry.name, language);
   const content = element('div', 'catalog-ledger-content');
   const headingTag = options.headingLevel === 2 ? 'h2' : 'h3';
-  append(content, element(headingTag, '', name), element('p', 'catalog-ledger-description', localized(entry.description, language)));
+  const retired = retiredAccounts.has(entry.providerId);
+  const description = retired ? accountRecoveryText(entry, language) : localized(entry.description, language);
+  append(content, element(headingTag, '', name), element('p', 'catalog-ledger-description', description));
   {
     const access = element('p', 'catalog-ledger-access');
     append(
@@ -76,7 +87,7 @@ export function renderCatalogRow(
     );
     content.append(access);
   }
-  if (entry.limitation) content.append(element('p', 'catalog-ledger-limitation', `${t('home.catalog.limitation')}: ${entry.limitation[language]}`));
+  if (!retired && entry.limitation) content.append(element('p', 'catalog-ledger-limitation', `${t('home.catalog.limitation')}: ${entry.limitation[language]}`));
   const guide = (entry.id === 'bentopdf' ? practicalGuides.find(g => g.id === 'scan') : undefined)
     ?? practicalGuides.find((guide) => guide.id !== 'starting-projects' && (guide.tools.some(tool => tool.id === entry.id) || (entry.id === 'omni-compress-image' && guide.id === 'image')))
     ?? practicalGuides.find((guide) => guide.tools.some(tool => tool.id === entry.id));
@@ -107,12 +118,15 @@ export function renderCatalogRow(
   const processing = element('div', 'catalog-ledger-processing');
   processing.append(privacyLabels(entry.labels, t));
   if (entry.license) details.append(element('p', '', `${entry.upstreamProject} · ${entry.license}`));
-  if (options.processingNote === 'summary') processing.append(element('p', 'catalog-ledger-flow', processingSummary(entry, t)));
+  if (retired) processing.append(element('p', 'catalog-ledger-flow', language === 'es'
+    ? 'Los datos de privacidad describen cómo funcionaba el servicio antes del cierre.'
+    : 'The privacy details describe how the service worked before it closed.'));
+  else if (options.processingNote === 'summary') processing.append(element('p', 'catalog-ledger-flow', processingSummary(entry, t)));
   else if (options.processingNote === 'full' || options.showDataFlow) processing.append(element('p', 'catalog-ledger-flow', localized(entry.dataFlow, language)));
 
   const action = element('div', 'catalog-ledger-action');
   const launch = entryLaunch(entry, language, config);
-  if (!launch) {
+  if (!launch && !retired) {
     action.append(element('p', 'catalog-ledger-unavailable', t('home.catalog.unavailable')));
     content.append(element('p', 'catalog-ledger-access', entry.unavailableReason ? localized(entry.unavailableReason, language) : t('home.catalog.awaitingAccess')));
   }
@@ -120,7 +134,11 @@ export function renderCatalogRow(
     const actionNames: Record<string, [string, string]> = { redlib: ['Read Reddit', 'Leer Reddit'], pairdrop: ['Send files', 'Enviar archivos'], rssbridge: ['Create a feed', 'Crear una fuente RSS'], ntfy: ['Send an alert', 'Enviar un aviso'], yopass: ['Share a secret', 'Compartir un secreto'] };
     const actionName = actionNames[entry.id]?.[language === 'es' ? 1 : 0];
     const specificLabel = entry.launchLabel && !['Open tool', 'Open'].includes(entry.launchLabel.en) ? localized(entry.launchLabel, language) : name.split(' · ')[0]!;
-    const launchText = entry.id === 'galene' ? specificLabel : entry.id === 'fmd' ? (language === 'es' ? 'Abrir FMD' : 'Open FMD') : entry.accountAccess ? t('home.catalog.signIn') : actionName || specificLabel;
+    const sharedRequest = sharedAccessRequests.get(entry.providerId)?.[language];
+    let launchText = actionName || specificLabel;
+    if (sharedRequest) launchText = t('home.catalog.open');
+    else if (entry.id === 'fmd') launchText = `${t('home.catalog.open')} FMD`;
+    else if (entry.accountAccess && !['galene', 'liberaforms'].includes(entry.id)) launchText = t('home.catalog.signIn');
     const link = element('a', 'catalog-ledger-launch', launchText);
     link.href = launch.href;
     link.target = '_blank';
@@ -137,13 +155,15 @@ export function renderCatalogRow(
     }
     action.append(link);
     if (entry.accountAccess === 'invite-required') {
-      const request = element('a', 'catalog-guide-link', entry.id === 'galene'
+      const requestLabel = entry.id === 'galene'
         ? (language === 'es' ? 'Solicitar acceso para organizar' : 'Request hosting access')
-        : (language === 'es' ? 'Solicitar acceso' : 'Request access'));
+        : (language === 'es' ? 'Solicitar acceso' : 'Request access');
+      const request = element('a', 'catalog-guide-link', sharedRequest ?? requestLabel);
       const subject = `${language === 'es' ? 'Solicitud de acceso' : 'Access request'}: ${name}`;
-      const body = language === 'es'
-        ? 'Quiero usar esta herramienta.\nNombre que prefiero usar:\n¿Ya tengo cuenta de Utilibre?:\n\nNo incluyás contraseñas, invitaciones ni documentos privados.'
-        : 'I would like to use this tool.\nPreferred name:\nDo I already have a Utilibre account?:\n\nDo not include passwords, invitations or private documents.';
+      const fields = language === 'es' ? ['Quiero usar esta herramienta.', 'Nombre que prefiero usar:'] : ['I would like to use this tool.', 'Preferred name:'];
+      if (sharedRequest) fields.push(language === 'es' ? '¿Ya tengo cuenta de Utilibre?' : 'Do I already have a Utilibre account?');
+      fields.push('', language === 'es' ? 'No incluyás contraseñas, invitaciones ni documentos privados.' : 'Do not include passwords, invitations or private documents.');
+      const body = fields.join('\n');
       request.href = `mailto:admin@utilibre.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       request.setAttribute('aria-label', `${request.textContent}: ${name}`);
       action.append(request);
@@ -173,13 +193,13 @@ export function renderCatalogRow(
     instructions.setAttribute('aria-label', `${instructions.textContent}: ${name}`);
     content.append(instructions);
   }
-  if (entry.bestFor) details.append(element('p', 'catalog-ledger-best-for', `${t('home.catalog.bestFor')}: ${entry.bestFor[language]}`));
-  if (entry.help) details.append(element('p', '', localized(entry.help, language)));
+  if (!retired && entry.bestFor) details.append(element('p', 'catalog-ledger-best-for', `${t('home.catalog.bestFor')}: ${entry.bestFor[language]}`));
+  if (!retired && entry.help) details.append(element('p', '', localized(entry.help, language)));
   if (['bentopdf', 'minipaint', 'omni-compress-image', 'pairdrop'].includes(entry.id)) {
     const report = problemReportLink(language, config, 'catalog-guide-link');
     if (report) details.append(report);
   }
-  if (entry.accountAccess) details.append(element('p', '', accountRecoveryText(entry, language)));
+  if (entry.accountAccess && !retired) details.append(element('p', '', accountRecoveryText(entry, language)));
   if (entry.accountAccess === 'invite-required') {
     details.append(element('p', '', language === 'es'
       ? 'La aprobación es manual. Si no tenés una aplicación de correo configurada, escribí a admin@utilibre.org e indicá la herramienta. No mandés contraseñas ni documentos privados.'
@@ -203,6 +223,14 @@ export function renderCatalogRow(
     source.href = new URL(`/utilibre-source/${entry.id}-utilibre.tar.gz`, config.publicPdfUrl).href;
     source.target = '_blank'; source.rel = 'noopener noreferrer'; details.append(source);
   }
+  if (!retired) appendSaveAction(action, content, entry, language, name);
+  if (reportableServices.has(entry.providerId)) action.append(abuseReportLink(language, t('report.title'), 'catalog-save'));
+  append(article, coordinate, content, processing, action, details);
+  item.append(article);
+  return item;
+}
+
+function appendSaveAction(action: HTMLElement, content: HTMLElement, entry: CatalogEntry, language: Language, name: string) {
   // A normal link remains a usable route when JavaScript is unavailable.
   const save = element('a', 'catalog-save', language === 'es' ? 'Guardar en Mi Utilibre' : 'Save to My Utilibre');
   save.href = routePath('my', language);
@@ -228,11 +256,7 @@ export function renderCatalogRow(
     }
   }
   action.append(save);
-  if (reportableServices.has(entry.providerId)) action.append(abuseReportLink(language, t('report.title'), 'catalog-save'));
   content.append(saved);
-  append(article, coordinate, content, processing, action, details);
-  item.append(article);
-  return item;
 }
 
 function processingSummary(entry: CatalogEntry, t: Translate): string {

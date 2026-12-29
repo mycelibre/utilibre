@@ -95,7 +95,10 @@ test('account and full catalog views remain explicit, searchable and bookmarkabl
   await expect(page.locator('[data-catalog-id="galene"] a[href^="mailto:"]')).toHaveText('Request hosting access');
   const request = new URL((await page.locator('[data-catalog-id="fmd"] a[href^="mailto:"]').getAttribute('href'))!);
   expect(request.searchParams.get('subject')).toContain('FMD');
-  expect(request.searchParams.get('body')).toContain('Do I already have a Utilibre account?');
+  expect(request.searchParams.get('body')).not.toContain('Utilibre account');
+  expect(request.searchParams.get('body')).toContain('Do not include passwords');
+  const pollRequest = new URL((await page.locator('[data-catalog-id="rallly"] a[href^="mailto:"]').getAttribute('href'))!);
+  expect(pollRequest.searchParams.get('body')).toContain('Do I already have a Utilibre account?');
   await page.locator('[data-catalog-id="fmd"] .catalog-help summary').click();
   const privacy = page.locator('[data-catalog-id="fmd"] a[href$="#privacy-fmd"]');
   await expect(privacy).toBeVisible();

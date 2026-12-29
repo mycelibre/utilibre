@@ -1,11 +1,12 @@
 import { catalog, catalogEntry } from '../catalog/catalog';
 import { entryLaunch, rankCatalogEntries } from '../catalog/discovery';
-import { accessText } from '../catalog/guidance';
+import { retiredAccounts } from '../catalog/existing-sign-in';
+import { accessText, accountRecoveryText } from '../catalog/guidance';
 import type { PublicConfig } from '../config';
 import { translate, type Language } from '../i18n';
 import { routePath } from '../routes';
 import { actionButton, append, element, labelledInput, setStatus, statusRegion } from '../utilities/dom';
-import { emptyToolkit, inspectToolkit, reconcileToolkit, toolkitTransaction, toolkitKey, moveTool, parseToolkit, readSharedFragment, shareFragment, toolkitLimit, type Collection } from '../utilities/toolkits';
+import { canPinTool, emptyToolkit, inspectToolkit, reconcileToolkit, toolkitTransaction, toolkitKey, moveTool, parseToolkit, readSharedFragment, shareFragment, toolkitLimit, type Collection } from '../utilities/toolkits';
 
 export function renderMyUtilibre(lang: Language, config: PublicConfig, interactive = false): HTMLElement {
   const es = lang === 'es'; const txt = (en: string, spanish: string) => es ? spanish : en;
@@ -103,9 +104,12 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
       const title = entry?.name[lang] || `${txt('Retired or unknown tool', 'Herramienta retirada o desconocida')}: ${id}`;
       const launch = entry && entryLaunch(entry, lang, config); const name = element(launch ? 'a' : 'span', 'toolkit-name', title);
       if (name instanceof HTMLAnchorElement && launch) { name.href = launch.href; name.target = '_blank'; name.rel = 'noopener noreferrer'; name.append(document.createTextNode(txt(' · new tab', ' · pestaña nueva'))); }
-      if (entry?.limitation) name.append(element('small','task-caution',' · ' + entry.limitation[lang]));
+      const retired = entry && retiredAccounts.has(entry.providerId);
+      if (!retired && entry?.limitation) name.append(element('small','task-caution',' · ' + entry.limitation[lang]));
       li.append(name);
-      if (entry) li.append(element('p', 'small-copy', `${accessText(entry, lang)} · ${translate(lang, `status.${entry.operationalStatus}`)}${launch ? '' : txt(' · Launch unavailable', ' · Acceso no disponible')}`));
+      if (retired) {
+        li.append(element('p', 'small-copy', accessText(entry, lang)), element('p', '', accountRecoveryText(entry, lang)));
+      } else if (entry) li.append(element('p', 'small-copy', `${accessText(entry, lang)} · ${translate(lang, `status.${entry.operationalStatus}`)}${launch ? '' : txt(' · Launch unavailable', ' · Acceso no disponible')}`));
       if (editable) {
         const controls = element('div', 'guide-actions');
         for (const direction of [-1, 1] as const) {
@@ -149,7 +153,7 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     const pin = actionButton(txt('Pin tool', 'Fijar herramienta'));
     const updateChoices = () => {
       const previous = add.value;
-      const choices = rankCatalogEntries(catalog.filter(e => e.id !== 'uptime-kuma' && !current.tools.includes(e.id)), lang, search.input.value);
+      const choices = rankCatalogEntries(catalog.filter(e => canPinTool(e) && !current.tools.includes(e.id)), lang, search.input.value);
       add.replaceChildren();
       for (const entry of choices) { const option = element('option', '', entry.name[lang]); option.value = entry.id; add.append(option); }
       if (choices.some(e => e.id === previous)) add.value = previous;
@@ -158,7 +162,22 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
       count.textContent = choices.length === 1 ? txt('1 tool to choose from.', '1 herramienta para elegir.') : choices.length ? txt(`${choices.length} tools to choose from.`, `${choices.length} herramientas para elegir.`) : txt('No matches. Try another word or clear the search.', 'Sin resultados. Probá otra palabra o borrá la búsqueda.');
     };
     search.input.addEventListener('input', updateChoices); updateChoices();
-    pin.addEventListener('click', () => { if (catalogEntry(add.value) && !current.tools.includes(add.value) && state.collections.reduce((n,c) => n+c.tools.length,0) < 256) { current.tools.push(add.value); persist(); draw(); workspace.querySelector<HTMLElement>('#toolkit-add')?.focus(); } else setStatus(status, txt('Pin limit reached. Remove a tool first.', 'Llegaste al límite. Quitá una herramienta primero.'), 'error'); });
+    pin.addEventListener('click', () => {
+      const entry = catalogEntry(add.value);
+      if (!canPinTool(entry) || current.tools.includes(entry.id)) {
+        updateChoices();
+        setStatus(status, txt('Choose a different tool.', 'Elegí otra herramienta.'), 'error');
+        return;
+      }
+      if (current.tools.length >= 64 || state.collections.reduce((n, c) => n + c.tools.length, 0) >= 256) {
+        setStatus(status, txt('Pin limit reached. Remove a tool first.', 'Llegaste al límite. Quitá una herramienta primero.'), 'error');
+        return;
+      }
+      current.tools.push(entry.id);
+      persist();
+      draw();
+      workspace.querySelector<HTMLElement>('#toolkit-add')?.focus();
+    });
     const addRow = element('div', 'toolkit-add'); append(addRow, search.wrapper, addLabel, add, pin, count); workspace.append(addRow);
     const settings = element('details', 'section toolkit-settings'); settings.open = wasOpen; settings.append(element('summary', '', txt('Manage collections', 'Gestionar colecciones')));
     const name = labelledInput(txt('Collection name (up to 80 characters)', 'Nombre de la colección (hasta 80 caracteres)'), 'text', { value: current.label }); name.input.maxLength = 80;

@@ -1,3 +1,5 @@
+import { catalogEntry, type CatalogEntry } from '../catalog/catalog.ts';
+import { retiredAccounts } from '../catalog/existing-sign-in.ts';
 import type { Language } from '../i18n';
 
 export const toolkitKey = 'portal.toolkits.v1';
@@ -65,9 +67,15 @@ export function resetToolkit(storage: Pick<Storage, 'removeItem'>): boolean {
   try { storage.removeItem(toolkitKey); return true; } catch { return false; }
 }
 
+// Only new selections use this check. Imports, previews and exports retain
+// old IDs so readers can recover or remove their own saved entries.
+export function canPinTool(entry: CatalogEntry | undefined): entry is CatalogEntry {
+  return !!entry && entry.id !== 'uptime-kuma' && !retiredAccounts.has(entry.providerId);
+}
+
 /** Read fresh on every save, so another tab's selections are not overwritten. */
 export function pinToStartingCollection(storage: Pick<Storage, 'getItem' | 'setItem'>, lang: Language, id: string): { status: 'saved' | 'already' | 'full' | 'unavailable'; label?: string } {
-  if (!idPattern.test(id)) return { status: 'unavailable' };
+  if (!canPinTool(catalogEntry(id))) return { status: 'unavailable' };
   const loaded = loadToolkit(storage, lang);
   if (loaded.failed) return { status: 'unavailable' };
   const current = loaded.value.collections.find(c => c.id === loaded.value.start)!;

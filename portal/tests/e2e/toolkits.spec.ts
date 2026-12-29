@@ -296,3 +296,44 @@ for(const lang of ['en','es'])test(lang+' queues two pins behind a remote write 
   const data=JSON.parse(await readFile(await (await downloaded).path(),'utf8'));
   expect(data.collections[0].tools).toEqual(expected);
 });
+
+for (const language of ['es', 'en'] as const) {
+  test(`${language} offers recovery for a shared retired tool without reintroducing it in the picker`, async ({ page }) => {
+    const es = language === 'es';
+    const collection = { label: 'Archive', tools: ['grist', 'actual', 'unknown-example'] };
+    const shared = Buffer.from(JSON.stringify({ version: 1, language, collection })).toString('base64url');
+    const storage = () => page.evaluate(() => localStorage.getItem('portal.toolkits.v1'));
+    await page.goto((es ? '/es/mi-utilibre' : '/en/my-utilibre') + '#collection=' + shared);
+    const preview = page.locator('.toolkit-shared [data-tool-id="grist"]');
+    await expect(preview).toContainText(es ? 'Servicio retirado' : 'Service retired');
+    await expect(preview).toContainText('.grist');
+    await expect(preview.locator('a')).toHaveCount(0);
+    expect(await storage()).toBeNull();
+
+    const picker = page.locator('#toolkit-add');
+    await expect(picker.locator('option[value="grist"]')).toHaveCount(0);
+    await expect(picker.locator('option[value="actual"]')).toHaveCount(1);
+    await page.locator('.toolkit-add input').fill('grist');
+    await expect(picker.locator('option[value="grist"]')).toHaveCount(0);
+    await page.getByRole('button', { name: es ? 'Guardar una copia en mis colecciones' : 'Save a copy to my collections' }).click();
+    const saved = page.locator('.toolkit-workspace [data-tool-id="grist"]');
+    await expect(saved).toContainText('admin@utilibre.org');
+    await expect(saved.locator('a')).toHaveCount(0);
+    await expect.poll(async () => JSON.parse((await storage()) ?? '{}').collections?.at(-1)?.tools).toEqual(collection.tools);
+    await page.locator('.toolkit-portability summary').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: es ? 'Exportar todas las colecciones' : 'Export all collections' }).click(),
+    ]);
+    const stream = await download.createReadStream();
+    let data = '';
+    stream.setEncoding('utf8');
+    for await (const chunk of stream) data += chunk;
+    expect(JSON.parse(data).collections.at(-1).tools).toEqual(collection.tools);
+
+    await saved.getByRole('button', { name: es ? /Quitar/ : /Unpin/ }).click();
+    await expect(saved).toHaveCount(0);
+    await expect(picker.locator('option[value="grist"]')).toHaveCount(0);
+    await expect.poll(async () => JSON.parse((await storage()) ?? '{}').collections?.at(-1)?.tools).toEqual(['actual', 'unknown-example']);
+  });
+}

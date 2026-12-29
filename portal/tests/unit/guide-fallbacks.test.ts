@@ -173,9 +173,10 @@ describe('partial service configuration', () => {
     const { config } = await setup({
       publicSearchUrl: 'https://search.example/', enabledServices: ['searxng'], listedServices: ['redlib'],
     });
+    const checkedAt = new Date().toISOString();
     vi.mocked(fetch)
-      .mockResolvedValueOnce(Response.json({ checkedAt: new Date().toISOString(), services: [
-        { id: 'searxng', status: 'operational', checkedAt: new Date().toISOString() }, { id: 'redlib', status: 'operational', checkedAt: new Date().toISOString() },
+      .mockResolvedValueOnce(Response.json({ checkedAt, services: [
+        { id: 'searxng', status: 'operational', checkedAt }, { id: 'redlib', status: 'operational', checkedAt },
       ] }))
       .mockResolvedValueOnce(Response.json(null));
     const status = await renderPage({ page: 'status', language: 'es' }, config, es);

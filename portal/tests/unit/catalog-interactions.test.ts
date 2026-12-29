@@ -1,7 +1,8 @@
 import { parseHTML } from 'linkedom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalog, catalogEntry } from '../../src/catalog/catalog';
-import { verificationText } from '../../src/catalog/guidance';
+import { accountRecoveryText, verificationText } from '../../src/catalog/guidance';
+import { retiredAccounts } from '../../src/catalog/existing-sign-in';
 import { renderCatalogRow } from '../../src/components/catalog-ledger';
 import { renderFooter, renderHeader } from '../../src/components/shell';
 import { loadPublicConfig } from '../../src/config';
@@ -129,6 +130,50 @@ describe('catalogue discovery', () => {
     const invite = new URL(forms.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')!.href);
     expect(invite.searchParams.get('subject')).toContain('LiberaForms');
     expect(invite.searchParams.get('body')).toContain('No incluyás contraseñas');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['en', 'es'] as const)('limits account questions to the work that uses shared sign-in (%s)', async language => {
+    const { config } = await setup();
+    const t = language === 'es' ? es : en;
+    const shared = language === 'es'
+      ? { actual: 'sincronizar', rallly: 'crear encuestas', vikunja: 'crear proyectos', wishlist: 'crear listas' }
+      : { actual: 'sync', rallly: 'create polls', vikunja: 'create projects', wishlist: 'create lists' };
+    const question = language === 'es' ? 'cuenta de Utilibre' : 'Utilibre account';
+    const warning = language === 'es' ? 'No incluyás contraseñas' : 'Do not include passwords';
+    for (const entry of catalog.filter(entry => entry.accountAccess === 'invite-required')) {
+      const row = renderCatalogRow(entry, 0, language, config, t);
+      const request = row.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')!;
+      const body = new URL(request.href).searchParams.get('body')!;
+      expect(body, entry.id).toContain(warning);
+      expect(body.includes(question), entry.id).toBe(Object.hasOwn(shared, entry.id));
+      if (Object.hasOwn(shared, entry.id)) {
+        expect(row.querySelector('.catalog-ledger-launch')?.textContent, entry.id).toContain(t('home.catalog.open'));
+        expect(request.textContent).toContain(shared[entry.id as keyof typeof shared]);
+      }
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['en', 'es'] as const)('shows recovery instead of onboarding on every retired card (%s)', async language => {
+    const { config, values } = await setup();
+    const t = language === 'es' ? es : en;
+    const inventory = await renderPage({ page: 'transparency', language }, config, t);
+    for (const id of retiredAccounts.keys()) {
+      const entry = catalogEntry(id)!;
+      const row = renderCatalogRow(entry, 0, language, config, t, { showSource: true });
+      expect(row.querySelector('.catalog-ledger-description')?.textContent, id).toBe(accountRecoveryText(entry, language));
+      expect(row.textContent).not.toContain(t('home.catalog.unavailable'));
+      expect(row.querySelector('.catalog-ledger-launch, a[href^="mailto:"], a[href*="mi-utilibre"], a[href*="my-utilibre"]')).toBeNull();
+      if (entry.help) expect(row.textContent).not.toContain(entry.help[language]);
+      expect(row.querySelector('.catalog-ledger-upstream')?.getAttribute('href')).toBe(entry.upstreamSourceUrl);
+      expect(row.querySelector('a[href$="#privacy-' + id + '"]')).toBeTruthy();
+      const details = inventory.querySelector('#privacy-' + id)!;
+      expect(details.querySelector('summary')?.textContent).toContain(language === 'es' ? 'Servicio retirado' : 'Service retired');
+      expect(details.textContent).toContain(accountRecoveryText(entry, language));
+      expect(details.textContent).toContain(entry.retention[language]);
+    }
+    expect(values.size).toBe(0);
     expect(fetch).not.toHaveBeenCalled();
   });
 

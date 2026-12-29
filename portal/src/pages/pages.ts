@@ -13,7 +13,8 @@ import { routePath, staticRobots, type Route, type StaticPage } from '../routes'
 import { append, disableActionButton, element, type Translate } from '../utilities/dom';
 import { renderTaskGuide } from './task-guides';
 import { practicalGuides, practicalGuidePath } from './guide-index';
-import { privacyAnswers } from '../catalog/guidance';
+import { accessText, accountRecoveryText, privacyAnswers } from '../catalog/guidance';
+import { retiredAccounts } from '../catalog/existing-sign-in';
 import { renderOfflineTools } from './offline-tools';
 import { scenarioCollections } from './collection-index';
 import { renderCollectionLinks } from './collection-links';
@@ -493,6 +494,11 @@ function renderTransparency(language: Language, config: PublicConfig, t: Transla
     details.id = `privacy-${entry.id}`;
     const summary = element('summary');
     append(summary, element('span', '', localized(entry.name, language)), privacyLabels(entry.labels, t));
+    details.append(summary);
+    if (retiredAccounts.has(entry.providerId)) {
+      summary.append(element('span', '', accessText(entry, language)));
+      details.append(element('p', '', accountRecoveryText(entry, language)));
+    }
     let version = entry.installedVersion;
     if (entry.id === 'searxng' && config.searxngDeployedVersion) version = `${config.searxngDeployedVersion} + ${t('transparency.logRedaction')}`;
     if (entry.id === 'privatebin' && config.privatebinDeployedVersion) version = config.privatebinDeployedVersion;
@@ -507,7 +513,7 @@ function renderTransparency(language: Language, config: PublicConfig, t: Transla
       dataRow(t('transparency.field.version'), version),
       dataRow(t('transparency.field.modified'), entry.modified ? t('transparency.yes') : t('transparency.no')),
     );
-    details.append(summary, list);
+    details.append(list);
     if (entry.upstreamSourceUrl) details.append(externalLink(entry.upstreamSourceUrl, entry.upstreamSourceUrl));
     inventory.append(details);
   }
@@ -584,34 +590,37 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
   append(method, element('summary', '', t('status.methodTitle')), element('p', '', t('status.method')));
   append(section, message, refresh, list, method);
   main.append(section);
-  function show(states: Map<string, OperationalStatus>): void {
+  function show(states: Map<string, StatusObservation | undefined>): void {
       list.replaceChildren();
       for (const entry of reviewedServices) {
         if (!config.enabledServices.includes(entry.id) && !config.listedServices.includes(entry.id)) continue;
         const configured = serviceConfigured(config, entry);
-        const observed = states.get(entry.id) ?? 'unknown';
+        const observed = states.get(entry.id)?.status ?? 'unknown';
         const state = configured ? moreSevereStatus(entry.operationalStatus, observed) : 'not-deployed';
         list.append(statusItem(localized(entry.name, language), state, t));
       }
   }
   let previous = '';
-  let last: unknown;
+  let last: ReturnType<typeof readStatusReport>;
   let expiry: ReturnType<typeof setTimeout>;
   const ageRows = () => {
     clearTimeout(expiry);
     if (!last || !main.isConnected) return;
-    if (!statusCheckedAt(last)) {
+    const now = Date.now();
+    if (now < last.checkedAt || now > last.expires) {
       last = undefined;
       show(new Map());
       message.textContent = [language === 'es' ? 'Resultados vencidos. Actualizá el estado.' :
         'Results expired. Refresh the status.', previous].join(' ');
       return;
     }
-    show(observedStatusStates(last));
-    const remaining = (last as {services: {id?:string; checkedAt?:string}[]}).services.map(row =>
-      statusLifetime(row?.id) - observationAge(row?.checkedAt));
-    const ttl = 120000 - observationAge((last as {checkedAt:string}).checkedAt);
-    expiry = setTimeout(ageRows, Math.max(1, Math.min(ttl,...remaining.filter(v => v >= 0 && v <= 120000)) + 1));
+    let next = last.expires;
+    for (const [id, observation] of last.states) {
+      if (!observation || now > observation.deadline) last.states.delete(id);
+      else next = Math.min(next, observation.deadline);
+    }
+    show(last.states);
+    expiry = setTimeout(ageRows, Math.max(1, next - Date.now() + 1));
   };
   if (typeof window !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('visibilitychange',ageRows);
@@ -641,14 +650,13 @@ function renderStatus(language: Language, config: PublicConfig, t: Translate): H
     try {
       const response = await fetch('/_portal/status', { credentials: 'omit', cache: 'no-store', signal });
       if (!response.ok) throw new Error('status');
-      const payload = await response.json() as unknown;
-      const checkedAt = statusCheckedAt(payload);
+      const report = readStatusReport(await response.json());
       if (current !== controller) return;
-      if (signal.aborted || !checkedAt || !Array.isArray((payload as { services?: unknown }).services)) throw new Error('stale');
-      last = payload;
-      if (main.isConnected) ageRows(); else show(observedStatusStates(payload));
-      previous = t('status.checked') + ': ' + new Date(checkedAt).toLocaleString(language);
+      if (signal.aborted || !report) throw new Error('stale');
+      last = report;
+      previous = t('status.checked') + ': ' + new Date(report.checkedAt).toLocaleString(language);
       message.textContent = previous;
+      if (main.isConnected) ageRows(); else show(report.states);
     } catch {
       if (current === controller) {
         last = undefined;
@@ -682,41 +690,45 @@ function moreSevereStatus(declared: OperationalStatus, observed: OperationalStat
 
 const observedStatuses = new Set<OperationalStatus>(['operational', 'degraded', 'unavailable', 'maintenance']);
 
-function statusLifetime(id?: string): number {
+type StatusObservation = { status: OperationalStatus; deadline: number };
+const reportLifetime = 120000;
+
+function statusLifetime(id: string): number {
   if (id === 'redlib') return 36 * 3600000;
   if (id === 'mumble') return 10 * 60000;
   if (id === 'priviblur') return 15 * 60000;
-  return 120000;
+  return reportLifetime;
 }
 
-function observedStatusStates(payload: unknown): Map<string, OperationalStatus> {
-  const states = new Map<string, OperationalStatus>();
-  if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { services?: unknown }).services)) return states;
-  for (const item of (payload as { services: unknown[] }).services) {
+function observationTime(value: unknown, id?: string): number {
+  if (typeof value !== 'string') return NaN;
+  const at = Date.parse(value);
+  if (!Number.isFinite(at)) return NaN;
+  const utc = new Date(at).toISOString();
+  // The two browsing checks also accept whole-second UTC receipts.
+  const reader = id === 'redlib' || id === 'priviblur';
+  return value === utc || (reader && value === utc.replace('.000Z', 'Z')) ? at : NaN;
+}
+
+function readStatusReport(payload: unknown) {
+  if (!payload || typeof payload !== 'object') return;
+  const report = payload as { checkedAt?: unknown; services?: unknown };
+  const checkedAt = observationTime(report.checkedAt);
+  const now = Date.now();
+  const expires = checkedAt + reportLifetime;
+  if (!Number.isFinite(checkedAt) || checkedAt > now || now > expires || !Array.isArray(report.services)) return;
+  const states = new Map<string, StatusObservation | undefined>();
+  for (const item of report.services) {
     if (!item || typeof item !== 'object') continue;
-    const { id, status } = item as { id?: unknown; status?: unknown };
-    if (typeof id === 'string' && typeof status === 'string' && observedStatuses.has(status as OperationalStatus)) {
-      const time = (item as { checkedAt?: unknown }).checkedAt;
-      const age = observationAge(time);
-      const limit = statusLifetime(id);
-      states.set(id, !states.has(id) && age >= 0 && age <= limit ? status as OperationalStatus : 'unknown');
-    }
+    const { id, status, checkedAt: time } = item as { id?: unknown; status?: unknown; checkedAt?: unknown };
+    if (typeof id !== 'string') continue;
+    // Even an undated or unrecognized second result makes this ID ambiguous.
+    const at = observationTime(time, id);
+    const deadline = at + statusLifetime(id);
+    const valid = !states.has(id) && at <= checkedAt && now <= deadline && observedStatuses.has(status as OperationalStatus);
+    states.set(id, valid ? { status: status as OperationalStatus, deadline } : undefined);
   }
-  return states;
-}
-
-function observationAge(value: unknown): number {
-  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)) ||
-      new Date(value).toISOString() !== value) return NaN;
-  return Date.now() - Date.parse(value);
-}
-
-function statusCheckedAt(payload: unknown): string | undefined {
-  if (!payload || typeof payload !== 'object') return undefined;
-  const checkedAt = (payload as { checkedAt?: unknown }).checkedAt;
-  if (typeof checkedAt !== 'string' || !Number.isFinite(Date.parse(checkedAt))) return undefined;
-  const age = observationAge(checkedAt);
-  return age >= 0 && age <= 120000 ? checkedAt : undefined;
+  return { checkedAt, expires, states };
 }
 
 function renderSoftware(language: Language, config: PublicConfig, t: Translate): HTMLElement {
