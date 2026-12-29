@@ -46,7 +46,7 @@ export const es: Record<keyof typeof EnglishDictionary, string> = {
   'meta.experiments.title': 'Pruebas de privacidad',
   'meta.experiments.description': 'Repetí dos pruebas con datos ficticios. Revisá un informe de enlaces y comprobá cómo unimos dos PDF sin acceso a internet.',
   'meta.workshops.title': 'Talleres de privacidad',
-  'meta.workshops.description': 'Tres actividades para imprimir y usar en bibliotecas y aulas. Revisá una foto, un PDF y un código QR con ejemplos ficticios.',
+  'meta.workshops.description': 'Cuatro actividades para imprimir. Revisá una foto, combiná dos PDF, leé un código QR y comprobá qué queda bajo una franja negra.',
   'footer.atom': 'Novedades de Utilibre en español (Atom)',
   'meta.select.title': 'La selección de Utilibre',
   'meta.select.description': 'Cómo revisamos sitios independientes, qué podés comprobar por tu cuenta y por qué a veces dejamos la lista vacía.',

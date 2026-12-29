@@ -46,7 +46,7 @@ it.each(['/en/privacy-tests', '/es/pruebas-de-privacidad', '/en/workshops', '/es
   const { document } = parseHTML(renderPublicShell(route, config));
   const articles = document.querySelectorAll('article.lesson');
   const teach = route.page === 'workshops';
-  expect(articles).toHaveLength(teach ? 3 : 2);
+  expect(articles).toHaveLength(teach ? 4 : 2);
   expect(document.querySelector('main button')).toBeNull();
   const print = vi.fn();
   vi.stubGlobal('document', document);
@@ -55,7 +55,7 @@ it.each(['/en/privacy-tests', '/es/pruebas-de-privacidad', '/en/workshops', '/es
     const main = await renderPage(route, config, key => translate(route.language, key));
     expect(main.querySelectorAll('article.lesson')).toHaveLength(articles.length);
     for (const el of articles) expect(main.querySelector('#' + el.id)?.textContent).toBe(el.textContent);
-    expect(main.querySelectorAll('a[download]')).toHaveLength(teach ? 3 : 2);
+    expect(main.querySelectorAll('a[download]')).toHaveLength(teach ? 5 : 2);
     expect(print).not.toHaveBeenCalled();
     main.querySelector('button')?.click();
     expect(print).toHaveBeenCalledTimes(teach ? 1 : 0);
@@ -88,4 +88,22 @@ it.each(['en', 'es'] as const)('teaches both preview paths and every required ha
   expect(task.querySelector('main a[href^="https://camera.example/"]')).toBeTruthy();
   const disabled = parseHTML(renderPublicShell(route, { ...cfg, enabledServices: ['qr-offline'], listedServices: ['qr-offline'] })).document;
   expect(disabled.querySelector('main a[href^="https://image.example/"]')).toBeNull();
+});
+
+it.each(['/es/talleres', '/en/workshops'])('keeps the redaction controls and the answer accessible in SSR at %s', path => {
+  const route = parseRoute(path)!;
+  const { document } = parseHTML(renderPublicShell(route, config));
+  const lesson = document.querySelector('#redaction')!;
+  const lang = route.language;
+  expect(lesson.querySelector('.lesson-location')?.textContent).toBe(origin + path + '#redaction');
+  expect([...lesson.querySelectorAll('a[download]')].map(a => a.getAttribute('href')))
+    .toEqual(['a', 'b'].map(key => `/examples/pdf-receipt-${lang}-${key}.pdf`));
+  expect(lesson.querySelector('summary')?.textContent).toContain(lang === 'es' ? 'Compará' : 'See');
+  expect(lesson.querySelector('details')?.hasAttribute('open')).toBe(false);
+  expect(lesson.querySelector('details p')?.textContent).toContain('PATIO-42');
+  expect(lesson.querySelector('ol')?.textContent).toContain('Calle Falsa 123');
+  expect(lesson.querySelector('ol')?.textContent).toContain('PATIO-43');
+  expect(lesson.querySelector('a[rel="noreferrer"]')?.getAttribute('href'))
+    .toBe(`https://help.libreoffice.org/latest/${lang === 'es' ? 'es' : 'en-US'}/text/shared/guide/redaction.html`);
+  expect(lesson.querySelector('form, input, iframe, script, img')).toBeNull();
 });

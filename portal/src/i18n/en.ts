@@ -43,7 +43,7 @@ export const en = {
   'meta.experiments.title': 'Privacy tests',
   'meta.experiments.description': 'Repeat two checks with fictional data. Inspect a redacted link report and see how a PDF merge worked with no internet route.',
   'meta.workshops.title': 'Privacy workshops',
-  'meta.workshops.description': 'Three printable activities for libraries and classrooms. Use fictional examples to check a photo, a PDF and a QR code.',
+  'meta.workshops.description': 'Four printable workshops. Check a photo, merge two PDFs, read a QR code and find out what a black bar can hide in a receipt.',
   'footer.atom': 'Utilibre updates in English (Atom)',
   'meta.select.title': 'Utilibre Select',
   'meta.select.description': 'How we check independent websites, what you can verify yourself and why we sometimes leave the list empty.',

@@ -241,7 +241,8 @@ it('serves Atom over GET and HEAD with real first-party destinations and stable 
         expect(document.head.querySelectorAll('link[type="application/atom+xml"]')).toHaveLength(1);
         expect(document.head.querySelector('link[type="application/atom+xml"]')?.getAttribute('href')).toBe(official + self);
         expect(document.querySelector('footer a[href="'+self+'"]')).toBeTruthy();
-        expect(document.querySelectorAll('main article')).toHaveLength(slug === tests ? 2 : 3);
+        expect(Array.from(document.querySelectorAll('main article'), article => article.id))
+          .toEqual(slug === tests ? ['cleaner', 'pdf'] : ['photo', 'merge', 'qr', 'redaction']);
         for (const sample of document.querySelectorAll('main a[download]')) {
           const file = await fetch(base + sample.getAttribute('href'));
           expect(file.status).toBe(200);

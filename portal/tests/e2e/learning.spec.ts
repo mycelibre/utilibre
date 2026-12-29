@@ -32,7 +32,7 @@ test('workshops print on request and language changes keep Atom discovery in syn
   await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes');
   await page.emulateMedia({ media: 'print' });
   await expect(print).toBeHidden();
-  await expect(page.locator('article.lesson')).toHaveCount(3);
+  await expect(page.locator('article.lesson')).toHaveCount(4);
   await expect(page.locator('#merge [data-print-url]')).toHaveAttribute('data-print-url', 'https://utilibre.org/es/unir-pdf');
   await page.emulateMedia({ media: 'screen' });
   await page.locator('.language-switch a[lang="en"]').click();
@@ -42,7 +42,7 @@ test('workshops print on request and language changes keep Atom discovery in syn
   await expect(page.locator('#cleaner pre')).toContainText('PRIVATE-test');
   await discovery(page, 'en');
   await page.goBack();
-  await expect(page.locator('main article')).toHaveCount(3);
+  await expect(page.locator('main article')).toHaveCount(4);
   await page.goForward();
   await expect(page.locator('main article')).toHaveCount(2);
   await discovery(page, 'en');
@@ -63,7 +63,7 @@ test.describe('without JavaScript', () => {
     await discovery(page, 'es');
     await page.locator('main a[href="/es/talleres"]').press('Enter');
     await expect(page.locator('main button')).toHaveCount(0);
-    await expect(page.locator('main a[download]')).toHaveCount(3);
+    await expect(page.locator('main a[download]')).toHaveCount(5);
     await discovery(page, 'es');
     await page.locator('.language-switch a[lang="en"]').press('Enter');
     await expect(page.locator('#photo a[download]')).toHaveAttribute('href', '/examples/fictional-image.jpg');
@@ -71,3 +71,40 @@ test.describe('without JavaScript', () => {
     localOnly();
   });
 });
+
+for (const javaScriptEnabled of [false, true]) {
+  test.describe(`receipt exercise, JavaScript ${javaScriptEnabled}`, () => {
+    test.use({ javaScriptEnabled, colorScheme: 'dark' });
+    test('checks both local PDF downloads and reveals the explanation by keyboard in both languages', async ({ page }, info) => {
+      const origin: string = info.config.metadata.ssrUrl;
+      const localOnly = await observe(page, origin);
+      await page.setViewportSize({ width: 320, height: 640 });
+      for (const [lang, path] of [['es', '/es/talleres'], ['en', '/en/workshops']] as const) {
+        await page.goto(origin + path + '#redaction');
+        const lesson = page.locator('#redaction');
+        const explanation = lesson.locator('details p');
+        await expect(explanation).toBeHidden();
+        await lesson.locator('summary').press('Enter');
+        await expect(explanation).toBeVisible();
+        await expect(explanation).toContainText('PATIO-42');
+        await discovery(page, lang);
+        for (const letter of ['a', 'b']) {
+          const file = `pdf-receipt-${lang}-${letter}.pdf`;
+          const link = lesson.locator(`a[href="/examples/${file}"]`);
+          const [download] = await Promise.all([page.waitForEvent('download'), link.press('Enter')]);
+          expect(download.suggestedFilename()).toBe(file);
+          expect(await download.failure()).toBeNull();
+          const response = await page.request.get(origin + '/examples/' + file, { maxRedirects: 0 });
+          expect(response.status()).toBe(200);
+          expect(response.headers()['content-type']).toContain('application/pdf');
+          const pdf = (await response.body()).toString('ascii');
+          expect(pdf.startsWith('%PDF-')).toBe(true);
+          expect(pdf).toContain('PATIO-42');
+          expect(pdf.includes('Calle Falsa 123')).toBe(letter === 'a');
+          expect(pdf).not.toMatch(/\/(?:URI|JavaScript|EmbeddedFile|OpenAction|Author)\b/);
+        }
+      }
+      localOnly();
+    });
+  });
+}

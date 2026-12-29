@@ -1193,11 +1193,22 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .lesson { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .lesson h2 { margin: 0; }
 }
-.lesson-notes { display: none; }
+.lesson-notes, .lesson-location { display: none; }
+.lesson-answer summary { cursor: pointer; min-height: 2.75rem; padding-block: .6rem; font-weight: 700; }
+.lesson-answer { margin-block: 1rem; border-block: 1px solid var(--rule); }
 @media print {
   .workshops > .page-header, .workshops .guide-links a[download] { display: none; }
   .learning { --ink: #2c2c2a; --ink-soft: #536057; --rust: #9b4328; --lichen: #536c46; width: auto; margin: 0; padding: 0; color: var(--ink); }
   .learning .lesson { display: block; border: 0; padding-block: 1rem; }
+  .lesson-location { display: block; overflow-wrap: anywhere; font-family: var(--font-meta); }
+  .lesson-answer::details-content { content-visibility: visible; display: block; }
+  .lesson-answer summary, #redaction .guide-links { display: none; }
+  .workshops #redaction { padding-inline: 8mm; }
+  .workshops #redaction h2 { font-size: 19pt; margin-block-end: 8pt; }
+  #redaction .prose, #redaction .prose :is(p, li, a) { font-size: 11pt; line-height: 1.32; }
+  #redaction .prose :is(p, ol, li, h3, details) { margin-block: 6pt; }
+  #redaction .prose h3 { font-size: 14pt; }
+  #redaction .lesson-notes::after { display: none; }
   .workshops .lesson + .lesson { break-before: page; }
   .lesson a { color: var(--ink); }
   .workshops h2 { font-size: var(--type-display); margin-block-end: 1.5rem; }

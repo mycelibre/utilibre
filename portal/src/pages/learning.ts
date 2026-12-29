@@ -5,6 +5,7 @@ import type { Language } from '../i18n';
 import { routePath } from '../routes';
 import { actionButton, element, type Translate } from '../utilities/dom';
 import { practicalGuidePath } from './guide-index';
+import { redaction } from './redaction';
 import { tasks, taskPath } from './task-index';
 
 const record = 'https://github.com/mycelibre/utilibre/blob/8900196bea919f3df167be9af8e6c000bb23dae6/';
@@ -159,6 +160,22 @@ function workshops(main: HTMLElement, lang: Language, origin: string) {
       element('p', 'lesson-notes', es ? 'Anotá lo que comprobaste, sin datos personales.' : 'Write what you checked. Leave out personal details.'));
     main.append(article);
   }
+
+  const copy = redaction[lang];
+  const { article, body } = block('redaction', `Utilibre · 15 min · ${es ? 'En parejas' : 'In pairs'}`, copy.title);
+  const links = element('p', 'guide-links');
+  for (const [i, label] of copy.files.entries()) {
+    links.append(link(`/examples/pdf-receipt-${lang}-${i ? 'b' : 'a'}.pdf`, label));
+  }
+  const route = routePath('workshops', lang) + '#redaction';
+  const address = element('p', 'lesson-location', origin + route);
+  const answer = element('details', 'lesson-answer');
+  answer.append(element('summary', '', copy.reveal), element('p', '', copy.answer));
+  body.append(address, element('p', '', copy.intro), element('p', '', copy.start), links,
+    element('p', '', copy.check), answer, element('h3', '', copy.heading), steps([...copy.steps]),
+    element('p', '', copy.observed), element('p', '', copy.close), link(copy.url, copy.help),
+    element('p', 'lesson-notes', copy.note));
+  main.append(article);
 }
 
 export function renderLearning(page: 'experiments' | 'workshops', lang: Language, t: Translate, config: PublicConfig, interactive = false) {
