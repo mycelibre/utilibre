@@ -21,16 +21,34 @@ export function completeTimeline(html) {
   return false;
 }
 
-async function probe(url, accept, local = false) {
+export const tumblrRefusal = 'http-500-tumblr-403';
+
+// Keep only a bounded verdict. A normal post can quote the error text.
+export function probeResult(stdout, local = false) {
+  const pos = stdout.lastIndexOf('\n');
+  const status = stdout.slice(pos + 1);
+  if (pos < 0 || !/^[1-5]\d{2}$/.test(status)) return 'probe-error';
+  const body = stdout.slice(0, pos);
+  if (!local && status === '500' && /<\/html>\s*$/i.test(body) &&
+      /<title>\s*Error - Priviblur\s*<\/title>/i.test(body) &&
+      /<h1\b[^>]*>\s*Non 200 status code\. Tumblr returned 403\s*<\/h1>/i.test(body) &&
+      !/\bdata-post-id=/i.test(body)) return tumblrRefusal;
+  if (status !== '200') return 'http-' + status;
+  const valid = local ? /^User-agent:\s*\*\s+Disallow:\s*\/\s*$/im.test(body) : completeTimeline(body);
+  return valid ? 'ok' : 'unexpected-content';
+}
+
+export function possibleLocalOutage(timeline) {
+  return /^(?:unreachable|unexpected-content|http-\d{3})$/.test(timeline);
+}
+
+async function probe(url, local = false) {
   try {
     const args = ['--silent', '--show-error', '--compressed', '--max-time', local ? '3' : '8',
       '--max-filesize', '2097152', '--write-out', '\n%{http_code}', url];
     if (local) args.unshift('--noproxy', '*');
     const { stdout } = await exec('curl', args, { maxBuffer: 2097200, timeout: 9500 });
-    const pos = stdout.lastIndexOf('\n');
-    const status = stdout.slice(pos + 1);
-    if (status !== '200') return 'http-' + status;
-    return accept(stdout.slice(0, pos)) ? 'ok' : 'unexpected-content';
+    return probeResult(stdout, local);
   } catch (error) {
     return [7, 28].includes(error.code) ? 'unreachable' : 'probe-error';
   }
@@ -38,8 +56,8 @@ async function probe(url, accept, local = false) {
 
 export async function samplePriviblur() {
   const [timeline, robots] = await Promise.all([
-    probe('https://tumblr.utilibre.org/explore/trending', completeTimeline),
-    probe('http://' + address + ':8000/robots.txt', body => /^User-agent:\s*\*\s+Disallow:\s*\/\s*$/im.test(body), true),
+    probe('https://tumblr.utilibre.org/explore/trending'),
+    probe('http://' + address + ':8000/robots.txt', true),
   ]);
   return { public: { timeline }, origin: { robots } };
 }
@@ -96,7 +114,7 @@ export function priviblurPlan(state, runtime, held, now) {
   const { public: edge, origin, joint } = state;
   if (!Number.isSafeInteger(now) || !Number.isSafeInteger(state.incident) || state.incident > now ||
       ![edge, origin, joint].every(sample => Number.isSafeInteger(sample?.failures) && sample.failures >= 2) ||
-      !/^(?:unreachable|unexpected-content|http-\d{3})$/.test(edge.checks?.timeline) ||
+      !possibleLocalOutage(edge.checks?.timeline) ||
       origin.checks?.robots !== 'unreachable') return { action: 'none', reason: 'needs-sustained-public-and-local-failure' };
   if (held !== false) return { action: 'none', reason: 'maintenance-hold' };
   if (state.attemptedIncident === state.incident) return { action: 'none', reason: 'attempt-exhausted' };

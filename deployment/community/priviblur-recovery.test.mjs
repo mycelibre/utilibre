@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { publishObservation, collect, notifyReleaseIssues, observe, reportIssues } from './service-recovery.mjs';
-import { completeTimeline, priviblurPlan, recoverPriviblur, withReleaseLock } from './priviblur-recovery.mjs';
+import { completeTimeline, priviblurPlan, probeResult, recoverPriviblur, withReleaseLock } from './priviblur-recovery.mjs';
 
 const first = 1_800_000_000_000;
 const period = 300_000;
@@ -46,6 +46,43 @@ test('timeline needs a complete document with a post and a working-form permalin
   for (const bad of [html.slice(0, -7), html.replace('data-post-id', 'id'), html.replace('/blog/123456', '/')]) {
     assert.equal(completeTimeline(bad), false);
   }
+});
+
+test('only a complete Priviblur error page can report a Tumblr refusal', () => {
+  const heading = '<h1 class="heading">Non 200 status code. Tumblr returned 403 </h1>';
+  const body = '<html><title>Error - Priviblur</title>' + heading + '<p>private-fixture</p></html>';
+  assert.equal(probeResult(body + '\n500'), 'http-500-tumblr-403');
+  assert.equal(probeResult(body + '\n500', true), 'http-500');
+  assert.equal(probeResult(body + '\n403'), 'http-403');
+  assert.equal(probeResult(body + '\n200'), 'unexpected-content');
+  const post = '<div data-post-id="123456"><a href="/blog/123456">Post</a></div>';
+  const page = body.replace(heading, post + heading);
+  assert.equal(probeResult(page + '\n200'), 'ok');
+  for (const html of [page, heading, body.slice(0, -7), body.replace('403', '404'), body.replace('Priviblur', 'Other')])
+    assert.equal(probeResult(html + '\n500'), 'http-500');
+  for (const raw of ['500', body, body + '\n000', body + '\nprivate-fixture'])
+    assert.equal(probeResult(raw), 'probe-error');
+  assert.equal(probeResult('User-agent: *\nDisallow: /\n200', true), 'ok');
+});
+
+test('a reported Tumblr refusal breaks the local outage streak and stays out of restart evidence', async () => {
+  const denied = { public: { timeline: 'http-500-tumblr-403' }, origin: bad.origin };
+  const deps = { held: async () => false, request: () => async () => new Response('fixture', { status: 503 }),
+    inspect: async () => null, priviblurRuntime: async () => assert.fail('denial reached Docker') };
+  const sample = (previous, at, result) => collect(previous, { ...deps, now: at, samplePriviblur: async () => result });
+  const one = await sample({}, first, bad);
+  const two = await sample(one, now, denied);
+  const state = two.services.priviblur;
+  assert.equal(state.public.failures, 2);
+  assert.equal(state.origin.failures, 2);
+  assert.equal(state.joint.failures, 0);
+  assert.equal(state.plan.action, 'none');
+  assert.ok(reportIssues(two, now).includes('Anonymous trending journey failed: priviblur'));
+  const three = await sample(two, now + period, bad);
+  assert.equal(three.services.priviblur.joint.failures, 1);
+  const { state: planned, deps: recheck, calls } = transaction();
+  assert.equal(await recoverPriviblur(planned, { ...recheck, sample: async () => denied }), 'revalidation-failed');
+  assert.deepEqual(calls, []);
 });
 
 test('both sustained failures and an idle, unhealthy, OOM-killed worker are required', () => {
@@ -211,7 +248,8 @@ test('Priviblur publishes only the current time and browsing verdict into the se
   const sample = current.services.priviblur.public;
   sample.privateField = 'synthetic';
   const view = join(dir,'public');
-  for (const [timeline,status] of [['http-500','degraded'], ['probe-error','unknown'], ['ok','operational']]) {
+  for (const [timeline,status] of [['http-500','degraded'], ['http-500-tumblr-403','degraded'],
+    ['probe-error','unknown'], ['ok','operational']]) {
     sample.checks.timeline = timeline;
     await publishObservation(view, current);
     assert.deepEqual(await readdir(view), ['browsing.json']);

@@ -4,7 +4,8 @@ import { request as httpRequest } from 'node:http';
 import { Readable } from 'node:stream';
 import { checkService, publicRequestFor, services as editors } from './release-probes.mjs';
 export { checkService } from './release-probes.mjs';
-import { priviblurPlan, readPriviblurRuntime, recoverPriviblur, samplePriviblur } from './priviblur-recovery.mjs';
+import { possibleLocalOutage, priviblurPlan, readPriviblurRuntime, recoverPriviblur,
+  samplePriviblur, tumblrRefusal } from './priviblur-recovery.mjs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -191,9 +192,8 @@ export async function collect(previous = {}, dependencies = {}) {
     const checks = await (dependencies.samplePriviblur ?? samplePriviblur)();
     const publicCheck = observe(old.public ?? {}, checks.public, now);
     const origin = observe(old.origin ?? {}, checks.origin, now);
-    const bothUnreachable = checks.public.timeline !== 'ok' && checks.public.timeline !== 'probe-error' &&
-      checks.origin.robots === 'unreachable';
-    const joint = observe(old.joint ?? {}, { outage: bothUnreachable ? 'confirmed' : 'ok' }, now);
+    const localFailure = possibleLocalOutage(checks.public.timeline) && checks.origin.robots === 'unreachable';
+    const joint = observe(old.joint ?? {}, { outage: localFailure ? 'confirmed' : 'ok' }, now);
     const state = {
       public: publicCheck, origin, joint,
       incident: publicCheck.failures || origin.failures ? old.incident ?? now : null,
@@ -286,7 +286,7 @@ export function browsingObservation(report) {
   const time = sample?.checkedAt;
   const check = sample?.checks?.timeline;
   if (!Number.isSafeInteger(time) || time < 0 || time > 8.64e15) return { status: 'unknown' };
-  const failed = /^(?:http-[45]\d{2}|unreachable|unexpected-content)$/.test(check);
+  const failed = check === tumblrRefusal || /^(?:http-[45]\d{2}|unreachable|unexpected-content)$/.test(check);
   const status = check === 'ok' ? 'operational' : failed ? 'degraded' : 'unknown';
   return { status, checkedAt: new Date(time).toISOString() };
 }
