@@ -5227,6 +5227,7 @@
   },
   "vikunja": {
     "version": "2.7.0",
+    "versionPackage": "code.vikunja.io/api",
     "reviewedAt": "2026-10-12",
     "containers": {
       "/utilibre-vikunja-vikunja-1": "sha256:93940c5912509273d2ce7eb5323eee3fd9473798c2c596085a497374c0dcb2d8"
@@ -8034,6 +8035,7 @@
         "advisories": [
           {
             "id": "GHSA-3598-wrmp-2pp2",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:06:13Z",
             "affected": [
               {
@@ -8048,6 +8050,7 @@
           },
           {
             "id": "GHSA-4f8c-84wp-h6q5",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:06:04Z",
             "affected": [
               {
@@ -8062,6 +8065,7 @@
           },
           {
             "id": "GHSA-p8p5-vphv-6g4f",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:54Z",
             "affected": [
               {
@@ -8076,6 +8080,7 @@
           },
           {
             "id": "GHSA-fqwr-p5xj-xx36",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:46Z",
             "affected": [
               {
@@ -8090,6 +8095,7 @@
           },
           {
             "id": "GHSA-mmvj-p6vj-f83v",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:38Z",
             "affected": [
               {
@@ -8104,6 +8110,7 @@
           },
           {
             "id": "GHSA-hgmr-qmpr-jg4j",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:29Z",
             "affected": [
               {
@@ -8118,6 +8125,7 @@
           },
           {
             "id": "GHSA-gw9w-6587-g336",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:22Z",
             "affected": [
               {
@@ -8132,6 +8140,7 @@
           },
           {
             "id": "GHSA-8g2q-76h7-8fh7",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:12Z",
             "affected": [
               {
@@ -8146,6 +8155,7 @@
           },
           {
             "id": "GHSA-q472-pmpr-4h46",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:05:04Z",
             "affected": [
               {
@@ -8160,6 +8170,7 @@
           },
           {
             "id": "GHSA-25jc-rq67-h3v6",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:04:56Z",
             "affected": [
               {
@@ -8174,6 +8185,7 @@
           },
           {
             "id": "GHSA-cxqw-2wh9-h8c9",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:04:42Z",
             "affected": [
               {
@@ -8188,6 +8200,7 @@
           },
           {
             "id": "GHSA-rwwc-w83j-9f95",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:04:32Z",
             "affected": [
               {
@@ -8202,6 +8215,7 @@
           },
           {
             "id": "GHSA-m7x3-5229-2qr8",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:04:22Z",
             "affected": [
               {
@@ -8216,6 +8230,7 @@
           },
           {
             "id": "GHSA-597v-7qmv-777g",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:51Z",
             "affected": [
               {
@@ -8230,6 +8245,7 @@
           },
           {
             "id": "GHSA-2cgh-9vgx-r9gg",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:50Z",
             "affected": [
               {
@@ -8244,6 +8260,7 @@
           },
           {
             "id": "GHSA-pp3p-qw5m-rgm2",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:50Z",
             "affected": [
               {
@@ -8258,6 +8275,7 @@
           },
           {
             "id": "GHSA-fppf-ghrf-8wp7",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:49Z",
             "affected": [
               {
@@ -8272,6 +8290,7 @@
           },
           {
             "id": "GHSA-5q86-52c5-vgfc",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:03:14Z",
             "affected": [
               {
@@ -8286,6 +8305,7 @@
           },
           {
             "id": "GHSA-8pm4-w983-mx58",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T21:02:51Z",
             "affected": [
               {
@@ -8300,6 +8320,7 @@
           },
           {
             "id": "GHSA-5fc2-w2j4-6r8w",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:12:00Z",
             "affected": [
               {
@@ -8314,6 +8335,7 @@
           },
           {
             "id": "GHSA-xgw3-ccqg-f6ww",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:00:04Z",
             "affected": [
               {
@@ -8328,6 +8350,7 @@
           },
           {
             "id": "GHSA-frf4-3prf-3vch",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:00:15Z",
             "affected": [
               {
@@ -8342,6 +8365,7 @@
           },
           {
             "id": "GHSA-rxwp-q2qg-98vw",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:00:25Z",
             "affected": [
               {
@@ -8356,6 +8380,7 @@
           },
           {
             "id": "GHSA-wqw2-rgwv-99qx",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:01:37Z",
             "affected": [
               {
@@ -8370,6 +8395,7 @@
           },
           {
             "id": "GHSA-cvh3-hf56-g9xm",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:00:34Z",
             "affected": [
               {
@@ -8384,6 +8410,7 @@
           },
           {
             "id": "GHSA-3rrq-h284-5vpx",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:00:46Z",
             "affected": [
               {
@@ -8398,6 +8425,7 @@
           },
           {
             "id": "GHSA-rp64-xg8g-9mpr",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:00:58Z",
             "affected": [
               {
@@ -8412,6 +8440,7 @@
           },
           {
             "id": "GHSA-9hxw-pxcq-4q8q",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:01:14Z",
             "affected": [
               {
@@ -8426,6 +8455,7 @@
           },
           {
             "id": "GHSA-ff52-3296-2fvr",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:01:26Z",
             "affected": [
               {
@@ -8440,6 +8470,7 @@
           },
           {
             "id": "GHSA-9xh7-5jg8-mf43",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:01:59Z",
             "affected": [
               {
@@ -8454,6 +8485,7 @@
           },
           {
             "id": "GHSA-586f-48mj-3rwr",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:02:07Z",
             "affected": [
               {
@@ -8468,6 +8500,7 @@
           },
           {
             "id": "GHSA-9rfw-7hv4-3vv3",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:02:18Z",
             "affected": [
               {
@@ -8482,6 +8515,7 @@
           },
           {
             "id": "GHSA-5f6v-j6xm-wwj9",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:02:37Z",
             "affected": [
               {
@@ -8496,6 +8530,7 @@
           },
           {
             "id": "GHSA-hm4w-h7v8-ch43",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:02:51Z",
             "affected": [
               {
@@ -8510,6 +8545,7 @@
           },
           {
             "id": "GHSA-h8wj-3gwg-jjjg",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:03:01Z",
             "affected": [
               {
@@ -8524,6 +8560,7 @@
           },
           {
             "id": "GHSA-p697-wq4x-grpj",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:03:16Z",
             "affected": [
               {
@@ -8538,6 +8575,7 @@
           },
           {
             "id": "GHSA-hrw2-p27j-8mj8",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:03:36Z",
             "affected": [
               {
@@ -8552,6 +8590,7 @@
           },
           {
             "id": "GHSA-c934-xjq2-mrg3",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:03:57Z",
             "affected": [
               {
@@ -8566,6 +8605,7 @@
           },
           {
             "id": "GHSA-qf5p-grf5-wcq4",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:04:16Z",
             "affected": [
               {
@@ -8580,6 +8620,7 @@
           },
           {
             "id": "GHSA-rj93-wmch-2crq",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:04:27Z",
             "affected": [
               {
@@ -8594,6 +8635,7 @@
           },
           {
             "id": "GHSA-7gmh-4fw6-8xc5",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:04:37Z",
             "affected": [
               {
@@ -8608,6 +8650,7 @@
           },
           {
             "id": "GHSA-2f75-93c9-xf32",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:04:50Z",
             "affected": [
               {
@@ -8622,6 +8665,7 @@
           },
           {
             "id": "GHSA-mqq8-869v-48q8",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:05:12Z",
             "affected": [
               {
@@ -8636,6 +8680,7 @@
           },
           {
             "id": "GHSA-v3r6-33v3-79c2",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:05:22Z",
             "affected": [
               {
@@ -8650,6 +8695,7 @@
           },
           {
             "id": "GHSA-w64q-7p4m-j8g8",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:05:37Z",
             "affected": [
               {
@@ -8664,6 +8710,7 @@
           },
           {
             "id": "GHSA-g2xc-jv9q-46wq",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:05:51Z",
             "affected": [
               {
@@ -8678,6 +8725,7 @@
           },
           {
             "id": "GHSA-7f23-p76f-cx74",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:06:04Z",
             "affected": [
               {
@@ -8692,6 +8740,7 @@
           },
           {
             "id": "GHSA-hq66-9qg8-jwqg",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:06:39Z",
             "affected": [
               {
@@ -8706,6 +8755,7 @@
           },
           {
             "id": "GHSA-49pj-52x6-8gpj",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:06:49Z",
             "affected": [
               {
@@ -8720,6 +8770,7 @@
           },
           {
             "id": "GHSA-5q33-h98p-rgh9",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:07:03Z",
             "affected": [
               {
@@ -8734,6 +8785,7 @@
           },
           {
             "id": "GHSA-3x3m-2j93-w46j",
+            "basisVersion": "2.8.0",
             "updated": "2026-12-13T18:36:48Z",
             "affected": [
               {
@@ -8748,6 +8800,7 @@
           },
           {
             "id": "GHSA-66cq-j6rw-pjch",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:07:23Z",
             "affected": [
               {
@@ -8762,6 +8815,7 @@
           },
           {
             "id": "GHSA-wqjr-22r7-5437",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:07:33Z",
             "affected": [
               {
@@ -8776,6 +8830,7 @@
           },
           {
             "id": "GHSA-fjrf-gjmg-9v6g",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:07:55Z",
             "affected": [
               {
@@ -8790,6 +8845,7 @@
           },
           {
             "id": "GHSA-j5v7-qcwp-5g32",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:08:07Z",
             "affected": [
               {
@@ -8804,6 +8860,7 @@
           },
           {
             "id": "GHSA-4qvp-948j-4cgv",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:08:57Z",
             "affected": [
               {
@@ -8818,6 +8875,7 @@
           },
           {
             "id": "GHSA-p23m-cq25-pc4j",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:09:13Z",
             "affected": [
               {
@@ -8832,6 +8890,7 @@
           },
           {
             "id": "GHSA-h4q3-mc9r-q7vv",
+            "basisVersion": "2.8.0",
             "updated": "2026-10-22T10:09:26Z",
             "affected": [
               {
@@ -8846,6 +8905,7 @@
           },
           {
             "id": "GHSA-rp33-8f2m-hm6j",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-05T15:11:09Z",
             "affected": [
               {
@@ -8860,6 +8920,7 @@
           },
           {
             "id": "GHSA-v579-5fwc-gr28",
+            "basisVersion": "2.8.0",
             "updated": "2026-12-08T09:05:02Z",
             "affected": [
               {
@@ -8874,6 +8935,7 @@
           },
           {
             "id": "GHSA-4hv6-xc92-j86g",
+            "basisVersion": "2.8.0",
             "updated": "2026-12-08T15:32:40Z",
             "affected": [
               {
@@ -9150,6 +9212,7 @@
           },
           {
             "id": "GHSA-9rg3-v78m-26q8",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:49Z",
             "affected": [
               {
@@ -9229,6 +9292,7 @@
           },
           {
             "id": "GHSA-xv7q-fvmc-jx96",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:48Z",
             "affected": [
               {
@@ -9256,6 +9320,7 @@
           },
           {
             "id": "GHSA-f27p-pw2p-9pr4",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:48Z",
             "affected": [
               {
@@ -9494,6 +9559,7 @@
           },
           {
             "id": "GHSA-94xm-jj8x-3cr4",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:47Z",
             "affected": [
               {
@@ -9599,6 +9665,7 @@
           },
           {
             "id": "GHSA-xh67-63q3-hf7g",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:47Z",
             "affected": [
               {
@@ -9613,6 +9680,7 @@
           },
           {
             "id": "GHSA-6q44-85gc-cjvf",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:46Z",
             "affected": [
               {
@@ -9627,6 +9695,7 @@
           },
           {
             "id": "GHSA-83w9-9jf6-88vf",
+            "basisVersion": "2.8.0",
             "updated": "2026-11-30T21:52:46Z",
             "affected": [
               {

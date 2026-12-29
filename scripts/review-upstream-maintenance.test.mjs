@@ -89,3 +89,55 @@ test('release comparison rejects ambiguity and never recommends a downgrade',()=
  assert.equal(releaseComparison('1.1.0-p1','v0.3.0'),'catalogue-ahead');
  for(const value of ['main','1.0.0-rc1','abc123','1.0.0-custom'])assert.equal(releaseComparison(value,'1.0.1'),'unverified');
 });
+
+test('a copied advisory decision stays tied to the version that supplied its evidence',()=>{
+ const row={id:'one',updated:'today',affected:[{range:'<= 2.7.1',patched:'2.8.0'}]};
+ const two={...row,id:'two',affected:[{range:'< 2.6.0',patched:'2.6.0'}]};
+ const binding={version:'2.7.0',containers:{'/app':'rebuild'},advisories:[
+  {...row,basisVersion:'2.8.0',disposition:'not-affected-at-reviewed-version'},two]};
+ const runtime=[{Name:'/app',Image:'rebuild',State:{Running:true}}];
+ const result=partitionReviewed([row,two],binding,runtime);
+ assert.deepEqual(result.needsReview,[row]);
+ assert.deepEqual(result.reviewed.map(a=>a.id),['two']);
+ for(const basisVersion of ['',null,12,'2.8.0']){
+  const decision={...row,basisVersion,disposition:'component-not-deployed'};
+  assert.deepEqual(partitionReviewed([row],{...binding,advisories:[decision]},runtime).needsReview,[row]);
+ }
+ const same={...binding,version:'2.8.0'};
+ assert.equal(partitionReviewed([row],same,runtime).reviewed.length,1);
+});
+
+test('version-only clearance cannot cover an explicitly affected stable version',()=>{
+ const row={id:'one',updated:'today',affected:[{range:'>= 2.4.0, <= 2.7.1',patched:'2.8.0'}]};
+ const live=[{Name:'/app',Image:'build',State:{Running:true}}];
+ function check(version,range,disposition='not-affected-at-reviewed-version',name='example-server'){
+  const advisory={...row,affected:[{...row.affected[0],package:name,range}]};
+  const review={version,versionPackage:'example-server',containers:{'/app':'build'},advisories:[{...advisory,disposition}]};
+  return partitionReviewed([advisory],review,live).needsReview.length;
+ }
+ assert.equal(check('2.7.0',row.affected[0].range),1);
+ assert.equal(check('2.7.1','<=2.7.1'),1);
+ assert.equal(check('2.8.0',row.affected[0].range),0);
+ assert.equal(check('2.3.9',row.affected[0].range),0);
+ assert.equal(check('26.10.0','< 26.11.0'),1);
+ assert.equal(check('26.11.0','< 26.11.0'),0);
+ assert.equal(check('2.7.0',row.affected[0].range,'deployment-mitigated'),0);
+ assert.equal(check('2.7.0','<=2.7.1','component-not-deployed'),0);
+ assert.equal(check('2.7.0','<=2.7.1',undefined,'different-package'),0);
+});
+
+test('conflicting duplicate runtime observations cannot qualify an image',()=>{
+ const row={id:'one',updated:'today',affected:[]};
+ const review={version:'1',containers:{'/app':'build'},advisories:[row]};
+ const live={Name:'/app',Image:'build',State:{Running:true}};
+ assert.deepEqual(partitionReviewed([row],review,[live,{...live,Image:'other'}]).needsReview,[row]);
+});
+
+test('additional reviews inherit the declared application package without rebinding a different image',()=>{
+ const advisory={id:'one',updated:'today',affected:[{package:'demo',range:'<= 2.7.1'}]};
+ const review={versionPackage:'demo',version:'2.8.0',containers:{'/app':'first'},advisories:[advisory],
+  additionalReviews:[{version:'2.7.0',containers:{'/app':'second'},advisories:[advisory]}]};
+ const live=Image=>[{Name:'/app',Image,State:{Running:true}}];
+ assert.deepEqual(partitionReviewed([advisory],review,live('second')).needsReview,[advisory]);
+ assert.equal(partitionReviewed([advisory],review,live('first')).reviewed.length,1);
+});

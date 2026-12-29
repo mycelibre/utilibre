@@ -15,15 +15,45 @@ async function hashFile(path){
 export const runtimeEvidenceFormat='{"Name":{{json .Name}},"Image":{{json .Image}},"State":{"Running":{{json .State.Running}}}}';
 const advisoryReviews=JSON.parse(readFileSync(new URL('../deployment/maintenance/advisory-reviews.json',import.meta.url),'utf8'));
 const operationalProviders=JSON.parse(readFileSync(new URL('../deployment/maintenance/operational-providers.json',import.meta.url),'utf8'));
+// A version match can invalidate a clearance, never grant one. Recognize
+// only bounded, numeric release intervals. Leave package-specific analysis,
+// backports and conditional mitigations to their own reviewed evidence.
+function includesRelease(version,range){
+ if(!/^v?\d+\.\d+\.\d+$/.test(version)||typeof range!=='string')return false;
+ const terms=range.split(',').map(term=>term.trim().match(/^(<=?|>=?|=)\s*(\d+\.\d+\.\d+)$/));
+ if(!terms.some(t=>t&&['<','<=','='].includes(t[1])))return false;
+ return terms.every(t=>{
+  if(!t)return false;
+  const order=releaseComparison(version,t[2]);
+  if(order==='same-version')return t[1].includes('=');
+  if(order==='newer-release')return t[1].startsWith('<');
+  return order==='catalogue-ahead'&&t[1].startsWith('>');
+ });
+}
+function compatibleBasis(candidate,decision,versionPackage){
+ // A copied decision retains the version on which it was established.
+ if(Object.hasOwn(decision,'basisVersion')&&
+    (typeof decision.basisVersion!=='string'||!decision.basisVersion.trim()||decision.basisVersion!==candidate.version))return false;
+ if(decision.disposition&&decision.disposition!=='not-affected-at-reviewed-version')return true;
+ // The release number of a service cannot stand in for all its libraries.
+ if(versionPackage===undefined)return true;
+ if(typeof versionPackage!=='string'||!versionPackage.trim()||!Array.isArray(decision.affected))return false;
+ return !decision.affected.some(item=>item?.package===versionPackage&&includesRelease(candidate.version,item.range));
+}
 export function partitionReviewed(advisories,review,live,files={}){
  const needsReview=[],reviewed=[];
  // Exact runtime identities and advisory revision/range must all still match.
  // Missing access, stopped containers, a new image or edited advisory reopens it.
  const matching=review?[...(review.additionalReviews||[]),review].filter(candidate=>
   Object.keys(candidate.containers||{}).length+Object.keys(candidate.files||{}).length>0
-  &&Object.entries(candidate.containers||{}).every(([name,image])=>live.some(x=>x.Name===name&&x.Image===image&&x.State?.Running===true))
+  &&Object.entries(candidate.containers||{}).every(([name,image])=>{
+   const matches=live.filter(x=>x.Name===name);
+   return matches.length===1&&matches[0].Image===image&&matches[0].State?.Running===true;
+  })
   &&Object.entries(candidate.files||{}).every(([name,hash])=>files[name]===hash)):[];
- const decisions=matching.flatMap(candidate=>candidate.advisories.map(decision=>({candidate,decision})));
+ const decisions=matching.flatMap(candidate=>candidate.advisories
+  .filter(decision=>compatibleBasis(candidate,decision,review.versionPackage))
+  .map(decision=>({candidate,decision})));
  for(const advisory of advisories){
   const found=decisions.find(({decision})=>decision.id===advisory.id&&decision.updated===advisory.updated&&JSON.stringify(decision.affected)===JSON.stringify(advisory.affected));
   if(found){
