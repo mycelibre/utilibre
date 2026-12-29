@@ -97,7 +97,7 @@ function transaction(fail){
  return {events,j,ops};
 }
 test('passing exact artifact is deployed with only its scoped operations',async()=>{
- const {events,j,ops}=transaction('none');await activate(j,ops);assert.equal(j.group.status,'passed');assert.deepEqual(events,['validate','save','pin-new','save','recreate','gate-new','save']);
+ const {events,j,ops}=transaction('none');await activate(j,ops);assert.equal(j.group.status,'passed');assert.deepEqual(events,['validate','save','validate','pin-new','save','validate','recreate','gate-new','save']);
 });
 test('changed prerequisites prevent any mutation',async()=>{
  const {events,j,ops}=transaction('validate');await assert.rejects(activate(j,ops),/drift/);assert.deepEqual(events,['validate']);
@@ -124,11 +124,14 @@ test('failed rollback is not a success and retains journal state',async()=>{
  const {events,j,ops}=transaction('rollback');await assert.rejects(activate(j,ops),/rollback unverified/);assert.equal(j.group.rollback,'unverified');assert.equal(j.group.status,'failed');assert.equal(events.at(-1),'save');
 });
 test('journal is saved before changing any live pin',async()=>{
- const {events,j,ops}=transaction('none');ops.pin=async()=>{events.push('pin-new');throw Error('interrupted');};await assert.rejects(activate(j,ops),/interrupted/);assert.deepEqual(events,['validate','save','pin-new']);
+ const {events,j,ops}=transaction('none');ops.pin=async()=>{events.push('pin-new');throw Error('interrupted');};await assert.rejects(activate(j,ops),/interrupted/);assert.deepEqual(events,['validate','save','validate','pin-new']);
 });
 test('daily checks distinguish review, failure, stale and manual results',()=>{
  const good={completedAt:new Date(now).toISOString(),mode:'--apply',status:'up-to-date',browsing:{passed:true}};assert.deepEqual(redlibUpdateIssues(good,now),[]);
  for(const change of [{mode:'--stage'},{status:'failed'},{status:'review-required'},{completedAt:'2026-10-20'},{browsing:{passed:false}}])assert(redlibUpdateIssues({...good,...change},now).length);
  assert.deepEqual(redlibUpdateIssues({...good,status:'failed',upstreamStatus:403},now),['Redlib browsing unavailable: Reddit denied content requests (HTTP 403)']);
  assert(redlibUpdateIssues(null,now).length);
+ assert(redlibUpdateIssues({...good,status:'updated',browsing:null},now).length);
+ assert(redlibUpdateIssues({...good,publicStatusPublished:false},now).length);
+ assert.deepEqual(redlibUpdateIssues({...good,status:'updated'},now),[]);
 });

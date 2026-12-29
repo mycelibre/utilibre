@@ -68,6 +68,7 @@
     "scripts/test-privatebin-maintain.py",
     "scripts/test-reclaim-searxng-images.py",
     "scripts/test-redlib-maintain.mjs",
+    "scripts/test-redlib-verification.mjs",
     "scripts/test-searx-pagination-config.py",
     "scripts/test-searx-redaction.py",
     "scripts/test-searxng-maintain.py"

@@ -181,6 +181,12 @@ node scripts/redlib-maintain.mjs --apply
 
 `scripts/update.sh redlib` delegates to the same `--apply` path. There is no
 second updater. A single `flock` excludes overlapping manual and scheduled runs.
+The updater lists the tests for each approved filter using the pinned
+toolchain and replayed source. It requires the expected counts and compares
+the individual names with passing cases from the same suite. Keep the
+staging evidence with its policy digest. Changes to the approval, source
+offer, pins or scan freshness stop promotion.
+
 Stages need 10 GiB free space, the exact local toolchain image, published source
 bundle and existing Trivy installation/database. Offline builds are limited to
 two CPUs, 4 GiB RAM, 256 processes and twenty minutes. The private browsing
@@ -207,9 +213,19 @@ release helper recreates Redlib only. Failed candidate health or browsing
 restores the recorded pins and predecessor image, then checks its native health.
 That health check does not promise Reddit access has recovered upstream.
 
-The private transaction journal is written before a pin changes. If a process
-is interrupted, a later `--apply` validates the journal and restores the recorded
-predecessor before new work. Manual drift prevents automatic recovery. **Do not
+The public status uses the scheduled browsing result. On a new release the
+result must come from the deployed image. The journey checks the listing,
+two discussions, paging and the focused comment. An explicit upstream 403
+means browsing was unavailable. Missing or stale evidence leaves it unknown.
+Check the publication result separately if the public status has not refreshed.
+
+The updater saves a private journal before changing a pin. After an
+interruption it compares the recorded stage with the running image.
+A confirmed success still on the candidate gets another health and
+browsing check in place. If the previous image is still running, an
+interrupted pin change can be reversed. A running candidate with only
+an unfinished activation record needs manual reconciliation. The same
+applies to a held rollback or an unrelated change. **Do not
 delete a pending journal to bypass a failure.** Inspect the private report and
 reconcile the exact image/configuration first.
 

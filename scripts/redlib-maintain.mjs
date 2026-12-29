@@ -186,6 +186,51 @@ async function upstream(){
 }
 async function readBounded(response,max){let out='';for await(const chunk of response.body){out+=Buffer.from(chunk).toString();assert(Buffer.byteLength(out)<=max,'Response exceeded limit');}return out;}
 function origin(live){const networks=Object.values(live.NetworkSettings.Networks);assert.equal(networks.length,1);const ip=networks[0].IPAddress;assert(/^\d+\.\d+\.\d+\.\d+$/.test(ip));return `http://${ip}:8080/`;}
+// The approved toolchain lists the tests from the pinned source before
+// each run. Counts alone cannot detect an omitted test replaced by another.
+const filters=['','gql::tests','gql_feed::tests','redirect_tests','utils::tests::test_format_url'];
+function testCommand(){
+ const commands=['mkdir -p /target/tmp','export TMPDIR=/target/tmp','rustc --test build.rs -o /target/build-tests'];
+ for(const [i,filter] of filters.entries()){
+  const run=i?'cargo test --offline --locked --lib '+filter+' --':'/target/build-tests';
+  commands.push('echo "BEGIN LIST '+i+'"',run+' --list','echo "BEGIN RUN '+i+'"',run+' --format pretty');
+ }
+ return commands.join(' && ');
+}
+export function verifySuites(log,counts){
+ const parts=log.split(/^BEGIN (LIST|RUN) (\d+)\r?$/m);
+ const check=ok=>assert(ok,'Required Redlib tests changed or incomplete');
+ check(counts.length===filters.length && parts.length===1+6*filters.length);
+ const tests=new Set();
+ return filters.map((filter,i)=>{
+  const [list,n,inventory,run,m,output]=parts.slice(1+i*6,7+i*6);
+  check(list==='LIST'&&run==='RUN'&&n===String(i)&&m===n);
+  const expected=[...inventory.matchAll(/^([\w:]+): test\r?$/gm)].map(r=>r[1]).sort();
+  const actual=[...output.matchAll(/^test ([\w:]+) \.\.\. ok\r?$/gm)].map(r=>r[1]).sort();
+  const summary=output.match(/^test result: .*$/gm);
+  check(expected.length===counts[i]&&counts[i]>0&&actual.length===expected.length&&summary?.length===1);
+  check(summary[0].startsWith('test result: ok. '+counts[i]+' passed; 0 failed; 0 ignored; 0 measured;'));
+  check(output.match(/^test .* \.\.\. .*$/gm)?.length===counts[i]);
+  for(const [index,name] of expected.entries()){
+   check(!tests.has(name)&&actual[index]===name);
+   check(i===0?name.startsWith('tests::'):i===3?name==='settings::redirect_tests::permits_only_local_absolute_paths':
+     i===4?name===filter:name.startsWith(filter+'::'));
+   tests.add(name);
+  }
+  return expected;
+ });
+}
+export function checkedBrowsing(report,started,now){
+ const at=Date.parse(report?.checkedAt),results=report?.results,thread=results?.originalThread;
+ const positive=n=>Number.isSafeInteger(n)&&n>0;
+ assert(Number.isSafeInteger(started)&&Number.isSafeInteger(now)&&at>=started&&at<=now&&
+  report.passed===true&&report.upstreamStatus===undefined&&positive(report.requests)&&report.requests<=10&&
+  results?.settingsAndRevision===true&&results.externalSettingsRedirectRejected===true&&
+  thread?.sortPreserved===true&&thread.focusedComment===true&&
+  [thread.firstPage,thread.nextPage,thread.newIds,results.secondThreadComments,results.listing?.discussionLinks].every(positive)&&
+  thread.newIds<=thread.nextPage&&results.listing.status===200,'Incomplete or stale browsing result');
+ return report;
+}
 function workflow(base,file){
  const started=Date.now();
  try{
@@ -193,14 +238,12 @@ function workflow(base,file){
  }catch(error){
   let report;
   try{report=json(file);}catch{throw error;}
-  if(Date.parse(report.checkedAt)>=started&&report.passed===false&&report.upstreamStatus===403){
+  if(Date.parse(report.checkedAt)>=started&&Date.parse(report.checkedAt)<=Date.now()&&report.passed===false&&report.upstreamStatus===403){
    throw Object.assign(Error('Reddit denied browsing requests (HTTP 403)'),{upstreamStatus:403});
   }
   throw error;
  }
- const report=json(file);
- assert.equal(report.passed,true,'Native browsing failed');
- return report;
+ return checkedBrowsing(json(file),started,Date.now());
 }
 async function sourceAvailable(policy){
  const response=await fetch('https://tools.utilibre.org/utilibre-source/'+policy.sourceOffer.name,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(25000)});
@@ -233,9 +276,9 @@ export async function stage(recipe,policy,run){
   command([process.execPath,ROOT+'/config/redlib/prepare-source.mjs',work+'/upstream.tar.gz',work+'/replay'],{log:run+'/replay.log'});
   for(const [file,hash]of Object.entries(json(work+'/replay/prepared.json').tree))assert.equal(sha(readFileSync(work+'/redlib/'+file)),hash,'Source offer differs from approved replay');
   mkdirSync(work+'/target');mkdirSync(work+'/cargo');
-  const suite='mkdir -p /target/tmp; export TMPDIR=/target/tmp; rustc --test build.rs -o /target/build-tests && /target/build-tests && cargo test --offline --locked --lib gql::tests && cargo test --offline --locked --lib gql_feed::tests && cargo test --offline --locked --lib redirect_tests && cargo test --offline --locked --lib utils::tests::test_format_url';
+  const suite=testCommand();
   command(['docker','run','--rm','--pull','never','--name',builder,'--label','org.utilibre.redlib-maintenance='+token,'--network','none','--cpus','2','--memory','4g','--memory-swap','4g','--pids-limit','256','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--log-driver','none','--tmpfs','/tmp:rw,nosuid,nodev,size=64m','-v',work+'/redlib:/work:ro','-v',work+'/vendor:/vendor:ro','-v',work+'/target:/target','-v',work+'/cargo:/cargo','-e','CARGO_HOME=/cargo','-e','CARGO_TARGET_DIR=/target','-e','CARGO_BUILD_JOBS=2','-e','CARGO_PROFILE_DEV_DEBUG=0','-e','CARGO_PROFILE_TEST_DEBUG=0','-e','REDLIB_BUILD_REVISION='+recipe.source.revision,'-w','/work',recipe.candidate.buildToolchainImageId,'timeout','1200s','sh','-ec',suite],{timeout:1250000,log:run+'/tests.log'});
-  const counts=[...readFileSync(run+'/tests.log','utf8').matchAll(/test result: ok\. (\d+) passed; 0 failed/g)].map(m=>Number(m[1]));assert.deepEqual(counts,policy.testCounts,'Required tests did not all run');
+  const cases=verifySuites(readFileSync(run+'/tests.log','utf8'),policy.testCounts);
   const cache=work+'/scan-cache';mkdirSync(cache+'/db',{recursive:true});for(const file of ['trivy.db','metadata.json'])command(['cp','--reflink=auto',DB+'/'+file,cache+'/db/'+file]);
   const metadata=json(cache+'/db/metadata.json');assert.equal(sha(readFileSync(SCANNER)),policy.security.scannerSha256,'Scanner changed; review required');
   const lock=work+'/lock';mkdirSync(lock);copyFileSync(work+'/redlib/Cargo.lock',lock+'/Cargo.lock');
@@ -246,21 +289,73 @@ export async function stage(recipe,policy,run){
   const env=Object.entries(config.redlib.environment).map(([k,v])=>{assert(/^(?:REDLIB_[A-Z_]+|RUST_LOG|TZ)$/.test(k)&&!/[\r\n]/.test(String(v)));return k+'='+v;}).join('\n');writeFileSync(work+'/candidate.env',env+'\n',{mode:0o600});
   docker('run','-d','--pull','never','--name',preview,'--label','org.utilibre.redlib-maintenance='+token,'--network',network[0],'--cpus','0.5','--memory','256m','--memory-swap','256m','--pids-limit','128','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--log-driver','none','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=32m','--env-file',work+'/candidate.env',recipe.candidate.imageId,...live.Config.Cmd);
   await new Promise(resolve=>setTimeout(resolve,1500));const browsing=workflow(origin(inspect(preview)),run+'/candidate-browsing.json');await sourceAvailable(policy);
-  const result={passed:true,at:new Date().toISOString(),recipeSha256:policy.recipeSha256,imageId:recipe.candidate.imageId,tests:counts,security,requests:browsing.requests};save(run+'/stage.json',result);return result;
+  const result={passed:true,at:new Date().toISOString(),recipeSha256:policy.recipeSha256,imageId:recipe.candidate.imageId,tests:cases.map(group=>group.length),cases,security,requests:browsing.requests,policySha256:sha(JSON.stringify(policy))};save(run+'/stage.json',result);return result;
  }finally{cleanupStage();}
 }
 export async function activate(journal,ops){
- await releaseGroup(journal.group,{preflight:async()=>{await ops.validate();await ops.save();await ops.pin('new');},save:ops.save,recreate:ops.recreate,gate:ops.gate,rollbackPins:()=>ops.pin('old')});
+ assert.equal(journal.group.status,'prepared');
+ await releaseGroup(journal.group,{
+  preflight:async()=>{
+   await ops.validate('before-pin');await ops.save();
+   await ops.validate('before-pin');await ops.pin('new');
+  },
+  save:async()=>{
+   await ops.save();
+   if(journal.group.status==='applying')await ops.validate('before-recreate');
+  },
+  recreate:()=>ops.recreate(),gate:which=>ops.gate(which),
+  rollbackPins:async()=>{await ops.validate('rollback');await ops.pin('old');}
+ });
 }
 function group(live,recipe){return {project:'public-utility',cwd:ROOT,files:[ROOT+'/compose.yaml'],before:[],status:'prepared',rows:[{name:NAME,service:'redlib',oldRef:recipe.runtime.reference,oldImage:recipe.runtime.imageId,newRef:recipe.candidate.reference,newImage:recipe.candidate.imageId,oldContainerId:live.Id,oldRestartCount:live.RestartCount}]};}
 function validateConfig(j){const config=configuration();assert.deepEqual(Object.keys(config).filter(n=>n!=='redlib').sort(),Object.keys(j.otherConfigHashes).sort(),'Service inventory changed');assert.equal(serviceHash(config.redlib),j.redlibConfigHash);for(const [name,hash]of Object.entries(j.otherConfigHashes))assert.equal(sha(JSON.stringify(config[name])),hash,'Other service config changed');return config;}
+export function checkPromotion(j,stage,recipe,policy,sourceHash,now){
+ const row=j.group.rows[0];
+ const time=Date.parse(stage?.at),database=Date.parse(stage?.security?.databaseUpdatedAt);
+ assert(HASH.test(j.stageSha256)&&sha(JSON.stringify(stage))===j.stageSha256&&
+  stage.passed===true&&stage.policySha256===sha(JSON.stringify(policy))&&
+  stage.recipeSha256===policy.recipeSha256&&sourceHash===policy.sourceOffer.sha256&&
+  stage.imageId===recipe.candidate.imageId&&row.newImage===stage.imageId&&row.oldImage===recipe.runtime.imageId&&
+  row.newRef===recipe.candidate.reference&&row.oldRef===recipe.runtime.reference&&
+  Number.isSafeInteger(now)&&time<=now&&database<=time+300000&&now-database<=policy.security.maxDatabaseAgeHours*3600000,
+  'Candidate evidence or approval changed');
+ assert.deepEqual(stage.tests,policy.testCounts,'Reviewed test set changed');
+}
+function approvalInputs(){
+ const bytes=readFileSync(ROOT+'/config/redlib/recipe.json');
+ const recipe=JSON.parse(bytes),policy=json(ROOT+'/config/redlib/update-policy.json');
+ validateApproval(recipe,policy,bytes,p=>readFileSync(ROOT+'/config/redlib/'+p));
+ return {recipe,policy};
+}
 function journalOps(j,run){
  const pending=STATE+'/pending.json';return {
-  validate:async()=>{validateConfig(j);for(const which of ['old','new'])assert.equal(inspect(j.group.rows[0][which+'Ref']).Id,j.group.rows[0][which+'Image']);assert([j.group.rows[0].oldImage,j.group.rows[0].newImage].includes(inspect(NAME).Image),'Manual runtime change; refusing recovery');},
+  validate:async phase=>{
+   validateJournal(j);
+   const row=j.group.rows[0],config=validateConfig(j);
+   for(const which of ['old','new'])assert.equal(inspect(row[which+'Ref']).Id,row[which+'Image']);
+   const live=inspect(NAME);
+   assert([row.oldImage,row.newImage].includes(live.Image),'Manual runtime change; refusing recovery');
+   if(['before-pin','before-recreate','running'].includes(phase)){
+    const {recipe,policy}=approvalInputs();
+    const staged=json(run+'/stage.json');
+    checkPromotion(j,staged,recipe,policy,sha(readFileSync(join(SOURCE,policy.sourceOffer.name))),Date.now());
+    if(phase==='running')assert.equal(live.Image,row.newImage);
+    else assert(live.Image===row.oldImage&&live.Id===row.oldContainerId,'Predecessor changed');
+    assert.equal(config.redlib.image,phase==='before-pin'?row.oldRef:row.newRef);
+    assert.equal(sha(readFileSync(ROOT+'/.env')),phase==='before-pin'?j.beforeEnvSha256:j.afterEnvSha256);
+   }
+  },
   save:async()=>save(pending,j),
-  pin:async which=>{const text=readFileSync(ROOT+'/.env','utf8');assert([j.beforeEnvSha256,j.afterEnvSha256].includes(sha(text)),'Environment changed outside updater');const after=replaceLines(text,j[which+'Values']);editEnv(sha(text),after);validateConfig(j);},
+  pin:async which=>{const text=readFileSync(ROOT+'/.env','utf8');assert([j.beforeEnvSha256,j.afterEnvSha256].includes(sha(text)),'Environment changed outside updater');const after=replaceLines(text,j[which+'Values']);assert.equal(sha(after),which==='old'?j.beforeEnvSha256:j.afterEnvSha256,'Recorded pin change does not match');editEnv(sha(text),after);validateConfig(j);},
   recreate:()=>recreateExistingGroup(j.group),
-  gate:async which=>{await checkExistingGroup(j.group,which);validateConfig(j);if(which==='new')workflow(origin(inspect(NAME)),run+'/deployed-browsing.json');},
+  async gate(which){
+   await checkExistingGroup(j.group,which);validateConfig(j);
+   if(which==='new'){
+    const browsing=workflow(origin(inspect(NAME)),run+'/deployed-browsing.json');
+    await this.validate('running');
+    j.browsing={passed:true,requests:browsing.requests};
+   }
+  },
  };
 }
 export function validateJournal(j){
@@ -271,9 +366,46 @@ export function validateJournal(j){
  assert(j.otherConfigHashes&&typeof j.otherConfigHashes==='object'&&!Array.isArray(j.otherConfigHashes));for(const hash of Object.values(j.otherConfigHashes))assert(HASH.test(hash));
  for(const which of ['old','new']){assert.deepEqual(Object.keys(j[which+'Values']).sort(),[...KEYS].sort());replaceLines('',j[which+'Values']);}
 }
+export function recoveryDirection(group,running){
+ assert(!group.effects&&!group.activationStarted&&group.rollback!=='held','Release requires reconciliation');
+ if(group.status==='passed'&&!group.rollback){
+  assert.equal(running,'new','Completed release has drifted');
+  return 'verify-new';
+ }
+ // An earlier "applying" receipt can outlive a successful activation
+ // whose final save failed. Require reconciliation if the candidate ran.
+ assert(running==='old'||(running==='new'&&group.status==='failed'&&group.rollback==='unverified'),
+  'Ambiguous release requires reconciliation');
+ assert(['prepared','applying','failed'].includes(group.status),'Unrecognized release state');
+ return 'restore-old';
+}
 async function recover(){
  const j=json(STATE+'/pending.json');validateJournal(j);
- const ops=journalOps(j,STATE);await ops.validate();await ops.pin('old');await ops.recreate();await ops.gate('old');save(STATE+'/last-recovery.json',{at:new Date().toISOString(),status:'predecessor-health-restored',image:j.group.rows[0].oldImage});rmSync(STATE+'/pending.json');
+ const ops=journalOps(j,STATE);
+ await ops.validate('recovery');
+ const row=j.group.rows[0],image=inspect(NAME).Image;
+ assert(row.oldImage!==row.newImage);
+ const direction=recoveryDirection(j.group,image===row.newImage?'new':image===row.oldImage?'old':null);
+ if(direction==='verify-new'){
+  // A committed success with an interrupted journal removal is not a
+  // request to roll back. Verify the exact live pin and health in place.
+  assert.equal(sha(readFileSync(ROOT+'/.env')),j.afterEnvSha256);
+  await checkExistingGroup(j.group,'new');
+  workflow(origin(inspect(NAME)),STATE+'/recovered-browsing.json');
+ }else{
+  await ops.pin('old');await ops.recreate();await ops.gate('old');
+ }
+ const kept=direction==='verify-new';
+ save(STATE+'/last-recovery.json',{at:new Date().toISOString(),
+  status:kept?'candidate-health-verified':'predecessor-health-restored',
+  image:j.group.rows[0][kept?'newImage':'oldImage']});
+ rmSync(STATE+'/pending.json');
+}
+export function browsingStatus(report){
+ if(report?.mode!=='--apply')return 'unknown';
+ if(report.upstreamStatus===403)return 'unavailable';
+ if(!['updated','up-to-date','review-required'].includes(report.status))return 'unknown';
+ return report.browsing?.passed===true?'operational':'unknown';
 }
 export async function main(args=process.argv.slice(2)){
  assert(args.length<=1&&['--check','--stage','--apply'].includes(args[0]||'--check'),'Usage: redlib-maintain.mjs [--check|--stage|--apply]');
@@ -288,7 +420,7 @@ export async function main(args=process.argv.slice(2)){
  try{
   if(existsSync(STATE+'/stage-pending.json')){assert.notEqual(mode,'--check','Interrupted staging requires --apply or --stage cleanup');cleanupStage();}
   if(existsSync(STATE+'/pending.json')){assert.equal(mode,'--apply','Interrupted release requires --apply recovery');await recover();report.status='recovered';save(reportFile,report);return;}
-  const recipeBytes=readFileSync(ROOT+'/config/redlib/recipe.json'),recipe=JSON.parse(recipeBytes),policy=json(ROOT+'/config/redlib/update-policy.json');validateApproval(recipe,policy,recipeBytes,p=>readFileSync(ROOT+'/config/redlib/'+p));
+  const {recipe,policy}=approvalInputs();
   const {config,live}=current(),identity=await reviewedRuntimeIdentity(recipe,live.Image);report.installedImage=live.Image;report.head=await upstream();report.approvedRevision=recipe.source.revision;report.status=decide(report.head,identity,recipe);
   if(identity!==live.Image)report.retainedRuntimeOverlay='Reviewed OS overlay and application identity verified';
   if(mode==='--check')return;
@@ -297,22 +429,21 @@ export async function main(args=process.argv.slice(2)){
    const check=workflow(origin(live),STATE+'/last-browsing.json');report.browsing={passed:true,requests:check.requests};return;
   }
   assert.notEqual(report.status,'review-required','Unreviewed upstream revision; no staging or activation');
-  const run=mkdtempSync(STATE+'/run-');report.run=run;await stage(recipe,policy,run);report.status='candidate-tested';
+  const run=mkdtempSync(STATE+'/run-');report.run=run;const staged=await stage(recipe,policy,run);report.status='candidate-tested';
   if(mode==='--stage'||live.Image===recipe.candidate.imageId)return;
   const now=current();assert.equal(now.live.Id,live.Id,'Runtime changed during staging');assert.equal(sha(JSON.stringify(now.config)),sha(JSON.stringify(config)),'Configuration changed during staging');
-  validateApproval(JSON.parse(readFileSync(ROOT+'/config/redlib/recipe.json')),json(ROOT+'/config/redlib/update-policy.json'),readFileSync(ROOT+'/config/redlib/recipe.json'),p=>readFileSync(ROOT+'/config/redlib/'+p));
-  assert.equal(sha(readFileSync(ROOT+'/config/redlib/recipe.json')),policy.recipeSha256,'Approval changed during staging');
+  assert.equal(sha(JSON.stringify(approvalInputs().policy)),staged.policySha256,'Approval changed during staging');
   const before=readFileSync(ROOT+'/.env','utf8');assert(before.endsWith('\n'),'Environment needs a final newline before automated activation');const banner=config.redlib.environment.REDLIB_BANNER;assert.equal((banner.match(/https:\/\/tools\.utilibre\.org\/utilibre-source\/redlib-[a-zA-Z0-9.-]+\.tar\.gz/g)||[]).length,1);
   const updatedBanner=banner.replace(/https:\/\/tools\.utilibre\.org\/utilibre-source\/redlib-[a-zA-Z0-9.-]+\.tar\.gz/,'https://tools.utilibre.org/utilibre-source/'+policy.sourceOffer.name);
   const oldValues=selectedLines(before),newValues=pinValues(recipe.candidate.reference,updatedBanner),after=replaceLines(before,newValues);
-  const j={schemaVersion:1,group:group(live,recipe),oldValues,newValues,beforeEnvSha256:sha(before),afterEnvSha256:sha(after),redlibConfigHash:serviceHash(config.redlib),otherConfigHashes:Object.fromEntries(Object.entries(config).filter(([n])=>n!=='redlib').map(([n,c])=>[n,sha(JSON.stringify(c))]))};
-  try{await activate(j,journalOps(j,run));report.status='updated';}
+  const j={schemaVersion:1,stageSha256:sha(JSON.stringify(staged)),group:group(live,recipe),oldValues,newValues,beforeEnvSha256:sha(before),afterEnvSha256:sha(after),redlibConfigHash:serviceHash(config.redlib),otherConfigHashes:Object.fromEntries(Object.entries(config).filter(([n])=>n!=='redlib').map(([n,c])=>[n,sha(JSON.stringify(c))]))};
+  try{await activate(j,journalOps(j,run));report.status='updated';report.browsing=j.browsing;}
   finally{if(j.group.status==='passed'||j.group.rollback==='verified')rmSync(STATE+'/pending.json',{force:true});save(run+'/release.json',j);}
  }catch(error){report.status='failed';report.error=String(error).slice(0,500);if(error?.upstreamStatus===403)report.upstreamStatus=403;process.exitCode=1;}
  finally{
   report.completedAt=new Date().toISOString();
   if(mode==='--apply'){
-   const status=report.browsing?.passed===true||report.status==='updated'?'operational':report.upstreamStatus===403?'unavailable':'unknown';
+   const status=browsingStatus(report);
    try{atomic(PUBLIC_STATUS,JSON.stringify({checkedAt:report.completedAt,status})+'\n',0o644);}
    catch{report.publicStatusPublished=false;process.exitCode=1;console.error('Redlib browsing status could not be published');}
   }
