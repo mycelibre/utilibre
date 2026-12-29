@@ -119,6 +119,9 @@ test('a later page cannot erase failed scheduled slots or substitute a diagnosti
  first[2].event='workflow_dispatch';
  const failed=scheduledCoverage(first,now);
  const recovered=scheduledCoverage(runs,now,failed);
+ const truncated=scheduledCoverage(runs.filter((_,i)=>i!==1),now,failed);
+ assert.equal(truncated.samples[1],'fail');
+ assert.deepEqual(truncated.gaps,[failed.start+30*minute]);
  assert.equal(recovered.worst,'failed');
  assert.equal(recovered.samples[1],'fail');
  assert.deepEqual(recovered.gaps,[failed.start+30*minute]);
@@ -131,6 +134,34 @@ test('a later page cannot erase failed scheduled slots or substitute a diagnosti
  const expired=scheduledCoverage([],now+120*minute,moved);
  assert.equal(expired.worst,'unknown');
  assert.equal(expired.lastFailedSlot,failed.start+15*minute);
+});
+
+test('a failed history read cannot invent six missed jobs or erase a real gap',()=>{
+ const now=Date.UTC(2026,0,1,1,37),minute=60000;
+ const history=[85,70,55,40,25,10].map(m=>({event:'schedule',run_attempt:1,status:'completed',conclusion:'success',
+  updated_at:new Date(now-m*minute).toISOString()}));
+ const full=scheduledCoverage(history,now);
+ const offline=scheduledCoverage(null,now,full);
+ assert.equal(offline.observed,false);
+ assert.deepEqual(offline.gaps,[]);
+ assert.equal(offline.worst,'unknown');
+ assert(!offline.samples.includes('pass'));
+ assert.equal(scheduledCoverage(history,now,offline).worst,'passed');
+ const legacy={...offline,samples:Array(6).fill('missing'),gaps:history.map((_,i)=>offline.start+i*15*minute)};
+ delete legacy.lastGapSlot;
+ assert.equal(scheduledCoverage(history,now,legacy).worst,'passed');
+ const missed=scheduledCoverage(history.slice(0,-1),now);
+ assert.equal(missed.lastGapSlot,now-15*minute);
+ const unavailable=scheduledCoverage(null,now+15*minute,JSON.parse(JSON.stringify(missed)));
+ assert.deepEqual(unavailable.gaps,[now-15*minute]);
+ const rechecked=scheduledCoverage(history,now+15*minute,unavailable);
+ assert.deepEqual(rechecked.gaps,[now-15*minute,now]);
+ assert.equal(rechecked.lastGapSlot,now);
+ const later=scheduledCoverage(history.map(r=>({...r,updated_at:new Date(Date.parse(r.updated_at)+120*minute).toISOString()})),
+  now+120*minute,rechecked);
+ assert.equal(later.worst,'passed');
+ assert.equal(later.lastGapSlot,now);
+ assert.equal(scheduledCoverage(history,now,{...missed,lastGapSlot:now+minute,gaps:null,samples:full.samples}).lastGapSlot,null);
 });
 
 test('a previous native job completing across a later scheduled trigger leaves that trigger unverified',()=>{
@@ -180,4 +211,26 @@ test('manual traffic cannot crowd the scheduled page out of interval evidence',a
  const failed=scheduled.map((r,i)=>i===1?{...r,conclusion:'failure'}:r);
  assert.equal(read(failed).coverage.worst,'failed');
  assert.throws(()=>read(null));
+});
+
+test('a failed diagnostic page cannot discard independent scheduled results',async()=>{
+ const {collectExternalObservation}=await import('./report-health.mjs');
+ const now=Date.UTC(2026,0,1,1,37);
+ const failed={event:'schedule',run_attempt:1,status:'completed',conclusion:'failure',updated_at:new Date(now-60000).toISOString()};
+ const unavailable=()=>{throw Error('private response')};
+ const readers={workflow:()=>({state:'active'}),recent:unavailable,scheduled:()=>({workflow_runs:[failed]})};
+ const partial=collectExternalObservation(readers,()=>now);
+ assert.equal(partial.coverage.worst,'failed');
+ assert.equal(partial.coverage.gaps.length,5);
+ assert(partial.issues.some(issue=>issue.includes('scheduled monitoring failed')));
+ assert(partial.issues.some(issue=>issue.includes('Cannot verify')));
+ assert(!JSON.stringify(partial).includes('private response'));
+ const quiet=collectExternalObservation({...readers,scheduled:()=>({workflow_runs:[]})},()=>now);
+ assert(quiet.issues.some(issue=>issue.includes('no recent scheduled completion')));
+ assert(!quiet.issues.some(issue=>issue.includes('no recent completed run')));
+ const lost=collectExternalObservation({...readers,scheduled:unavailable},()=>now,partial.coverage);
+ assert.equal(lost.coverage.observed,false);
+ assert.equal(lost.coverage.worst,'failed');
+ assert.deepEqual(lost.coverage.gaps,partial.coverage.gaps);
+ assert.deepEqual(lost.issues,['Cannot verify independent external monitoring schedule/results']);
 });

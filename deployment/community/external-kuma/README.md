@@ -14,6 +14,12 @@ GitHub checks now alerts independently of fresh Kuma heartbeats. Manual runs
 and notification drills do not count as scheduled samples. A missing sample
 leaves availability unknown. An endpoint failure is a separate incident.
 
+The monitor records six closed 15-minute intervals. An interval marked
+`missing` had no qualifying completion in the available scheduled history.
+`unobserved` means the history request failed. A failed request for the
+general runs page leaves the scheduled results intact. Check the last gap
+and failure times separately when the current window recovers.
+
 Compare the enabled catalogue with the reviewed release overrides and the
 complete target inventory. Check each service assignment, destination,
 monitor type and period. Matching totals can hide a swapped destination.

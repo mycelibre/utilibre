@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
 import {classes,requireAttempt,checkReceipts} from '../storagebox/local-retention.mjs';
 import {policy} from '../storagebox/completion.mjs';
-import {localKumaIssues,portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalObservation,scheduledCoverage,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {localKumaIssues,portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,collectExternalObservation,scheduledCoverage,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
@@ -140,9 +140,11 @@ try{
  const base='repos/mycelibre/utilibre/actions/workflows/independent-availability.yml';
  const query=(path,fields)=>JSON.parse(execFileSync('gh',['api',path,'--jq',fields],{encoding:'utf8',timeout:10000,maxBuffer:512*1024}));
  const fields='{workflow_runs: [.workflow_runs[] | {event,run_attempt,status,conclusion,updated_at,display_title}]}';
- const workflow=query(base,'{state}'),recent=query(base+'/runs?per_page=10',fields);
- const scheduled=query(base+'/runs?event=schedule&status=completed&per_page=20',fields);
- const observation=externalObservation(workflow,recent,scheduled,Date.now(),previous.scheduleWindow);
+ const observation=collectExternalObservation({
+  workflow:()=>query(base,'{state}'),
+  recent:()=>query(base+'/runs?per_page=10',fields),
+  scheduled:()=>query(base+'/runs?event=schedule&status=completed&per_page=20',fields),
+ },Date.now,previous.scheduleWindow);
  scheduleWindow=observation.coverage;
  issues.push(...observation.issues);
 }catch{issues.push('Cannot verify independent external monitoring schedule/results');}

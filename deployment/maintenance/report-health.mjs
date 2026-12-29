@@ -150,26 +150,43 @@ function scheduledAttempt(run){
  return run?.event==='schedule'&&run.run_attempt===1;
 }
 
+// The general runs page can fail independently of the scheduled history.
+// Retain the latter without claiming a complete read or exposing API errors.
+export function collectExternalObservation(readers,clock=Date.now,previous=null){
+ const unavailable='Cannot verify independent external monitoring schedule/results';
+ const read=reader=>{try{return reader()}catch{return null}};
+ const scheduled=read(readers.scheduled);
+ if(!Array.isArray(scheduled?.workflow_runs))
+  return {coverage:scheduledCoverage(null,clock(),previous),issues:[unavailable]};
+ const workflow=read(readers.workflow),recent=read(readers.recent);
+ const result=externalObservation(workflow,recent,scheduled,clock(),previous);
+ if(!Array.isArray(recent?.workflow_runs)||!workflow?.state)result.issues.push(unavailable);
+ return result;
+}
+
 export function externalObservation(workflow,recent,scheduled,now,previous){
- if(!Array.isArray(recent?.workflow_runs)||!Array.isArray(scheduled?.workflow_runs))
-  throw Error('Monitoring history unavailable');
+ if(!Array.isArray(scheduled?.workflow_runs))throw Error('Monitoring history unavailable');
+ const observed=Array.isArray(recent?.workflow_runs);
+ const runs=observed?[...recent.workflow_runs,...scheduled.workflow_runs]:scheduled.workflow_runs;
  // Use the dedicated page once for interval accounting. Merging both pages
  // here could count the same scheduled completion twice.
  return {
   coverage:scheduledCoverage(scheduled.workflow_runs,now,previous),
-  issues:externalIssues(workflow,{workflow_runs:[...recent.workflow_runs,...scheduled.workflow_runs]},now),
+  issues:externalIssues(workflow,{workflow_runs:runs},now,observed),
  };
 }
 
-export function externalIssues(workflow,runs,now=Date.now()){
+export function externalIssues(workflow,runs,now=Date.now(),recentObserved=true){
  if(workflow?.state!=='active')return ['Independent external monitoring workflow is disabled or unavailable'];
  // Explicit notification drills aren't availability evidence.
  const completed=runs?.workflow_runs?.filter(r=>r.status==='completed'&&Date.parse(r.updated_at)<=now&&!/alert drill/i.test(r.display_title||''))||[];
  const fresh=r=>r&&Number.isFinite(Date.parse(r.updated_at))&&now-Date.parse(r.updated_at)<=90*60000&&Date.parse(r.updated_at)<=now;
  completed.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
  const issues=[],latest=completed[0],scheduled=completed.find(scheduledAttempt);
- if(!fresh(latest))issues.push('Independent external monitoring has no recent completed run (90 minutes)');
- else if(latest.conclusion!=='success')issues.push('Independent external monitoring failed; inspect GitHub Actions');
+ if(recentObserved){
+  if(!fresh(latest))issues.push('Independent external monitoring has no recent completed run (90 minutes)');
+  else if(latest.conclusion!=='success')issues.push('Independent external monitoring failed; inspect GitHub Actions');
+ }
  // A manual diagnostic must not conceal a stalled autonomous schedule.
  if(!fresh(scheduled))issues.push('Independent external monitoring has no recent scheduled completion (90 minutes)');
  else if(scheduled.conclusion!=='success')issues.push('Independent scheduled monitoring failed; inspect GitHub Actions');
@@ -406,18 +423,30 @@ export function scheduledCoverage(runs,now=Date.now(),previous=null){
    (start-previous.start)%interval===0&&previous.end===previous.start+6*interval&&
    Array.isArray(previous.samples)&&previous.samples.length===6;
  const prior=validPrior?previous:null;
- const priorFailure=prior?.lastFailedSlot;
- let lastFailedSlot=Number.isSafeInteger(priorFailure)&&priorFailure<prior.end&&
-   (prior.end-priorFailure)%interval===0?priorFailure:null;
+ const priorSlot=at=>Number.isSafeInteger(at)&&at>=0&&at<prior.end&&(prior.end-at)%interval===0?at:null;
+ let lastFailedSlot=priorSlot(prior?.lastFailedSlot);
+ let lastGapSlot=priorSlot(prior?.lastGapSlot);
+ // A failed API call tells us nothing about the six individual jobs. Leave
+ // them unobserved, so a later successful read can supply the missing facts.
+ // Older snapshots represented an unavailable API as six missing jobs.
+ if(!observed)samples.fill('unobserved');
+ const reliableGaps=prior?.observed===true||Number.isSafeInteger(lastGapSlot);
  const gaps=[];
  for(let i=0;i<samples.length;i++){
    const at=start+i*interval;
    const earlier=prior?.samples[(at-prior.start)/interval];
-   if(earlier==='missing'||samples[i]==='missing'||prior?.gaps?.includes?.(at))gaps.push(at);
+   const priorGap=reliableGaps&&(earlier==='missing'||(Array.isArray(prior.gaps)&&prior.gaps.includes(at)));
+   if(priorGap||(samples[i]==='missing'&&earlier!=='fail')){
+     gaps.push(at);
+     lastGapSlot=Math.max(lastGapSlot??at,at);
+   }
    if(earlier==='fail')samples[i]='fail';
-   else if(samples[i]==='pass'&&['missing','unknown'].includes(earlier))samples[i]=earlier;
+   else if(['unobserved','pass'].includes(samples[i])){
+     if(priorGap)samples[i]='missing';
+     else if(earlier==='unknown')samples[i]='unknown';
+   }
    if(samples[i]==='fail')lastFailedSlot=Math.max(lastFailedSlot??at,at);
  }
  const worst=samples.includes('fail')?'failed':samples.every(s=>s==='pass')&&!gaps.length?'passed':'unknown';
- return {start,end,samples,gaps,worst,observed,lastFailedSlot};
+ return {start,end,samples,gaps,worst,observed,lastFailedSlot,lastGapSlot};
 }
