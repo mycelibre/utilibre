@@ -82,6 +82,20 @@ class Priorities(unittest.TestCase):
         self.assertEqual(len(self.report()['directMatches']), 2)
         self.assertEqual(self.report()['counts']['kevPending'], 1)
 
+    def test_catalog_match_uses_current_review_status_without_changing_the_queue(self):
+        self.kev = ({'state': 'current'}, {self.row['id']})
+        self.review()
+        self.assertEqual(self.report()['directMatches'][0]['status'], 'mitigated')
+        for change in ({'expiresAt': STAMP}, {'key': 'different'}, {'reviewedAt': (NOW + ONE).isoformat()}):
+            with self.subTest(change=change):
+                self.review()
+                self.row['decision'].update(change)
+                original = json.dumps(self.queue)
+                report = self.report()
+                self.assertEqual(report['counts']['kevPending'], 2)
+                self.assertEqual([r['status'] for r in report['directMatches']], ['needs-review'] * 2)
+                self.assertEqual(json.dumps(self.queue), original)
+
     def test_expired_review_and_invalid_key_remain_pending(self):
         self.review()
         self.assertEqual(self.report()['counts']['pending'], 1)

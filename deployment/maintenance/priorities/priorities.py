@@ -211,6 +211,14 @@ def accepted(row, now):
         return False
 
 
+def review_status(row, now):
+    # Queue records retain the original review. Report its effective state
+    # at assessment time, including between scheduled queue rebuilds.
+    if row['status'] in ACCEPTED and not accepted(row, now):
+        return 'needs-review'
+    return row['status']
+
+
 def coverage(scan, queue, roles, now):
     problems = []
     age = now - date(queue['scanDate'])
@@ -278,10 +286,11 @@ def assess(scan, queue, observed, kev, receipts, now):
             counts['drift'] += 1
         records[observed_as] += 1
         is_kev = advisory in ids
+        status = review_status(row, now)
         if is_kev:
-            matches.append(dict(key=key, id=advisory, package=row['package'], status=row['status'],
+            matches.append(dict(key=key, id=advisory, package=row['package'], status=status,
                                 runtime=observed_as, installed=row['installed'], scope=row['scope']))
-        if accepted(row, now):
+        if status in ACCEPTED:
             decision = row['decision']
             expiry = date(decision['expiresAt'])
             state = receipts.evidence(row)

@@ -227,7 +227,9 @@ test('registry fallback cannot silently scan another image or registry',()=>{
 });
 test('expired exceptions alert again; an incomplete queue never clears alerts',()=>{
  const scan={date:new Date(now).toISOString()};
- const queue={scanDate:scan.date,status:'current',items:[{severity:'HIGH',status:'mitigated',decision:{expiresAt:new Date(now+60000).toISOString()},reviewBy:new Date(now+86400000).toISOString()}]};
+ const key='a'.repeat(64),status='mitigated';
+ const queue={scanDate:scan.date,status:'current',items:[{key,severity:'HIGH',status,
+  decision:{key,status,reviewedAt:scan.date,expiresAt:new Date(now+60000).toISOString()},reviewBy:new Date(now+86400000).toISOString()}]};
  assert.deepEqual(queueIssues(queue,scan,now),[]);
  assert(queueIssues(queue,scan,now+120000).length);
  assert(queueIssues({...queue,status:'incomplete'},scan,now).length);
@@ -332,7 +334,10 @@ test('expired reviews never suppress findings and do not reset deadlines',async(
 
 test('expiry forecast includes the seventh day and excludes invalid or unverified approvals',async()=>{
  const {queueBreakdown,queueContext}=await import('./report-health.mjs');
- const row=(delta,status='not-affected')=>({status,id:'A',decision:{expiresAt:new Date(now+delta).toISOString()}});
+ const row=(delta,status='not-affected')=>{
+  const key=(delta+1).toString(16).padStart(64,'0');
+  return {key,status,id:'A',decision:{key,status,reviewedAt:new Date(now-1000).toISOString(),expiresAt:new Date(now+delta).toISOString()}};
+ };
  const week=7*86400000;
  const queue={status:'incomplete',items:[row(week),row(week+1),row(100),row(300),row(-1),row(200,'not-rechecked'),
   {status:'mitigated',id:'B',decision:{expiresAt:'invalid'}}]};

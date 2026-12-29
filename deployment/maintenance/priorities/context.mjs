@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Counts only. Keep the existing mail recipients, escalation and alert fingerprint.
 import { readFileSync } from 'node:fs';
+import { acceptedReview } from '../report-health.mjs';
 
 const file = '/var/lib/utilibre-priorities/security-priorities.json';
 const incomplete = ['Security priorities unavailable or out of date. Inspect the separate report and the raw queue.'];
@@ -12,8 +13,7 @@ export function reviewCounts(queue, now = Date.now()) {
     return ['Security queue unavailable or empty. Check scan coverage before drawing conclusions.'];
   }
   const raw = queue.items;
-  const pending = raw.filter(row => !(['mitigated', 'not-affected'].includes(row.status) &&
-    Date.parse(row.decision?.expiresAt) > now));
+  const pending = raw.filter(row => !acceptedReview(row, now));
   const overdue = pending.filter(row => Date.parse(row.reviewBy) < now).length;
   function counts(rows) {
     const critical = rows.filter(row => row.severity === 'CRITICAL').length;
@@ -27,17 +27,35 @@ export function reviewCounts(queue, now = Date.now()) {
   ];
 }
 
+function receiptsMatch(items, receipts, now) {
+  const keys = new Set();
+  const expected = new Map();
+  for (const row of items) {
+    if (!/^[a-f0-9]{64}$/.test(row?.key) || keys.has(row.key)) return false;
+    keys.add(row.key);
+    if (acceptedReview(row, now)) expected.set(row.key, row.decision.expiresAt);
+  }
+  for (const receipt of receipts) {
+    if (!expected.has(receipt?.key) || expected.get(receipt.key) !== receipt.expires) return false;
+    expected.delete(receipt.key);
+  }
+  return expected.size === 0;
+}
+
 export function summary(queue, report, now = Date.now()) {
+  const recent = time => {
+    const elapsed = now - Date.parse(time);
+    return elapsed >= 0 && elapsed < 36 * 3600000;
+  };
   const age = now - Date.parse(report?.generated);
   const c = report?.counts;
   const evidence = report?.evidence;
   if (!queue || queue.status !== 'current' || report?.schema !== 1 || report.complete !== true ||
       report.scanDate !== queue.scanDate || report.queueDate !== queue.date ||
       report.kev?.state !== 'current' || !(age >= 0 && age < 24 * 3600000) ||
-      !(now - Date.parse(report.kev.retrieved) < 36 * 3600000) ||
-      !(now - Date.parse(queue.scanDate) < 36 * 3600000) ||
-      !Array.isArray(queue.items) || !Array.isArray(report.receipts) ||
-      report.receipts.some(r => !(Date.parse(r.expires) > now)) ||
+      !recent(report.kev.retrieved) || !recent(queue.scanDate) || !recent(queue.date) ||
+      !Array.isArray(queue.items) || !queue.items.length || !Array.isArray(report.receipts) ||
+      !receiptsMatch(queue.items, report.receipts, now) ||
       !evidence || !c || c.raw !== queue.items.length || c.pending + report.receipts.length !== c.raw ||
       !Array.isArray(report.sharedWork) || !Array.isArray(report.directMatches) ||
       ![...Object.values(c), ...Object.values(evidence)].every(n => Number.isSafeInteger(n) && n >= 0)) {

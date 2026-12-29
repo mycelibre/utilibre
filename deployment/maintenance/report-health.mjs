@@ -22,8 +22,20 @@ export function reportIssues(name,report,hours,now=Date.now()){
  }
  return issues;
 }
+// Apply the same decision identity and lifetime checks as the priorities
+// reader. A retained queue can outlive a review between scheduled scans.
+export function acceptedReview(row,now){
+ const decision=row?.decision;
+ if(!['mitigated','not-affected'].includes(row?.status)||!decision||
+    typeof row.key!=='string'||!/^[a-f0-9]{64}$/.test(row.key)||
+    decision.key!==row.key||decision.status!==row.status||
+    typeof decision.reviewedAt!=='string'||typeof decision.expiresAt!=='string')return false;
+ const reviewed=Date.parse(decision.reviewedAt),expires=Date.parse(decision.expiresAt);
+ return reviewed<=now&&now<expires&&expires-reviewed<=30*86400000;
+}
+
 function pendingItems(queue,now){
- return queue.items.filter(x=>!(['mitigated','not-affected'].includes(x.status)&&Date.parse(x.decision?.expiresAt)>now));
+ return queue.items.filter(x=>!acceptedReview(x,now));
 }
 
 // Separate explanations for the review workload from the alert fingerprint.
@@ -35,7 +47,7 @@ export function queueBreakdown(queue,now=Date.now()){
  const expiryDays=new Map();
  let expiringWeek=0;
  for(const x of queue.items){
-  if(['mitigated','not-affected'].includes(x.status)){
+  if(acceptedReview(x,now)){
    const remaining=Date.parse(x.decision?.expiresAt)-now;
    if(remaining>0&&remaining<=7*86400000){
     const day=new Date(now+remaining).toISOString().slice(0,10);
