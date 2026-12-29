@@ -32,6 +32,29 @@ const docker=(...args)=>command(['docker',...args]);
 const inspect=name=>JSON.parse(docker('inspect',name))[0];
 const compose=(...args)=>docker('compose','--project-directory',ROOT,'-p','public-utility','-f',ROOT+'/compose.yaml',...args);
 const configuration=()=>JSON.parse(compose('config','--format','json')).services;
+// Installation and release approval are separate. A retained executable
+// must never silently substitute for the one at the installed path.
+const scanners=new Map([
+ ['0.75.0','93f9da8e4ba5e0c1c76d8234ed2494cf9afb0a96fd21953e424bb795f3299b8e'],
+ ['0.76.2','8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6'],
+]);
+function checkScannerPolicy(policy){
+ assert(scanners.has(policy.scannerVersion)&&scanners.get(policy.scannerVersion)===policy.scannerSha256,
+  'Unreviewed scanner version or digest');
+ if(policy.scannerVersion!=='0.75.0'||policy.inventorySha256!==undefined)
+  assert(HASH.test(policy.inventorySha256),'Reviewed package inventory required');
+}
+export function checkScanner(policy,installed){
+ checkScannerPolicy(policy);
+ assert.equal(installed,policy.scannerSha256,'Scanner changed; review required');
+}
+const checkInstalledScanner=policy=>checkScanner(policy,sha(readFileSync(SCANNER)));
+// A newer retained runtime may serve traffic but cannot be staged as its
+// predecessor. Never report a successful stage without running its tests.
+export function checkStageTarget(mode,identity,live){
+ if(mode==='--stage')assert.equal(identity,live,'Retained OS repairs require a new candidate before staging');
+}
+
 export function validateApproval(recipe,policy,recipeBytes,readPatch){
  assert.equal(policy.schemaVersion,1);assert.equal(policy.approval,'reviewed');
  assert.equal(recipe.automaticDeployment,true,'Recipe is not approved for scheduled activation');
@@ -44,7 +67,7 @@ export function validateApproval(recipe,policy,recipeBytes,readPatch){
  assert(recipe.patches.length>0&&recipe.patches.length<=20);
  for(const patch of recipe.patches){assert(/^patches\/[a-zA-Z0-9_.-]+\.patch$/.test(patch.path));assert.equal(sha(readPatch(patch.path)),patch.sha256,'Patch changed; review required');}
  assert(/^redlib-[a-f0-9]{7,40}-utilibre-[1-9][0-9]*-source(?:-v[0-9]+)?\.tar\.gz$/.test(policy.sourceOffer.name));assert(HASH.test(policy.sourceOffer.sha256));
- assert.equal(policy.security.scannerVersion,'0.75.0');assert(HASH.test(policy.security.scannerSha256));assert(HASH.test(policy.security.findingsSha256));
+ checkScannerPolicy(policy.security);assert(HASH.test(policy.security.findingsSha256));
  assert(Number.isInteger(policy.security.maxDatabaseAgeHours)&&policy.security.maxDatabaseAgeHours>0&&policy.security.maxDatabaseAgeHours<=48);
  for(const n of [policy.security.runtimePackages,policy.security.cargoPackages,...policy.testCounts])assert(Number.isInteger(n)&&n>0);
  assert.equal(policy.testCounts.length,5);
@@ -121,13 +144,29 @@ export function normalizedFindings(reports){
   });
  }).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
 }
-export function checkScans(runtime,cargo,policy,metadata,now=Date.now()){
+// Preserve package membership independently of advisory changes. Sorting
+// within each input allows harmless changes in the scanner's output order.
+export function inventoryDigest(runtime,cargo){
+ const rows=[runtime,cargo].map(report=>report.Results.flatMap(result=>
+  result.Packages.map(pkg=>{
+   for(const value of [result.Class,result.Type,pkg.Name,pkg.Version])
+    assert(typeof value==='string'&&value.length,'Incomplete package inventory');
+   return JSON.stringify([result.Class,result.Type,pkg.Name,pkg.Version,pkg.Arch??'',pkg.ID??'']);
+  })).sort());
+ return sha(JSON.stringify(rows));
+}
+export function checkScans(runtime,cargo,policy,metadata,expectedImage,now=Date.now()){
+ assert(ID.test(expectedImage)&&runtime.Metadata?.ImageID===expectedImage,'Scan image does not match the candidate');
+ checkScannerPolicy(policy);
  const date=Date.parse(metadata.UpdatedAt);assert(Number.isFinite(date)&&date<=now+300000&&now-date<=policy.maxDatabaseAgeHours*3600000,'Security database is stale or invalid');
  const count=r=>r.Results.reduce((n,x)=>n+x.Packages.length,0);
  const found=normalizedFindings([runtime,cargo]);
  assert.equal(count(runtime),policy.runtimePackages,'Runtime extraction coverage changed');assert.equal(count(cargo),policy.cargoPackages,'Cargo extraction coverage changed');
+ const inventorySha256=inventoryDigest(runtime,cargo);
+ if(policy.inventorySha256!==undefined)
+  assert.equal(inventorySha256,policy.inventorySha256,'Package inventory changed');
  assert.equal(sha(JSON.stringify(found)),policy.findingsSha256,'New or changed vulnerability findings need review');
- return {runtimePackages:count(runtime),cargoPackages:count(cargo),findings:found.length,databaseUpdatedAt:metadata.UpdatedAt};
+ return {inventorySha256,scannerSha256:policy.scannerSha256,runtimePackages:count(runtime),cargoPackages:count(cargo),findings:found.length,databaseUpdatedAt:metadata.UpdatedAt};
 }
 const KEYS=['REDLIB_IMAGE','REDLIB_BANNER'];
 export function selectedLines(text){
@@ -260,6 +299,8 @@ function cleanupStage(){
  removeOwned(record.builder,record.token);removeOwned(record.preview,record.token);rmSync(record.run+'/work',{recursive:true,force:true});rmSync(file);
 }
 export async function stage(recipe,policy,run){
+ // Refuse drift before any extraction, container or compilation.
+ checkInstalledScanner(policy.security);
  const disk=statfsSync(STATE);assert(disk.bavail*disk.bsize>=10*1024**3,'10 GiB free disk required');
  const candidate=inspect(recipe.candidate.reference),base=inspect(recipe.runtime.reference);
  assert.equal(candidate.Id,recipe.candidate.imageId);assert.equal(base.Id,recipe.runtime.imageId);
@@ -280,11 +321,16 @@ export async function stage(recipe,policy,run){
   command(['docker','run','--rm','--pull','never','--name',builder,'--label','org.utilibre.redlib-maintenance='+token,'--network','none','--cpus','2','--memory','4g','--memory-swap','4g','--pids-limit','256','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--log-driver','none','--tmpfs','/tmp:rw,nosuid,nodev,size=64m','-v',work+'/redlib:/work:ro','-v',work+'/vendor:/vendor:ro','-v',work+'/target:/target','-v',work+'/cargo:/cargo','-e','CARGO_HOME=/cargo','-e','CARGO_TARGET_DIR=/target','-e','CARGO_BUILD_JOBS=2','-e','CARGO_PROFILE_DEV_DEBUG=0','-e','CARGO_PROFILE_TEST_DEBUG=0','-e','REDLIB_BUILD_REVISION='+recipe.source.revision,'-w','/work',recipe.candidate.buildToolchainImageId,'timeout','1200s','sh','-ec',suite],{timeout:1250000,log:run+'/tests.log'});
   const cases=verifySuites(readFileSync(run+'/tests.log','utf8'),policy.testCounts);
   const cache=work+'/scan-cache';mkdirSync(cache+'/db',{recursive:true});for(const file of ['trivy.db','metadata.json'])command(['cp','--reflink=auto',DB+'/'+file,cache+'/db/'+file]);
-  const metadata=json(cache+'/db/metadata.json');assert.equal(sha(readFileSync(SCANNER)),policy.security.scannerSha256,'Scanner changed; review required');
+  const metadata=json(cache+'/db/metadata.json');
   const lock=work+'/lock';mkdirSync(lock);copyFileSync(work+'/redlib/Cargo.lock',lock+'/Cargo.lock');
-  const scan=(kind,input,out)=>command(['unshare','--net','--',SCANNER,kind,'--config','/dev/null','--ignorefile','/dev/null','--cache-dir',cache,'--scanners','vuln','--skip-db-update','--skip-java-db-update','--skip-check-update','--skip-version-check','--skip-vex-repo-update','--offline-scan','--timeout','5m','--format','json','--list-all-pkgs',...(kind==='image'?['--image-src','docker']:[]),'--output',out,input],{timeout:330000,log:out+'.log'});
+  const scan=(kind,input,out)=>{
+   checkInstalledScanner(policy.security);
+   command(['unshare','--net','--',SCANNER,kind,'--config','/dev/null','--ignorefile','/dev/null','--cache-dir',cache,'--scanners','vuln','--skip-db-update','--skip-java-db-update','--skip-check-update','--skip-version-check','--skip-vex-repo-update','--offline-scan','--timeout','5m','--format','json','--list-all-pkgs',...(kind==='image'?['--image-src','docker']:[]),'--output',out,input],{timeout:330000,log:out+'.log'});
+  };
   scan('image',recipe.candidate.imageId,run+'/runtime-scan.json');scan('fs',lock,run+'/cargo-scan.json');
-  const security=checkScans(json(run+'/runtime-scan.json'),json(run+'/cargo-scan.json'),policy.security,metadata);security.databaseSha256=sha(readFileSync(cache+'/db/trivy.db'));save(run+'/security.json',security);
+  checkInstalledScanner(policy.security);
+  const security=checkScans(json(run+'/runtime-scan.json'),json(run+'/cargo-scan.json'),policy.security,metadata,recipe.candidate.imageId);
+  security.databaseSha256=sha(readFileSync(cache+'/db/trivy.db'));save(run+'/security.json',security);
   const {config,live}=current();const network=Object.keys(live.NetworkSettings.Networks);assert.equal(network.length,1);
   const env=Object.entries(config.redlib.environment).map(([k,v])=>{assert(/^(?:REDLIB_[A-Z_]+|RUST_LOG|TZ)$/.test(k)&&!/[\r\n]/.test(String(v)));return k+'='+v;}).join('\n');writeFileSync(work+'/candidate.env',env+'\n',{mode:0o600});
   docker('run','-d','--pull','never','--name',preview,'--label','org.utilibre.redlib-maintenance='+token,'--network',network[0],'--cpus','0.5','--memory','256m','--memory-swap','256m','--pids-limit','128','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--log-driver','none','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=32m','--env-file',work+'/candidate.env',recipe.candidate.imageId,...live.Config.Cmd);
@@ -319,6 +365,10 @@ export function checkPromotion(j,stage,recipe,policy,sourceHash,now){
   row.newRef===recipe.candidate.reference&&row.oldRef===recipe.runtime.reference&&
   Number.isSafeInteger(now)&&time<=now&&database<=time+300000&&now-database<=policy.security.maxDatabaseAgeHours*3600000,
   'Candidate evidence or approval changed');
+ if(policy.security.inventorySha256!==undefined){
+  assert.equal(stage.security.inventorySha256,policy.security.inventorySha256,'Staged package inventory changed');
+  assert.equal(stage.security.scannerSha256,policy.security.scannerSha256,'Staged scanner changed');
+ }
  assert.deepEqual(stage.tests,policy.testCounts,'Reviewed test set changed');
 }
 function approvalInputs(){
@@ -337,6 +387,7 @@ function journalOps(j,run){
    assert([row.oldImage,row.newImage].includes(live.Image),'Manual runtime change; refusing recovery');
    if(['before-pin','before-recreate','running'].includes(phase)){
     const {recipe,policy}=approvalInputs();
+    checkInstalledScanner(policy.security);
     const staged=json(run+'/stage.json');
     checkPromotion(j,staged,recipe,policy,sha(readFileSync(join(SOURCE,policy.sourceOffer.name))),Date.now());
     if(phase==='running')assert.equal(live.Image,row.newImage);
@@ -424,7 +475,7 @@ export async function main(args=process.argv.slice(2)){
   const {config,live}=current(),identity=await reviewedRuntimeIdentity(recipe,live.Image);report.installedImage=live.Image;report.head=await upstream();report.approvedRevision=recipe.source.revision;report.status=decide(report.head,identity,recipe);
   if(identity!==live.Image)report.retainedRuntimeOverlay='Reviewed OS overlay and application identity verified';
   if(mode==='--check')return;
-  if(mode==='--stage'&&identity!==live.Image)return;
+  checkStageTarget(mode,identity,live.Image);
   if(mode==='--apply'&&['up-to-date','review-required'].includes(report.status)){
    const check=workflow(origin(live),STATE+'/last-browsing.json');report.browsing={passed:true,requests:check.requests};return;
   }

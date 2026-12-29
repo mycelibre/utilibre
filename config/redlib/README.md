@@ -174,7 +174,9 @@ node scripts/redlib-maintain.mjs --apply
 - `--stage`: validates the approved local images and source bundle, replays the
   patches, runs the 22 offline regression checks, scans the exact image and Cargo
   lockfile, then exercises a private candidate. Requires the approved revision
-  to match upstream. Does not modify production.
+  to match upstream. If the running image has additional OS repairs, this
+  command stops until the recipe includes that predecessor. It never replaces
+  the running container.
 - `--apply`: the scheduled path. Checks browsing when current or awaiting review;
   otherwise stages and promotes only the approved artifact. It also recovers an
   interrupted transaction before attempting a new upstream lookup.
@@ -195,7 +197,20 @@ An interrupted stage's recorded, uniquely labelled containers and scratch files
 are cleaned on the next stage/apply; other containers, images and backups are
 never pruned. The overall systemd job has a fifty-minute limit.
 
-The pinned Trivy 0.75.0 runs without network, ignores, registry pulls or database
+The historical policy pins Trivy 0.75.0. Before a build, check that the
+installed scanner matches the exact version and SHA-256 pair in the reviewed
+policy. The updater never selects a retained binary as a fallback. It checks
+the installed binary again around the scans and at promotion.
+
+To review a transition to 0.76.2, scan the exact proposed image and the
+matching patched Cargo.lock against the same local database. Compare both
+package inventories and every finding with the previous assessment. Record
+the reviewed scanner version, its binary digest and the `inventorySha256`
+returned by `inventoryDigest(runtime, cargo)` in the security policy along
+with the reviewed counts and findings digest. A new scanner installation
+alone confers no approval. Preserve existing OS repairs in the new recipe.
+
+The scanner runs without network, ignores, registry pulls or database
 refresh. Both scans use one local database copy, whose update time must be at
 most 48 hours old. The existing separate security scanner refreshes that database.
 Missing tools, extraction changes, stale data or any difference from the reviewed

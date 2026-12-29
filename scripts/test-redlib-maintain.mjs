@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ROOT,command,sha,validateApproval,decide,verifyOsOverlay,retainedRuntimeIdentity,normalizedFindings,checkScans,selectedLines,replaceLines,replaceImageOverride,validateRuntimeDiff,validateJournal,activate} from './redlib-maintain.mjs';
+import {ROOT,command,sha,validateApproval,decide,verifyOsOverlay,retainedRuntimeIdentity,normalizedFindings,inventoryDigest,checkScanner,checkStageTarget,checkScans,selectedLines,replaceLines,replaceImageOverride,validateRuntimeDiff,validateJournal,activate} from './redlib-maintain.mjs';
 import {redlibUpdateIssues} from '../deployment/maintenance/report-health.mjs';
 const root=new URL('../',import.meta.url),bytes=readFileSync(new URL('config/redlib/recipe.json',root)),recipe=JSON.parse(bytes),policy=JSON.parse(readFileSync(new URL('config/redlib/update-policy.json',root)));
 const readPatch=p=>readFileSync(new URL('config/redlib/'+p,root));
@@ -64,21 +64,22 @@ test('runtime init exception is exact, not a writable-layer exemption',()=>{
 });
 const now=Date.parse('2026-10-29T12:00:00Z');
 const vuln={VulnerabilityID:'CVE-fixture',PkgName:'synthetic',InstalledVersion:'1',FixedVersion:'2',Severity:'MEDIUM',Status:'affected'};
-const scan=(type,v=[])=>({Results:[{Class:'lang-pkgs',Type:type,Packages:[{Name:'synthetic',Version:'1'}],Vulnerabilities:v}]});
-const runtime=scan('os',[vuln]),cargo=scan('cargo'),security={maxDatabaseAgeHours:48,runtimePackages:1,cargoPackages:1,findingsSha256:sha(JSON.stringify(normalizedFindings([runtime,cargo])))};
+const scanImage='sha256:'+'f'.repeat(64);
+const scan=(type,v=[])=>({Metadata:type==='os'?{ImageID:scanImage}:{},Results:[{Class:'lang-pkgs',Type:type,Packages:[{Name:'synthetic',Version:'1'}],Vulnerabilities:v}]});
+const runtime=scan('os',[vuln]),cargo=scan('cargo'),security={...policy.security,maxDatabaseAgeHours:48,runtimePackages:1,cargoPackages:1,findingsSha256:sha(JSON.stringify(normalizedFindings([runtime,cargo])))};
 const db={UpdatedAt:'2026-10-29T00:00:00Z'};
 test('same recorded findings yield stable decisions',()=>{
- assert.equal(checkScans(runtime,cargo,security,db,now).findings,1);
+ assert.equal(checkScans(runtime,cargo,security,db,scanImage,now).findings,1);
  const a=scan('os',[vuln,{...vuln,VulnerabilityID:'CVE-second'}]);const b=scan('os',[...a.Results[0].Vulnerabilities].reverse());assert.deepEqual(normalizedFindings([a,cargo]),normalizedFindings([cargo,b]));
 });
 test('new or changed findings, even lower severity, block',()=>{
- assert.throws(()=>checkScans(scan('os',[{...vuln,Severity:'CRITICAL'}]),cargo,security,db,now));
- assert.throws(()=>checkScans(runtime,scan('cargo',[{...vuln,Severity:'LOW'}]),security,db,now));
+ assert.throws(()=>checkScans(scan('os',[{...vuln,Severity:'CRITICAL'}]),cargo,security,db,scanImage,now));
+ assert.throws(()=>checkScans(runtime,scan('cargo',[{...vuln,Severity:'LOW'}]),security,db,scanImage,now));
 });
 test('missing/malformed scans, extraction loss and stale data cannot pass',()=>{
- for(const bad of [{},{Results:[]},{Results:[{Packages:[]}]},{Results:[{Packages:[{}],Vulnerabilities:'invalid'}]}])assert.throws(()=>checkScans(bad,cargo,security,db,now));
- assert.throws(()=>checkScans(runtime,cargo,{...security,cargoPackages:2},db,now));
- for(const date of ['invalid','2026-10-20T00:00:00Z','2026-11-01T00:00:00Z'])assert.throws(()=>checkScans(runtime,cargo,security,{UpdatedAt:date},now));
+ for(const bad of [{},{Results:[]},{Results:[{Packages:[]}]},{Results:[{Packages:[{}],Vulnerabilities:'invalid'}]}])assert.throws(()=>checkScans({...bad,Metadata:runtime.Metadata},cargo,security,db,scanImage,now));
+ assert.throws(()=>checkScans(runtime,cargo,{...security,cargoPackages:2},db,scanImage,now));
+ for(const date of ['invalid','2026-10-20T00:00:00Z','2026-11-01T00:00:00Z'])assert.throws(()=>checkScans(runtime,cargo,security,{UpdatedAt:date},scanImage,now));
 });
 test('pin update and rollback preserve unrelated private settings exactly',()=>{
  const text='OTHER=synthetic\nREDLIB_IMAGE=utilibre-redlib:old\nAFTER=keep\n';const old=selectedLines(text);
@@ -134,4 +135,46 @@ test('daily checks distinguish review, failure, stale and manual results',()=>{
  assert(redlibUpdateIssues({...good,status:'updated',browsing:null},now).length);
  assert(redlibUpdateIssues({...good,publicStatusPublished:false},now).length);
  assert.deepEqual(redlibUpdateIssues({...good,status:'updated'},now),[]);
+});
+
+test('a retained OS overlay cannot silently finish a manual stage',()=>{
+ const candidate=recipe.candidate.imageId,overlay='sha256:'+'5'.repeat(64);
+ assert.throws(()=>checkStageTarget('--stage',candidate,overlay),/Retained OS repairs/);
+ assert.doesNotThrow(()=>checkStageTarget('--stage',candidate,candidate));
+ assert.doesNotThrow(()=>checkStageTarget('--apply',candidate,overlay));
+});
+
+test('Redlib rejects a scanner version paired with another executable before staging',()=>{
+ const next={...policy.security,scannerVersion:'0.76.2',scannerSha256:'8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6'};
+ assert.throws(()=>check(recipe,{...policy,security:{...policy.security,scannerSha256:next.scannerSha256}}));
+ assert.throws(()=>check(recipe,{...policy,security:next}),/inventory/i);
+ const reviewed={...next,inventorySha256:'e'.repeat(64)};
+ check(recipe,{...policy,security:reviewed});
+ assert.throws(()=>checkScanner(reviewed,policy.security.scannerSha256),/Scanner changed/);
+ assert.throws(()=>checkScanner(policy.security,next.scannerSha256),/Scanner changed/);
+ checkScanner(reviewed,next.scannerSha256);
+});
+
+test('Redlib binds both scan inputs even when package totals and findings are identical',()=>{
+ const candidate='sha256:'+'1'.repeat(64),image={...runtime,Metadata:{ImageID:candidate}};
+ const inputs={...security,scannerVersion:'0.76.2',
+  scannerSha256:'8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6',
+  inventorySha256:inventoryDigest(image,cargo)};
+ const verify=(r,c,p=inputs)=>checkScans(r,c,p,db,candidate,now);
+ assert.equal(verify(image,cargo).inventorySha256,inputs.inventorySha256);
+ assert.throws(()=>verify({...image,Metadata:{ImageID:'sha256:'+'2'.repeat(64)}},cargo),/image/i);
+ assert.throws(()=>verify({...image,Metadata:{}},cargo),/image/i);
+ assert.throws(()=>checkScans(image,cargo,inputs,db),/image/i);
+ const paired=structuredClone(cargo);
+ paired.Results[0].Packages.push({Name:'second',Version:'2'});
+ const copy=structuredClone(paired);
+ copy.Results[0].Packages.reverse();
+ assert.equal(inventoryDigest(image,paired),inventoryDigest(image,copy));
+ copy.Results[0].Packages[0]=copy.Results[0].Packages[1];
+ assert.notEqual(inventoryDigest(image,paired),inventoryDigest(image,copy));
+ const changed=structuredClone(cargo);
+ changed.Results[0].Packages[0].Name='different';
+ assert.throws(()=>verify(image,changed),/inventory/i);
+ assert.throws(()=>verify({...cargo,Metadata:image.Metadata},runtime),/inventory/i);
+ assert.throws(()=>verify(image,cargo,{...inputs,inventorySha256:undefined}),/inventory/i);
 });

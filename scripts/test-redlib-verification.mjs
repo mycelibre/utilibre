@@ -85,6 +85,18 @@ test('Redlib proof binds the complete policy, source, ordered suites, images and
   const j={stageSha256:digest(stage),group:{rows:[{oldImage:'base',newImage:'tested',oldRef:'old',newRef:'new'}]}};
   const good=[j,stage,recipe,policy,policy.sourceOffer.sha256,now];
   assert.doesNotThrow(()=>update.checkPromotion(...good));
+  const pinned=structuredClone(good);
+  Object.assign(pinned[3].security,{inventorySha256:digest('packages'),scannerSha256:digest('scanner')});
+  pinned[1].policySha256=digest(pinned[3]);
+  Object.assign(pinned[1].security,pinned[3].security);
+  pinned[0].stageSha256=digest(pinned[1]);
+  assert.doesNotThrow(()=>update.checkPromotion(...pinned));
+  for(const key of ['inventorySha256','scannerSha256']){
+    const changed=structuredClone(pinned);
+    changed[1].security[key]=digest('substituted');
+    changed[0].stageSha256=digest(changed[1]);
+    assert.throws(()=>update.checkPromotion(...changed),/Staged/);
+  }
   for(const mutate of [
     a=>a[0].group.rows[0].newImage='other',a=>a[0].group.rows[0].oldRef='other',
     a=>a[1].cases[0]=['tests::other'],a=>a[3].security.maxDatabaseAgeHours=49,
