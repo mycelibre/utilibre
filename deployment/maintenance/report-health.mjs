@@ -107,7 +107,7 @@ export function portalProbeIssues(report, checklist, enabled, now=Date.now()){
   return Number.isFinite(stamp)&&new Date(stamp).toISOString()===value&&stamp<=now&&now-stamp<=ttl;
  };
  const issues=[];
- if(!valid(enabled)||expected.some(id=>!enabled.includes(id))||disabled.some(id=>enabled.includes(id)))
+ if(!valid(enabled)||enabled.length!==expected.length||expected.some(id=>!enabled.includes(id))||disabled.some(id=>enabled.includes(id)))
   issues.push('Catalogue endpoint monitoring enablement mismatch');
  if(!fresh(report?.checkedAt,120000)||!Array.isArray(report.services))
   return [...issues,'Catalogue endpoint monitoring unavailable or stale'];
@@ -120,7 +120,7 @@ export function portalProbeIssues(report, checklist, enabled, now=Date.now()){
  if(unexpected)issues.push('Catalogue endpoint monitoring unexpected identity');
  for(const id of expected){
   const row=rows.get(id);
-  const ttl=id==='mumble'?600000:id==='redlib'?129600000:120000;
+  const ttl=id==='mumble'?600000:id==='redlib'?129600000:id==='priviblur'?900000:120000;
   if(!fresh(row?.checkedAt,ttl)||!['operational','unavailable','maintenance','degraded'].includes(row.status)){
    issues.push('Catalogue endpoint monitoring unknown: '+id);
   }else if(row.status==='unavailable'){
@@ -146,18 +146,40 @@ export function externalIssues(workflow,runs,now=Date.now()){
  else if(scheduled.conclusion!=='success')issues.push('Independent scheduled monitoring failed; inspect GitHub Actions');
  return issues;
 }
+function beatTime(beat){
+ const time=beat?.time;
+ if(typeof time!=='string'||!/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?$/.test(time))return NaN;
+ const value=time.replace(' ','T'),stamp=Date.parse(value+'Z');
+ return Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,19)===value.slice(0,19)?stamp:NaN;
+}
+
+export function localKumaIssues(monitors,health,now=Date.now()){
+ if(!monitors.length||new Set(monitors.map(m=>m.id)).size!==monitors.length)
+   throw Error('Invalid local monitor inventory');
+ const issues=[];
+ for(const {id,name} of monitors){
+  const beat=health.heartbeatList?.[id]?.at(-1);
+  const timestamp=beatTime(beat);
+  if(!Number.isFinite(now)||!Number.isInteger(id)||!Number.isFinite(timestamp)||timestamp>now+300000||now-timestamp>20*60000)
+    issues.push('Stale monitoring: '+name);
+  else if(beat.status!==1)issues.push('Availability check failed: '+name);
+ }
+ return issues;
+}
+
 export function offsiteKumaIssues(page,health,targets,now=Date.now()){
  const monitors=page.publicGroupList.flatMap(group=>group.monitorList);
  const byName=new Map(monitors.map(m=>[m.name,m.id]));
- if(!targets.length||byName.size!==monitors.length||new Set(byName.values()).size!==monitors.length)
+ if(!targets.length||new Set(targets.map(t=>t.name)).size!==targets.length||
+    targets.some(t=>!t.name||!Number.isFinite(t.interval)||t.interval<=0)||byName.size!==monitors.length||new Set(byName.values()).size!==monitors.length)
   throw Error('Invalid offsite monitor inventory');
  const issues=[];
  for(const {name,interval} of targets){
   const id=byName.get('Utilibre · '+name);
   const beat=health.heartbeatList?.[id]?.at(-1);
-  const timestamp=typeof beat?.time==='string'?Date.parse(beat.time.replace(' ','T')+'Z'):NaN;
+  const timestamp=beatTime(beat);
   const maxAge=Math.max(300,interval*3)*1000;
-  if(!Number.isInteger(id)||!Number.isFinite(timestamp)||timestamp>now+300000||now-timestamp>maxAge)
+  if(!Number.isFinite(now)||!Number.isInteger(id)||!Number.isFinite(timestamp)||timestamp>now+300000||now-timestamp>maxAge)
    issues.push(`Independent offsite monitoring is missing or stale: ${name}`);
   else if(beat.status!==1)issues.push(`Independent external monitoring failed: ${name}`);
  }
@@ -234,7 +256,7 @@ export function recordDelivery(previous, observation, send, now=Date.now()){
   if(item.clear>=2)continue;
   incidents[key]=item.n===2?{...item,sent:now}:item;
  }
- return {...state,incidents,delivered:true,alertedFingerprint:observation.confirmed.length?observation.fingerprint:'',
+ return {...state,incidents,delivered:true,humanAcknowledged:null,alertedFingerprint:observation.confirmed.length?observation.fingerprint:'',
    sentAt:now,lastMailAt:now};
 }
 
@@ -248,7 +270,8 @@ export function jobHealthy(id,timer,service,now=Date.now()){
  const limit=(id==='recovery-check'?192:36)*3600000;
  const fresh=time=>Number.isFinite(Date.parse(time))&&now>=Date.parse(time)&&now-Date.parse(time)<limit;
  if(timer?.LoadState!=='loaded'||timer.UnitFileState!=='enabled'||timer.ActiveState!=='active'||!fresh(timer.LastTriggerUSec)
-  ||service?.LoadState!=='loaded'||service.Result!=='success'||!fresh(service.ExecMainStartTimestamp))return false;
+  ||service?.LoadState!=='loaded'||service.Result!=='success'||!fresh(service.ExecMainStartTimestamp)||
+    Date.parse(service.ExecMainStartTimestamp)<Date.parse(timer.LastTriggerUSec))return false;
  if(['activating','active'].includes(service.ActiveState))return now-Date.parse(service.ExecMainStartTimestamp)<2*3600000;
  return service.ActiveState==='inactive'&&fresh(service.ExecMainExitTimestamp)&&
    Date.parse(service.ExecMainExitTimestamp)>=Date.parse(timer.LastTriggerUSec)&&
@@ -262,6 +285,7 @@ export function jobObservation(id,timer,service,previous={},now=Date.now()){
  const attempt=stamp(service?.ExecMainStartTimestamp);
  const complete=healthy&&service.ActiveState==='inactive';
  return {healthy,trigger:stamp(timer?.LastTriggerUSec),attempt:attempt??previous.attempt??null,
+   lastUnverifiedAt:healthy?previous.lastUnverifiedAt??null:now,
    lastSuccess:complete?stamp(service.ExecMainExitTimestamp):previous.lastSuccess??null,
    state:complete?'passed':healthy?'running':'unverified'};
 }
@@ -281,7 +305,8 @@ export function redlibUpdateIssues(report,now=Date.now()){
  if(report?.status==='review-required')issues.push('Redlib updater: new upstream revision needs compatibility and patch review');
  else if(report?.status==='failed'&&report.upstreamStatus===403)issues.push('Redlib browsing unavailable: Reddit denied content requests (HTTP 403)');
  else if(!['up-to-date','updated'].includes(report?.status))issues.push('Redlib updater: failed or requires recovery review');
- if(report?.status==='up-to-date'&&report?.browsing?.passed!==true)issues.push('Redlib updater: useful browsing check is incomplete');
+ if(report?.publicStatusPublished===false)issues.push('Redlib updater: public browsing report was not refreshed');
+ if(['up-to-date','updated'].includes(report?.status)&&report?.browsing?.passed!==true)issues.push('Redlib updater: useful browsing check is incomplete');
  return issues;
 }
 
@@ -292,4 +317,78 @@ export function privatebinUpdateIssues(report,now=Date.now()){
  if(report?.status==='review-required')issues.push('PrivateBin updater: release requires compatibility or security review');
  else if(!['up-to-date','updated'].includes(report?.status))issues.push('PrivateBin updater: failed or requires recovery review');
  return issues;
+}
+
+// Evaluate completed scheduler slots independently of a current spot check.
+// Times and tolerances use milliseconds. A missing slot never counts as uptime.
+export function monitorWindow(plan, rows, current, now) {
+ const {start,interval,identity,ttl,backlogLimit}=plan;
+ if(!identity||![now,start,interval,backlogLimit].every(Number.isSafeInteger)||
+    start>=now||interval<=0||backlogLimit<=0||(now-start)%interval!==0||!Array.isArray(rows))
+   throw Error('Invalid observation plan');
+ const {samples,gaps}=scheduledSlots(rows,start,interval,now,identity);
+ let failed=samples.includes('fail');
+ let missing=!samples.length||samples.some(s=>s!=='pass');
+ for(const name of ['heartbeat','output','lastSuccess']){
+   const value=current?.[name];
+   if(!Number.isFinite(value)||!Number.isFinite(ttl?.[name])||ttl[name]<=0)missing=true;
+   else if(value>now||now-value>=ttl[name])failed=true;
+ }
+ if(current?.identity==null||typeof current?.ok!=='boolean'||!Number.isFinite(current.backlogAge))missing=true;
+ if((current?.identity!=null&&current.identity!==identity)||current?.ok===false||
+    current?.backlogAge<0||current?.backlogAge>=backlogLimit)failed=true;
+ if(['failed','interrupted'].includes(current?.latest)||current?.delivery==='failed')failed=true;
+ if(current?.latest!=='complete'||!['none_required','acknowledged'].includes(current.delivery))missing=true;
+ return {samples,gaps,current:current?.ok??null,humanAcknowledged:current?.delivery==='acknowledged'?true:null,
+   status:failed?'fail':missing?'unknown':'pass'};
+}
+
+function scheduledSlots(rows,start,interval,now,identity){
+ const slots=new Map();
+ for(const row of rows){
+   if(row?.event!=='schedule'||!Number.isFinite(row.at)||row.at<start||row.at>=now)continue;
+   const slot=Math.floor((row.at-start)/interval);
+   const result=(identity!=null&&row.identity!==identity)||row.status==='failed'?'fail':row.status==='passed'?'pass':'unknown';
+   if(!slots.has(slot)||result==='fail')slots.set(slot,result);
+   else if(slots.get(slot)!=='fail')slots.set(slot,'unknown');
+ }
+ const size=Math.floor((now-start)/interval);
+ const samples=Array.from({length:size},(_,i)=>slots.get(i)??'missing');
+ const gaps=samples.flatMap((s,i)=>s==='missing'?[start+i*interval]:[]);
+ return {samples,gaps};
+}
+
+// The public workflow is scheduled at :07, :22, :37 and :52. Show the six
+// closed slots alongside the 90-minute alert. A gap means no completion was
+// observed in the available page of runs, never a measured outage.
+export function scheduledCoverage(runs,now=Date.now(),previous=null){
+ if(!Number.isSafeInteger(now))throw Error('Missing observation time');
+ const interval=15*60000,offset=7*60000;
+ const end=Math.floor((now-offset)/interval)*interval+offset;
+ const start=end-6*interval;
+ const observed=Array.isArray(runs);
+ const rows=(observed?runs:[]).filter(r=>r?.event==='schedule'&&r.status==='completed'&&!/alert drill/i.test(r.display_title||''))
+   .map(r=>({event:r.event,at:Date.parse(r.updated_at),status:r.conclusion==='success'?'passed':'failed'}));
+ const {samples}=scheduledSlots(rows,start,interval,end);
+ // Reruns and pagination can remove an earlier failure from the returned
+ // page. Carry only the worst evidence for overlapping closed slots. Never
+ // borrow a prior pass to fill missing observations.
+ const validPrior=Number.isSafeInteger(previous?.start)&&previous.start<=start&&
+   (start-previous.start)%interval===0&&previous.end===previous.start+6*interval&&
+   Array.isArray(previous.samples)&&previous.samples.length===6;
+ const prior=validPrior?previous:null;
+ const priorFailure=prior?.lastFailedSlot;
+ let lastFailedSlot=Number.isSafeInteger(priorFailure)&&priorFailure<prior.end&&
+   (prior.end-priorFailure)%interval===0?priorFailure:null;
+ const gaps=[];
+ for(let i=0;i<samples.length;i++){
+   const at=start+i*interval;
+   const earlier=prior?.samples[(at-prior.start)/interval];
+   if(earlier==='missing'||samples[i]==='missing'||prior?.gaps?.includes?.(at))gaps.push(at);
+   if(earlier==='fail')samples[i]='fail';
+   else if(samples[i]==='pass'&&['missing','unknown'].includes(earlier))samples[i]=earlier;
+   if(samples[i]==='fail')lastFailedSlot=Math.max(lastFailedSlot??at,at);
+ }
+ const worst=samples.includes('fail')?'failed':samples.every(s=>s==='pass')&&!gaps.length?'passed':'unknown';
+ return {start,end,samples,gaps,worst,observed,lastFailedSlot};
 }

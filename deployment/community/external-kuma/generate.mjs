@@ -118,6 +118,37 @@ export function withReleaseTargets(manifest, releases) {
   return { ...manifest, targets };
 }
 
+// Membership alone misses an observation attached to the wrong service.
+// Compare the reviewed inventory with a fresh projection of the enabled set.
+// Keep arbitrary URLs and unexpected input out of alerts.
+export function monitorInventoryIssues(config, manifest, releases) {
+  const invalid = ['Independent offsite monitoring inventory invalid'];
+  let expected;
+  try {
+    expected = withReleaseTargets(buildTargets(config), releases);
+  } catch {
+    return invalid;
+  }
+  if (expected.enabledServiceCount !== config.enabledServices.length ||
+      expected.enabledServiceCount !== manifest?.enabledServiceCount ||
+      expected.schemaVersion !== manifest.schemaVersion || !Array.isArray(manifest.targets)) return invalid;
+  const byId = new Map(manifest.targets.map(t => [t?.id, t]));
+  const issues = [];
+  if (byId.size !== manifest.targets.length || byId.size !== expected.targets.length) {
+    issues.push('Independent offsite monitoring target count or identity mismatch');
+  }
+  const fields = ['name', 'group', 'type', 'url', 'hostname', 'port', 'interval'];
+  for (const target of expected.targets) {
+    const row = byId.get(target.id);
+    if (!row || fields.some(key => row[key] !== target[key]) ||
+        !Array.isArray(row.services) || row.services.length !== target.services.length ||
+        target.services.some(id => !row.services.includes(id))) {
+      issues.push('Independent offsite monitoring target mismatch: ' + target.id);
+    }
+  }
+  return issues;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const from = args.indexOf('--config');

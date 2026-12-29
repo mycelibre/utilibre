@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { reviewedServices } from '../../../portal/src/catalog/catalog.ts';
 
 const root = new URL('../../../', import.meta.url);
 const compose = readFileSync(new URL('compose.yaml', root), 'utf8');
@@ -22,7 +23,7 @@ test('every enabled service has its intended portal readiness target', () => {
 });
 
 import {execFileSync} from 'node:child_process';
-import {parseStatusServices, checkStatusTargets} from '../../../portal/server/status-targets.mjs';
+import {parseStatusServices, checkStatusTargets, redlibBrowsingStatus} from '../../../portal/server/status-targets.mjs';
 
 function rendered(enabled) {
   const output = execFileSync('docker', ['compose','--env-file','/dev/null','-f','compose.yaml','config','--no-env-resolution','--format','json'], {
@@ -34,6 +35,23 @@ function rendered(enabled) {
   return JSON.parse(output).services.portal.environment;
 }
 const expected = inventory.lastVerifiedPublicServices.toSorted();
+test('source catalogue and default port bindings agree with each approved readiness destination',()=>{
+  const bind='192.0.2.1';
+  const defaults=statusBlock.replaceAll('$'+'{PRIVATE_BIND_IP}',bind)
+    .replace(/\$\{(?:FRESHRSS|PRIVATEBIN)_PORT:-(\d+)\}/g,'$1');
+  const actual=parseStatusServices(defaults,bind);
+  assert.deepEqual(actual.map(t=>t.id).sort(),expected);
+  const providers=reviewedServices.filter(s=>expected.includes(s.id));
+  assert.deepEqual(providers.map(s=>s.id).sort(),expected);
+  for(const entry of providers){
+    if(inventory.disabledPortalProbes.includes(entry.id))continue;
+    assert.ok(['operational','degraded'].includes(entry.operationalStatus),entry.id);
+    assert.ok(entry.configUrlKey,entry.id);
+  }
+  assert.equal(parseStatusServices(defaults.replace(':3106/i/',':3108/i/'),bind)
+    .some(t=>t.id==='freshrss'),false);
+});
+
 test('actual rendered Compose probes survive approval and runtime selection', async () => {
   for (const enabled of [expected, expected.slice(1), undefined]) {
     const env=rendered(enabled);
@@ -71,6 +89,7 @@ test('approved subsets, runtime switches and dated observations are independent'
     return portalProbeIssues({services,checkedAt},{...inventory,disabledPortalProbes:disabled},active,now);
   }
   assert.deepEqual(check(observations),[]);
+  assert.match(check(observations,[],[...expected,'unapproved']).join(),/enablement mismatch/);
   assert.deepEqual(check(observations.slice(1),[expected[0]],expected.slice(1)),[]);
   assert.match(check(observations.slice(1),[],expected.slice(1)).join(),/enablement mismatch.*unknown/);
   assert.match(check(observations,[expected[0]]).join(),/enablement mismatch.*unexpected/);
@@ -78,13 +97,29 @@ test('approved subsets, runtime switches and dated observations are independent'
   assert.match(check([...observations,observations[0]]).join(),/unknown/);
   assert.match(check(observations,[],expected,at(120001)).join(),/stale/);
   const replace=(id,change)=>check(observations.map(row=>row.id===id?{...row,...change}:row));
-  for(const [id,age] of [['redlib',36*3600000],['mumble',600000],['searxng',120000]]){
+  for(const [id,age] of [['redlib',36*3600000],['mumble',600000],['priviblur',900000],['searxng',120000]]){
     assert.deepEqual(replace(id,{checkedAt:at(age)}),[]);
     for(const checkedAt of [undefined,at(age+1),at(-1),'invalid'])
       assert.deepEqual(replace(id,{checkedAt}),['Catalogue endpoint monitoring unknown: '+id]);
   }
   for(const [status,label] of [['maintenance','maintenance'],['degraded','degraded'],['unavailable','check failed'],['invalid','monitoring unknown']])
     assert.deepEqual(replace('mumble',{status}),['Catalogue endpoint '+label+': mumble']);
+});
+
+test('status workers keep mismatched identities unknown',async()=>{
+  const results=await checkStatusTargets([{id:'one'},{id:'two'}],async()=>({id:'two',status:'operational'}));
+  assert.deepEqual(results,[{id:'one',status:'unknown'},{id:'two',status:'operational'}]);
+});
+
+test('Redlib status requires a real UTC sample and an available reference clock',()=>{
+  const sample=checkedAt=>({status:'operational',checkedAt});
+  const now=Date.parse('2026-03-02T00:00:00Z');
+  for(const stamp of ['2026-03-02T00:00:00Z','2026-03-02T00:00:00.000Z']){
+    assert.equal(redlibBrowsingStatus(sample(stamp),now),'operational');
+    assert.equal(redlibBrowsingStatus(sample(stamp),NaN),'unknown');
+  }
+  for(const stamp of ['2026-02-30T00:00:00Z','2026-03-02','2026-03-02T00:00:00.001Z',null])
+    assert.equal(redlibBrowsingStatus(sample(stamp),now),'unknown');
 });
 
 test('delayed schedules stay independently alertable through cooldown, failed delivery and recovery',()=>{

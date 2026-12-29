@@ -14,6 +14,14 @@ GitHub checks now alerts independently of fresh Kuma heartbeats. Manual runs
 and notification drills do not count as scheduled samples. A missing sample
 leaves availability unknown. An endpoint failure is a separate incident.
 
+Compare the enabled catalogue with the reviewed release overrides and the
+complete target inventory. Check each service assignment, destination,
+monitor type and period. Matching totals can hide a swapped destination.
+A shared homepage can answer while an individual app path fails. Keep those
+path checks separate from the outside heartbeat. The Mumble TCP listener
+alone cannot establish that a voice call works. Portal-bundled clients also
+need their own checks to establish that they load.
+
 Keep this scheduler outside the application VM. Compare the effective
 monitor IDs with the reviewed inventory, inspect fresh heartbeats on the
 other VM and arrange an independent notification path there. The application
@@ -224,3 +232,16 @@ References: [Uptime Kuma 2 migration](https://github.com/louislam/uptime-kuma/wi
 [Kuma reverse proxy](https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy),
 [Nextcloud AIO reverse proxy](https://github.com/nextcloud/all-in-one/blob/main/reverse-proxy.md),
 [Certbot 1.21 renewal hooks](https://github.com/certbot/certbot/blob/v1.21.0/certbot/docs/using.rst#pre-and-post-validation-hooks).
+
+The existing external workflow checks the HTML titles at the individual
+tools and calendar entry points, plus both launch URLs for each bundled
+client. It rejects redirects and generic landing pages. C2PA serves the
+same HTML shell in both languages. These checks cover initial delivery
+only. Use the separate encrypted Mumble loopback for UDP verification.
+
+The portal reads Priviblur's anonymous timeline outcome from a dedicated
+read-only directory. The scheduled recovery observer publishes only the
+time and status. Configure that observer before enabling the reader.
+Keep its private parent directory outside the portal. A failed timeline
+shows degraded even if the homepage responds. Missing evidence or a
+sample older than fifteen minutes leaves the browsing result unknown.

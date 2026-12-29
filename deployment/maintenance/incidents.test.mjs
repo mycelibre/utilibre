@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alertState,recordDelivery,requiredJobs,jobObservation,jobHealthy,expiryHealthy} from './report-health.mjs';
+import {scheduledCoverage,localKumaIssues,offsiteKumaIssues,monitorWindow,alertState,recordDelivery,requiredJobs,jobObservation,jobHealthy,expiryHealthy} from './report-health.mjs';
 
 test('new urgent incident, SMTP retry, cooldown and individual recovery through restarts',()=>{
  const now=Date.UTC(2026,11,23);
@@ -39,6 +39,10 @@ test('retention has an independent active timer, successful run and complete cla
  const missed=jobObservation('retention',{...timer,LastTriggerUSec:next},service,ok,now+60000);
  assert.equal(missed.healthy,false);
  const failed=jobObservation('retention',timer,{...service,ExecMainStartTimestamp:next,Result:'exit-code'},missed,now+60000);
+ const recovered=jobObservation('retention',{...timer,LastTriggerUSec:next},
+   {...service,ExecMainStartTimestamp:next,ExecMainExitTimestamp:next},failed,now+120000);
+ assert.equal(recovered.lastUnverifiedAt,now+60000);
+ assert.equal(recovered.lastSuccess,now+60000);
  assert.equal(failed.attempt,now+60000);assert.equal(failed.lastSuccess,now);
  assert.equal(jobObservation('retention',null,null,failed,now+60000).lastSuccess,now);
  for(const patch of [{UnitFileState:'disabled'},{ActiveState:'failed'},{LoadState:'not-found'},{LastTriggerUSec:''}]){
@@ -53,4 +57,97 @@ test('retention has an independent active timer, successful run and complete cla
  for(const patch of [{id:'two'},{blocked:true},{held:1}]){
   assert.ok(!expiryHealthy({...record,result:[{...result[0],...patch}]},['one'],'v',now));
  }
+});
+
+
+test('local and independent samples have bounded clock skew and distinct freshness',()=>{
+ const now=Date.UTC(2026,1,1);
+ const monitors=[{id:1,name:'Utilibre · Home'}],page={publicGroupList:[{monitorList:monitors}]};
+ const targets=[{name:'Home',interval:120}];
+ for(const [delta,local,remote] of [[86400000,1,1],[300001,1,1],[300000,0,0],[-400000,0,1],[-1200001,1,1],[null,1,1]]){
+  const time=delta==null?undefined:new Date(now+delta).toISOString().replace('T',' ').slice(0,-1);
+  const health={heartbeatList:{1:[{time,status:1}]}};
+  assert.equal(localKumaIssues(monitors,health,now).length,local);
+  assert.equal(offsiteKumaIssues(page,health,targets,now).length,remote);
+  assert.match(offsiteKumaIssues(page,health,[{name:'Reader',interval:120}],now)[0],/Reader/);
+ }
+});
+
+test('a later successful check preserves the scheduled failure, missed slot and unconfirmed delivery',()=>{
+ const plan={start:0,interval:1000,identity:'reader-v2',ttl:{heartbeat:100,output:500,lastSuccess:600},backlogLimit:300};
+ const rows=[100,1100,2100,3100].map(at=>({at,identity:plan.identity,event:'schedule',status:'passed'}));
+ const current={identity:'reader-v2',latest:'complete',ok:true,delivery:'none_required',
+   heartbeat:3999,output:3800,lastSuccess:3800,backlogAge:0};
+ const check=patch=>monitorWindow(plan,rows,{...current,...patch},4000);
+ assert.equal(check().status,'pass');
+ for(const change of [{heartbeat:4001},{output:1000},{backlogAge:301},{identity:'reader-v3'}])
+   assert.equal(check(change).status,'fail');
+ for(const change of [{delivery:'accepted'},{lastSuccess:null},{output:null}])
+   assert.equal(check(change).status,'unknown');
+ rows[2].event='manual';
+ assert.equal(check().status,'unknown');
+ rows[1].status='failed';
+ const recovered=check({delivery:'accepted'});
+ assert.deepEqual(recovered.samples,['pass','fail','missing','pass']);
+ assert.deepEqual(recovered.gaps,[2000]);
+ assert.equal(recovered.current,true);
+ assert.equal(recovered.status,'fail');
+ assert.equal(recovered.humanAcknowledged,null);
+});
+
+test('a later manual diagnostic and notification drill cannot fill a scheduled slot',()=>{
+ const now=Date.UTC(2026,0,1,1,37);
+ const runs=[85,70,55,40,25,10].map(m=>({event:'schedule',status:'completed',conclusion:'success',
+   updated_at:new Date(now-m*60000).toISOString()}));
+ assert.equal(scheduledCoverage(runs,now).worst,'passed');
+ runs[0].conclusion='failure';
+ runs[1].event='workflow_dispatch';
+ runs[2].display_title='Synthetic alert drill';
+ const report=scheduledCoverage(runs,now);
+ assert.deepEqual(report.samples,['fail','missing','missing','pass','pass','pass']);
+ assert.equal(report.gaps.length,2);
+ assert.equal(report.worst,'failed');
+ assert.equal(scheduledCoverage([],now).worst,'unknown');
+});
+
+test('a later page cannot erase failed scheduled slots or substitute a diagnostic for a gap',()=>{
+ const minute=60000, now=Date.UTC(2026,0,1,1,37);
+ const runs=[85,70,55,40,25,10].map(m=>({event:'schedule',status:'completed',conclusion:'success',
+   updated_at:new Date(now-m*minute).toISOString()}));
+ const first=structuredClone(runs);
+ first[1].conclusion='failure';
+ first[2].event='workflow_dispatch';
+ const failed=scheduledCoverage(first,now);
+ const recovered=scheduledCoverage(runs,now,failed);
+ assert.equal(recovered.worst,'failed');
+ assert.equal(recovered.samples[1],'fail');
+ assert.deepEqual(recovered.gaps,[failed.start+30*minute]);
+ const moved=scheduledCoverage(runs,now+15*minute,recovered);
+ assert.equal(moved.samples[0],'fail');
+ assert.deepEqual(moved.gaps,[failed.start+30*minute,now]);
+ const unavailable=scheduledCoverage(null,now+15*minute,moved);
+ assert.equal(unavailable.observed,false);
+ assert.equal(unavailable.worst,'failed');
+ const expired=scheduledCoverage([],now+120*minute,moved);
+ assert.equal(expired.worst,'unknown');
+ assert.equal(expired.lastFailedSlot,failed.start+15*minute);
+});
+
+test('a previous native job completing across a later scheduled trigger leaves that trigger unverified',()=>{
+ const now=Date.UTC(2026,11,23),at=n=>new Date(now+n).toISOString();
+ const timer={LoadState:'loaded',UnitFileState:'enabled',ActiveState:'active',LastTriggerUSec:at(-1000)};
+ const service={LoadState:'loaded',ActiveState:'inactive',Result:'success',
+    ExecMainStartTimestamp:at(-2000),ExecMainExitTimestamp:at(0)};
+ for(const active of ['inactive','activating']){
+  const state=jobObservation('backup',timer,{...service,ActiveState:active},{lastSuccess:now-60000},now);
+  assert.equal(state.healthy,false);
+  assert.equal(state.lastSuccess,now-60000);
+ }
+});
+
+test('missing or invalid clocks cannot turn an observation green',()=>{
+ const monitors=[{id:2,name:'Utilibre · Example'}],heartbeatList={2:[{time:'2026-03-01 09:00:00',status:1}]};
+ assert.ok(localKumaIssues(monitors,{heartbeatList},NaN).length);
+ assert.ok(offsiteKumaIssues({publicGroupList:[{monitorList:monitors}]},{heartbeatList},[{name:'Example',interval:120}],NaN).length);
+ assert.throws(()=>scheduledCoverage([],NaN));
 });

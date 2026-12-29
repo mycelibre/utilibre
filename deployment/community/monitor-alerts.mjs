@@ -6,11 +6,11 @@ import {execFileSync} from 'node:child_process';
 import {sendOperatorMail} from '../maintenance/mail.mjs';
 import {classes,requireAttempt,checkReceipts} from '../storagebox/local-retention.mjs';
 import {policy} from '../storagebox/completion.mjs';
-import {portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
+import {localKumaIssues,portalProbeIssues,recordDelivery,requiredJobs,jobObservation,expiryHealthy,reportIssues,queueContext,queueIssues,externalIssues,scheduledCoverage,offsiteKumaIssues,unattendedIssues,alertState,redlibUpdateIssues,privatebinUpdateIssues,cryptpadStartupIssues} from '../maintenance/report-health.mjs';
 import {priorityContext} from '../maintenance/priorities/context.mjs';
 import {collect as collectReleaseHealth, reportIssues as releaseIssuesFor, notifyReleaseIssues} from './service-recovery.mjs';
 import {editors, journeyIssue, readJourney} from './editor-journey-result.mjs';
-import {uncoveredServices} from './external-kuma/generate.mjs';
+import {monitorInventoryIssues} from './external-kuma/generate.mjs';
 const directory='/var/lib/utilibre-monitor-alerts',file=`${directory}/state.json`;
 // Validate live observations without sending mail or acknowledging alert state.
 const checkOnly=process.argv.includes('--check-only');
@@ -30,13 +30,7 @@ async function json(path){
 try{
   const [page,health]=await Promise.all([json('utilibre'),json('heartbeat/utilibre')]);
   const monitors=page.publicGroupList.flatMap(group=>group.monitorList);
-  if(!monitors.length)throw Error('No public monitors');
-  for(const monitor of monitors){
-    const beat=health.heartbeatList?.[monitor.id]?.at(-1);
-    const timestamp=beat?Date.parse(beat.time.replace(' ','T')+'Z'):NaN;
-    if(!beat||!Number.isFinite(timestamp)||Date.now()-timestamp>20*60*1000)issues.push(`Stale monitoring: ${monitor.name}`);
-    else if(beat.status!==1)issues.push(`Availability check failed: ${monitor.name}`);
-  }
+  issues.push(...localKumaIssues(monitors,health));
   console.log(`Read ${monitors.length} status-page monitors.`);
 }catch{issues.push('Kuma heartbeat API is unavailable or invalid')}
 // Reuse the portal's complete configured probe list, including static tools
@@ -127,10 +121,11 @@ let enabled;
 try{
  const response=await fetch('http://10.10.1.43:4173/_portal/config',{redirect:'error',signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('Public catalogue configuration unavailable');
- const {targets}=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(readFileSync(new URL('./external-kuma/targets.json',import.meta.url),'utf8'));
+ const releases=JSON.parse(readFileSync(new URL('./external-kuma/release-targets.json',import.meta.url),'utf8'));
  const config=await response.json();
  enabled=config.enabledServices;
- for(const id of uncoveredServices(config,targets))issues.push(`Independent offsite monitoring coverage missing: ${id}`);
+ issues.push(...monitorInventoryIssues(config,manifest,releases.targets));
  if(config.enabledServices.includes('cryptpad')){
   issues.push(...cryptpadStartupIssues(path=>readFileSync('/opt/utilibre/src/cryptpad/'+path,'utf8')));
  }
@@ -139,11 +134,13 @@ try{
  const checklist=JSON.parse(readFileSync(new URL('./delivery-checklist.json',import.meta.url),'utf8'));
  issues.push(...portalProbeIssues(catalogueReport,checklist,enabled));
 }catch{issues.push('Catalogue endpoint monitoring inventory unavailable');}
+let scheduleWindow=scheduledCoverage(null,Date.now(),previous.scheduleWindow);
 // The offsite scheduler and GitHub content checks are independent evidence.
 try{
  const base='repos/mycelibre/utilibre/actions/workflows/independent-availability.yml';
  const query=p=>JSON.parse(execFileSync('gh',['api',p],{encoding:'utf8',timeout:10000,maxBuffer:512*1024}));
  const workflow=query(base),recent=query(base+'/runs?per_page=10');
+ scheduleWindow=scheduledCoverage(recent.workflow_runs,Date.now(),previous.scheduleWindow);
  const scheduled=query(base+'/runs?event=schedule&status=completed&per_page=1');
  for(const issue of externalIssues(workflow,{workflow_runs:[...(recent.workflow_runs||[]),...(scheduled.workflow_runs||[])]})){
   issues.push(issue);
@@ -223,7 +220,7 @@ if(releasesEnabled&&!checkOnly&&!test){
  }
 }
 if(!checkOnly){
- const base={...previous,jobs,releaseAvailability,checkedAt:Date.now()};
+ const base={...previous,jobs,scheduleWindow,releaseAvailability,checkedAt:Date.now()};
  if(test)sendOperatorMail('Utilibre monitoring test','Verified monitoring mail test.');
  else{
   // Persist confirmations before SMTP. Only an accepted message advances delivery.
