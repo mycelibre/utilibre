@@ -6,7 +6,7 @@ import { atomFeed, noticeActive, renderPublicShell, parseRoute, pageSeo, publica
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus, priviblurBrowsingStatus } from './status-targets.mjs';
+import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, probeDeadline, redlibBrowsingStatus, priviblurBrowsingStatus } from './status-targets.mjs';
 import { extname, join, normalize } from 'node:path';
 
 const PORT = positiveInt(process.env.PORT, 8080);
@@ -427,9 +427,9 @@ async function serveStatus(response) {
 
 async function checkStatuses() {
   const checks = await checkStatusTargets(STATUS_SERVICES, async ({ id, url, require2xx }, batch) => {
-    const signal = AbortSignal.any([batch, AbortSignal.timeout(1050)]);
     const checkedAt = new Date().toISOString();
     if (id === 'mumble') {
+      const signal = AbortSignal.any([batch, AbortSignal.timeout(1050)]);
       try {
         const [page, heartbeat] = await Promise.all([
           requestStatusJson(new URL('/api/status-page/utilibre', url), signal), requestStatusJson(url, signal),
@@ -440,14 +440,17 @@ async function checkStatuses() {
         return { id, status: 'unknown', check: 'tcp-listener' };
       }
     }
+    const deadline = probeDeadline(batch);
     try {
-      const statusCode = await requestStatus(url, signal);
+      const statusCode = await requestStatus(url, deadline);
       const accepted = statusCode >= 200 && statusCode < (require2xx ? 300 : 400);
       if (id === 'redlib' && accepted) return { id, ...observedBrowsing('/run/utilibre-updates/redlib/browsing.json', redlibBrowsingStatus) };
       if (id === 'priviblur' && accepted) return { id, ...observedBrowsing('/run/utilibre-browsing/browsing.json', priviblurBrowsingStatus) };
       return { id, checkedAt, status: accepted ? 'operational' : 'degraded' };
     } catch {
-      return { id, checkedAt, status: signal.aborted ? 'unknown' : 'unavailable' };
+      return { id, checkedAt, status: deadline.signal.aborted ? 'unknown' : 'unavailable' };
+    } finally {
+      deadline.clear();
     }
   });
   return { checkedAt: new Date().toISOString(), services: checks };
@@ -495,7 +498,7 @@ function requestStatusJson(url, signal) {
   });
 }
 
-function requestStatus(url, signal) {
+function requestStatus(url, { signal, lookup }) {
   return new Promise((resolve, reject) => {
     const request = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url, {
       method: 'GET',
@@ -504,6 +507,9 @@ function requestStatus(url, signal) {
       const statusCode = response.statusCode ?? 0;
       response.destroy();
       resolve(statusCode);
+    });
+    request.once('socket', socket => {
+      if (socket.connecting) socket.once('lookup', lookup);
     });
     request.once('timeout', () => request.destroy(new Error('timeout')));
     request.once('error', reject);

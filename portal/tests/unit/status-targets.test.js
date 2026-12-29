@@ -1,6 +1,34 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import process from 'node:process';
-import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, redlibBrowsingStatus, priviblurBrowsingStatus } from '../../server/status-targets.mjs';
+import { parseStatusServices, mumbleStatusFromKuma, checkStatusTargets, probeDeadline, redlibBrowsingStatus, priviblurBrowsingStatus } from '../../server/status-targets.mjs';
+
+it('gives a late successful lookup time for headers without retrying or extending a stalled lookup', () => {
+  vi.useFakeTimers();
+  try {
+    for (const [lookup, error, limit] of [[0, null, 1050], [20, null, 1050], [1010, true, 1050],
+      [1010, null, 1210], [1049, null, 1249]]) {
+      const deadline = probeDeadline(new globalThis.AbortController().signal);
+      if (lookup) {
+        vi.advanceTimersByTime(lookup);
+        deadline.lookup(error);
+      }
+      vi.advanceTimersByTime(limit - lookup - 1);
+      expect(deadline.signal.aborted).toBe(false);
+      vi.advanceTimersByTime(1);
+      deadline.lookup(null);
+      expect(deadline.signal.aborted).toBe(true);
+      deadline.clear();
+    }
+    const batch = new globalThis.AbortController();
+    const deadline = probeDeadline(batch.signal);
+    vi.advanceTimersByTime(1020);
+    deadline.lookup(null);
+    batch.abort();
+    expect(deadline.signal.aborted).toBe(true);
+    deadline.clear();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.useRealTimers(); }
+});
 
 it('uses only a fresh, recognized Redlib browsing result', () => {
   const now = Date.parse('2026-12-02T03:45:00Z');

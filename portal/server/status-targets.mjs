@@ -109,6 +109,30 @@ const publicRoots = new Map([
   ['super-productivity', 'https://plan.utilibre.org/'],
 ]);
 
+// A resolver can answer just before the 1050 ms cutoff. Give that same
+// connection up to 200 ms to return headers. Even at 1250 ms per target,
+// 17 groups of six fit the 22 s batch. Never retry or extend the batch.
+export function probeDeadline(batch) {
+  const started = globalThis.performance.now();
+  const controller = new globalThis.AbortController();
+  const signal = globalThis.AbortSignal.any([batch, controller.signal]);
+  const abort = () => controller.abort();
+  let timer = globalThis.setTimeout(abort, 1050);
+  function clear() {
+    globalThis.clearTimeout(timer);
+    timer = undefined;
+  }
+  function lookup(error) {
+    if (error || signal.aborted || !timer) return;
+    const elapsed = globalThis.performance.now() - started;
+    if (elapsed < 850) return;
+    clear();
+    if (elapsed >= 1050) abort();
+    else timer = globalThis.setTimeout(abort, 200);
+  }
+  return { signal, lookup, clear };
+}
+
 // Check the operator's targets in small groups so a status refresh does not
 // start every DNS lookup and TLS connection at once. Keep catalog order.
 export async function checkStatusTargets(targets, check, budget = 22000) {
