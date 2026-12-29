@@ -59,10 +59,33 @@ test('ledger failures distinguish outstanding records from validation errors and
  assert.match(result,/Expired decisions: 23 \(0 critical, 23 high\)/);
  assert.match(result,/Awaiting review: 2 \(1 critical, 1 high\)/);
  assert.match(result,/Open records: 25 \(1 critical, 24 high\)/);
+ const reopened={...make(26,'needs-review','HIGH'),priorReviewExpiredAt:date(-1)};
+ const old={...make(27,'not-rechecked','LOW'),priorReviewExpiredAt:date(-1)};
+ const mix=check([items[0],items[23],reopened,old]);
+ assert.match(mix,/Expired decisions: 2 \(0 critical, 2 high\)/);
+ assert.match(mix,/Of those, already reopened: 1 \(0 critical, 1 high\)/);
+ assert.match(mix,/Awaiting review: 2 \(1 critical, 1 high\)/);
+ assert.match(mix,/Open records: 4 \(1 critical, 2 high\)/);
+ for(const priorReviewExpiredAt of [date(1),'private-fixture',null,0]){
+  const invalid=check([{...reopened,priorReviewExpiredAt}]);
+  assert.match(invalid,/priorReviewExpiredAt is invalid/);
+  assert.match(invalid,/Expired decisions: 0 /);
+ }
  const valid=make(0,'not-affected','HIGH');
+ assert.match(check([{...valid,status:'private-fixture',severity:'synthetic evidence'}]),/status is invalid/);
+ assert.match(check([valid],'current','private-fixture'),/scanDate must be/);
  valid.decision.expiresAt=date(2);
  assert.match(check([valid,valid]),/duplicate/i);
  assert.match(check([valid],'incomplete'),/incomplete/);
  assert.match(check([valid],'current',date(1)),/future/);
  assert.match(check([{...valid,decision:{...valid.decision,reviewedAt:date(1)}}]),/future/);
+ assert.match(check([{...valid,decision:{...valid.decision,reviewedAt:[date(-1)]}}]),/not a timestamp/);
+ writeFileSync(file,'{"id":private-fixture}');
+ assert.throws(()=>execFileSync(process.execPath,[cmd,'--file',file,'--require'],{encoding:'utf8',stdio:'pipe'}),e=>{
+  assert.equal(e.status,1);
+  assert.match(e.stderr,/invalid JSON/);
+  assert.doesNotMatch(e.stdout+e.stderr,/private-fixture/);
+  assert.ok(!e.stderr.includes(file));
+  return true;
+ });
 });
