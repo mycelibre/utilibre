@@ -31,6 +31,10 @@ test('all practical guides preserve language, real launch paths and downloadable
   for (const guide of practicalGuides) {
     await page.goto(practicalGuidePath(guide.id, 'en'));
     await expect(page.locator('main ol li').first()).toBeVisible();
+    if (guide.id === 'vikunja') {
+      await expect(page.locator('main ol')).toContainText('Keep the originals');
+      await expect(page.locator('main ol')).not.toContainText('open Trash');
+    }
     if (guide.id === 'link-cleaner') {
       await expect(page.getByText(/Check older downloads before sharing\. In version 1\.3\.2-p1/)).toBeVisible();
       await expect(page.getByText(/Check domains, paths and parameter names/)).toBeVisible();
@@ -48,6 +52,10 @@ test('all practical guides preserve language, real launch paths and downloadable
     await page.getByRole('navigation', { name: 'Choose language' }).getByRole('link', { name: 'ES', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(practicalGuidePath(guide.id, 'es') + '$'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    if (guide.id === 'vikunja') {
+      await expect(page.locator('main ol')).toContainText('Conservá los originales');
+      await expect(page.locator('main ol')).not.toContainText('Abrí Trash');
+    }
     if (guide.id === 'link-cleaner') {
       await expect(page.getByText(/Revisá los informes anteriores antes de compartirlos\. En la versión 1\.3\.2-p1/)).toBeVisible();
       await expect(page.getByText(/Revisá dominios, rutas y nombres de parámetros/)).toBeVisible();

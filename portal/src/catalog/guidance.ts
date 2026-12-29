@@ -285,8 +285,8 @@ const october9TaskChecks: Partial<Record<string, LocalizedText>> = {
   },
   // docs/records/vikunja-deployment-2026-10-09.md
   "vikunja": {
-    en: "12 November 2026: isolated synthetic checks passed for two accounts, tasks, attachments, native ZIP export/import, the 2.7-to-2.8 database upgrade and restoration of the pre-upgrade backup. Trash restoration and permanent deletion passed. Production Authentik/MFA was not exercised by these checks.",
-    es: "12 de noviembre de 2026: pasaron las pruebas aisladas con datos ficticios de dos cuentas, tareas, adjuntos, exportación/importación ZIP nativa, actualización de la base de datos de 2.7 a 2.8 y restauración de la copia previa. Pasaron la restauración desde la Papelera y la eliminación definitiva. Estas pruebas no comprobaron Authentik/MFA en producción.",
+    en: "29 December 2026. In an isolated test of Vikunja 2.7.0 with two fictional accounts, the imported task kept its completion status and attachment after restart. We could not restore a deleted task or project through the API. This check used local sign-in.",
+    es: "29 de diciembre de 2026. Probamos Vikunja 2.7.0 de forma aislada con dos cuentas ficticias e inicio de sesión local. Al reiniciar, la tarea importada seguía marcada como terminada y conservaba su adjunto. Por la API no pudimos restaurar la tarea ni el proyecto que borramos.",
   },
   // docs/records/bytestash-deployment-2026-10-09.md
   "bytestash": {
