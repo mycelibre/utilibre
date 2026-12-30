@@ -19,7 +19,9 @@ import { renderOfflineTools } from './offline-tools';
 import { scenarioCollections } from './collection-index';
 import { renderCollectionLinks } from './collection-links';
 
-export async function renderPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): Promise<HTMLElement> {
+type PortalPage = HTMLElement & { refreshFragment?: () => void };
+
+export async function renderPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): Promise<PortalPage> {
   if (route.page === 'task') {
     const { renderTask } = await import('./task-page');
     return renderTask(route.taskId!, route.language, config, true);

@@ -158,6 +158,7 @@ describe('portal after initial rendering', () => {
     const before = JSON.stringify(emptyToolkit('en'));
     values.set(toolkitKey, before);
     const main = await renderPage({ page: 'my', language: 'en' }, await loadPublicConfig(), key => translate('en', key));
+    document.body.append(main);
     const input = main.querySelector('input[type="file"]')!;
     const submit = [...main.querySelectorAll('button')].find(item => item.textContent === 'Import and replace collections')!;
     const confirm = vi.fn().mockReturnValue(false);
@@ -425,4 +426,45 @@ it.each(['other-tab','reset','refused'])('serializes multiple held edits across 
     expect(main.textContent).toContain('Not saved');
     expect(values.get(toolkitKey)).toBe(mode==='reset'?undefined:JSON.stringify(base));
   }
+});
+
+it.each(['file', 'edit', 'reset', 'leave', 'failure'])('ignores a late import after a newer action: %s', async mode => {
+  const { values, document } = setup('/en/my-utilibre');
+  const initial = JSON.stringify(emptyToolkit('en'));
+  values.set(toolkitKey, initial);
+  const main = await renderPage({ page: 'my', language: 'en' }, await loadPublicConfig(), key => translate('en', key));
+  document.body.append(main);
+  const input = main.querySelector<HTMLInputElement>('input[type=file]')!;
+  const button = (text: string) => [...main.querySelectorAll('button')].find(item => item.textContent === text)!;
+  const confirm = vi.fn(() => true);
+  vi.stubGlobal('confirm', confirm);
+  let resolve!: (buffer: ArrayBuffer) => void;
+  let reject!: (error: Error) => void;
+  const pending = new Promise<ArrayBuffer>((done, fail) => { resolve = done; reject = fail; });
+  const file = new File([], 'example.json');
+  property(file, 'arrayBuffer', { value: () => pending });
+  property(input, 'files', { value: [file] });
+  button('Import and replace collections').click();
+  if (mode === 'file') {
+    property(input, 'files', { value: [new File([], 'next.json')] });
+    input.dispatchEvent(new document.defaultView!.Event('change'));
+  } else if (mode === 'reset') {
+    button('Reset only toolkit preferences').click();
+    expect(values.has(toolkitKey)).toBe(false);
+  } else if (mode === 'leave') {
+    main.remove();
+  } else {
+    property(main.querySelector('#toolkit-add')!, 'value', { value: 'drawio' });
+    button('Pin tool').click();
+    expect(parseToolkit(values.get(toolkitKey)!).collections[0]!.tools).toEqual(['drawio']);
+  }
+  const stored = values.get(toolkitKey);
+  const message = main.querySelector('.status-message')!.textContent;
+  confirm.mockClear();
+  if (mode === 'failure') reject(Error('read'));
+  else resolve(new TextEncoder().encode(JSON.stringify(emptyToolkit('es'))).buffer);
+  await Promise.resolve();
+  expect(confirm).not.toHaveBeenCalled();
+  expect(values.get(toolkitKey)).toBe(stored);
+  expect(main.querySelector('.status-message')!.textContent).toBe(message);
 });

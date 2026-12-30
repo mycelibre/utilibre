@@ -337,3 +337,105 @@ for (const language of ['es', 'en'] as const) {
     await expect.poll(async () => JSON.parse((await storage()) ?? '{}').collections?.at(-1)?.tools).toEqual(['actual', 'unknown-example']);
   });
 }
+
+for (const language of ['en', 'es'] as const) {
+  const es = language === 'es';
+  const path = es ? '/es/mi-utilibre' : '/en/my-utilibre';
+  const other = es ? '/en/my-utilibre' : '/es/mi-utilibre';
+  const fragment = (label: string) => '#collection=' + Buffer.from(JSON.stringify({
+    version: 1, language, collection: { label, tools: ['vert'] },
+  })).toString('base64url');
+
+  test(language + ' closing a shared preview also clears the language links', async ({ page }) => {
+    await page.goto(path + fragment('Example'));
+    const switcher = page.locator('.language-switch a:not([aria-current])');
+    await expect(switcher).toHaveAttribute('href', other + fragment('Example'));
+    await page.getByRole('button', { name: es ? 'Cerrar vista previa' : 'Close preview' }).click();
+    await expect(page.locator('#toolkit-collection')).toBeFocused();
+    expect(new URL(page.url()).hash).toBe('');
+    await expect(page.locator('.language-switch a[href*="#"]')).toHaveCount(0);
+    await switcher.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', es ? 'en' : 'es');
+    await expect(page.locator('.toolkit-shared')).toBeEmpty();
+    expect(await page.evaluate(() => localStorage.getItem('portal.toolkits.v1'))).toBeNull();
+  });
+
+  test(language + ' preview history preserves an unsaved collection and its export', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'locks', { value: undefined });
+    });
+    await page.goto(path + fragment('First'));
+    const preview = page.locator('.toolkit-shared h3');
+    await expect(preview).toHaveText('First');
+    await page.locator('#toolkit-add').selectOption('drawio');
+    await page.getByRole('button', { name: es ? 'Fijar herramienta' : 'Pin tool', exact: true }).click();
+    const warning = page.getByRole('status');
+    await expect(warning).toContainText(es ? 'No se guardó' : 'Not saved');
+    await page.locator('.toolkit-settings summary').click();
+    const name = page.locator('.toolkit-settings input');
+    await name.fill('Example draft');
+    const requests: string[] = [];
+    page.on('request', request => requests.push(request.url()));
+    await page.evaluate(hash => { location.hash = hash; }, fragment('Second'));
+    await expect(preview).toHaveText('Second');
+    await expect(name).toHaveValue('Example draft');
+    await page.goBack();
+    await expect(preview).toHaveText('First');
+    await page.goForward();
+    await expect(preview).toHaveText('Second');
+    await expect(page.locator('.language-switch a:not([aria-current])')).toHaveAttribute('href', other + fragment('Second'));
+    await page.evaluate(() => { location.hash = 'collection=invalid'; });
+    await expect(page.locator('.toolkit-shared h2')).toHaveText(es ? 'Colección compartida inválida' : 'Invalid shared collection');
+    await expect(page.locator('.language-switch a[href*="#"]')).toHaveCount(0);
+    await page.getByRole('button', { name: es ? 'Cerrar vista previa' : 'Close preview' }).click();
+    await expect(name).toHaveValue('Example draft');
+    await expect(warning).toContainText(es ? 'No se guardó' : 'Not saved');
+    await page.locator('.toolkit-portability summary').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: es ? 'Exportar todas las colecciones' : 'Export all collections' }).click(),
+    ]);
+    const { readFile } = await import('node:fs/promises');
+    const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
+    expect(backup.collections).toHaveLength(1);
+    expect(backup.collections[0].tools).toEqual(['drawio']);
+    expect(await page.evaluate(() => localStorage.getItem('portal.toolkits.v1'))).toBeNull();
+    expect(requests.filter(url => !url.startsWith('blob:'))).toEqual([]);
+  });
+}
+
+for (const conflict of [false, true]) test('a waiting reset blocks overlapping edits and releases controls, conflict=' + conflict, async ({ page }) => {
+  await page.goto('/en/my-utilibre');
+  await page.locator('#toolkit-add').selectOption('drawio');
+  const pin = page.getByRole('button', { name: 'Pin tool', exact: true });
+  await pin.click();
+  await expect(page.getByRole('status')).toContainText('Selection saved');
+  await page.locator('.toolkit-portability summary').click();
+  const reset = page.getByRole('button', { name: 'Reset only toolkit preferences' });
+  const replace = page.getByRole('button', { name: 'Import and replace collections' });
+  page.on('dialog', dialog => dialog.accept());
+  await page.evaluate(() => new Promise<void>(ready => {
+    void navigator.locks.request('portal.toolkits.v1', () => new Promise<void>(release => {
+      window.addEventListener('release-test', () => release(), { once: true });
+      ready();
+    }));
+  }));
+  await reset.click();
+  await expect(reset).toBeDisabled();
+  await expect(replace).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Export all collections' })).toBeEnabled();
+  await expect(page.locator('.toolkit-workspace')).toHaveJSProperty('inert', true);
+  await expect(page.locator('.toolkit-shared')).toHaveJSProperty('inert', true);
+  await page.evaluate(changed => {
+    if (changed) localStorage.setItem('portal.toolkits.revision', '2');
+    window.dispatchEvent(new Event('release-test'));
+  }, conflict);
+  await expect(page.getByRole('status')).toContainText(conflict ? 'Another tab' : 'Toolkit preferences removed');
+  await expect(page.locator('.toolkit-workspace [data-tool-id="drawio"]')).toHaveCount(conflict ? 1 : 0);
+  await expect(reset).toBeEnabled();
+  await expect(replace).toBeEnabled();
+  await expect(page.locator('.toolkit-workspace')).toHaveJSProperty('inert', false);
+  await expect(page.locator('.toolkit-shared')).toHaveJSProperty('inert', false);
+  await pin.focus();
+  await expect(pin).toBeFocused();
+});

@@ -5,7 +5,7 @@ import { accessText, accountRecoveryText } from '../catalog/guidance';
 import type { PublicConfig } from '../config';
 import { translate, type Language } from '../i18n';
 import { routePath } from '../routes';
-import { actionButton, append, element, labelledInput, setStatus, statusRegion } from '../utilities/dom';
+import { actionButton, append, disableActionButton, element, labelledInput, setStatus, statusRegion } from '../utilities/dom';
 import { canPinTool, emptyToolkit, inspectToolkit, reconcileToolkit, toolkitTransaction, toolkitKey, moveTool, parseToolkit, readSharedFragment, shareFragment, toolkitLimit, type Collection } from '../utilities/toolkits';
 
 export function renderMyUtilibre(lang: Language, config: PublicConfig, interactive = false): HTMLElement {
@@ -55,7 +55,12 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
   // draft. An earlier callback must never replace a newer, exportable draft.
   const queue: (typeof state)[] = [];
   let interrupted = false;
+  // A file read may finish after a new selection, a local edit or a reset.
+  let importAttempt = 0;
+  function cancelImport() { importAttempt++; }
+  workspace.addEventListener('input', cancelImport);
   function persist(replace = false, removing = false) {
+    cancelImport();
     state.language = lang;
     const edit = structuredClone(state);
     const priorDraft = queue.at(-1);
@@ -125,16 +130,50 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
     }
     target.append(list);
   }
-  try {
-    const shared = readSharedFragment(window.location.hash);
-    if (shared) {
-      append(sharedBox, element('h2', '', txt('Shared collection preview', 'Vista previa de la colección compartida')), element('h3', '', shared.collection.label), element('p', '', txt('Preview the collection before saving a copy. Anyone with the link can read its name and tool IDs; the fragment does not encrypt them. Your collections have not changed.', 'Revisá la colección antes de guardar una copia. Cualquiera con el enlace puede leer su nombre y los ID de las herramientas; el fragmento no los cifra. Tus colecciones no cambiaron.')));
-      renderTools(sharedBox, { ...shared.collection, id: 'preview' }, false);
-      const save = actionButton(txt('Save a copy to my collections', 'Guardar una copia en mis colecciones'));
-      save.addEventListener('click', () => { addCollection(shared.collection); }); sharedBox.append(save);
-      const close = actionButton(txt('Close preview', 'Cerrar vista previa'), true); close.addEventListener('click', () => { history.replaceState({}, '', window.location.pathname); sharedBox.replaceChildren(); workspace.querySelector<HTMLElement>('#toolkit-collection')?.focus(); }); sharedBox.append(close);
+  function drawPreview(hash: string): string {
+    sharedBox.replaceChildren();
+    if (!hash || hash === '#main-content') return '';
+    let shared;
+    try {
+      shared = readSharedFragment(hash);
+    } catch {
+      append(sharedBox, element('h2', '', txt('Invalid shared collection', 'Colección compartida inválida')),
+        element('p', '', txt('The link is malformed, unsupported or too large. Your saved selections were not changed. Ask for a new link or JSON export.',
+          'El enlace está mal formado, no es compatible o es demasiado grande. Tus selecciones no cambiaron. Pedí un enlace nuevo o un archivo JSON.')));
     }
-  } catch { append(sharedBox, element('h2', '', txt('Invalid shared collection', 'Colección compartida inválida')), element('p', '', txt('The link is malformed, unsupported or too large. Your saved selections were not changed. Ask for a new link or JSON export.', 'El enlace está mal formado, no es compatible o es demasiado grande. Tus selecciones no cambiaron. Pedí un enlace nuevo o un archivo JSON.'))); }
+    if (shared) {
+      const { collection } = shared;
+      append(sharedBox, element('h2', '', txt('Shared collection preview', 'Vista previa de la colección compartida')),
+        element('h3', '', collection.label),
+        element('p', '', txt('Preview the collection before saving a copy. Anyone with the link can read its name and tool IDs; the fragment does not encrypt them. Your collections have not changed.',
+          'Revisá la colección antes de guardar una copia. Cualquiera con el enlace puede leer su nombre y los ID de las herramientas; el fragmento no los cifra. Tus colecciones no cambiaron.')));
+      renderTools(sharedBox, { ...collection, id: 'preview' }, false);
+      const save = actionButton(txt('Save a copy to my collections', 'Guardar una copia en mis colecciones'));
+      save.addEventListener('click', () => addCollection(collection));
+      sharedBox.append(save);
+    }
+    const close = actionButton(txt('Close preview', 'Cerrar vista previa'), true);
+    close.addEventListener('click', () => {
+      history.replaceState(history.state, '', window.location.pathname + window.location.search);
+      refreshFragment();
+      workspace.querySelector<HTMLElement>('#toolkit-collection')?.focus();
+    });
+    sharedBox.append(close);
+    return shared ? hash : '';
+  }
+  let previewHash = window.location.hash;
+  let languageHash = drawPreview(previewHash);
+  function refreshFragment() {
+    if (previewHash !== window.location.hash) {
+      previewHash = window.location.hash;
+      languageHash = drawPreview(previewHash);
+    }
+    // Only the open, validated preview travels with a language change.
+    const shell = main.closest('.site-shell');
+    for (const link of shell?.querySelectorAll<HTMLAnchorElement>('.language-switch a[href]') ?? []) {
+      link.href = link.getAttribute('href')!.replace(/#.*/, '') + languageHash;
+    }
+  }
   function draw(focus?: 'name' | 'collection'): void {
     const wasOpen = workspace.querySelector<HTMLDetailsElement>('.toolkit-settings')?.open || focus === 'name';
     const shareWasOpen = workspace.querySelector<HTMLDetailsElement>('.toolkit-sharing')?.open;
@@ -218,26 +257,58 @@ export function renderMyUtilibre(lang: Language, config: PublicConfig, interacti
   });
   const upload = labelledInput(txt('Import collections (.json, up to 32 KB)', 'Importar colecciones (.json, hasta 32 KB)'), 'file', { accept: '.json,application/json' });
   const importButton = actionButton(txt('Import and replace collections', 'Importar y reemplazar colecciones'), true);
+  upload.input.addEventListener('change', cancelImport);
   importButton.addEventListener('click', async () => {
-    const file = upload.input.files?.[0]; if (!file) { setStatus(status, txt('Choose a JSON export first.', 'Elegí primero un archivo JSON.'), 'error'); return; }
+    const attempt = ++importAttempt;
+    const current = () => attempt === importAttempt && main.isConnected;
+    const file = upload.input.files?.[0];
+    if (!file) {
+      setStatus(status, txt('Choose a JSON export first.', 'Elegí primero un archivo JSON.'), 'error');
+      return;
+    }
+    let incoming: typeof state;
     try {
-      if (file.size > toolkitLimit) throw new Error('size'); const incoming = parseToolkit(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
-      if (queue.length) return;
-      if (!confirm(txt('Replace your collections with this export? Export your current selection first if needed. Application documents are not affected.', '¿Reemplazar tus colecciones con este archivo? Exportá primero las actuales si las necesitás. Los documentos de las aplicaciones no cambian.'))) return;
-      state = incoming; selected = state.start; persist(true); draw();
-    } catch { setStatus(status, txt('Import rejected: malformed, oversized or unsupported format. Current collections were not changed.', 'Importación rechazada: formato inválido, demasiado grande o no compatible. Tus colecciones no cambiaron.'), 'error'); }
+      if (file.size > toolkitLimit) throw new Error('size');
+      const bytes = await file.arrayBuffer();
+      if (!current()) return;
+      incoming = parseToolkit(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    } catch {
+      if (current()) setStatus(status, txt('Import rejected: malformed, oversized or unsupported format. Current collections were not changed.', 'Importación rechazada: formato inválido, demasiado grande o no compatible. Tus colecciones no cambiaron.'), 'error');
+      return;
+    }
+    if (!confirm(txt('Replace your collections with this export? Export your current selection first if needed. Application documents are not affected.', '¿Reemplazar tus colecciones con este archivo? Exportá primero las actuales si las necesitás. Los documentos de las aplicaciones no cambian.'))) return;
+    state = incoming;
+    selected = state.start;
+    persist(true);
+    draw();
   });
   append(portability, element('p', '', txt('The export contains your tool selections. Application documents and account access are excluded. You can keep up to 12 collections, 64 tools per collection and 256 pins in total. Retired or unknown tool IDs stay visible until you remove them.', 'El archivo exportado contiene tu selección de herramientas. No incluye documentos de las aplicaciones ni acceso a cuentas. Podés guardar hasta 12 colecciones, 64 herramientas por colección y 256 elementos en total. Los ID retirados o desconocidos siguen visibles hasta que los quités.')), download, upload.wrapper, importButton); main.append(portability);
   const reset = actionButton(txt('Reset only toolkit preferences', 'Restablecer solo las colecciones'), true);
   reset.addEventListener('click', () => {
     if (queue.length) return;
     if (!confirm(txt('Remove your collections from this browser? Export first if needed. This does not clear application files, drafts, theme or other sites.', '¿Borrar las colecciones de este navegador? Exportalas primero si las necesitás. No borra archivos, borradores, tema ni datos de otros sitios.'))) return;
+    cancelImport();
+    // Do not let an edit queued behind the reset bring old pins back.
+    // The export remains available while another tab holds the lock.
+    const finish = disableActionButton(reset);
+    function lockEditor(locked: boolean) {
+      workspace.inert = sharedBox.inert = importButton.disabled = locked;
+      if (!locked) finish();
+    }
+    lockEditor(true);
+    setStatus(status, txt('Waiting to reset collections…', 'Esperando para restablecer las colecciones…'), 'normal');
     toolkitTransaction(() => {
       if (base === undefined || base !== localStorage.getItem(toolkitKey)) throw Error('conflict');
       checkRevision(true);
       localStorage.removeItem(toolkitKey); base = null; persisted = true;
       state = emptyToolkit(lang); selected = state.start; draw();
       setStatus(status, txt('Toolkit preferences removed. Application documents were not touched.', 'Colecciones eliminadas. Los documentos no cambiaron.'), 'success');
-    }, failed);
-  }); portability.append(reset); return main;
+      lockEditor(false);
+    }, error => {
+      lockEditor(false);
+      failed(error);
+    });
+  });
+  portability.append(reset);
+  return Object.assign(main, { refreshFragment });
 }

@@ -83,12 +83,22 @@ document.querySelector<HTMLAnchorElement>('.skip-link')?.addEventListener('click
 const config: PublicConfig = await loadPublicConfig();
 let route = resolveInitialRoute();
 let renderSequence = 0;
+let fragmentPage: { path: string; refresh: () => void } | undefined;
 let activeTheme = savedTheme();
 applyTheme(activeTheme);
 installTaskFinder(config);
 await render();
 
+// Back and Forward can fire both popstate and hashchange for one preview.
+// Keep the mounted editor, including drafts that storage could not save.
+function refreshFragment(): boolean {
+  if (!fragmentPage || fragmentPage.path !== window.location.pathname + window.location.search) return false;
+  fragmentPage.refresh();
+  return true;
+}
+
 window.addEventListener('popstate', () => {
+  if (refreshFragment()) return;
   route = availableRoute(
     parseRoute(window.location.pathname) ?? { language: preferredLanguage(config.defaultLanguage), page: 'home' },
     Boolean(config.supportUrl),
@@ -96,7 +106,7 @@ window.addEventListener('popstate', () => {
   void render(window.location.hash || undefined);
 });
 
-window.addEventListener('hashchange', () => { if (route.page === 'my') void render(); });
+window.addEventListener('hashchange', refreshFragment);
 document.addEventListener('click', (event) => {
   if (event.defaultPrevented || !(event.target instanceof Element)) return;
   const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
@@ -111,10 +121,10 @@ document.addEventListener('click', (event) => {
   if (!parsed) return;
   if (destination.pathname === window.location.pathname
     && destination.search === window.location.search
-    && destination.hash) {
+    && (destination.hash || fragmentPage)) {
     event.preventDefault();
     history.pushState({}, '', destination.href);
-    if (route.page === 'my') { void render(); return; }
+    refreshFragment();
     focusHashTarget(destination.hash);
     return;
   }
@@ -135,6 +145,7 @@ function resolveInitialRoute(): Route {
 }
 
 async function render(focusAfter?: string): Promise<void> {
+  fragmentPage = undefined;
   const sequence = ++renderSequence;
   const routeSnapshot = { ...route };
   const t = (key: Parameters<typeof translate>[1]) => translate(routeSnapshot.language, key);
@@ -144,7 +155,7 @@ async function render(focusAfter?: string): Promise<void> {
   document.querySelector<HTMLElement>('.skip-link')!.textContent = t('a11y.skip');
   const shell = element('div', 'site-shell');
   shell.append(renderHeader(routeSnapshot, config, t, {
-    theme: activeTheme, search: window.location.search, hash: routeSnapshot.page === 'my' ? window.location.hash : '', interactive: true,
+    theme: activeTheme, search: window.location.search, interactive: true,
     onLanguage: setLanguagePreference,
     onTheme: (next) => {
       activeTheme = next;
@@ -164,6 +175,10 @@ async function render(focusAfter?: string): Promise<void> {
     row.append(searchLabel, trigger);
   }
   app.replaceChildren(shell);
+  if (page.refreshFragment) {
+    fragmentPage = { path: window.location.pathname + window.location.search, refresh: page.refreshFragment };
+    refreshFragment();
+  }
   firstRenderComplete = true;
   document.getElementById('chunk-recovery')?.remove();
   try { sessionStorage.removeItem(staleChunkReloadKey); } catch { /* Optional recovery state only. */ }
