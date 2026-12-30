@@ -11,17 +11,23 @@ import { isOfficialPortal, projectProfiles, type PublicConfig } from '../config'
 import type { Language, TranslationKey } from '../i18n';
 import { routePath, staticRobots, type Route, type StaticPage } from '../routes';
 import { append, disableActionButton, element, serviceTable, type Translate } from '../utilities/dom';
-import { renderTaskGuide } from './task-guides';
 import { practicalGuides, practicalGuidePath } from './guide-index';
 import { accessText, accountRecoveryText, privacyAnswers } from '../catalog/guidance';
 import { retiredAccounts } from '../catalog/existing-sign-in';
-import { renderOfflineTools } from './offline-tools';
 import { scenarioCollections } from './collection-index';
 import { renderCollectionLinks } from './collection-links';
 
 type PortalPage = HTMLElement & { refreshFragment?: () => void };
 
 export async function renderPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): Promise<PortalPage> {
+  if (route.page === 'pdf' || route.page === 'qr') {
+    const { renderTaskGuide } = await import('./task-guides');
+    return renderTaskGuide(route.page, route.language, config);
+  }
+  if (route.page === 'offline') {
+    const { renderOfflineTools } = await import('./offline-tools');
+    return renderOfflineTools(route.language, config);
+  }
   if (route.page === 'task') {
     const { renderTask } = await import('./task-page');
     return renderTask(route.taskId!, route.language, config, true);
@@ -62,7 +68,6 @@ export async function renderPage(route: Route, config: PublicConfig, t: Translat
 // Synchronous public content is shared by the browser and server renderer.
 // No health probes, visitor data, tool code, or third-party fetches run here.
 export function renderStaticPage(route: Route, config: PublicConfig, t: Translate, searchParams = new URLSearchParams()): HTMLElement {
-  if (route.page === 'offline') return renderOfflineTools(route.language, config);
   if (route.page === 'support' && !config.supportUrl) return renderNotFound(route.language, t);
   if (route.page === 'home') return renderHome(route.language, config, t, searchParams);
   if (route.page === 'services') return renderServices(route.language, config, t);
@@ -119,7 +124,6 @@ export function renderStaticPage(route: Route, config: PublicConfig, t: Translat
   if (route.page === 'support') return renderSupport(route.language, config, t);
   if (route.page === 'software') return renderSoftware(route.language, config, t);
   if (route.page === 'labels') return renderLabelGuide(t);
-  if (route.page === 'pdf' || route.page === 'qr') return renderTaskGuide(route.page, route.language, config);
   return renderNotFound(route.language, t);
 }
 

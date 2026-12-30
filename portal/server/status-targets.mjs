@@ -201,7 +201,7 @@ export function parseStatusServices(value, privateBindIp) {
 
 export function mumbleStatusFromKuma(page, heartbeat, now = Date.now()) {
   const unknown = { status: 'unknown', check: 'tcp-listener' };
-  if (!Array.isArray(page?.publicGroupList)) return unknown;
+  if (!Number.isFinite(now) || !Array.isArray(page?.publicGroupList)) return unknown;
   const monitors = page.publicGroupList.flatMap(group => Array.isArray(group?.monitorList) ? group.monitorList : [])
     .filter(monitor => monitor?.name === 'Mumble · private TCP listener' && monitor.type === 'port');
   if (monitors.length !== 1 || !Number.isInteger(monitors[0].id) || monitors[0].id < 1) return unknown;

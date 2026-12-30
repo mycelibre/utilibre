@@ -42,3 +42,33 @@ test('task guides preserve language, launch access, anchors and usable mobile la
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   }
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(javaScriptEnabled ? 'Browser guides' : 'Server-rendered guides', () => {
+    test.use({ javaScriptEnabled });
+    test('route-specific guides work in both languages and stay off the homepage', async ({ page }, info) => {
+      const scripts: string[] = [];
+      page.on('request', request => {
+        if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
+      });
+      const base = info.config.metadata.ssrUrl;
+      const chunks = () => scripts.filter(name => /\/(task-guides|offline-tools)-/.test(name));
+      await page.goto(base + '/es/');
+      if (javaScriptEnabled) await expect(page.locator('.site-header')).toHaveAttribute('data-interactive', 'true');
+      expect(chunks()).toEqual([]);
+      for (const [path, title, module] of [
+        ['/en/pdf-tools', 'Merge PDFs', 'task-guides'], ['/es/herramientas-pdf', 'Uní PDF', 'task-guides'],
+        ['/en/qr-codes', 'Create a QR', 'task-guides'], ['/es/codigos-qr', 'Creá un QR', 'task-guides'],
+        ['/en/offline-tools', 'Take QR Tools offline', 'offline-tools'],
+        ['/es/herramientas-sin-conexion', 'Usá QR Tools sin conexión', 'offline-tools'],
+      ] as const) {
+        scripts.length = 0;
+        await page.goto(base + path);
+        if (javaScriptEnabled) await expect(page.locator('.site-header')).toHaveAttribute('data-interactive', 'true');
+        await expect(page.locator('main h1')).toContainText(title);
+        await expect(page.locator('html')).toHaveAttribute('lang', path.slice(1, 3));
+        expect(chunks().map(file => file.split('/').pop()!.startsWith(module + '-'))).toEqual(javaScriptEnabled ? [true] : []);
+      }
+    });
+  });
+}

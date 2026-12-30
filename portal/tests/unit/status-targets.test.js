@@ -69,6 +69,23 @@ describe('status probe concurrency', () => {
     expect(results[3]).toEqual({ id: 3, status: 'unavailable' });
   });
 
+  it('keeps unstarted and interrupted checks unknown when a batch expires', async () => {
+    vi.useFakeTimers();
+    try {
+      const targets = Array.from({ length: 8 }, (_, id) => ({ id }));
+      const started = [];
+      const pending = checkStatusTargets(targets, async ({ id }, signal) => {
+        started.push(id);
+        if (id === 0) return { id, status: 'degraded' };
+        await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+        return { id, status: 'operational' };
+      });
+      await vi.advanceTimersByTimeAsync(22000);
+      expect(started).toEqual([0, 1, 2, 3, 4, 5, 6]);
+      expect(await pending).toEqual(targets.map(({ id }) => ({ id, status: id === 0 ? 'degraded' : 'unknown' })));
+    } finally { vi.useRealTimers(); }
+  });
+
   it('returns an empty result when no service is configured', async () => {
     expect(await checkStatusTargets([], () => { throw Error('unexpected probe'); })).toEqual([]);
   });
@@ -178,6 +195,11 @@ describe('native Mumble monitor observation', () => {
       process.env.TZ = 'America/Guatemala';
       expect(mumbleStatusFromKuma(page, heartbeat(), now)).toEqual({ status: 'operational', check: 'tcp-listener', checkedAt: '2026-10-08T23:50:00.000Z' });
     } finally { if (prior === undefined) delete process.env.TZ; else process.env.TZ = prior; }
+  });
+  it('requires a valid reference clock before reporting listener health', () => {
+    for (const clock of [NaN, Infinity, 'invalid', null]) {
+      expect(mumbleStatusFromKuma(page, heartbeat(), clock)).toEqual({ status: 'unknown', check: 'tcp-listener' });
+    }
   });
   it('preserves failed, pending and maintenance observations', () => {
     for (const [status, expected] of [[0, 'unavailable'], [2, 'degraded'], [3, 'maintenance']]) {

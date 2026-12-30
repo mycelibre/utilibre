@@ -803,7 +803,8 @@ for (const javaScriptEnabled of [true, false]) {
         await page.goto(javaScriptEnabled ? path : info.config.metadata.ssrUrl + path);
         const actions = catalogRows(page).locator('.catalog-ledger-launch');
         await expect(actions.first()).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        // With scripts off, Firefox can leave the page's fonts.ready promise pending.
+        await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
         const help = catalogRows(page).locator('.catalog-help summary').first();
         await help.focus();
         await page.keyboard.press('Enter');

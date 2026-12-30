@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { URL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { log } from 'node:console';
@@ -11,10 +11,15 @@ const paths = [...new Set([
   ...[...document.querySelectorAll('script[type="module"][src]')].map(node => node.getAttribute('src')),
   ...[...document.querySelectorAll('link[rel="modulepreload"][href]')].map(node => node.getAttribute('href')),
 ])];
+const chunks = await readdir(new URL('assets/', dist));
+for (const name of ['practical-guides', 'my-utilibre', 'task-guides', 'offline-tools']) {
+  const match = file => file.startsWith(name + '-') && file.endsWith('.js');
+  assert(chunks.some(match), name + ' should have its own route chunk');
+  assert(!paths.some(path => match(path.slice('/assets/'.length))), name + ' returned to the initial download');
+}
 let total = 0;
 for (const path of paths) {
   assert(/^\/assets\/[\w-]+\.js$/.test(path), 'Unexpected initial script path');
-  assert(!/practical-guides|my-utilibre/.test(path), 'Route-only content returned to the initial download');
   total += gzipSync(await readFile(new URL(path.slice(1), dist))).length;
 }
 assert(total < 215_000, `Initial JavaScript grew to ${total} gzip bytes (budget 215000)`);

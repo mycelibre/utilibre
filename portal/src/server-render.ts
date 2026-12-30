@@ -6,6 +6,8 @@ import { parseHTML } from 'linkedom';
 import { renderHeader, renderFooter } from './components/shell';
 import { renderStaticPage } from './pages/pages';
 import { renderAbuseReport } from './pages/abuse-report';
+import { renderTaskGuide } from './pages/task-guides';
+import { renderOfflineTools } from './pages/offline-tools';
 import { renderTask } from './pages/task-page';
 import { renderYourData } from './pages/your-data';
 import { renderPracticalGuides } from './pages/practical-guides';
@@ -40,6 +42,10 @@ export function renderPublicShell(route: Route, config: PublicConfig, search = '
       main = renderPracticalGuides(route.language, config, route.guideId);
     } else if (route.page === 'collection') {
       main = renderScenarioCollection(route.collectionId!, route.language, config);
+    } else if (route.page === 'pdf' || route.page === 'qr') {
+      main = renderTaskGuide(route.page, route.language, config);
+    } else if (route.page === 'offline') {
+      main = renderOfflineTools(route.language, config);
     } else if (route.page === 'task') {
       main = renderTask(route.taskId!, route.language, config);
     } else if (route.page === 'experiments' || route.page === 'workshops') {

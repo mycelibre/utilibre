@@ -62,7 +62,18 @@ function focusHashTarget(hash: string): boolean {
   if (summary) anchor.setAttribute('open', '');
   const target = summary ?? anchor;
   if (target.tabIndex < 0) target.tabIndex = -1;
-  target.focus({ preventScroll: true });
+  // WebKit can clear focus when it follows the initial fragment just before load.
+  // Wait for that navigation and respect anyone who already moved elsewhere.
+  if (summary && document.readyState !== 'complete') {
+    window.addEventListener('load', () => {
+      if (summary.isConnected && location.hash === hash && anchor.hasAttribute('open')
+        && (document.activeElement === document.body || document.activeElement === anchor)) {
+        summary.focus({ preventScroll: true });
+      }
+    }, { once: true });
+  } else {
+    target.focus({ preventScroll: true });
+  }
   target.scrollIntoView({ block: 'start' });
   return true;
 }
