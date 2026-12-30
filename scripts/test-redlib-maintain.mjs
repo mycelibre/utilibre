@@ -144,8 +144,18 @@ test('a retained OS overlay cannot silently finish a manual stage',()=>{
  assert.doesNotThrow(()=>checkStageTarget('--apply',candidate,overlay));
 });
 
+test('Redlib rejects the mislabelled 0.76.2 pair and a stock binary with the same release number',()=>{
+ const local='8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6';
+ const stock='ced1c210b96d6c27142c6d08b2abcd5a818cc3248c9d98deb23e8f93ed39ac37';
+ const proposed={...policy.security,scannerVersion:'0.77.0',scannerSha256:local,inventorySha256:'e'.repeat(64)};
+ assert.throws(()=>checkScanner({...proposed,scannerVersion:'0.76.2'},local),/Unreviewed scanner/);
+ assert.throws(()=>checkScanner({...proposed,scannerSha256:stock},stock),/Unreviewed scanner/);
+ assert.throws(()=>checkScanner(proposed,stock),/Scanner changed/);
+ checkScanner(proposed,local);
+});
+
 test('Redlib rejects a scanner version paired with another executable before staging',()=>{
- const next={...policy.security,scannerVersion:'0.76.2',scannerSha256:'8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6'};
+ const next={...policy.security,scannerVersion:'0.77.0',scannerSha256:'8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6'};
  assert.throws(()=>check(recipe,{...policy,security:{...policy.security,scannerSha256:next.scannerSha256}}));
  assert.throws(()=>check(recipe,{...policy,security:next}),/inventory/i);
  const reviewed={...next,inventorySha256:'e'.repeat(64)};
@@ -157,7 +167,7 @@ test('Redlib rejects a scanner version paired with another executable before sta
 
 test('Redlib binds both scan inputs even when package totals and findings are identical',()=>{
  const candidate='sha256:'+'1'.repeat(64),image={...runtime,Metadata:{ImageID:candidate}};
- const inputs={...security,scannerVersion:'0.76.2',
+ const inputs={...security,scannerVersion:'0.77.0',
   scannerSha256:'8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6',
   inventorySha256:inventoryDigest(image,cargo)};
  const verify=(r,c,p=inputs)=>checkScans(r,c,p,db,candidate,now);

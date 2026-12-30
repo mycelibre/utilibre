@@ -213,7 +213,11 @@ installed scanner matches the exact version and SHA-256 pair in the reviewed
 policy. The updater never selects a retained binary as a fallback. It checks
 the installed binary again around the scans and at promotion.
 
-To review a transition to 0.76.2, scan the exact proposed image and the
+The second digest in the checker identifies the local Trivy 0.77.0 build.
+The stock 0.77.0 package has a different executable digest. The historical
+0.75.0 policy remains in effect until a separate review is complete.
+
+To review a transition, scan the exact proposed image and the
 matching patched Cargo.lock against the same local database. Compare both
 package inventories and every finding with the previous assessment. Record
 the reviewed scanner version, its binary digest and the `inventorySha256`

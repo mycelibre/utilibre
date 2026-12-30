@@ -36,7 +36,8 @@ const configuration=()=>JSON.parse(compose('config','--format','json')).services
 // must never silently substitute for the one at the installed path.
 const scanners=new Map([
  ['0.75.0','93f9da8e4ba5e0c1c76d8234ed2494cf9afb0a96fd21953e424bb795f3299b8e'],
- ['0.76.2','8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6'],
+ // Reviewed local 0.77.0 build. The stock release has different bytes.
+ ['0.77.0','8cad3b2c17af99e877b3792eb1bcee6d54b27bae437f0b7b22e41f1b3ca1aba6'],
 ]);
 function checkScannerPolicy(policy){
  assert(scanners.has(policy.scannerVersion)&&scanners.get(policy.scannerVersion)===policy.scannerSha256,
