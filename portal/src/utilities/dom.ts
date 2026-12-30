@@ -75,3 +75,39 @@ export function setStatus(status: HTMLElement, text: string, state: 'normal' | '
 export function toolPanel(): HTMLDivElement {
   return element('div', 'tool-panel');
 }
+
+// Keep the table relationships even when narrow screens display each row as a block.
+export function serviceTable(headings: string[], rows: (string | HTMLElement)[][]): HTMLElement {
+  const wrapper = element('div', 'table-scroll');
+  const table = element('table', 'retention-table');
+  table.setAttribute('role', 'table');
+  const head = element('thead');
+  const body = element('tbody');
+  head.setAttribute('role', 'rowgroup');
+  body.setAttribute('role', 'rowgroup');
+
+  function addRow(parent: HTMLElement, values: (string | HTMLElement)[]): void {
+    const row = element('tr');
+    row.setAttribute('role', 'row');
+    values.forEach((value, i) => {
+      const header = parent === head || i === 0;
+      const cell = element(header ? 'th' : 'td');
+      cell.setAttribute('role', parent === head ? 'columnheader' : header ? 'rowheader' : 'cell');
+      if (header) cell.setAttribute('scope', parent === head ? 'col' : 'row');
+      if (!header && typeof value === 'string') {
+        const label = element('span', 'stacked-label', headings[i]);
+        label.setAttribute('aria-hidden', 'true');
+        cell.append(label);
+      }
+      cell.append(value);
+      row.append(cell);
+    });
+    parent.append(row);
+  }
+
+  addRow(head, headings);
+  for (const row of rows) addRow(body, row);
+  table.append(head, body);
+  wrapper.append(table);
+  return wrapper;
+}

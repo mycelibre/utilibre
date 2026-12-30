@@ -792,3 +792,38 @@ test('view-only services stay closed while guest and local tasks still open', as
     }
   }
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(javaScriptEnabled ? 'Interactive catalogue' : 'Server-rendered catalogue', () => {
+    test.use({ javaScriptEnabled });
+    for (const path of ['/en/', '/es/', '/en/services', '/es/servicios', '/en/tools', '/es/herramientas']) {
+      test(path + ' keeps the catalogue actions in reach on narrow screens', async ({ page }, info) => {
+        if (javaScriptEnabled) await mockConfig(page, featuredConfig);
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.goto(javaScriptEnabled ? path : info.config.metadata.ssrUrl + path);
+        const actions = catalogRows(page).locator('.catalog-ledger-launch');
+        await expect(actions.first()).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const help = catalogRows(page).locator('.catalog-help summary').first();
+        await help.focus();
+        await page.keyboard.press('Enter');
+        await expect(catalogRows(page).locator('.catalog-help').first()).toHaveAttribute('open', '');
+        for (const [width, scale] of [[320, '100%'], [320, '200%'], [640, '200%']] as const) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+          const layout = await actions.evaluateAll(links => {
+            const root = document.documentElement;
+            return {
+              overflow: root.scrollWidth - root.clientWidth,
+              outside: links.filter(link => {
+                const box = link.getBoundingClientRect();
+                return box.left < 0 || box.right > root.clientWidth + 1;
+              }).length,
+            };
+          });
+          expect(layout, width + 'px at ' + scale).toEqual({ overflow: 0, outside: 0 });
+        }
+      });
+    }
+  });
+}

@@ -4,7 +4,7 @@ import { catalogEntry } from '../catalog/catalog';
 import { practicalGuides, practicalGuidePath } from './guide-index';
 import type { Language } from '../i18n';
 import { routePath } from '../routes';
-import { element, type Translate } from '../utilities/dom';
+import { element, serviceTable, type Translate } from '../utilities/dom';
 
 import { guides, needsReview } from '../catalog/export-guides';
 
@@ -24,22 +24,23 @@ export function renderYourData(language: Language, t: Translate): HTMLElement {
     ? 'Retiramos Donetick, KitchenOwl, Wakapi y Grist. También retiramos ByteStash, Candlr, Linkding, OpenGist, Penpot, Projects, Reactive Resume y TRIP. Quitá la conexión a Wakapi de tus editores. Conservá tus copias. Para pedir ayuda con datos guardados o su eliminación, escribí a admin@utilibre.org sin adjuntar archivos ni claves.'
     : 'Utilibre has retired Donetick, KitchenOwl, Wakapi and Grist. We also retired ByteStash, Candlr, Linkding, OpenGist, Penpot, Projects, Reactive Resume and TRIP. Disconnect Wakapi from your editors. Keep your exports. For help with stored data or deletion, email admin@utilibre.org without including files or keys.'));
 
-  const table = element('table', 'retention-table');
-  const head = element('thead'); const headers = element('tr');
-  for (const label of [es ? 'Servicio' : 'Service', es ? 'Versión revisada' : 'Reviewed version', es ? 'Guía' : 'Guide']) headers.append(element('th', '', label));
-  head.append(headers); table.append(head); const body = element('tbody');
+  const rows: [string, string, HTMLAnchorElement][] = [];
   for (const guide of guides) {
     if (retiredAccounts.has(guide.id)) continue;
-    const row = element('tr'); row.append(element('td', '', guide.name), element('td', '', guide.version));
-    const cell = element('td'); const link = element('a', 'text-link', es ? 'Exportar y borrar' : 'Export and delete'); link.href = `#${guide.id}`; cell.append(link); row.append(cell); body.append(row);
+    const link = element('a', 'text-link', es ? 'Exportar y borrar' : 'Export and delete');
+    link.href = `#${guide.id}`;
+    rows.push([guide.name, guide.version, link]);
   }
   for (const id of ['spliit', 'wishlist', 'opengist', 'linkding', 'vikunja', 'bytestash', 'calino', 'radicale', 'gathio', 'razzia', 'chhoto', 'newsletters', 'addy', 'projects', 'trip', 'family-chess', 'beaverhabits', 'wallabag', 'candlr', 'bookplate']) {
     const entry = catalogEntry(id); const guide = practicalGuides.find(item => item.tools.some(tool => tool.id === id));
     if (!entry || !guide || retiredAccounts.has(id)) continue;
-    const row = element('tr'); row.append(element('td', '', entry.upstreamProject ?? id), element('td', '', entry.installedVersion ?? ''));
-    const cell = element('td'); const link = element('a', 'text-link', es ? 'Guardar, exportar y borrar: alcance y pasos' : 'Save, export and delete: scope and steps'); link.href = practicalGuidePath(guide.id, language); cell.append(link); row.append(cell); body.append(row);
+    const link = element('a', 'text-link', es ? 'Guardar, exportar y borrar: alcance y pasos' : 'Save, export and delete: scope and steps');
+    link.href = practicalGuidePath(guide.id, language);
+    rows.push([entry.upstreamProject ?? id, entry.installedVersion ?? '', link]);
   }
-  table.append(body); const scroll = element('div', 'table-scroll your-data-index'); scroll.append(table); main.append(scroll);
+  const index = serviceTable(es ? ['Servicio', 'Versión revisada', 'Guía'] : ['Service', 'Reviewed version', 'Guide'], rows);
+  index.classList.add('your-data-index');
+  main.append(index);
   const backups = element('section', 'prose section'); backups.id = 'backups';
   backups.append(element('h2', '', es ? 'Conservación y respaldos' : 'Retention and backups'));
   backups.append(element('p', 'your-data-review', localExpiryNotice[language]));

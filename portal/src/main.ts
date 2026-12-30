@@ -56,8 +56,11 @@ function focusHashTarget(hash: string): boolean {
   if (!hash.startsWith('#') || hash.length < 2) return false;
   let id: string;
   try { id = decodeURIComponent(hash.slice(1)); } catch { return false; }
-  const target = document.getElementById(id);
-  if (!target) return false;
+  const anchor = document.getElementById(id);
+  if (!anchor) return false;
+  const summary = anchor.matches('details.inventory-entry') ? anchor.querySelector('summary') : null;
+  if (summary) anchor.setAttribute('open', '');
+  const target = summary ?? anchor;
   if (target.tabIndex < 0) target.tabIndex = -1;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'start' });
@@ -153,9 +156,13 @@ async function render(focusAfter?: string): Promise<void> {
   if (sequence !== renderSequence) return;
   document.documentElement.lang = routeSnapshot.language;
   document.querySelector<HTMLElement>('.skip-link')!.textContent = t('a11y.skip');
+  // Only a known public disclosure can follow a visitor to the other language.
+  const hash = window.location.hash;
+  const privacyHash = routeSnapshot.page === 'transparency' && /^#privacy-[a-z0-9-]+$/.test(hash)
+    && page.querySelector('details' + hash) ? hash : '';
   const shell = element('div', 'site-shell');
   shell.append(renderHeader(routeSnapshot, config, t, {
-    theme: activeTheme, search: window.location.search, interactive: true,
+    theme: activeTheme, search: window.location.search, hash: privacyHash, interactive: true,
     onLanguage: setLanguagePreference,
     onTheme: (next) => {
       activeTheme = next;
@@ -186,8 +193,8 @@ async function render(focusAfter?: string): Promise<void> {
   if (pendingSkipFocus) {
     pendingSkipFocus = false;
     focusMainContent(page);
-  } else if (focusAfter) {
-    focusHashTarget(focusAfter);
+  } else if (focusAfter || privacyHash) {
+    focusHashTarget(focusAfter || privacyHash);
   }
 }
 

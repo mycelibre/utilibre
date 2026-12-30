@@ -156,3 +156,47 @@ test('Collab belongs to Use now and keeps its storage and privacy limits', async
     await expect(page.locator('.catalog-views a[href*="pilots"]')).toHaveCount(0);
   }
 });
+
+for (const language of ['en', 'es']) {
+  test(language + ' opens the linked privacy record and keeps it through a language change', async ({ page }, info) => {
+    const path = language === 'en' ? '/en/transparency' : '/es/transparencia';
+    const other = language === 'en' ? '/es/transparencia' : '/en/transparency';
+    const origin = info.config.metadata.ssrUrl;
+    await page.goto(origin + (language === 'en' ? '/en/services' : '/es/servicios'));
+    await expect(page.locator('.site-header')).toHaveAttribute('data-interactive', 'true');
+    const card = page.locator('[data-catalog-id="bentopdf"]');
+    await card.locator('.catalog-help summary').press('Enter');
+    await card.locator('a[href$="#privacy-bentopdf"]').press('Enter');
+    const record = page.locator('#privacy-bentopdf');
+    await expect(page).toHaveURL(origin + path + '#privacy-bentopdf');
+    await expect(record.locator('dl')).toBeVisible();
+    await expect(record.locator('summary')).toBeFocused();
+    const switcher = page.locator('.language-switch a:not([aria-current])');
+    await expect(switcher).toHaveAttribute('href', other + '#privacy-bentopdf');
+    await switcher.press('Enter');
+    await expect(page).toHaveURL(origin + other + '#privacy-bentopdf');
+    await expect(record.locator('dl')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    await expect(record.locator('dl')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('.site-header')).toHaveAttribute('data-interactive', 'true');
+    await expect(record.locator('dl')).toBeVisible();
+    await expect(record.locator('summary')).toBeFocused();
+    await page.goto(origin + path + '#privacy-unknown-example');
+    await expect(page.locator('.language-switch a[href*="#"]')).toHaveCount(0);
+  });
+}
+
+test.describe('server-rendered privacy records', () => {
+  test.use({ javaScriptEnabled: false });
+  test('privacy records can be read with the keyboard without JavaScript', async ({ page }, info) => {
+    for (const path of ['/en/transparency', '/es/transparencia']) {
+      await page.goto(info.config.metadata.ssrUrl + path + '#privacy-bentopdf');
+      const record = page.locator('#privacy-bentopdf');
+      await expect(record.locator('summary')).toBeVisible();
+      await record.locator('summary').press('Enter');
+      await expect(record.locator('dl')).toBeVisible();
+    }
+  });
+});

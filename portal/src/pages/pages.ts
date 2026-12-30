@@ -10,7 +10,7 @@ import { privacyLabels } from '../components/privacy-labels';
 import { isOfficialPortal, projectProfiles, type PublicConfig } from '../config';
 import type { Language, TranslationKey } from '../i18n';
 import { routePath, staticRobots, type Route, type StaticPage } from '../routes';
-import { append, disableActionButton, element, type Translate } from '../utilities/dom';
+import { append, disableActionButton, element, serviceTable, type Translate } from '../utilities/dom';
 import { renderTaskGuide } from './task-guides';
 import { practicalGuides, practicalGuidePath } from './guide-index';
 import { accessText, accountRecoveryText, privacyAnswers } from '../catalog/guidance';
@@ -435,18 +435,13 @@ function renderPrivacy(language: Language, config: PublicConfig, t: Translate): 
   }
   providers.append(sources); main.append(providers);
   main.append(policySection(t('transparency.field.retention'), t('privacy.kinds')));
-  const table = element('table', 'retention-table');
-  const head = element('thead'); const headings = element('tr');
-  for (const text of [language === 'es' ? 'Servicio' : 'Service', t('transparency.field.retention')]) headings.append(element('th', '', text));
-  head.append(headings); table.append(head);
-  const body = element('tbody');
+  const rows: [HTMLAnchorElement, string][] = [];
   const stateful = ['freshrss', 'privatebin', 'yopass', 'ntfy', 'pairdrop', 'wbo', 'cryptpad', 'actual', 'wakapi', 'rallly', 'pollaris', 'liberaforms', 'fmd'];
   for (const entry of catalog.filter(entry => stateful.includes(entry.id) && serviceConfigured(config, entry))) {
-    const row = element('tr'); const name = element('td');
     const link = element('a', '', localized(entry.name, language)); link.href = `${routePath('transparency', language)}#privacy-${entry.id}`;
-    name.append(link); row.append(name, element('td', '', localized(entry.retention, language))); body.append(row);
+    rows.push([link, localized(entry.retention, language)]);
   }
-  table.append(body); const scroll = element('div', 'table-scroll'); scroll.append(table); main.append(scroll);
+  main.append(serviceTable([language === 'es' ? 'Servicio' : 'Service', t('transparency.field.retention')], rows));
   const leaving = element('a', 'text-link', t('yourData.title')); leaving.href = routePath('your-data', language); main.append(leaving);
   return main;
 }
