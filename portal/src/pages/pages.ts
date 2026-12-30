@@ -1,6 +1,6 @@
 import { addMaintenanceNotice } from '../components/maintenance-strip';
 import { tasks, taskPath } from './task-index.ts';
-import { licenseText, reviewedFossProviders } from '../catalog/upstreams';
+import { licenseText, reviewedFossProviders, yopassWeb } from '../catalog/upstreams';
 import { renderSecurity, policySection, abuseSection } from './policy-pages';
 import { catalog, catalogEntry, localized, reviewedServices, type CatalogEntry, type DiscoveryGroup, type OperationalStatus } from '../catalog/catalog';
 import { discoveryGroups, discoverEntries, entryGroup, entryLaunch, entryLaunchable, serviceConfigured, normalizeGroup, catalogViews, type CatalogView, type CatalogDiscoveryState } from '../catalog/discovery';
@@ -469,6 +469,13 @@ async function renderToolPage(id: string, language: Language, config: PublicConf
   return main;
 }
 
+// The browser bundle and server can be rebuilt independently.
+function recordedVersion(entry: CatalogEntry, t: Translate): string {
+  return entry.id === 'yopass'
+    ? t('transparency.yopassVersion').replace('{server}', entry.installedVersion).replace('{web}', yopassWeb.version)
+    : entry.installedVersion;
+}
+
 function renderTransparency(language: Language, config: PublicConfig, t: Translate): HTMLElement {
   const main = pageHeader(t('transparency.title'), '');
   const tests = element('a', 'text-link', t('meta.experiments.title'));
@@ -499,7 +506,7 @@ function renderTransparency(language: Language, config: PublicConfig, t: Transla
       summary.append(element('span', '', accessText(entry, language)));
       details.append(element('p', '', accountRecoveryText(entry, language)));
     }
-    let version = entry.installedVersion;
+    let version = recordedVersion(entry, t);
     if (entry.id === 'searxng' && config.searxngDeployedVersion) version = `${config.searxngDeployedVersion} + ${t('transparency.logRedaction')}`;
     if (entry.id === 'privatebin' && config.privatebinDeployedVersion) version = config.privatebinDeployedVersion;
     if (entry.id === 'uptime-kuma') version = `${t('transparency.monitorVersion')} (${version})`;
@@ -765,6 +772,7 @@ function renderSoftware(language: Language, config: PublicConfig, t: Translate):
     license: string;
     upstream?: string;
     modifiedSource?: string;
+    webSource?: string;
     modification: string;
     purpose: string;
   };
@@ -783,15 +791,17 @@ function renderSoftware(language: Language, config: PublicConfig, t: Translate):
     { group: 'browser', name: 'OpenTimestamps', version: reviewedFossProviders.opentimestamps.installedVersion, license: 'ISC', upstream: reviewedFossProviders.opentimestamps.reviewedSourceUrl, modification: t('software.modified'), modifiedSource: config.sourceCodeUrl, purpose: localized(catalogEntry('opentimestamps')!.description, language) },
     { group: 'browser', name: 'Newsreader', version: '5.3.0 package', license: 'OFL-1.1', upstream: 'https://github.com/productiontype/Newsreader', modification: t('software.notModified'), purpose: t('software.purpose.fonts') },
     { group: 'browser', name: 'Atkinson Hyperlegible Next', version: '5.3.0 package', license: 'OFL-1.1', upstream: 'https://github.com/googlefonts/atkinson-hyperlegible-next', modification: t('software.notModified'), purpose: t('software.purpose.fonts') },
-    { group: 'build', name: 'Vite', version: '8.2.2', license: 'MIT', upstream: 'https://github.com/vitejs/vite', modification: t('software.notModified'), purpose: t('software.purpose.vite') },
+    { group: 'build', name: 'Vite', version: '8.3.7', license: 'MIT', upstream: 'https://github.com/vitejs/vite', modification: t('software.notModified'), purpose: t('software.purpose.vite') },
     { group: 'build', name: 'TypeScript', version: '6.0.3', license: 'Apache-2.0', upstream: 'https://github.com/microsoft/TypeScript', modification: t('software.notModified'), purpose: t('software.purpose.typescript') },
   ];
   for (const entry of reviewedServices.filter((entry) => serviceConfigured(config, entry))) {
     if (inventory.some((item) => item.name === entry.upstreamProject)) continue;
     const baseUrl = entry.configUrlKey ? (config as unknown as Record<string, string>)[entry.configUrlKey] : '';
     inventory.push({
-      group: 'hosted', name: entry.upstreamProject, version: entry.installedVersion,
-      license: entry.license, upstream: entry.upstreamSourceUrl,
+      group: 'hosted', name: entry.upstreamProject, version: recordedVersion(entry, t),
+      webSource: entry.id === 'yopass' && config.publicPdfUrl
+        ? new URL('/utilibre-source/' + yopassWeb.archive, config.publicPdfUrl).href : undefined,
+      license: entry.license, upstream: entry.id === 'yopass' ? reviewedFossProviders.yopass.reviewedSourceUrl : entry.upstreamSourceUrl,
       modification: t(entry.modified ? 'software.modified' : 'software.configured'),
       modifiedSource: ['structables', 'texlyre', 'librespeed', 'addy', 'trip', 'donetick', 'beaverhabits', 'projects', 'kokoro-web', 'family-chess', 'knit', 'newton', 'autoredact', 'gravity', 'rustpad', 'moocup', 'one-file-core', 'tiddlywiki', 'newsletters', 'lrclib', 'translite', 'cryptpad', 'liberaforms', 'galene', 'ittools', 'fmd', 'reactive-resume', 'drawdb', 'bookbinder', 'moodist', 'sketchforge', 'chartdb', 'spliit', 'wishlist', 'kitchenowl', 'bytestash', 'openresume', 'calino', 'chitchatter', 'gathio', 'link-cleaner', 'razzia', 'chhoto', 'unfurl', '13ft'].includes(entry.id) && config.publicPdfUrl
         ? new URL(`/utilibre-source/${entry.id === 'ittools' ? 'it-tools' : entry.id}-utilibre.tar.gz${['newsletters', 'chhoto', 'lrclib', 'translite'].includes(entry.id) ? '?revision=' + encodeURIComponent(entry.installedVersion) : ''}`, config.publicPdfUrl).href
@@ -829,6 +839,7 @@ function renderSoftware(language: Language, config: PublicConfig, t: Translate):
       if (itemData.modifiedSource && itemData.modifiedSource !== itemData.upstream) {
         sources.append(externalLink(itemData.modifiedSource, `${t('software.modifiedSource')}: ${itemData.name}`));
       }
+      if (itemData.webSource) sources.append(externalLink(itemData.webSource, t('software.yopassSource')));
       if (sources.childElementCount) item.append(sources);
       list.append(item);
     }

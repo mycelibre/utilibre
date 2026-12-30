@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Mycelibre contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+FROM utilibre-certificates:yopass-josefix-20261213
+COPY bridge/ /public/
+COPY notices/ /usr/share/licenses/yopass/dependencies/
+USER 1000

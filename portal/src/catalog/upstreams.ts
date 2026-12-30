@@ -33,12 +33,18 @@ export interface ReviewedFossProvider {
   installedVersion: string;
   integration: 'container' | 'source-build';
   reviewStatus: 'deployed' | 'staged';
-  reviewDocument: 'docs/records/c2pa-2026-12-16.md' | 'docs/records/opentimestamps-2026-12-16.md' | 'deployment/livecodes/README.md' | 'deployment/creative-batch/graphite/README.md' | 'docs/records/reference-readers-2026-11-24.md' | 'docs/records/held-upgrades-2026-11-11.md' | 'docs/records/bentopdf-updater-2026-11-11.md' | 'docs/records/security-maintenance-2026-11-09.md' | 'docs/records/structables-2026-10-27.md' | 'docs/updates.md' | 'docs/records/creative-batch-2026-10-11.md' | 'docs/records/texlyre-2026-10-11.md' | 'docs/records/librespeed-latex-chat-2026-10-11.md' | 'docs/records/addy-deployment-2026-10-09.md' | 'docs/records/privatebin-discovery-2026-10-09.md' | 'docs/records/trip-review-2026-10-09.md' | 'docs/records/donetick-deployment-2026-10-09.md' | 'docs/records/beaverhabits-deployment-2026-10-09.md' | 'docs/records/projects-deployment-2026-10-09.md' | 'docs/records/kokoro-web-deployment-2026-10-09.md' | 'docs/records/family-chess-deployment-2026-10-09.md' | 'docs/records/gravity-deployment-2026-10-09.md' | 'docs/records/knit-deployment-2026-10-09.md' | 'docs/records/newton-deployment-2026-10-09.md' | 'docs/records/autoredact-deployment-2026-10-09.md' | 'docs/records/rustpad-deployment-2026-10-09.md' | 'docs/records/moocup-deployment-2026-10-09.md' | 'docs/services.md' | 'docs/toolbox-review.md' | 'docs/service-pack.md' | 'docs/records/newsletters-deployment-2026-10-09.md' | 'docs/records/one-file-core-deployment-2026-10-09.md' | 'docs/records/tiddlywiki-deployment-2026-10-09.md';
+  reviewDocument: 'docs/records/c2pa-2026-12-16.md' | 'docs/records/opentimestamps-2026-12-16.md' | 'deployment/livecodes/README.md' | 'deployment/creative-batch/graphite/README.md' | 'docs/records/reference-readers-2026-11-24.md' | 'docs/records/held-upgrades-2026-11-11.md' | 'docs/records/bentopdf-updater-2026-11-11.md' | 'docs/records/security-maintenance-2026-11-09.md' | 'docs/records/structables-2026-10-27.md' | 'docs/updates.md' | 'docs/records/creative-batch-2026-10-11.md' | 'docs/records/texlyre-2026-10-11.md' | 'docs/records/librespeed-latex-chat-2026-10-11.md' | 'docs/records/addy-deployment-2026-10-09.md' | 'docs/records/privatebin-discovery-2026-10-09.md' | 'docs/records/trip-review-2026-10-09.md' | 'docs/records/donetick-deployment-2026-10-09.md' | 'docs/records/beaverhabits-deployment-2026-10-09.md' | 'docs/records/projects-deployment-2026-10-09.md' | 'docs/records/kokoro-web-deployment-2026-10-09.md' | 'docs/records/family-chess-deployment-2026-10-09.md' | 'docs/records/gravity-deployment-2026-10-09.md' | 'docs/records/knit-deployment-2026-10-09.md' | 'docs/records/newton-deployment-2026-10-09.md' | 'docs/records/autoredact-deployment-2026-10-09.md' | 'docs/records/rustpad-deployment-2026-10-09.md' | 'docs/records/moocup-deployment-2026-10-09.md' | 'docs/services.md' | 'deployment/community/yopass/README.md' | 'docs/toolbox-review.md' | 'docs/service-pack.md' | 'docs/records/newsletters-deployment-2026-10-09.md' | 'docs/records/one-file-core-deployment-2026-10-09.md' | 'docs/records/tiddlywiki-deployment-2026-10-09.md';
   role: 'public-application';
   maintainer: 'independent-upstream';
   selfHostable: true;
   reviewedOn: string;
 }
+
+// The server release drives maintenance comparisons. The browser has its own source offer.
+export const yopassWeb = {
+  version: '17.1.0-p1',
+  archive: 'yopass-17.1.0-utilibre-source.tar.gz',
+} as const;
 
 /**
  * Closed registry for applications Utilibre actually presents as hosted
@@ -217,7 +223,13 @@ export const reviewedFossProviders: Record<FossProviderId, ReviewedFossProvider>
   'whisper-web': toolboxProvider('Whisper Web', 'xenova/whisper-web', '81869ed62970ff4373509b6004a6c9a3f0c5b64d', 'MIT', '81869ed-p3 · local models pilot', 'source:81869ed62970ff4373509b6004a6c9a3f0c5b64d+deployment/expanded/whisper-source.patch'),
   rssbridge: { ...toolboxProvider('RSS-Bridge', 'RSS-Bridge/rss-bridge', 'b39964cee3e4b0babe739d47a604c2323fd270f0', 'Unlicense', '2025-08-05', 'rssbridge/rss-bridge:2025-08-05@sha256:569f01f3faecd0d34d702e01b34eb0a769f7bedb84caf6dff29821d18b46f971'), licenseEvidenceUrls: ['https://github.com/RSS-Bridge/rss-bridge/blob/b39964cee3e4b0babe739d47a604c2323fd270f0/UNLICENSE'] },
   ntfy: toolboxProvider('ntfy', 'binwiederhier/ntfy', '10cb6506f836dbb00bb77e3b52669f6ace37f555', 'Apache-2.0', '2.28.0', 'binwiederhier/ntfy:v2.28.0@sha256:6ef4b819f722fccdc036af611c4774cfdc2de821ab74fdd48bbf4c9d6f8973da'),
-  yopass: { ...toolboxProvider('Yopass', 'jhaals/yopass', 'c341c4a514cc0d5989418355e3d876c60c6910f9', 'Apache-2.0', '16.1.0-p1', 'source:c341c4a514cc0d5989418355e3d876c60c6910f9+deployment/community/yopass/source.patch'), integration: 'source-build', reviewedOn: '2026-11-09', reviewDocument: 'docs/records/security-maintenance-2026-11-09.md' },
+  yopass: {
+    ...toolboxProvider('Yopass', 'jhaals/yopass', '2949e4718a0c8274f2ceaf62da89726b448aab75', 'Apache-2.0', '17.1.0',
+      'source:2949e4718a0c8274f2ceaf62da89726b448aab75+deployment/community/yopass/17.1.0/inputs.json'),
+    integration: 'source-build',
+    reviewDocument: 'deployment/community/yopass/README.md',
+    reviewedOn: '2026-12-30',
+  },
   pairdrop: { ...toolboxProvider('PairDrop', 'schlagmichdoch/PairDrop', '4862ba3067be1a0f2e0d1e94861dc9200b5bfeea', 'GNU GPLv3 (version scope unconfirmed)', '1.11.2', 'ghcr.io/schlagmichdoch/pairdrop:v1.11.2@sha256:c4b30977264a76e335740089e693a52a0d0d616330dec7f93c7b96beef7b4a02'), licenseEvidenceUrls: ['https://github.com/schlagmichdoch/PairDrop/blob/4862ba3067be1a0f2e0d1e94861dc9200b5bfeea/LICENSE', 'https://github.com/schlagmichdoch/PairDrop/blob/4862ba3067be1a0f2e0d1e94861dc9200b5bfeea/package.json#L12'] },
   'uptime-kuma': {...toolboxProvider('Uptime Kuma', 'louislam/uptime-kuma', '949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05', 'MIT', '2.5.13-slim', 'utilibre-kuma:2.5.13-slim-security-20261207'), reviewedOn:'2026-12-07'},
   bentopdf: { ...toolboxProvider('BentoPDF', 'alam00000/bentopdf', 'f638f8e4db66cb69dec35ca061ad89034dd62445', 'AGPL-3.0-only', '2.8.11-p1 · local PDF/OCR runtimes', 'source:f638f8e4db66cb69dec35ca061ad89034dd62445+deployment/toolbox/Dockerfile.bentopdf'), integration: 'source-build', reviewedOn: '2026-11-11', reviewDocument: 'docs/records/bentopdf-updater-2026-11-11.md', licenseEvidenceUrls: ['https://github.com/alam00000/bentopdf/blob/f638f8e4db66cb69dec35ca061ad89034dd62445/LICENSE', 'https://github.com/alam00000/bentopdf/blob/f638f8e4db66cb69dec35ca061ad89034dd62445/package.json'] },

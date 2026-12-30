@@ -219,6 +219,8 @@ export const es: Record<keyof typeof EnglishDictionary, string> = {
   "transparency.monitor": "Consultá el historial en status.utilibre.org",
   "transparency.inventoryNote": "Este inventario describe cómo funcionan las herramientas. Incluye algunas que podrían estar fuera de servicio. Las versiones provienen del catálogo o de la configuración de cada servicio. Consultá la página de estado para saber cuáles están disponibles.",
   "transparency.logNote": "Cada ficha describe los registros de la herramienta. No hemos verificado cuánto tiempo conservan sus propios registros los servidores de acceso y los proveedores externos.",
+  "transparency.yopassVersion": "Servidor {server} · Interfaz web {web}",
+  "software.yopassSource": "Código del servidor y de la interfaz web de Yopass",
   "transparency.monitorVersion": "Versión del monitor público sin verificar. Monitor interno",
   'transparency.catalog.title': 'Flujos de datos e inventario de software',
   'transparency.field.flow': 'Flujo de datos',

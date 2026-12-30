@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogEntry } from '../../src/catalog/catalog';
@@ -189,4 +190,49 @@ describe('partial service configuration', () => {
     expect(status.querySelector('.status-message')?.textContent).toContain(es('status.checked'));
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+});
+
+it('lists build tools at the versions pinned in the portal lockfile', async () => {
+  const { config } = await setup();
+  const software = await renderPage({ page: 'software', language: 'en' }, config, en);
+  const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  for (const name of ['Vite', 'TypeScript']) {
+    const card = [...software.querySelectorAll('article')].find(item => item.querySelector('h3')?.textContent === name);
+    expect(card?.querySelector('p')?.textContent).toMatch(`${packages['node_modules/' + name.toLowerCase()].version} ·`);
+  }
+});
+
+describe('Yopass version evidence', () => {
+  for (const language of ['en', 'es'] as const) {
+    it(`distinguishes Yopass server and web sources in ${language}`, async () => {
+      const t = language === 'es' ? es : en;
+      const { config } = await setup({
+        enabledServices: ['yopass'], publicSecretUrl: 'https://secret.example/', publicPdfUrl: 'https://pdf.example/',
+      });
+      const transparency = await renderPage({ page: 'transparency', language }, config, t);
+      const software = await renderPage({ page: 'software', language }, config, t);
+      const card = [...software.querySelectorAll('article')].find(item => item.querySelector('h3')?.textContent === 'Yopass');
+      const label = language === 'es'
+        ? 'Servidor 17.1.0 · Interfaz web 17.1.0-p1'
+        : 'Server 17.1.0 · Web interface 17.1.0-p1';
+      const details = transparency.querySelector('#privacy-yopass');
+      expect(details?.textContent).toContain(label);
+      const privacy = await renderPage({ page: 'privacy', language }, config, t);
+      const row = privacy.querySelector('.retention-table a[href$="#privacy-yopass"]')?.closest('tr');
+      for (const section of [details, row]) {
+        expect(section?.textContent).toContain(language === 'es' ? 'antes de enviártelo' : 'before sending it to you');
+        expect(section?.textContent).toContain(language === 'es' ? 'una hora' : 'one hour');
+        expect(section?.textContent).toContain(language === 'es' ? 'hasta 60 segundos' : 'up to 60 seconds');
+        expect(section?.textContent).toContain(language === 'es' ? 'ni la clave' : 'nor its decryption key');
+      }
+      expect(card?.textContent).toContain(label);
+      expect(card?.querySelector('a[href="https://github.com/jhaals/yopass/tree/2949e4718a0c8274f2ceaf62da89726b448aab75"]')).toBeTruthy();
+      expect(card?.querySelector('.software-modification')?.textContent).toBe(t('software.modified'));
+      const source = card?.querySelector('a[href="https://pdf.example/utilibre-source/yopass-17.1.0-utilibre-source.tar.gz"]');
+      expect(source?.textContent).toContain(language === 'es' ? 'servidor y de la interfaz web' : 'server and web interface');
+      const withoutHost = await renderPage({ page: 'software', language }, { ...config, publicPdfUrl: '' }, t);
+      expect(withoutHost.querySelector('a[href*="yopass-17.1.0"]')).toBeNull();
+      expect(fetch).not.toHaveBeenCalled();
+    });
+  }
 });

@@ -1,4 +1,47 @@
-# Yopass 16.1.0 integration
+# Yopass integration
+
+## Server 17.1.0 and web client 17.1.0-p1
+
+Use the Apache-2.0 tree and tool versions in [inputs.json](17.1.0/inputs.json).
+Verify the revision and lock hashes before building. Apply [footer.patch](17.1.0/footer.patch)
+once to the upstream tree for the English and Spanish reporting links. The
+versioned source offer already has that patch. Verify the resulting App.tsx
+digest. The service runs the upstream Rust server. It ships without a CLI.
+
+Use a disposable Linux amd64 build environment with a C toolchain, CMake
+and Clang 19. Populate the Cargo and Yarn caches from the pinned locks and
+verify the downloaded checksums. Build offline.
+
+```sh
+(cd server && YOPASS_VERSION=17.1.0 cargo build --locked --offline --release --bin yopass-server)
+(cd website && yarn install --offline --frozen-lockfile --ignore-scripts && yarn build && node scripts/check-locales.mjs)
+find website/dist/assets -type f \( -name '*.js' -o -name '*.css' \) -exec gzip -9k {} +
+```
+
+Assemble [Dockerfile](17.1.0/Dockerfile) with the release binary, upstream
+LICENSE, website/dist as public, and the OpenPGP.js and IBM Plex Mono
+licenses in notices. Verify the previous image ID. Extract the two Debian
+13 packages listed in the manifest into root, checking both SHA-256 values.
+Include their control and md5sums files under var/lib/dpkg/status.d using
+the package name and the name plus .md5sums. Add the lib and lib64 links
+to usr/lib and usr/lib64. Retain the package copyright files.
+
+For [Dockerfile.rollback](17.1.0/Dockerfile.rollback) keep the same notices
+and copy only the three listed overlap files from public into bridge, preserving
+relative paths. The old browser and seven inherited assets stay on this side
+of the switch. An already open new tab can still fetch its worker and fonts.
+If any of those files must be withdrawn, stop and reassess that rollback.
+
+Run `node --test verify.test.mjs` in 17.1.0. Use `verifyImage(root, role)` from
+verify.mjs on each disposable exported filesystem with role `previous`,
+`candidate` or `rollback`. It checks filenames, bytes and gzip contents.
+Separately check the service and browser in both directions with invented
+messages, independent readers, open tabs, failed responses and expiration.
+Verify the source offer, read-only runtime, resource limits and log settings.
+Keep the existing cache process and expiry times across either switch.
+Replace only the application. Never restore consumed messages.
+
+## Earlier 16.1.0 integration
 
 Source: `jhaals/yopass`, revision `c341c4a514cc0d5989418355e3d876c60c6910f9`,
 Apache-2.0. Exact compiler/runtime identities, locks, binary hashes and patch

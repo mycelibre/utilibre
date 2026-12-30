@@ -1,6 +1,6 @@
 {
   "approvalScope": "existing recorded patches only; no build/deploy/security clearance",
-  "ledgerSha256": "56e5569f64c94943b90ce819fe2834404b4309b49e7a70b7a0c5219a7b909c39",
+  "ledgerSha256": "7fec85b4a93ff5a0f8a24f9d0a24f0706f7e8a798a58739cd9f78fa9d54a5d71",
   "recipes": [
     {
       "after": [
@@ -14771,6 +14771,58 @@
         {
           "path": "deployment/community/yopass/source.patch",
           "sha256": "92d883f6daf0dec66db8d4dfd43c0f22ad0e37322139a272dabb796a5ef03901",
+          "zeroContext": false
+        }
+      ],
+      "sideEffects": "disposable Git objects and explicit private report/candidate only",
+      "upstreamStatus": "unknown"
+    },
+    {
+      "after": [
+        {
+          "mode": "100644",
+          "path": "website/src/app/App.tsx",
+          "sha256": "5357f903bf5eeccf35232b9e979652fce44a1d0c69c2d70659c3764816d86c98"
+        }
+      ],
+      "approval": "existing-ledger-reconstruction-only",
+      "baselineTree": "62f82cb3e8654a9cb036c7c10b73557d7b27a569",
+      "before": [
+        {
+          "mode": "100644",
+          "path": "website/src/app/App.tsx",
+          "sha256": "8f7e52b62a3250dca72b59bed043674c6c01c51fe2bb087bdae2824e496e4ce2"
+        }
+      ],
+      "behavioralEvidence": "historical leads only; not rerun by reconstruction",
+      "candidateTree": "837257819634f7c1a4b643660288b5480c486c85",
+      "category": "existing-fix; see purpose, not presumed security",
+      "component": "yopass-17.1.0-utilibre",
+      "deployPermission": false,
+      "id": "patch-ecedbcbf5b21533f",
+      "identifiers": [],
+      "migration": "not executed; use original service release procedure",
+      "network": "none",
+      "origin": "https://github.com/jhaals/yopass.git",
+      "patch": "deployment/community/yopass/17.1.0/footer.patch",
+      "privileges": "unprivileged",
+      "purpose": "Keep the English and Spanish abuse reporting links on the 17.1.0 web interface without forwarding the referrer.",
+      "requiredTests": [
+        "exact-sequence-and-output",
+        "service-behavior-before-release",
+        "fresh-candidate-security-before-release"
+      ],
+      "retireWhen": "Upstream provides both links with the same referrer policy and the browser regression passes without the patch.",
+      "reviewBasis": [
+        "deployment/source-patches.json"
+      ],
+      "revision": "2949e4718a0c8274f2ceaf62da89726b448aab75",
+      "rollback": "source reversal verified, not persistent-data rollback",
+      "scope": "source only; shared runtime impacts require service release review",
+      "sequence": [
+        {
+          "path": "deployment/community/yopass/17.1.0/footer.patch",
+          "sha256": "c3b6f7ea25843ac6497932ca774699f66ff70791d2458b0fceafa799396effe8",
           "zeroContext": false
         }
       ],

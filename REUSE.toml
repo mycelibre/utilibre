@@ -301,6 +301,9 @@ path = [
   "deployment/community/openresume/Dockerfile.localized", "deployment/community/turn/Dockerfile",
   "deployment/community/wbo/Dockerfile", "deployment/community/wbo/runtime-2.18.33/Dockerfile",
   "deployment/community/yopass/Dockerfile",
+  "deployment/community/yopass/17.1.0/Dockerfile",
+  "deployment/community/yopass/17.1.0/Dockerfile.rollback",
+  "deployment/community/yopass/17.1.0/inputs.json",
   "deployment/community/yopass/openssl-20261211/Dockerfile",
   "deployment/creative-batch/Dockerfile.glyphr", "deployment/donetick/Dockerfile",
   "deployment/evaluation/13ft/Dockerfile", "deployment/evaluation/projects/Dockerfile",
@@ -1452,10 +1455,11 @@ SPDX-FileCopyrightText = ["TransLite contributors", "2026 Mycelibre contributors
 SPDX-License-Identifier = "Unlicense AND AGPL-3.0-or-later"
 
 # Yopass, LICENSE
-# Recorded upstream c341c4a514.
+# Recorded upstream c341c4a514 and 2949e4718a.
 [[annotations]]
 path = [
   "deployment/community/yopass/source.patch",
+  "deployment/community/yopass/17.1.0/footer.patch",
 ]
 SPDX-FileCopyrightText = ["Yopass contributors", "2026 Mycelibre contributors"]
 SPDX-License-Identifier = "Apache-2.0 AND AGPL-3.0-or-later"

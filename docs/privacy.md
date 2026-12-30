@@ -506,6 +506,20 @@ on metadata, deletion capability, rate/size/expiry limits, and reports that
 identify a paste safely. Do not ask a reporter to publish a full sensitive URL
 in a public issue.
 
+## Yopass
+
+The 17.1.0 configuration allows anonymous encrypted text up to 10 KB.
+The memory-only store expires it after one hour or removes it on first
+retrieval. A lost response can leave the reader without the message.
+For up to 60 seconds the store retains the message ID and a random
+acknowledgement value to confirm removal. Neither the message nor its
+decryption key is in that record. Cache loss can shorten those periods.
+There is no recovery from backup.
+
+The service configuration disables uploads, secret requests, read receipts,
+metrics, audit logging and the container log driver. The October logging
+observations below are historical. Edge and host handling remain separate.
+
 ## Logs and operational measurement
 
 The October 8 runtime inspection found logging disabled or bounded Docker

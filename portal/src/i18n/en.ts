@@ -216,6 +216,8 @@ export const en = {
   "transparency.monitor": "View uptime history on status.utilibre.org",
   "transparency.inventoryNote": "This inventory describes how the tools work. It includes tools that may be temporarily unavailable. The versions come from our catalog or deployment settings. Check the status page for current availability.",
   "transparency.logNote": "Each entry describes the tool’s own logs. We have not verified how long the edge servers and external providers retain their logs.",
+  "transparency.yopassVersion": "Server {server} · Web interface {web}",
+  "software.yopassSource": "Yopass server and web interface source",
   "transparency.monitorVersion": "Public monitor version unverified. Internal monitor",
   'transparency.catalog.title': 'Data flows and software inventory',
   'transparency.field.flow': 'Data flow',

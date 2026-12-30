@@ -1,0 +1,27 @@
+--- a/website/src/app/App.tsx
++++ b/website/src/app/App.tsx
+@@ -235,6 +235,24 @@
+                       <span className="text-base-content/30">•</span>
+                     </>
+                   )}
++                  <a
++                    className={footerLink}
++                    href="https://utilibre.org/en/abuse"
++                    referrerPolicy="no-referrer"
++                    rel="noreferrer"
++                    lang="en"
++                  >
++                    Report abuse
++                  </a>
++                  <a
++                    className={footerLink}
++                    href="https://utilibre.org/es/denunciar-abuso"
++                    referrerPolicy="no-referrer"
++                    rel="noreferrer"
++                    lang="es"
++                  >
++                    Denunciá abusos
++                  </a>
+                   <span className="text-base-content/70">
+                     &copy; 2014&ndash;{new Date().getFullYear()}{' '}
+                     <a
