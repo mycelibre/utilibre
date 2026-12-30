@@ -97,3 +97,20 @@ test('Kuma evidence fails closed on incomplete scans, changed image, extra roles
     assert.deepEqual(open(recheckKuma(rows.map(row => ({...row,...change})), true, good)), both);
   }
 });
+
+test('Kuma rechecks both monitor scope and disabled logging for the MongoDB mitigation', () => {
+  const item = { ...items[0], id: 'CVE-2026-126837', package: 'mongodb', installed: '4.17.2' };
+  const reviewed = reviewedItems([item], [decisions[0]], now, new Set());
+  assert.equal(reviewed[0].status, 'mitigated');
+  assert.deepEqual(recheckKuma(reviewed, true, good), reviewed);
+  for (const change of [{ monitors: () => false }, { daemon: () => false },
+    { monitors: fail }, { daemon: fail }, { inspect: fail }]) {
+    const [reopened] = recheckKuma(reviewed, true, { ...good, ...change });
+    assert.equal(reopened.status, 'needs-review');
+    assert.equal(reopened.reviewBy, item.reviewBy);
+    assert.equal(reopened.decision, undefined);
+  }
+  assert.deepEqual(open(recheckKuma(reviewed, false, good)), ['mongodb']);
+  assert.deepEqual(open(recheckKuma([{ ...reviewed[0], artifact: 'other' }], true, good)), ['mongodb']);
+  assert.deepEqual(open(recheckKuma([item], true, good)), ['mongodb']);
+});

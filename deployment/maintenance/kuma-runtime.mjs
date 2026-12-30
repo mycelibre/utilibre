@@ -11,6 +11,7 @@ const data = '/opt/utilibre/community-data/kuma';
 const issues = new Map([
   ['CVE-2026-150135', 'sudo'],
   ['CVE-2026-150442', 'tedious'],
+  ['CVE-2026-126837', 'mongodb'],
 ]);
 
 function docker(...args) {
@@ -88,8 +89,10 @@ export function recheckKuma(items, complete, probes = {inspect, monitors, daemon
       for (const row of selected) {
         if (row.artifact !== image || row.containers.length !== 1) continue;
         try {
-          const pass = row.package === 'sudo' ? probes.daemon(pid) : probes.monitors();
-          if (pass === true) valid.add(row);
+          // The MongoDB review relies on both runtime conditions.
+          if (row.package !== 'sudo' && probes.monitors() !== true) continue;
+          if (row.package !== 'tedious' && probes.daemon(pid) !== true) continue;
+          valid.add(row);
         } catch { /* Missing evidence reopens this record only. */ }
       }
       if (probes.inspect().state !== state) valid.clear();

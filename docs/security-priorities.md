@@ -91,7 +91,7 @@ systemctl status utilibre-security-priorities.path utilibre-kev-refresh.timer
 ### Uptime Kuma runtime checks
 
 On every queue rebuild, [the Kuma check](../deployment/maintenance/kuma-runtime.mjs)
-rechecks two temporary mitigations on the internal monitor. It runs only for
+rechecks three temporary mitigations on the internal monitor. It runs only for
 current, operator-reviewed records marked mitigated.
 
 - For [tedious](https://github.com/advisories/GHSA-2mw9-3rwf-qwcg), read the
@@ -101,14 +101,17 @@ current, operator-reviewed records marked mitigated.
 - For [sudo](https://security-tracker.debian.org/tracker/CVE-2026-150135),
   check that the remote logging daemon is absent and that neither TCP table
   has a listener on port 30343. No connection is attempted.
+- For the MongoDB driver (CVE-2026-126837), require both of those checks
+  under the same runtime identity. Keep the driver file review tied to
+  the exact image. A runtime check alone cannot qualify a replacement.
 
 The image must match the scan and serve only the expected role. Check the
 container identity, health, start time, data mount and read-only root before
 and after sampling. A failed service check or incomplete inventory reopens
-both affected mitigations. A failed individual probe reopens its own record.
+all affected mitigations. A failed probe reopens every record that relies on it.
 The guard leaves the private decision ledger, scan results, review deadlines
 and expiries unchanged. Each rebuild takes a snapshot. Recheck before enabling
-SQL Server monitoring or remote logging, even between scheduled scans.
+SQL Server monitoring, MongoDB monitoring or remote logging, even between scheduled scans.
 
 Run the isolated tests with
 `node --test deployment/maintenance/kuma-runtime.test.mjs`.
