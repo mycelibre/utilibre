@@ -3571,7 +3571,7 @@
     },
     {
       "patch": "deployment/wishlist/release-0.70.0.patch",
-      "sha256": "8f5085650645c0fb3c84f93664af4e8f4e2278f29ba799842e453659bab98788",
+      "sha256": "46bf30ccaeb2d7407e405e5fe05993e5fd88e35bbd83d65f141b2e399839f627",
       "status": "pending-exact-replay",
       "replayPermission": false,
       "deployPermission": false,

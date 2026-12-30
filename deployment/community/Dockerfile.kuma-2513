@@ -16,7 +16,7 @@ ADD https://registry.npmjs.org/engine.io-client/-/engine.io-client-6.6.8.tgz /tm
 ADD https://registry.npmjs.org/liquidjs/-/liquidjs-10.30.1.tgz /tmp/kuma-liquidjs.tgz
 ADD https://registry.npmjs.org/socket.io/-/socket.io-4.8.4.tgz /tmp/kuma-socket.io.tgz
 ADD https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.4.tgz /tmp/kuma-socket.io-client.tgz
-ADD https://registry.npmjs.org/tar/-/tar-8.0.2.tgz /tmp/kuma-tar.tgz
+ADD https://registry.npmjs.org/tar/-/tar-8.2.3.tgz /tmp/kuma-tar.tgz
 ADD https://registry.npmjs.org/ws/-/ws-8.23.0.tgz /tmp/kuma-ws.tgz
 ADD https://registry.npmjs.org/ws/-/ws-7.5.14.tgz /tmp/kuma-ws7.tgz
 
@@ -28,7 +28,7 @@ RUN set -eux; cd /tmp; \
       '7ba9684c1be8bf19e30ee7e16bf70e949e4dde66da2c2af57afe47aeec38e8b5  kuma-liquidjs.tgz' \
       'eac2f8dd36bd1ddc827407c6890cc9fa305e5f94038b9abdba98a4351934c6c2  kuma-socket.io.tgz' \
       '0b40f47a2e2fe81182785dfcd333156d854e50bc4a5f23e654de7d7f7b0c151b  kuma-socket.io-client.tgz' \
-      'eec70368f61a0017a50be754b767432b1d554c3b9a4acc4650c4e1968988b222  kuma-tar.tgz' \
+      '6daf1985a393659648aa9a3a7d845fb5157f88cb511437a943008ccecae65ea8  kuma-tar.tgz' \
       'b8bd105a274ae9ca114f8c6ce4d9dbb0c764fe5118ba633c557e1703e297c587  kuma-ws.tgz' \
       '64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf  kuma-ws7.tgz' \
       | sha256sum -c -; \

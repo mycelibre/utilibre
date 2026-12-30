@@ -5,7 +5,7 @@ import {promisify} from 'node:util';
 import {createReadStream,readFileSync,mkdirSync,writeFileSync,renameSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {reviewedFossProviders} from '../portal/src/catalog/upstreams.ts';
+import {reviewedFossProviders,yopassWeb} from '../portal/src/catalog/upstreams.ts';
 const exec=promisify(execFile);
 async function hashFile(path){
  const hash=createHash('sha256');
@@ -19,28 +19,77 @@ const operationalProviders=JSON.parse(readFileSync(new URL('../deployment/mainte
 // only bounded, numeric release intervals. Leave package-specific analysis,
 // backports and conditional mitigations to their own reviewed evidence.
 function includesRelease(version,range){
- if(!/^v?\d+\.\d+\.\d+$/.test(version)||typeof range!=='string')return false;
+ if(!/^v?\d+\.\d+\.\d+$/.test(version)||typeof range!=='string')return null;
  const terms=range.split(',').map(term=>term.trim().match(/^(<=?|>=?|=)\s*(\d+\.\d+\.\d+)$/));
- if(!terms.some(t=>t&&['<','<=','='].includes(t[1])))return false;
+ if(terms.some(t=>!t)||!terms.some(t=>['<','<=','='].includes(t[1])))return null;
  return terms.every(t=>{
-  if(!t)return false;
   const order=releaseComparison(version,t[2]);
   if(order==='same-version')return t[1].includes('=');
   if(order==='newer-release')return t[1].startsWith('<');
   return order==='catalogue-ahead'&&t[1].startsWith('>');
  });
 }
-function compatibleBasis(candidate,decision,versionPackage){
+function recordedRelease(installed){
+ return typeof installed==='string'?installed.match(/^v?(\d+\.\d+(?:\.\d+)?)(-p\d+|-python-security-\d{8})?(?:$| · | \+ )/):null;
+}
+// Only deployment-specific decisions can stand independently of a release number.
+const deploymentDecisions=new Set(['mitigated','component-not-deployed','deployment-mitigated',
+ 'not-affected-in-reviewed-configuration','mitigated-on-reviewed-deployment','fixed-in-deployment']);
+// Bind a human-reviewed comparison to the exact Go pseudo-version in
+// the advisory. The comparison itself is reviewed outside this matcher.
+function matchesReviewedFix(candidate,decision,item){
+ const fix=decision.reviewedFix;
+ const repo='https://'+item.package;
+ const source=candidate.reviewedSourceUrl;
+ if(!fix||decision.basisVersion!==candidate.version||!source?.startsWith(repo+'/tree/')||
+    decision.source!==repo+'/security/advisories/'+decision.id||
+    typeof fix.commit!=='string'||!/^[a-f0-9]{40}$/.test(fix.commit)||
+    typeof fix.committedAt!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(fix.committedAt)||
+    !Number.isFinite(Date.parse(fix.committedAt))||
+    new Date(fix.committedAt).toISOString()!==fix.committedAt.slice(0,-1)+'.000Z')return false;
+ const revision=source.slice((repo+'/tree/').length);
+ const version='0.0.0-'+fix.committedAt.replace(/\D/g,'')+'-'+fix.commit.slice(0,12);
+ return /^[a-f0-9]{40}$/.test(revision)&&item.patched===version&&item.range==='< '+version&&
+  fix.comparison===repo+'/compare/'+fix.commit+'...'+revision&&
+  ['same-version','catalogue-ahead'].includes(releaseComparison(candidate.version,fix.release));
+}
+function compatibleBasis(candidate,decision,versionPackage,context){
  // A copied decision retains the version on which it was established.
  if(Object.hasOwn(decision,'basisVersion')&&
     (typeof decision.basisVersion!=='string'||!decision.basisVersion.trim()||decision.basisVersion!==candidate.version))return false;
- if(decision.disposition&&decision.disposition!=='not-affected-at-reviewed-version')return true;
+ if(Object.hasOwn(candidate,'reviewedSourceUrl')&&
+    (typeof candidate.reviewedSourceUrl!=='string'||!candidate.reviewedSourceUrl||candidate.reviewedSourceUrl!==context?.reviewedSourceUrl))return false;
+ if(Object.hasOwn(candidate,'web')&&(!candidate.web?.version||!candidate.web.archive||
+    candidate.web.version!==context?.web?.version||candidate.web.archive!==context?.web?.archive))return false;
+ if(deploymentDecisions.has(decision.disposition))return true;
+ // An image can appear in several historical reviews under different
+ // upstream releases. Compare each version claim before selecting a match.
+ // The catalogue is a cross-check, never a substitute for runtime evidence.
+ const reviewed=recordedRelease(candidate.version);
+ const installed=recordedRelease(context?.installed);
+ if(installed&&reviewed){
+  if(installed[1]!==reviewed[1])return false;
+  if(installed[2]&&reviewed[2]&&installed[2]!==reviewed[2])return false;
+ }else if(versionPackage!==undefined)return false;
  // The release number of a service cannot stand in for all its libraries.
  if(versionPackage===undefined)return true;
  if(typeof versionPackage!=='string'||!versionPackage.trim()||!Array.isArray(decision.affected))return false;
- return !decision.affected.some(item=>item?.package===versionPackage&&includesRelease(candidate.version,item.range));
+ if(!decision.affected.length||!reviewed||reviewed[1].split('.').length!==3)return false;
+ return decision.affected.every(item=>{
+  if(typeof item?.package!=='string')return false;
+  if(item.package!==versionPackage)return true;
+  const affected=includesRelease(reviewed[1],item.range);
+  if(affected!==null)return !affected;
+  // An unknown range cannot support a version-only exclusion. A separately
+  // documented patch review can cover an open-ended range on this exact build.
+  return decision.disposition==='fixed-at-reviewed-version'&&
+   typeof decision.source==='string'&&decision.source.trim().length>0&&
+   typeof decision.reason==='string'&&decision.reason.trim().length>0&&
+   (Object.hasOwn(decision,'reviewedFix')?matchesReviewedFix(candidate,decision,item):
+    ['same-version','catalogue-ahead'].includes(releaseComparison(reviewed[1],item.patched)));
+ });
 }
-export function partitionReviewed(advisories,review,live,files={}){
+export function partitionReviewed(advisories,review,live,files={},context){
  const needsReview=[],reviewed=[];
  // Exact runtime identities and advisory revision/range must all still match.
  // Missing access, stopped containers, a new image or edited advisory reopens it.
@@ -52,7 +101,7 @@ export function partitionReviewed(advisories,review,live,files={}){
   })
   &&Object.entries(candidate.files||{}).every(([name,hash])=>files[name]===hash)):[];
  const decisions=matching.flatMap(candidate=>candidate.advisories
-  .filter(decision=>compatibleBasis(candidate,decision,review.versionPackage))
+  .filter(decision=>compatibleBasis(candidate,decision,review.versionPackage,context))
   .map(decision=>({candidate,decision})));
  for(const advisory of advisories){
   const found=decisions.find(({decision})=>decision.id===advisory.id&&decision.updated===advisory.updated&&JSON.stringify(decision.affected)===JSON.stringify(advisory.affected));
@@ -94,7 +143,7 @@ export function mergeAdvisoryPages(pages){
 // Compare only explicit stable numeric versions. Branches, commits and custom
 // version strings require inspection; a different tag is not a newer release.
 export function releaseComparison(installed,tag){
- const recorded=typeof installed==='string'?installed.match(/^v?(\d+\.\d+(?:\.\d+)?)(?:-p\d+|-python-security-\d{8})?(?:$| · | \+ )/):null;
+ const recorded=recordedRelease(installed);
  const published=typeof tag==='string'?tag.match(/^(?:[vV]\.?|version\/)?(\d+\.\d+(?:\.\d+)?)$/):null;
  const a=recorded?.[1].split('.').map(Number),b=published?.[1].split('.').map(Number);if(!a||!b)return 'unverified';
  for(let i=0;i<3;i++){if((b[i]||0)>(a[i]||0))return 'newer-release';if((b[i]||0)<(a[i]||0))return 'catalogue-ahead';}
@@ -182,7 +231,9 @@ export async function inspectProvider(id,p){
     // A catalogue content-review date is not an advisory disposition. Older
     // notices require the same exact-version evidence as newly edited notices.
     const history=recentAdvisories(all,'1970-01-01');
-    result.advisories={coverage:'repository-published',examined:all.length,...partitionReviewed(history,review,live,files),publishedHistory:history};
+    result.advisories={coverage:'repository-published',examined:all.length,...partitionReviewed(history,review,live,files,{
+     installed:result.installed,reviewedSourceUrl:p.reviewedSourceUrl,web:id==='yopass'?yopassWeb:undefined
+    }),publishedHistory:history};
    }catch{result.advisories={coverage:'unavailable',needsReview:[]};}
   }else{
    const {stdout}=await exec('git',['ls-remote',r.clone,'HEAD'],{timeout:25000,maxBuffer:4096,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});

@@ -2695,6 +2695,7 @@
   },
   "yopass": {
     "version": "14.10.0",
+    "versionPackage": "github.com/jhaals/yopass",
     "reviewedAt": "2026-10-11",
     "containers": {
       "/utilibre-community-yopass-1": "sha256:6c193ee48e73d27af3360288fc577803add0743cfc33845e2430153da77b6390"
@@ -3378,6 +3379,7 @@
           },
           {
             "id": "GHSA-xmqv-88g6-r8w5",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:37Z",
             "affected": [
               {
@@ -3392,6 +3394,7 @@
           },
           {
             "id": "GHSA-gp6q-chjf-5g3v",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:38Z",
             "affected": [
               {
@@ -3406,6 +3409,7 @@
           },
           {
             "id": "GHSA-ffww-82j2-gm4g",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:38Z",
             "affected": [
               {
@@ -3420,6 +3424,7 @@
           },
           {
             "id": "GHSA-9jg6-967j-2f79",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:39Z",
             "affected": [
               {
@@ -3434,6 +3439,7 @@
           },
           {
             "id": "GHSA-2mg3-54g4-g87p",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:39Z",
             "affected": [
               {
@@ -3448,6 +3454,7 @@
           },
           {
             "id": "GHSA-h525-pfjg-6wxr",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:38Z",
             "affected": [
               {
@@ -3462,6 +3469,7 @@
           },
           {
             "id": "GHSA-q8j3-39w4-v9jj",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:39Z",
             "affected": [
               {
@@ -3476,6 +3484,7 @@
           },
           {
             "id": "GHSA-c4rw-cr8m-fpmm",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:40Z",
             "affected": [
               {
@@ -3490,6 +3499,7 @@
           },
           {
             "id": "GHSA-wfwp-rv9h-wrf5",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:40Z",
             "affected": [
               {
@@ -3504,6 +3514,7 @@
           },
           {
             "id": "GHSA-65wg-22g4-gw53",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:40Z",
             "affected": [
               {
@@ -3518,6 +3529,7 @@
           },
           {
             "id": "GHSA-hgfr-gcvc-5p7v",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:40Z",
             "affected": [
               {
@@ -3532,6 +3544,7 @@
           },
           {
             "id": "GHSA-hmgj-m9jv-pxwx",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:41Z",
             "affected": [
               {
@@ -3546,6 +3559,7 @@
           },
           {
             "id": "GHSA-724h-m642-8g9m",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:41Z",
             "affected": [
               {
@@ -3560,6 +3574,7 @@
           },
           {
             "id": "GHSA-4fgj-gp6x-j658",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:41Z",
             "affected": [
               {
@@ -3574,6 +3589,7 @@
           },
           {
             "id": "GHSA-4x6j-r8q8-6mpc",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:42Z",
             "affected": [
               {
@@ -3588,6 +3604,7 @@
           },
           {
             "id": "GHSA-xgh2-mqxc-gr72",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:43Z",
             "affected": [
               {
@@ -3602,6 +3619,7 @@
           },
           {
             "id": "GHSA-4p9m-w8m2-r497",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:43Z",
             "affected": [
               {
@@ -3616,6 +3634,7 @@
           },
           {
             "id": "GHSA-6qx2-rj54-97gv",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:43Z",
             "affected": [
               {
@@ -3630,6 +3649,7 @@
           },
           {
             "id": "GHSA-p283-rmr6-72qp",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:44Z",
             "affected": [
               {
@@ -3644,6 +3664,7 @@
           },
           {
             "id": "GHSA-gcgc-828x-8gpx",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:44Z",
             "affected": [
               {
@@ -3658,6 +3679,7 @@
           },
           {
             "id": "GHSA-rp5f-p3w5-8g76",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:44Z",
             "affected": [
               {
@@ -3672,6 +3694,7 @@
           },
           {
             "id": "GHSA-243g-72v2-g9cq",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:45Z",
             "affected": [
               {
@@ -3686,6 +3709,7 @@
           },
           {
             "id": "GHSA-j7q8-7xqh-jw4m",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:45Z",
             "affected": [
               {
@@ -3700,6 +3724,7 @@
           },
           {
             "id": "GHSA-prmp-p6hv-m586",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:45Z",
             "affected": [
               {
@@ -3714,6 +3739,7 @@
           },
           {
             "id": "GHSA-8xxw-g2p6-x5h6",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:46Z",
             "affected": [
               {
@@ -3728,6 +3754,7 @@
           },
           {
             "id": "GHSA-wwgv-c8hw-fxwx",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:46Z",
             "affected": [
               {
@@ -3742,6 +3769,7 @@
           },
           {
             "id": "GHSA-q743-qjq4-mvgj",
+            "basisVersion": "16.1.0-p1",
             "updated": "2026-10-17T05:13:46Z",
             "affected": [
               {
@@ -4461,6 +4489,7 @@
   },
   "chhoto": {
     "version": "7.8.3",
+    "versionPackage": "chhoto-url",
     "reviewedAt": "2026-10-11",
     "containers": {
       "/utilibre-chhoto-app-1": "sha256:c86c860a692ba503eae2a48bc7c4ad221f7b9d00b7fb158fa8d04b69717a535a"

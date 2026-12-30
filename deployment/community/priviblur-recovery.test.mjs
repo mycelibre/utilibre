@@ -3,7 +3,7 @@ import { readFile, readdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { publishObservation, collect, notifyReleaseIssues, observe, reportIssues } from './service-recovery.mjs';
+import { browsingObservation, publishObservation, collect, notifyReleaseIssues, observe, reportIssues } from './service-recovery.mjs';
 import { completeTimeline, priviblurPlan, probeResult, recoverPriviblur, withReleaseLock } from './priviblur-recovery.mjs';
 
 const first = 1_800_000_000_000;
@@ -52,13 +52,14 @@ test('only a complete Priviblur error page can report a Tumblr refusal', () => {
   const heading = '<h1 class="heading">Non 200 status code. Tumblr returned 403 </h1>';
   const body = '<html><title>Error - Priviblur</title>' + heading + '<p>private-fixture</p></html>';
   assert.equal(probeResult(body + '\n500'), 'http-500-tumblr-403');
+  assert.equal(probeResult(body.replace('403', '404') + '\n500'), 'http-500-tumblr-404');
   assert.equal(probeResult(body + '\n500', true), 'http-500');
   assert.equal(probeResult(body + '\n403'), 'http-403');
   assert.equal(probeResult(body + '\n200'), 'unexpected-content');
   const post = '<div data-post-id="123456"><a href="/blog/123456">Post</a></div>';
   const page = body.replace(heading, post + heading);
   assert.equal(probeResult(page + '\n200'), 'ok');
-  for (const html of [page, heading, body.slice(0, -7), body.replace('403', '404'), body.replace('Priviblur', 'Other')])
+  for (const html of [page, heading, body.slice(0, -7), body.replace('403', '304'), body.replace('Priviblur', 'Other')])
     assert.equal(probeResult(html + '\n500'), 'http-500');
   for (const raw of ['500', body, body + '\n000', body + '\nprivate-fixture'])
     assert.equal(probeResult(raw), 'probe-error');
@@ -250,11 +251,43 @@ test('Priviblur publishes only the current time and browsing verdict into the se
   const view = join(dir,'public');
   for (const [timeline,status] of [['http-500','degraded'], ['http-500-tumblr-403','degraded'],
     ['probe-error','unknown'], ['ok','operational']]) {
-    sample.checks.timeline = timeline;
+    sample.checks = { timeline };
     await publishObservation(view, current);
     assert.deepEqual(await readdir(view), ['browsing.json']);
     assert.deepEqual(JSON.parse(await readFile(join(view,'browsing.json'),'utf8')), {
       status, checkedAt: new Date(sample.checkedAt).toISOString(),
     });
   }
+});
+
+test('upstream failures and direct refusals stay degraded without qualifying as local OOM evidence', async () => {
+  const page = code => '<html><title>Error - Priviblur</title><h1>Non 200 status code. Tumblr returned ' + code + ' </h1></html>\n500';
+  for (const [response, expected] of [['denied\n403', 'http-403'], ['wait\n429', 'http-429'],
+    [page(429), 'http-500-tumblr-429'], [page(503), 'http-500-tumblr-503'], [page(403), 'http-500-tumblr-403']]) {
+    const timeline = probeResult(response);
+    assert.equal(timeline, expected);
+    const denied = { public: { timeline }, origin: bad.origin };
+    const { state, deps, calls } = transaction();
+    assert.equal(await recoverPriviblur(state, { ...deps, sample: async () => denied }), 'revalidation-failed');
+    assert.deepEqual(calls, []);
+    const sample = (previous, at) => collect(previous, {
+      now: at, held: async () => false, request: () => async () => new Response('fixture', { status: 503 }),
+      inspect: async () => null, priviblurRuntime: async () => assert.fail('denial reached Docker'),
+      samplePriviblur: async () => denied,
+    });
+    const two = await sample(await sample({}, first), now);
+    assert.equal(two.services.priviblur.public.failures, 2);
+    assert.equal(two.services.priviblur.joint.failures, 0);
+    assert.equal(two.services.priviblur.plan.action, 'none');
+    assert.deepEqual(browsingObservation(two), { status: 'degraded', checkedAt: new Date(now).toISOString() });
+  }
+  for (const code of ['200', '503 additional details', '5000'])
+    assert.equal(probeResult(page(code)), 'http-500');
+});
+
+test('Priviblur rejects crossed permalinks and non-link attributes on timeline cards', () => {
+  const card = (id, href) => '<div class="post" data-post-id="' + id + '"><header><a href="/blog/' + href + '/title">Post</a></header></div>';
+  assert.equal(completeTimeline(card('123456','654321') + card('654321','123456') + '</html>'), false);
+  assert.equal(completeTimeline(card('123456','123456').replace('href=', 'data-href=') + '</html>'), false);
+  assert.equal(completeTimeline(card('123456','654321') + card('654321','654321') + '</html>'), true);
 });

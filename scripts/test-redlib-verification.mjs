@@ -37,6 +37,14 @@ test('browsing requires a fresh complete native result including both threads',(
     originalThread:{firstPage:1,nextPage:1,newIds:1,sortPreserved:true,focusedComment:true},
     listing:{status:200,discussionLinks:1},secondThreadComments:1}};
   assert.equal(update.checkedBrowsing(report,now,now),report);
+  for(const failure of [{failureReason:'invalid-link'},{httpStatus:404}])
+    assert.throws(()=>update.checkedBrowsing({...report,...failure},now,now));
+  for(const requests of [1,5,7,9,10])assert.throws(()=>update.checkedBrowsing({...report,requests},now,now));
+  const media={...report,requests:9,results:{...report.results,proxiedImage:{bytes:256,type:'image/png'}}};
+  assert.equal(update.checkedBrowsing(media,now,now),media);
+  for(const bad of [{requests:8},{results:{...media.results,proxiedImage:{bytes:0,type:'image/png'}}},
+    {results:{...media.results,proxiedImage:{bytes:25,type:'text/html'}}}])
+    assert.throws(()=>update.checkedBrowsing({...media,...bad},now,now));
   for(const delta of [-1,1])assert.throws(()=>update.checkedBrowsing({...report,checkedAt:new Date(now+delta).toISOString()},now,now));
   for(const bad of [{passed:false},{requests:0},{requests:11},{upstreamStatus:403},
     {results:{...report.results,secondThreadComments:0}},{results:{...report.results,listing:null}},

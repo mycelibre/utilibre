@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { checkService, publicRequestFor, services as editors } from './release-probes.mjs';
 export { checkService } from './release-probes.mjs';
 import { possibleLocalOutage, priviblurPlan, readPriviblurRuntime, recoverPriviblur,
-  samplePriviblur, tumblrRefusal } from './priviblur-recovery.mjs';
+  samplePriviblur, failedTimeline } from './priviblur-recovery.mjs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -286,8 +286,7 @@ export function browsingObservation(report) {
   const time = sample?.checkedAt;
   const check = sample?.checks?.timeline;
   if (!Number.isSafeInteger(time) || time < 0 || time > 8.64e15) return { status: 'unknown' };
-  const failed = check === tumblrRefusal || /^(?:http-[45]\d{2}|unreachable|unexpected-content)$/.test(check);
-  const status = check === 'ok' ? 'operational' : failed ? 'degraded' : 'unknown';
+  const status = check === 'ok' ? 'operational' : failedTimeline(check) ? 'degraded' : 'unknown';
   return { status, checkedAt: new Date(time).toISOString() };
 }
 

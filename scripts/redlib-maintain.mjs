@@ -263,7 +263,11 @@ export function checkedBrowsing(report,started,now){
  const at=Date.parse(report?.checkedAt),results=report?.results,thread=results?.originalThread;
  const positive=n=>Number.isSafeInteger(n)&&n>0;
  assert(Number.isSafeInteger(started)&&Number.isSafeInteger(now)&&at>=started&&at<=now&&
-  report.passed===true&&report.upstreamStatus===undefined&&positive(report.requests)&&report.requests<=10&&
+  report.passed===true&&report.upstreamStatus===undefined&&report.failedStep===undefined&&
+  report.failureReason===undefined&&report.httpStatus===undefined&&
+  report.requests===(results?.proxiedImage===undefined?8:9)&&
+  (results?.proxiedImage===undefined||(positive(results.proxiedImage?.bytes)&&
+   results.proxiedImage.bytes<8*1024**2&&/^image\/[a-z0-9.+-]{1,64}$/.test(results.proxiedImage.type)))&&
   results?.settingsAndRevision===true&&results.externalSettingsRedirectRejected===true&&
   thread?.sortPreserved===true&&thread.focusedComment===true&&
   [thread.firstPage,thread.nextPage,thread.newIds,results.secondThreadComments,results.listing?.discussionLinks].every(positive)&&

@@ -14,14 +14,28 @@ const hour = 3600_000;
 
 export function completeTimeline(html) {
   if (typeof html !== 'string' || !/<\/html>\s*$/i.test(html)) return false;
-  const posts = new Set(Array.from(html.matchAll(/<div\b[^>]*\bdata-post-id="(\d+)"/gi), m => m[1]));
-  for (const link of html.matchAll(/<a\b[^>]*\bhref="\/[\w-]+\/(\d{5,})(?:\/[^"]*)?"/gi)) {
-    if (posts.has(link[1])) return true;
+  // The reader nests the permalink inside its post. Two cards with swapped
+  // destinations have the same set of IDs as two working cards.
+  let depth = 0, postDepth = 0, post;
+  for (const [tag, name] of html.matchAll(/<(\/?div|a)(?=[\s>])[^>]*>/gi)) {
+    if (name.toLowerCase() === 'div') {
+      depth++;
+      const id = tag.match(/\sdata-post-id="(\d+)"/i)?.[1];
+      if (id) { post = id; postDepth = depth; }
+    } else if (name.toLowerCase() === '/div') {
+      if (depth === postDepth) post = undefined;
+      if (depth > 0) depth--;
+    } else if (post && tag.match(/\shref="\/[\w-]+\/(\d{5,})(?:\/[^"]*)?"/i)?.[1] === post) {
+      return true;
+    }
   }
   return false;
 }
 
-export const tumblrRefusal = 'http-500-tumblr-403';
+export function failedTimeline(check) {
+  return typeof check === 'string' &&
+    /^(?:http-[45]\d{2}|http-500-tumblr-[45]\d{2}|unreachable|unexpected-content)$/.test(check);
+}
 
 // Keep only a bounded verdict. A normal post can quote the error text.
 export function probeResult(stdout, local = false) {
@@ -31,15 +45,21 @@ export function probeResult(stdout, local = false) {
   const body = stdout.slice(0, pos);
   if (!local && status === '500' && /<\/html>\s*$/i.test(body) &&
       /<title>\s*Error - Priviblur\s*<\/title>/i.test(body) &&
-      /<h1\b[^>]*>\s*Non 200 status code\. Tumblr returned 403\s*<\/h1>/i.test(body) &&
-      !/\bdata-post-id=/i.test(body)) return tumblrRefusal;
+      !/\bdata-post-id=/i.test(body)) {
+    // The pinned extractor wraps non-JSON upstream failures in HTTP 500.
+    const upstream = body.match(/<h1\b[^>]*>\s*Non 200 status code\. Tumblr returned ([45]\d{2})\s*<\/h1>/i);
+    if (upstream) return 'http-500-tumblr-' + upstream[1];
+  }
   if (status !== '200') return 'http-' + status;
   const valid = local ? /^User-agent:\s*\*\s+Disallow:\s*\/\s*$/im.test(body) : completeTimeline(body);
   return valid ? 'ok' : 'unexpected-content';
 }
 
 export function possibleLocalOutage(timeline) {
-  return /^(?:unreachable|unexpected-content|http-\d{3})$/.test(timeline);
+  // A direct refusal or rate limit identifies no particular upstream.
+  // Neither it nor a recognized provider error counts toward a local restart.
+  if (timeline === 'http-403' || timeline === 'http-429') return false;
+  return typeof timeline === 'string' && /^(?:unreachable|unexpected-content|http-\d{3})$/.test(timeline);
 }
 
 async function probe(url, local = false) {

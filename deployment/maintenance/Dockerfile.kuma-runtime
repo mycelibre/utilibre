@@ -15,7 +15,7 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 RUN node -e 'if(process.version!=="v22.23.2")throw Error("Wrong Node runtime");require("/app/node_modules/@louislam/sqlite3")'
 RUN --mount=type=bind,from=security-libraries,source=/reviewed/node_modules/tar,target=/reviewed-tar,readonly \
     set -eu; \
-    test "$(node -p 'require("/reviewed-tar/package.json").version')" = 8.0.2; \
+    test "$(node -p 'require("/reviewed-tar/package.json").version')" = 8.2.3; \
     rm -rf /app/node_modules/tar /opt/utilibre-reviewed-libraries/node_modules/tar; \
     cp -a /reviewed-tar /app/node_modules/tar
 COPY kuma-tar8-download-dist.cjs /app/extra/download-dist.js

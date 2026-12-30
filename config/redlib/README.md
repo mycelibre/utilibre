@@ -132,6 +132,17 @@ with at most ten backend requests, without a rebuild or restart. These checks
 contact Reddit through Redlib; they do not repeat the public Anubis browser test.
 An upstream restriction remains a failure even when `/settings` is healthy.
 
+A complete check uses eight requests, or nine when a discussion includes a
+proxied image. The checker refuses media redirects. Its private failure report
+names the step and includes the HTTP status when a response arrived. A 404
+at `continuation` means the next page failed. Only the explicit upstream
+refusal message establishes a Reddit 403. The next link must keep the original
+thread and contain exactly one valid cursor and the requested sort. A malformed
+link stops the check before the next request. Recognized error headings give
+a short reason in the private report. The report omits page content,
+request addresses, cursors and exception text. The public status format and
+the ten-request ceiling stay the same.
+
 **An unfamiliar upstream revision requires review.** This workflow does not
 automatically rebase patches, resolve newer dependencies, build an unreviewed
 release or revert to an unpatched upstream image. A maintainer must first prepare
