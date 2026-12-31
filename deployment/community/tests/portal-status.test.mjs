@@ -52,6 +52,21 @@ test('source catalogue and default port bindings agree with each approved readin
     .some(t=>t.id==='freshrss'),false);
 });
 
+test('portal runtime has a system lookup slot for each concurrent status probe', async () => {
+  const env = rendered(expected);
+  const targets = parseStatusServices(env.STATUS_SERVICES, env.PRIVATE_BIND_IP);
+  let running = 0, peak = 0;
+  await checkStatusTargets(targets, async ({ id }) => {
+    peak = Math.max(peak, ++running);
+    await Promise.resolve();
+    running--;
+    return { id, status: 'operational' };
+  });
+  assert.equal(peak, 6);
+  // libuv schedules getaddrinfo on at most half the pool (rounded up).
+  assert.equal(env.UV_THREADPOOL_SIZE, String(2 * peak));
+});
+
 test('actual rendered Compose probes survive approval and runtime selection', async () => {
   for (const enabled of [expected, expected.slice(1), undefined]) {
     const env=rendered(enabled);

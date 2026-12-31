@@ -37,6 +37,9 @@ services:
     environment:
       TZ: ${TZ:-America/Guatemala}
       PORT: "8080"
+      # Six simultaneous status probes need six getaddrinfo slots. libuv
+      # reserves half its pool for other work. Keep the probe deadlines intact.
+      UV_THREADPOOL_SIZE: "12"
       PROJECT_NAME: ${PROJECT_NAME:-Utilibre}
       PUBLIC_PORTAL_ORIGIN: ${PUBLIC_PORTAL_ORIGIN:-}
       PROJECT_TAGLINE: ${PROJECT_TAGLINE:-}
